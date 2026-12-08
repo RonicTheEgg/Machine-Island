@@ -10,11 +10,11 @@ config_version=5
 
 [application]
 
-config/name="Baseplate 3D"
+config/name="Machine Island"
 config/version="0.0.0-dev"
 run/main_scene="uid://5rs2as6fytr"
 config/features=PackedStringArray("4.7", "Forward Plus")
-config/icon="uid://ce4hl7f3r01cf"
+config/icon="uid://dcp07c1svl47h"
 
 [autoload]
 
