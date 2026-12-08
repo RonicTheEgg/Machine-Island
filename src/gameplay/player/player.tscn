@@ -1,0 +1,6 @@
+[gd_scene format=3 uid="uid://cmhspmukrwi0e"]
+
+[ext_resource type="Script" uid="uid://b25cukuniokvv" path="res://src/gameplay/player/player.gd" id="1_kh5p4"]
+
+[node name="Player" type="CharacterBody3D" unique_id=293209487]
+script = ExtResource("1_kh5p4")

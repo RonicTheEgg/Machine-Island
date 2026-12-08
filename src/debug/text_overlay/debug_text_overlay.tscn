@@ -1,0 +1,56 @@
+[gd_scene format=3 uid="uid://djmof36n138sd"]
+
+[ext_resource type="Script" uid="uid://0oudkeqa4kvv" path="res://src/debug/text_overlay/debug_text_overlay.gd" id="1_n6s3j"]
+
+[sub_resource type="LabelSettings" id="LabelSettings_ojnr2"]
+font_size = 24
+font_color = Color(0.45490196, 1, 0, 1)
+
+[sub_resource type="LabelSettings" id="LabelSettings_n6s3j"]
+font_size = 24
+
+[node name="DebugTextOverlay" type="Control" unique_id=270848965]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1_n6s3j")
+
+[node name="MarginContainer" type="MarginContainer" parent="." unique_id=1588058539]
+layout_mode = 1
+anchors_preset = 2
+anchor_top = 1.0
+anchor_bottom = 1.0
+offset_left = 21.0
+offset_top = -169.0
+offset_right = 392.0
+offset_bottom = -21.0
+grow_vertical = 0
+
+[node name="VBoxContainer" type="VBoxContainer" parent="MarginContainer" unique_id=1637862813]
+layout_mode = 2
+
+[node name="FPS" type="Label" parent="MarginContainer/VBoxContainer" unique_id=1127115535]
+unique_name_in_owner = true
+layout_mode = 2
+text = "FPS: 240"
+label_settings = SubResource("LabelSettings_ojnr2")
+
+[node name="Version" type="Label" parent="MarginContainer/VBoxContainer" unique_id=152200554]
+unique_name_in_owner = true
+layout_mode = 2
+text = "v0.0.0-dev"
+label_settings = SubResource("LabelSettings_n6s3j")
+
+[node name="Name" type="Label" parent="MarginContainer/VBoxContainer" unique_id=1453616689]
+unique_name_in_owner = true
+layout_mode = 2
+text = "Untitled Game"
+label_settings = SubResource("LabelSettings_n6s3j")
+
+[node name="Developer" type="Label" parent="MarginContainer/VBoxContainer" unique_id=48250595]
+layout_mode = 2
+text = "Developed by Coldheart Studios"
+label_settings = SubResource("LabelSettings_n6s3j")
