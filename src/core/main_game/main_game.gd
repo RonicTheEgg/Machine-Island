@@ -1,6 +1,6 @@
 class_name MainGame extends Node
 
-const TEST_LEVEL_01 : String = "uid://cct58u775whft"
+const TEST_LEVEL_01 : String = "uid://da006typw56tx"
 const PLAYER_SCENE_UID : String = "uid://caowp2dboeup2"
 
 
