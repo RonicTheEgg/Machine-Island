@@ -61,3 +61,15 @@ func update_mesh() -> void:
 	var array_mesh : ArrayMesh = ArrayMesh.new()
 	array_mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, plane_arrays)
 	mesh = array_mesh
+	update_collision()
+
+func update_collision() -> void:
+	var body : StaticBody3D = get_node_or_null("StaticBody3D")
+	if not body:
+		return
+	var col : CollisionShape3D = body.get_node_or_null("CollisionShape3D")
+	if not col:
+		col = CollisionShape3D.new()
+		col.name = "CollisionShape3D"
+		body.add_child(col)
+	col.shape = mesh.create_trimesh_shape()

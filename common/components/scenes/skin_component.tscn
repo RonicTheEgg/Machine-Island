@@ -1,6 +1,6 @@
 [gd_scene format=3 uid="uid://csldclcstpbx0"]
 
-[ext_resource type="Script" uid="uid://78y1hixu23t3" path="res://common/components/skin_component.gd" id="1_b73bd"]
+[ext_resource type="Script" uid="uid://78y1hixu23t3" path="res://common/components/scripts/skin_component.gd" id="1_b73bd"]
 
 [node name="SkinComponent" type="Node" unique_id=971720041]
 script = ExtResource("1_b73bd")

@@ -1,8 +1,9 @@
 [gd_scene format=4 uid="uid://caowp2dboeup2"]
 
 [ext_resource type="Script" uid="uid://b25cukuniokvv" path="res://src/gameplay/player/player.gd" id="1_kh5p4"]
-[ext_resource type="PackedScene" uid="uid://csldclcstpbx0" path="res://common/components/skin_component.tscn" id="2_64h4j"]
+[ext_resource type="PackedScene" uid="uid://csldclcstpbx0" path="res://common/components/scenes/skin_component.tscn" id="2_64h4j"]
 [ext_resource type="Material" uid="uid://bsvvbj7jrjylw" path="res://assets/models/characters/player/skater_masculine_material.tres" id="2_sjr3t"]
+[ext_resource type="PackedScene" uid="uid://ihh71knr6y5d" path="res://common/components/scenes/movement_component.tscn" id="4_nem4e"]
 [ext_resource type="AnimationLibrary" uid="uid://bpkpj2j242e56" path="res://assets/animations/entities/attack.glb" id="5_nor3r"]
 [ext_resource type="AnimationLibrary" uid="uid://8ffuy6wjyly1" path="res://assets/animations/entities/death.glb" id="7_xptrr"]
 [ext_resource type="AnimationLibrary" uid="uid://b2amttaofgabb" path="res://assets/animations/entities/idle.glb" id="8_wdigr"]
@@ -511,6 +512,8 @@ shape = SubResource("CapsuleShape3D_ojnr2")
 
 [node name="Components" type="Node" parent="." unique_id=1488029781]
 
+[node name="MovementComponent" parent="Components" unique_id=1567377300 instance=ExtResource("4_nem4e")]
+
 [node name="SkinComponent" parent="Components" unique_id=971720041 node_paths=PackedStringArray("mesh") instance=ExtResource("2_64h4j")]
 mesh = NodePath("../../Root/Skeleton3D/characterLargeMale")
 skin = ExtResource("2_sjr3t")
@@ -524,5 +527,13 @@ libraries/punch = ExtResource("11_trpe4")
 libraries/run = ExtResource("12_mdkad")
 libraries/walk = ExtResource("14_wm8do")
 
-[node name="Camera3D" type="Camera3D" parent="." unique_id=784847701]
-transform = Transform3D(-1, 0, -8.940697e-08, 0, 1, 0, 8.940697e-08, 0, -1, -1.6586003, 2.4024792, -4.077293)
+[node name="CameraRoot" type="Node3D" parent="." unique_id=639262468]
+unique_name_in_owner = true
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.3828921, 0)
+
+[node name="SpringArm3D" type="SpringArm3D" parent="CameraRoot" unique_id=1537894803]
+spring_length = 2.0
+margin = 0.5
+
+[node name="Camera3D" type="Camera3D" parent="CameraRoot/SpringArm3D" unique_id=784847701]
+transform = Transform3D(-1, 0, -8.940697e-08, 0, 1, 0, 8.940697e-08, 0, -1, 0, 0, -2.6889486)

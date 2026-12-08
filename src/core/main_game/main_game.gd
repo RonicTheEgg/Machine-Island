@@ -20,6 +20,10 @@ func _ready() -> void:
 	_init_player()
 	load_level(TEST_LEVEL_01)
 
+func _process(delta: float) -> void:
+	if Input.is_action_just_pressed("debug_quit"):
+		quit_game()
+
 func _init_player() -> void:
 	var player_scene : PackedScene = ResourceLoader.load(PLAYER_SCENE_UID) as PackedScene
 	if player_scene == null:
