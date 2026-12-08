@@ -1,0 +1,6 @@
+[gd_resource type="StandardMaterial3D" format=3 uid="uid://wk5thsavqd44"]
+
+[ext_resource type="Texture2D" uid="uid://dcdjnhhgnc6m6" path="res://assets/models/characters/player/skater-feminine.png" id="1_h1dxm"]
+
+[resource]
+albedo_texture = ExtResource("1_h1dxm")
