@@ -1,0 +1,6 @@
+[gd_resource type="StandardMaterial3D" format=3 uid="uid://bsvvbj7jrjylw"]
+
+[ext_resource type="Texture2D" uid="uid://d1adsl1c1mvcr" path="res://assets/models/characters/player/skater-masculine.png" id="1_xeeco"]
+
+[resource]
+albedo_texture = ExtResource("1_xeeco")
