@@ -1,7 +1,8 @@
 class_name MainGame extends Node
 
 const TEST_LEVEL_01 : String = "uid://cct58u775whft"
-const PLAYER_SCENE_UID : String = "uid://cmhspmukrwi0e"
+const PLAYER_SCENE_UID : String = "uid://caowp2dboeup2"
+
 
 var player : Player = null
 var _current_level : BaseLevel = null
