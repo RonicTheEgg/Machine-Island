@@ -3,26 +3,159 @@ extends MeshInstance3D
 
 const size : float = 256.0
 
+# Grass is split into square chunks that are built around the camera as it
+# moves, and removed again when they are far away.
+const GRASS_CHUNK_SIZE : float = 16.0
+const GRASS_FADE_MARGIN : float = 10.0
+const GRASS_UPDATE_INTERVAL : float = 0.1
+const GRASS_CHUNKS_PER_UPDATE : int = 4
+
+var _grass_timer : float = 0.0
+var _grass_tuft_mesh : ArrayMesh
+
 @export_range(4, 256, 4) var resolution : int = 32:
 	set(new_resolution):
 		resolution = new_resolution
-		update_mesh()
+		if is_node_ready():
+			update_mesh()
 
 @export var noise : FastNoiseLite:
 	set(new_noise):
+		if noise and noise.changed.is_connected(update_mesh):
+			noise.changed.disconnect(update_mesh)
 		noise = new_noise
-		update_mesh()
 		if noise:
 			noise.changed.connect(update_mesh)
+		if is_node_ready():
+			update_mesh()
 
 @export_range(4.0, 128.0, 4.0) var height : float = 64:
 	set(new_height):
 		height = new_height
+		if material_override:
+			material_override.set_shader_parameter("height", height * 2.0)
+		if is_node_ready():
+			update_mesh()
+
+@export_group("Trees")
+
+## The tree scene to spawn (drag your tree scene .tscn here).
+@export var tree_scene : PackedScene:
+	set(new_scene):
+		tree_scene = new_scene
+		if is_node_ready():
+			update_trees()
+
+@export_range(0, 2000, 10) var tree_count : int = 300:
+	set(new_count):
+		tree_count = new_count
+		if is_node_ready():
+			update_trees()
+
+@export var tree_seed : int = 0:
+	set(new_seed):
+		tree_seed = new_seed
+		if is_node_ready():
+			update_trees()
+
+## Trees only spawn between these two heights.
+@export var tree_min_height : float = -128.0:
+	set(new_min):
+		tree_min_height = new_min
+		if is_node_ready():
+			update_trees()
+
+@export var tree_max_height : float = 128.0:
+	set(new_max):
+		tree_max_height = new_max
+		if is_node_ready():
+			update_trees()
+
+## 1.0 = only perfectly flat ground, lower values allow steeper slopes.
+@export_range(0.0, 1.0, 0.01) var tree_min_flatness : float = 0.85:
+	set(new_flatness):
+		tree_min_flatness = new_flatness
+		if is_node_ready():
+			update_trees()
+
+@export var tree_scale_range : Vector2 = Vector2(0.8, 1.3):
+	set(new_range):
+		tree_scale_range = new_range
+		if is_node_ready():
+			update_trees()
+
+@export_group("Grass")
+
+## A ShaderMaterial that uses grass.gdshader.
+@export var grass_material : Material:
+	set(new_material):
+		grass_material = new_material
+		var root : Node = get_node_or_null("GrassChunks")
+		if root:
+			for chunk in root.get_children():
+				chunk.material_override = grass_material
+
+## Grass tufts per square meter. Only grass near the camera is ever built
+## or drawn, so this is much cheaper to raise than a map-wide count.
+@export_range(0.1, 6.0, 0.1) var grass_density : float = 1.5:
+	set(new_density):
+		grass_density = new_density
+		if is_node_ready():
+			clear_grass()
+
+## How far from the camera grass is drawn, in meters.
+@export_range(20.0, 200.0, 5.0) var grass_view_distance : float = 80.0:
+	set(new_distance):
+		grass_view_distance = new_distance
+		if is_node_ready():
+			clear_grass()
+
+@export var grass_seed : int = 0:
+	set(new_seed):
+		grass_seed = new_seed
+		if is_node_ready():
+			clear_grass()
+
+## Grass only spawns between these two heights.
+@export var grass_min_height : float = -128.0:
+	set(new_min):
+		grass_min_height = new_min
+		if is_node_ready():
+			clear_grass()
+
+@export var grass_max_height : float = 128.0:
+	set(new_max):
+		grass_max_height = new_max
+		if is_node_ready():
+			clear_grass()
+
+## 1.0 = only perfectly flat ground, lower values allow steeper slopes.
+@export_range(0.0, 1.0, 0.01) var grass_min_flatness : float = 0.8:
+	set(new_flatness):
+		grass_min_flatness = new_flatness
+		if is_node_ready():
+			clear_grass()
+
+@export var grass_scale_range : Vector2 = Vector2(0.6, 1.2):
+	set(new_range):
+		grass_scale_range = new_range
+		if is_node_ready():
+			clear_grass()
+
+func _ready() -> void:
+	if material_override:
 		material_override.set_shader_parameter("height", height * 2.0)
-		update_mesh()
+	update_mesh()
+
+func _process(delta : float) -> void:
+	_grass_timer += delta
+	if _grass_timer < GRASS_UPDATE_INTERVAL:
+		return
+	_grass_timer = 0.0
+	update_grass_chunks()
 
 func get_height(x : float, y : float) -> float:
-	return noise.get_noise_2d(x,y) * height
+	return noise.get_noise_2d(x, y) * height
 
 func get_normal(x : float, y : float) -> Vector3:
 	var epsilon : float = size / resolution
@@ -62,10 +195,15 @@ func update_mesh() -> void:
 	array_mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, plane_arrays)
 	mesh = array_mesh
 	update_collision()
+	update_trees()
+	# The terrain shape changed, so drop the grass. update_grass_chunks()
+	# rebuilds it around the camera a few chunks at a time.
+	clear_grass()
 
 func update_collision() -> void:
 	var body : StaticBody3D = get_node_or_null("StaticBody3D")
 	if not body:
+		push_error("no static body found in terrain")
 		return
 	var col : CollisionShape3D = body.get_node_or_null("CollisionShape3D")
 	if not col:
@@ -73,3 +211,198 @@ func update_collision() -> void:
 		col.name = "CollisionShape3D"
 		body.add_child(col)
 	col.shape = mesh.create_trimesh_shape()
+
+func update_trees() -> void:
+	# Throw away the old forest. remove_child first so the name "Trees"
+	# is free immediately and the new container doesn't get renamed.
+	var old_trees : Node = get_node_or_null("Trees")
+	if old_trees:
+		remove_child(old_trees)
+		old_trees.queue_free()
+	
+	if not noise or not tree_scene or tree_count <= 0:
+		return
+	
+	# The container isn't given an owner, so it is never saved into the
+	# scene file. It is rebuilt every time the terrain updates.
+	var trees := Node3D.new()
+	trees.name = "Trees"
+	add_child(trees)
+	
+	# Fixed seed = same forest every time, change tree_seed for a new one.
+	var rng := RandomNumberGenerator.new()
+	rng.seed = tree_seed
+	
+	var half : float = size / 2.0
+	var spawned : int = 0
+	var attempts : int = 0
+	
+	# Try up to 10x tree_count random spots, skipping ones that are too
+	# high, too low or too steep.
+	while spawned < tree_count and attempts < tree_count * 10:
+		attempts += 1
+		var x : float = rng.randf_range(-half, half)
+		var z : float = rng.randf_range(-half, half)
+		var y : float = get_height(x, z)
+		
+		if y < tree_min_height or y > tree_max_height:
+			continue
+		if get_normal(x, z).y < tree_min_flatness:
+			continue
+		
+		var tree_node : Node3D = tree_scene.instantiate()
+		var s : float = rng.randf_range(tree_scale_range.x, tree_scale_range.y)
+		var tree_basis := Basis(Vector3.UP, rng.randf() * TAU)
+		tree_basis = tree_basis.scaled(Vector3(s, s, s))
+		tree_node.transform = Transform3D(tree_basis, Vector3(x, y, z))
+		trees.add_child(tree_node)
+		spawned += 1
+
+# ---------------------------------------------------------------- grass ----
+
+func clear_grass() -> void:
+	# remove_child first so the name is free for the next GrassChunks node.
+	var root : Node = get_node_or_null("GrassChunks")
+	if root:
+		remove_child(root)
+		root.queue_free()
+
+func get_grass_root() -> Node3D:
+	var root : Node3D = get_node_or_null("GrassChunks")
+	if not root:
+		root = Node3D.new()
+		root.name = "GrassChunks"
+		add_child(root)
+	return root
+
+func grass_chunk_center(cell : Vector2i) -> Vector2:
+	return Vector2(
+		-size / 2.0 + (cell.x + 0.5) * GRASS_CHUNK_SIZE,
+		-size / 2.0 + (cell.y + 0.5) * GRASS_CHUNK_SIZE,
+	)
+
+# Runs a few times per second: removes chunks that are too far from the
+# camera and builds the nearest missing ones.
+func update_grass_chunks() -> void:
+	if not noise or not mesh or grass_density <= 0.0:
+		return
+	
+	# Center on the game camera. The editor has no game camera, so there
+	# the grass is built around the middle of the map instead.
+	var center_xz : Vector2 = Vector2.ZERO
+	var cam : Camera3D = get_viewport().get_camera_3d()
+	if cam:
+		var local_cam : Vector3 = to_local(cam.global_position)
+		center_xz = Vector2(local_cam.x, local_cam.z)
+	
+	var root : Node3D = get_grass_root()
+	var build_distance : float = grass_view_distance + GRASS_FADE_MARGIN
+	var free_distance : float = build_distance + GRASS_CHUNK_SIZE
+	
+	# Remove chunks that are now far away.
+	for chunk : Node3D in root.get_children():
+		var chunk_xz := Vector2(chunk.position.x, chunk.position.z)
+		if chunk_xz.distance_to(center_xz) > free_distance:
+			root.remove_child(chunk)
+			chunk.queue_free()
+	
+	# Find chunks inside the build radius that don't exist yet.
+	var cells : int = int(size / GRASS_CHUNK_SIZE)
+	var half : float = size / 2.0
+	var min_x : int = maxi(0, floori((center_xz.x - build_distance + half) / GRASS_CHUNK_SIZE))
+	var max_x : int = mini(cells - 1, floori((center_xz.x + build_distance + half) / GRASS_CHUNK_SIZE))
+	var min_z : int = maxi(0, floori((center_xz.y - build_distance + half) / GRASS_CHUNK_SIZE))
+	var max_z : int = mini(cells - 1, floori((center_xz.y + build_distance + half) / GRASS_CHUNK_SIZE))
+	
+	var missing : Array[Vector2i] = []
+	for cz : int in range(min_z, max_z + 1):
+		for cx : int in range(min_x, max_x + 1):
+			var cell := Vector2i(cx, cz)
+			if grass_chunk_center(cell).distance_to(center_xz) > build_distance:
+				continue
+			if root.has_node("chunk_%d_%d" % [cx, cz]):
+				continue
+			missing.append(cell)
+	
+	# Nearest first, and only a few per update so there are no frame spikes.
+	missing.sort_custom(func(a : Vector2i, b : Vector2i) -> bool:
+		return grass_chunk_center(a).distance_squared_to(center_xz) \
+			< grass_chunk_center(b).distance_squared_to(center_xz))
+	for i : int in mini(missing.size(), GRASS_CHUNKS_PER_UPDATE):
+		build_grass_chunk(root, missing[i])
+
+func build_grass_chunk(root : Node3D, cell : Vector2i) -> void:
+	var center : Vector2 = grass_chunk_center(cell)
+	var base_y : float = get_height(center.x, center.y)
+	
+	# Seeded from the chunk's position, so a chunk always grows the same
+	# grass even after being removed and rebuilt.
+	var rng := RandomNumberGenerator.new()
+	rng.seed = hash(Vector3i(cell.x, cell.y, grass_seed))
+	
+	var target : int = int(GRASS_CHUNK_SIZE * GRASS_CHUNK_SIZE * grass_density)
+	var half_chunk : float = GRASS_CHUNK_SIZE / 2.0
+	var transforms : Array[Transform3D] = []
+	var attempts : int = 0
+	
+	while transforms.size() < target and attempts < target * 3:
+		attempts += 1
+		var x : float = center.x + rng.randf_range(-half_chunk, half_chunk)
+		var z : float = center.y + rng.randf_range(-half_chunk, half_chunk)
+		var y : float = get_height(x, z)
+		
+		if y < grass_min_height or y > grass_max_height:
+			continue
+		if get_normal(x, z).y < grass_min_flatness:
+			continue
+		
+		var s : float = rng.randf_range(grass_scale_range.x, grass_scale_range.y)
+		var tuft_basis := Basis(Vector3.UP, rng.randf() * TAU)
+		tuft_basis = tuft_basis.scaled(Vector3(s, s, s))
+		# Positions are relative to the chunk node, which sits at the
+		# chunk's center.
+		transforms.append(Transform3D(tuft_basis, Vector3(x - center.x, y - base_y, z - center.y)))
+	
+	var mm := MultiMesh.new()
+	mm.transform_format = MultiMesh.TRANSFORM_3D
+	mm.mesh = get_grass_tuft_mesh()
+	mm.instance_count = transforms.size()
+	for i : int in transforms.size():
+		mm.set_instance_transform(i, transforms[i])
+	
+	# Even an empty chunk gets a node, so it isn't rebuilt every update.
+	var chunk := MultiMeshInstance3D.new()
+	chunk.name = "chunk_%d_%d" % [cell.x, cell.y]
+	chunk.position = Vector3(center.x, base_y, center.y)
+	chunk.multimesh = mm
+	chunk.material_override = grass_material
+	chunk.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	chunk.visibility_range_end = grass_view_distance
+	chunk.visibility_range_end_margin = GRASS_FADE_MARGIN
+	chunk.visibility_range_fade_mode = GeometryInstance3D.VISIBILITY_RANGE_FADE_SELF
+	root.add_child(chunk)
+
+# One triangle per blade, 3 blades per tuft. UV.y is 0 at the base and 1 at
+# the tip, which the grass shader uses for color and wind sway.
+func get_grass_tuft_mesh() -> ArrayMesh:
+	if _grass_tuft_mesh:
+		return _grass_tuft_mesh
+	
+	var st := SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	
+	var w : float = 0.05
+	var h : float = 0.6
+	for blade : int in 3:
+		var blade_basis := Basis(Vector3.UP, blade * TAU / 3.0)
+		var blade_offset : Vector3 = blade_basis * Vector3(0.0, 0.0, 0.1)
+		st.set_uv(Vector2(0.0, 0.0))
+		st.add_vertex(blade_basis * Vector3(-w, 0.0, 0.0) + blade_offset)
+		st.set_uv(Vector2(0.0, 0.0))
+		st.add_vertex(blade_basis * Vector3(w, 0.0, 0.0) + blade_offset)
+		st.set_uv(Vector2(0.0, 1.0))
+		st.add_vertex(blade_basis * Vector3(0.0, h, 0.05) + blade_offset)
+	
+	st.generate_normals()
+	_grass_tuft_mesh = st.commit()
+	return _grass_tuft_mesh

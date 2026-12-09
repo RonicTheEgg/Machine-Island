@@ -1,1 +1,39 @@
 class_name MovementComponent extends Node
+
+const gravity = 9.8
+
+var sprinting : bool = false
+var air : bool = false
+var speed : float
+var direction
+
+@export var walk_speed : float = 5.0
+@export var sprint_speed : float = 8.0
+@export var jump_velocity : float = 7.0
+@export var parent : CharacterBody3D
+
+func _physics_process(delta: float) -> void:
+	if !parent:
+		push_error("no parent in movement component")
+		return
+	if not parent.is_on_floor():
+		parent.velocity.y -= gravity * delta
+	
+	if Input.is_action_just_pressed("jump") and parent.is_on_floor():
+		parent.velocity.y = jump_velocity
+		
+	sprinting = Input.is_action_pressed("sprint")
+	if sprinting:
+		speed = sprint_speed
+	else:
+		speed = walk_speed
+		
+	
+	var input_dir = Input.get_vector("move_right", "move_left", "move_backward", "move_forward")
+	direction = (parent.transform.basis * Vector3(input_dir.x, 0, input_dir.y)).normalized()
+	if direction:
+		parent.velocity.x = direction.x * speed
+		parent.velocity.z = direction.z * speed
+	else:
+		parent.velocity.x = move_toward(parent.velocity.x, 0, speed)
+		parent.velocity.z = move_toward(parent.velocity.z, 0, speed)
