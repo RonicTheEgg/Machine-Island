@@ -4,7 +4,7 @@ const MAP : String = "uid://da006typw56tx"
 const PLAYER_SCENE_UID : String = "uid://caowp2dboeup2"
 const TEST_LEVEL_01 = "uid://cct58u775whft"
 
-
+var _to_load = MAP
 var player : Player = null
 var _current_level : BaseLevel = null
 
@@ -19,7 +19,7 @@ var _current_level : BaseLevel = null
 
 func _ready() -> void:
 	# _init_player()
-	load_level(TEST_LEVEL_01)
+	load_level(_to_load)
 
 func _process(delta: float) -> void:
 	if Input.is_action_just_pressed("debug_quit"):
@@ -67,13 +67,13 @@ func _deferred_load_level(level_scene_uid : String) -> void:
 	
 	level_root.add_child(_current_level)
 	
-	# place_player_at_level_spawn()
+	# place_player_at_level_spawn(player)
 
-func place_player_at_level_spawn() -> void:
-	if player == null:
+func place_player_at_level_spawn(player_instance : Player) -> void:
+	if player_instance == null:
 		push_error("Cannot place player cuz its null")
 		return
 	if _current_level == null:
 		push_error("Cannot place player cuz no level")
 		return
-	player.global_position = _current_level.get_default_player_spawn()
+	player_instance.global_position = _current_level.get_default_player_spawn()
