@@ -5,12 +5,17 @@ class_name CameraComponent extends Node
 
 @onready var camera_root : Node3D = %CameraRoot
 
+func _enter_tree() -> void:
+	set_multiplayer_authority(name.to_int())
+
 func _ready() -> void:
 	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 	if !parent:
 		push_error("camera component is missing parent")
 
 func _input(event: InputEvent) -> void:
+	if !is_multiplayer_authority():
+		return
 	if event is InputEventMouseMotion:
 		parent.rotate_y(deg_to_rad(-event.relative.x * sensitivity))
 		camera_root.rotate_x(deg_to_rad(event.relative.y * sensitivity))

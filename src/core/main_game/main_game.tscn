@@ -1,13 +1,17 @@
 [gd_scene format=3 uid="uid://5rs2as6fytr"]
 
 [ext_resource type="Script" uid="uid://d0gjtd0rlra82" path="res://src/core/main_game/main_game.gd" id="1_3fed5"]
+[ext_resource type="PackedScene" uid="uid://y85e0grme1wk" path="res://common/managers/scenes/level_manager.tscn" id="2_6n4xl"]
 [ext_resource type="PackedScene" uid="uid://djmof36n138sd" path="res://src/debug/text_overlay/debug_text_overlay.tscn" id="2_6yl8a"]
+[ext_resource type="PackedScene" uid="uid://d2dcveq3nopp5" path="res://src/ui/main_menu.tscn" id="3_ibp4d"]
 
 [node name="MainGame" type="Node" unique_id=1306677945]
 process_mode = 3
 script = ExtResource("1_3fed5")
 
 [node name="Systems" type="Node" parent="." unique_id=251858225]
+
+[node name="LevelManager" parent="Systems" unique_id=1106624133 instance=ExtResource("2_6n4xl")]
 
 [node name="World" type="Node3D" parent="." unique_id=381811079]
 process_mode = 1
@@ -34,6 +38,9 @@ anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
+
+[node name="MainMenu" parent="HudLayer/HudRoot" unique_id=890210766 instance=ExtResource("3_ibp4d")]
+layout_mode = 1
 
 [node name="PauseLayer" type="CanvasLayer" parent="." unique_id=1019959856]
 process_mode = 2
@@ -81,3 +88,7 @@ mouse_filter = 2
 layout_mode = 1
 mouse_filter = 2
 mouse_behavior_recursive = 1
+
+[connection signal="pressed" from="HudLayer/HudRoot/MainMenu/VBoxContainer/Join" to="Systems/LevelManager" method="_on_join_pressed"]
+
+[editable path="HudLayer/HudRoot/MainMenu"]

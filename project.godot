@@ -19,6 +19,7 @@ config/icon="uid://dcp07c1svl47h"
 [autoload]
 
 Events="*uid://8jplvdvww3ue"
+NetworkHandler="*uid://edgh4pl7eytu"
 
 [debug]
 

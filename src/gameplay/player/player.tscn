@@ -180,6 +180,11 @@ bind/44/pose = Transform3D(1, 3.661727e-15, 3.17865e-08, -4.0117354e-09, 1.00000
 [sub_resource type="CapsuleShape3D" id="CapsuleShape3D_ojnr2"]
 height = 3.098877
 
+[sub_resource type="SceneReplicationConfig" id="SceneReplicationConfig_en18r"]
+properties/0/path = NodePath(".:position")
+properties/0/spawn = true
+properties/0/replication_mode = 1
+
 [node name="Player" type="CharacterBody3D" unique_id=1457034368]
 script = ExtResource("1_kh5p4")
 
@@ -544,3 +549,6 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.3060262, 0)
 
 [node name="Camera3D" type="Camera3D" parent="CameraRoot" unique_id=784847701]
 transform = Transform3D(-1, 0, -8.940697e-08, 0, 1, 0, 8.940697e-08, 0, -1, -0.7956066, 0, -3.001498)
+
+[node name="MultiplayerSynchronizer" type="MultiplayerSynchronizer" parent="." unique_id=385205749]
+replication_config = SubResource("SceneReplicationConfig_en18r")
