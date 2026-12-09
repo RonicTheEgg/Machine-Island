@@ -5,11 +5,8 @@ class_name AnimationComponent extends Node
 
 @onready var animation_player: AnimationPlayer = %AnimationPlayer
 
-func _enter_tree() -> void:
-	set_multiplayer_authority(name.to_int())
-
 func _process(delta: float) -> void:
-	if !is_multiplayer_authority():
+	if !parent.is_local:
 		return
 	if !parent:
 		push_error("no parent found in animation component")

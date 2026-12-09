@@ -12,14 +12,11 @@ var direction
 @export var jump_velocity : float = 7.0
 @export var parent : CharacterBody3D
 
-func _enter_tree() -> void:
-	set_multiplayer_authority(name.to_int())
-
 func _physics_process(delta: float) -> void:
 	if !parent:
 		push_error("no parent in movement component")
 		return
-	if !is_multiplayer_authority():
+	if !parent.is_local:
 		return
 	if not parent.is_on_floor():
 		parent.velocity.y -= gravity * delta

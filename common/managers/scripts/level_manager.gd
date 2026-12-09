@@ -77,7 +77,3 @@ func place_player_at_level_spawn() -> void:
 		push_error("Cannot place player cuz no level")
 		return
 	player.global_position = _current_level.get_default_player_spawn()
-
-
-func _on_join_pressed() -> void:
-	NetworkHandler.start_client()

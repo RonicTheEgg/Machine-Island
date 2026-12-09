@@ -548,7 +548,9 @@ unique_name_in_owner = true
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.3060262, 0)
 
 [node name="Camera3D" type="Camera3D" parent="CameraRoot" unique_id=784847701]
+unique_name_in_owner = true
 transform = Transform3D(-1, 0, -8.940697e-08, 0, 1, 0, 8.940697e-08, 0, -1, -0.7956066, 0, -3.001498)
+visible = false
 
 [node name="MultiplayerSynchronizer" type="MultiplayerSynchronizer" parent="." unique_id=385205749]
 replication_config = SubResource("SceneReplicationConfig_en18r")

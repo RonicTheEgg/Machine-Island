@@ -2,11 +2,12 @@ extends MultiplayerSpawner
 
 @export var network_player : PackedScene
 
-func _enter() -> void:
+func _ready() -> void:
 	# spawn_path = get_tree().root.get_node("MainGame/World/EntityRoot").get_path()
 	multiplayer.peer_connected.connect(spawn_player)
 
 func spawn_player(id : int) -> void:
+	print("ran spawn")
 	if !multiplayer.is_server():
 		return
 	print("spawned player")
