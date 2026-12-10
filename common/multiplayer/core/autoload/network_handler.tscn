@@ -2,5 +2,6 @@
 
 [ext_resource type="Script" uid="uid://edgh4pl7eytu" path="res://common/multiplayer/core/autoload/network_handler.gd" id="1_hfkd5"]
 
-[node name="NetworkManager" type="Node" unique_id=497604954]
+[node name="NetworkHandler" type="Node" unique_id=497604954]
 script = ExtResource("1_hfkd5")
+using_multiplayer = true

@@ -1,8 +1,11 @@
 extends MultiplayerSpawner
 
 @export var network_player : PackedScene
+@export var main_game : MainGame
 
 func _ready() -> void:
+	if !main_game:
+		push_error("main game not found in multiplayer spawner")
 	spawn_path = get_tree().root.get_node("MainGame/World/EntityRoot").get_path()
 	multiplayer.peer_connected.connect(spawn_player)
 

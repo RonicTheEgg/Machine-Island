@@ -18,7 +18,9 @@ var _current_level : BaseLevel = null
 @onready var debug_root: Control = %DebugRoot
 
 func _ready() -> void:
-	# _init_player()
+	if !NetworkHandler.using_multiplayer:
+		print("not using multiplayer")
+		_init_player()
 	load_level(_to_load)
 
 func _process(delta: float) -> void:
@@ -67,7 +69,8 @@ func _deferred_load_level(level_scene_uid : String) -> void:
 	
 	level_root.add_child(_current_level)
 	
-	# place_player_at_level_spawn(player)
+	if !NetworkHandler.using_multiplayer:
+		place_player_at_level_spawn(player)
 
 func place_player_at_level_spawn(player_instance : Player) -> void:
 	if player_instance == null:

@@ -4,6 +4,8 @@
 [ext_resource type="PackedScene" uid="uid://y85e0grme1wk" path="res://common/managers/scenes/level_manager.tscn" id="2_6n4xl"]
 [ext_resource type="PackedScene" uid="uid://djmof36n138sd" path="res://src/debug/text_overlay/debug_text_overlay.tscn" id="2_6yl8a"]
 [ext_resource type="PackedScene" uid="uid://d2dcveq3nopp5" path="res://src/ui/main_menu.tscn" id="3_ibp4d"]
+[ext_resource type="Script" uid="uid://d0ila48nxgdwf" path="res://common/multiplayer/scripts/multiplayer_spawner.gd" id="4_n4iq1"]
+[ext_resource type="PackedScene" uid="uid://caowp2dboeup2" path="res://src/gameplay/player/player.tscn" id="5_l0hoa"]
 
 [node name="MainGame" type="Node" unique_id=1306677945]
 process_mode = 3
@@ -12,6 +14,12 @@ script = ExtResource("1_3fed5")
 [node name="Systems" type="Node" parent="." unique_id=251858225]
 
 [node name="LevelManager" parent="Systems" unique_id=1106624133 instance=ExtResource("2_6n4xl")]
+
+[node name="MultiplayerSpawner" type="MultiplayerSpawner" parent="Systems" unique_id=1012916317 node_paths=PackedStringArray("main_game")]
+_spawnable_scenes = PackedStringArray("uid://caowp2dboeup2")
+script = ExtResource("4_n4iq1")
+network_player = ExtResource("5_l0hoa")
+main_game = NodePath("../..")
 
 [node name="World" type="Node3D" parent="." unique_id=381811079]
 process_mode = 1

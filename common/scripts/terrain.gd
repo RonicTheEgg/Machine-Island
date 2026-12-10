@@ -1,19 +1,26 @@
 @tool
 extends MeshInstance3D
 
-const size : float = 256.0
+# Map size in meters. Cost depends on `resolution`, not on this, so keep
+# resolution around size / 4 (for example 128 for a 512 map).
+const size : float = 512.0
 
-# Grass is split into square chunks that are built around the camera as it
-# moves, and removed again when they are far away.
+# Trees and grass are split into square chunks that are built around the
+# camera as it moves, and removed again when they are far away. Only chunks
+# near the camera ever exist, so a bigger map doesn't cost more per frame.
+const GRASS_ROOT : String = "GrassChunks"
+const TREE_ROOT : String = "TreeChunks"
 const GRASS_CHUNK_SIZE : float = 16.0
+const TREE_CHUNK_SIZE : float = 32.0
 const GRASS_FADE_MARGIN : float = 10.0
-const GRASS_UPDATE_INTERVAL : float = 0.1
+const CHUNK_UPDATE_INTERVAL : float = 0.1
 const GRASS_CHUNKS_PER_UPDATE : int = 4
+const TREE_CHUNKS_PER_UPDATE : int = 2
 
-var _grass_timer : float = 0.0
+var _chunk_timer : float = 0.0
 var _grass_tuft_mesh : ArrayMesh
 
-@export_range(4, 256, 4) var resolution : int = 32:
+@export_range(4, 256, 4) var resolution : int = 128:
 	set(new_resolution):
 		resolution = new_resolution
 		if is_node_ready():
@@ -36,6 +43,15 @@ var _grass_tuft_mesh : ArrayMesh
 			material_override.set_shader_parameter("height", height * 2.0)
 		if is_node_ready():
 			update_mesh()
+
+@export_group("Performance")
+
+## Shadows from the terrain itself are expensive on a big map and rarely
+## visible. Trees and grass still cast shadows onto the terrain either way.
+@export var terrain_casts_shadow : bool = false:
+	set(new_value):
+		terrain_casts_shadow = new_value
+		apply_terrain_shadow()
 
 @export_group("Island")
 
@@ -81,7 +97,7 @@ var _grass_tuft_mesh : ArrayMesh
 	set(new_height):
 		beach_height = new_height
 		if is_node_ready():
-			update_trees()
+			clear_trees()
 			clear_grass()
 
 ## A ShaderMaterial that uses water.gdshader.
@@ -106,45 +122,54 @@ var _grass_tuft_mesh : ArrayMesh
 	set(new_scene):
 		tree_scene = new_scene
 		if is_node_ready():
-			update_trees()
+			clear_trees()
 
-@export_range(0, 2000, 10) var tree_count : int = 300:
+## Total trees across the whole map. Only the ones near the camera are
+## actually created, so this is cheap to raise.
+@export_range(0, 20000, 50) var tree_count : int = 1200:
 	set(new_count):
 		tree_count = new_count
 		if is_node_ready():
-			update_trees()
+			clear_trees()
+
+## How far from the camera trees exist, in meters.
+@export_range(40.0, 500.0, 10.0) var tree_view_distance : float = 160.0:
+	set(new_distance):
+		tree_view_distance = new_distance
+		if is_node_ready():
+			clear_trees()
 
 @export var tree_seed : int = 0:
 	set(new_seed):
 		tree_seed = new_seed
 		if is_node_ready():
-			update_trees()
+			clear_trees()
 
 ## Trees only spawn between these two heights.
 @export var tree_min_height : float = -128.0:
 	set(new_min):
 		tree_min_height = new_min
 		if is_node_ready():
-			update_trees()
+			clear_trees()
 
 @export var tree_max_height : float = 128.0:
 	set(new_max):
 		tree_max_height = new_max
 		if is_node_ready():
-			update_trees()
+			clear_trees()
 
 ## 1.0 = only perfectly flat ground, lower values allow steeper slopes.
 @export_range(0.0, 1.0, 0.01) var tree_min_flatness : float = 0.85:
 	set(new_flatness):
 		tree_min_flatness = new_flatness
 		if is_node_ready():
-			update_trees()
+			clear_trees()
 
 @export var tree_scale_range : Vector2 = Vector2(0.8, 1.3):
 	set(new_range):
 		tree_scale_range = new_range
 		if is_node_ready():
-			update_trees()
+			clear_trees()
 
 @export_group("Grass")
 
@@ -152,7 +177,7 @@ var _grass_tuft_mesh : ArrayMesh
 @export var grass_material : Material:
 	set(new_material):
 		grass_material = new_material
-		var root : Node = get_node_or_null("GrassChunks")
+		var root : Node = get_node_or_null(GRASS_ROOT)
 		if root:
 			for chunk in root.get_children():
 				chunk.material_override = grass_material
@@ -207,14 +232,21 @@ var _grass_tuft_mesh : ArrayMesh
 func _ready() -> void:
 	if material_override:
 		material_override.set_shader_parameter("height", height * 2.0)
+	apply_terrain_shadow()
 	update_mesh()
 
 func _process(delta : float) -> void:
-	_grass_timer += delta
-	if _grass_timer < GRASS_UPDATE_INTERVAL:
+	_chunk_timer += delta
+	if _chunk_timer < CHUNK_UPDATE_INTERVAL:
 		return
-	_grass_timer = 0.0
-	update_grass_chunks()
+	_chunk_timer = 0.0
+	update_chunks()
+
+func apply_terrain_shadow() -> void:
+	if terrain_casts_shadow:
+		cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON
+	else:
+		cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 
 func get_height(x : float, y : float) -> float:
 	var n : float = noise.get_noise_2d(x, y)
@@ -273,9 +305,9 @@ func update_mesh() -> void:
 	mesh = array_mesh
 	update_collision()
 	update_water()
-	update_trees()
-	# The terrain shape changed, so drop the grass. update_grass_chunks()
-	# rebuilds it around the camera a few chunks at a time.
+	# The terrain shape changed, so drop the trees and grass. update_chunks()
+	# rebuilds them around the camera a few chunks at a time.
+	clear_trees()
 	clear_grass()
 
 func update_collision() -> void:
@@ -312,38 +344,118 @@ func update_water() -> void:
 	water.position = Vector3(0.0, sea_level, 0.0)
 	water.material_override = water_material
 
-func update_trees() -> void:
-	# Throw away the old forest. remove_child first so the name "Trees"
-	# is free immediately and the new container doesn't get renamed.
-	var old_trees : Node = get_node_or_null("Trees")
-	if old_trees:
-		remove_child(old_trees)
-		old_trees.queue_free()
-	
-	if not noise or not tree_scene or tree_count <= 0:
+# ------------------------------------------------------- chunk streaming ----
+
+func clear_chunks(root_name : String) -> void:
+	# remove_child first so the name is free for the next root node.
+	var root : Node = get_node_or_null(root_name)
+	if root:
+		remove_child(root)
+		root.queue_free()
+
+func clear_trees() -> void:
+	clear_chunks(TREE_ROOT)
+
+func clear_grass() -> void:
+	clear_chunks(GRASS_ROOT)
+
+func chunk_center(cell : Vector2i, chunk_size : float) -> Vector2:
+	return Vector2(
+		-size / 2.0 + (cell.x + 0.5) * chunk_size,
+		-size / 2.0 + (cell.y + 0.5) * chunk_size,
+	)
+
+# Runs a few times per second for both trees and grass.
+func update_chunks() -> void:
+	if not noise or not mesh:
 		return
 	
-	# The container isn't given an owner, so it is never saved into the
-	# scene file. It is rebuilt every time the terrain updates.
-	var trees := Node3D.new()
-	trees.name = "Trees"
-	add_child(trees)
+	# Center on the game camera. The editor has no game camera, so there
+	# everything is built around the middle of the map instead.
+	var center_xz : Vector2 = Vector2.ZERO
+	var cam : Camera3D = get_viewport().get_camera_3d()
+	if cam:
+		var local_cam : Vector3 = to_local(cam.global_position)
+		center_xz = Vector2(local_cam.x, local_cam.z)
 	
-	# Fixed seed = same forest every time, change tree_seed for a new one.
-	var rng := RandomNumberGenerator.new()
-	rng.seed = tree_seed
+	if grass_density > 0.0:
+		stream_chunks(GRASS_ROOT, GRASS_CHUNK_SIZE, grass_view_distance + GRASS_FADE_MARGIN,
+			GRASS_CHUNKS_PER_UPDATE, center_xz, build_grass_chunk)
+	if tree_scene and tree_count > 0:
+		stream_chunks(TREE_ROOT, TREE_CHUNK_SIZE, tree_view_distance,
+			TREE_CHUNKS_PER_UPDATE, center_xz, build_tree_chunk)
+
+# Removes chunks that are too far from the center, then builds the nearest
+# missing ones (a few per call, so there are no frame spikes).
+func stream_chunks(root_name : String, chunk_size : float, build_distance : float,
+		max_builds : int, center_xz : Vector2, builder : Callable) -> void:
+	var root : Node3D = get_node_or_null(root_name)
+	if not root:
+		root = Node3D.new()
+		root.name = root_name
+		add_child(root)
 	
+	# Remove chunks that are now far away.
+	var free_distance : float = build_distance + chunk_size
+	for chunk : Node3D in root.get_children():
+		var chunk_xz := Vector2(chunk.position.x, chunk.position.z)
+		if chunk_xz.distance_to(center_xz) > free_distance:
+			root.remove_child(chunk)
+			chunk.queue_free()
+	
+	# Find chunks inside the build radius that don't exist yet.
+	var cells : int = int(size / chunk_size)
 	var half : float = size / 2.0
+	var min_x : int = maxi(0, floori((center_xz.x - build_distance + half) / chunk_size))
+	var max_x : int = mini(cells - 1, floori((center_xz.x + build_distance + half) / chunk_size))
+	var min_z : int = maxi(0, floori((center_xz.y - build_distance + half) / chunk_size))
+	var max_z : int = mini(cells - 1, floori((center_xz.y + build_distance + half) / chunk_size))
+	
+	var missing : Array[Vector2i] = []
+	for cz : int in range(min_z, max_z + 1):
+		for cx : int in range(min_x, max_x + 1):
+			var cell := Vector2i(cx, cz)
+			if chunk_center(cell, chunk_size).distance_to(center_xz) > build_distance:
+				continue
+			if root.has_node("chunk_%d_%d" % [cx, cz]):
+				continue
+			missing.append(cell)
+	
+	# Nearest first.
+	missing.sort_custom(func(a : Vector2i, b : Vector2i) -> bool:
+		return chunk_center(a, chunk_size).distance_squared_to(center_xz) \
+			< chunk_center(b, chunk_size).distance_squared_to(center_xz))
+	for i : int in mini(missing.size(), max_builds):
+		builder.call(root, missing[i])
+
+# ---------------------------------------------------------------- trees ----
+
+func build_tree_chunk(root : Node3D, cell : Vector2i) -> void:
+	var center : Vector2 = chunk_center(cell, TREE_CHUNK_SIZE)
+	
+	# Seeded from the chunk's position, so a chunk always grows the same
+	# trees even after being removed and rebuilt.
+	var rng := RandomNumberGenerator.new()
+	rng.seed = hash(Vector3i(cell.x, cell.y, tree_seed))
+	
+	# tree_count is for the whole map, so each chunk gets its share.
+	var expected : float = tree_count * (TREE_CHUNK_SIZE * TREE_CHUNK_SIZE) / (size * size)
+	var target : int = int(expected + rng.randf())
+	
+	var half_chunk : float = TREE_CHUNK_SIZE / 2.0
 	var min_y : float = maxf(tree_min_height, get_land_floor())
+	
+	# Even an empty chunk gets a node, so it isn't rebuilt every update.
+	var chunk := Node3D.new()
+	chunk.name = "chunk_%d_%d" % [cell.x, cell.y]
+	chunk.position = Vector3(center.x, 0.0, center.y)
+	
 	var spawned : int = 0
 	var attempts : int = 0
-	
-	# Try up to 10x tree_count random spots, skipping ones that are too
-	# high, too low, in the water or too steep.
-	while spawned < tree_count and attempts < tree_count * 10:
+	while spawned < target and attempts < target * 10:
 		attempts += 1
-		var x : float = rng.randf_range(-half, half)
-		var z : float = rng.randf_range(-half, half)
+		var x : float = center.x + rng.randf_range(-half_chunk, half_chunk)
+		var z : float = center.y + rng.randf_range(-half_chunk, half_chunk)
 		var y : float = get_height(x, z)
 		
 		if y < min_y or y > tree_max_height:
@@ -355,89 +467,20 @@ func update_trees() -> void:
 		var s : float = rng.randf_range(tree_scale_range.x, tree_scale_range.y)
 		var tree_basis := Basis(Vector3.UP, rng.randf() * TAU)
 		tree_basis = tree_basis.scaled(Vector3(s, s, s))
-		tree_node.transform = Transform3D(tree_basis, Vector3(x, y, z))
-		trees.add_child(tree_node)
+		# Positions are relative to the chunk node, which sits at the
+		# chunk's center.
+		tree_node.transform = Transform3D(tree_basis, Vector3(x - center.x, y, z - center.y))
+		chunk.add_child(tree_node)
 		spawned += 1
+	
+	root.add_child(chunk)
 
 # ---------------------------------------------------------------- grass ----
 
-func clear_grass() -> void:
-	# remove_child first so the name is free for the next GrassChunks node.
-	var root : Node = get_node_or_null("GrassChunks")
-	if root:
-		remove_child(root)
-		root.queue_free()
-
-func get_grass_root() -> Node3D:
-	var root : Node3D = get_node_or_null("GrassChunks")
-	if not root:
-		root = Node3D.new()
-		root.name = "GrassChunks"
-		add_child(root)
-	return root
-
-func grass_chunk_center(cell : Vector2i) -> Vector2:
-	return Vector2(
-		-size / 2.0 + (cell.x + 0.5) * GRASS_CHUNK_SIZE,
-		-size / 2.0 + (cell.y + 0.5) * GRASS_CHUNK_SIZE,
-	)
-
-# Runs a few times per second: removes chunks that are too far from the
-# camera and builds the nearest missing ones.
-func update_grass_chunks() -> void:
-	if not noise or not mesh or grass_density <= 0.0:
-		return
-	
-	# Center on the game camera. The editor has no game camera, so there
-	# the grass is built around the middle of the map instead.
-	var center_xz : Vector2 = Vector2.ZERO
-	var cam : Camera3D = get_viewport().get_camera_3d()
-	if cam:
-		var local_cam : Vector3 = to_local(cam.global_position)
-		center_xz = Vector2(local_cam.x, local_cam.z)
-	
-	var root : Node3D = get_grass_root()
-	var build_distance : float = grass_view_distance + GRASS_FADE_MARGIN
-	var free_distance : float = build_distance + GRASS_CHUNK_SIZE
-	
-	# Remove chunks that are now far away.
-	for chunk : Node3D in root.get_children():
-		var chunk_xz := Vector2(chunk.position.x, chunk.position.z)
-		if chunk_xz.distance_to(center_xz) > free_distance:
-			root.remove_child(chunk)
-			chunk.queue_free()
-	
-	# Find chunks inside the build radius that don't exist yet.
-	var cells : int = int(size / GRASS_CHUNK_SIZE)
-	var half : float = size / 2.0
-	var min_x : int = maxi(0, floori((center_xz.x - build_distance + half) / GRASS_CHUNK_SIZE))
-	var max_x : int = mini(cells - 1, floori((center_xz.x + build_distance + half) / GRASS_CHUNK_SIZE))
-	var min_z : int = maxi(0, floori((center_xz.y - build_distance + half) / GRASS_CHUNK_SIZE))
-	var max_z : int = mini(cells - 1, floori((center_xz.y + build_distance + half) / GRASS_CHUNK_SIZE))
-	
-	var missing : Array[Vector2i] = []
-	for cz : int in range(min_z, max_z + 1):
-		for cx : int in range(min_x, max_x + 1):
-			var cell := Vector2i(cx, cz)
-			if grass_chunk_center(cell).distance_to(center_xz) > build_distance:
-				continue
-			if root.has_node("chunk_%d_%d" % [cx, cz]):
-				continue
-			missing.append(cell)
-	
-	# Nearest first, and only a few per update so there are no frame spikes.
-	missing.sort_custom(func(a : Vector2i, b : Vector2i) -> bool:
-		return grass_chunk_center(a).distance_squared_to(center_xz) \
-			< grass_chunk_center(b).distance_squared_to(center_xz))
-	for i : int in mini(missing.size(), GRASS_CHUNKS_PER_UPDATE):
-		build_grass_chunk(root, missing[i])
-
 func build_grass_chunk(root : Node3D, cell : Vector2i) -> void:
-	var center : Vector2 = grass_chunk_center(cell)
+	var center : Vector2 = chunk_center(cell, GRASS_CHUNK_SIZE)
 	var base_y : float = get_height(center.x, center.y)
 	
-	# Seeded from the chunk's position, so a chunk always grows the same
-	# grass even after being removed and rebuilt.
 	var rng := RandomNumberGenerator.new()
 	rng.seed = hash(Vector3i(cell.x, cell.y, grass_seed))
 	
