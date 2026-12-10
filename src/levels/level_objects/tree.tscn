@@ -3,12 +3,93 @@
 [ext_resource type="Script" uid="uid://cvhmoeyk0ucl5" path="res://src/levels/level_objects/tree.gd" id="2_2nykd"]
 [ext_resource type="Texture2D" uid="uid://brw1tf67gw1m4" path="res://assets/models/world/props/Textures/colormap.png" id="2_nlvci"]
 
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_niqhs"]
+[sub_resource type="Shader" id="Shader_2nykd"]
+code = "// NOTE: Shader automatically converted from Godot Engine 4.7.2.stable's StandardMaterial3D.
+
+shader_type spatial;
+render_mode blend_mix, depth_draw_opaque, cull_disabled, diffuse_burley, specular_schlick_ggx;
+
+uniform vec4 albedo : source_color;
+uniform sampler2D texture_albedo : source_color, filter_nearest_mipmap, repeat_enable;
+uniform ivec2 albedo_texture_size;
+uniform float point_size : hint_range(0.1, 128.0, 0.1);
+
+uniform float roughness : hint_range(0.0, 1.0);
+uniform sampler2D texture_metallic : hint_default_white, filter_nearest_mipmap, repeat_enable;
+uniform vec4 metallic_texture_channel;
+uniform sampler2D texture_roughness : hint_roughness_r, filter_nearest_mipmap, repeat_enable;
+
+uniform float specular : hint_range(0.0, 1.0, 0.01);
+uniform float metallic : hint_range(0.0, 1.0, 0.01);
+
+uniform vec3 uv1_scale;
+uniform vec3 uv1_offset;
+uniform vec3 uv2_scale;
+uniform vec3 uv2_offset;
+
+// Sway settings
+uniform float tree_height = 6.0;
+uniform float sway_strength : hint_range(0.0, 2.0) = 0.25;
+uniform float sway_speed : hint_range(0.0, 5.0) = 1.0;
+uniform vec2 wind_direction = vec2(1.0, 0.3);
+
+void vertex() {
+	UV = UV * uv1_scale.xy + uv1_offset.xy;
+
+	// Each tree gets its own phase based on world position,
+	// so they don't all sway in sync.
+	vec3 origin = MODEL_MATRIX[3].xyz;
+	float phase = origin.x * 0.35 + origin.z * 0.25;
+
+	// 0 at the base, 1 at the top. Squared so the base stays stiff.
+	float h = clamp(VERTEX.y / tree_height, 0.0, 1.0);
+	float bend = h * h;
+
+	// Two sine waves at different speeds for less mechanical motion.
+	float t = TIME * sway_speed + phase;
+	float sway = sin(t) + 0.4 * sin(t * 2.3 + 1.7);
+
+	vec3 offset_world = vec3(wind_direction.x, 0.0, wind_direction.y) * sway * sway_strength * bend;
+
+	// Convert the world-space offset into local space so rotated/scaled trees work.
+	VERTEX += inverse(mat3(MODEL_MATRIX)) * offset_world;
+}
+
+void fragment() {
+	vec2 base_uv = UV;
+
+	vec4 albedo_tex = texture(texture_albedo, base_uv);
+	ALBEDO = albedo.rgb * albedo_tex.rgb;
+
+	float metallic_tex = dot(texture(texture_metallic, base_uv), metallic_texture_channel);
+	METALLIC = metallic_tex * metallic;
+	SPECULAR = specular;
+
+	vec4 roughness_texture_channel = vec4(1.0, 0.0, 0.0, 0.0);
+	float roughness_tex = dot(texture(texture_roughness, base_uv), roughness_texture_channel);
+	ROUGHNESS = roughness_tex * roughness;
+}"
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_nlvci"]
 resource_name = "colormap"
-cull_mode = 2
-albedo_texture = ExtResource("2_nlvci")
-texture_filter = 2
-metadata/_gltf_primary_texture_coord = 0
+render_priority = 0
+shader = SubResource("Shader_2nykd")
+shader_parameter/albedo = Color(1, 1, 1, 1)
+shader_parameter/texture_albedo = ExtResource("2_nlvci")
+shader_parameter/albedo_texture_size = Vector2i(512, 512)
+shader_parameter/point_size = 1.0
+shader_parameter/roughness = 1.0
+shader_parameter/metallic_texture_channel = Vector4(1, 0, 0, 0)
+shader_parameter/specular = 0.5
+shader_parameter/metallic = 0.0
+shader_parameter/uv1_scale = Vector3(1, 1, 1)
+shader_parameter/uv1_offset = Vector3(0, 0, 0)
+shader_parameter/uv2_scale = Vector3(1, 1, 1)
+shader_parameter/uv2_offset = Vector3(0, 0, 0)
+shader_parameter/tree_height = 1.5
+shader_parameter/sway_strength = 0.30000001425
+shader_parameter/sway_speed = 1.0
+shader_parameter/wind_direction = Vector2(1, 0.3)
 
 [sub_resource type="ArrayMesh" id="ArrayMesh_6avxv"]
 _surfaces = [{
@@ -34,7 +115,7 @@ _surfaces = [{
 "index_count": 678,
 "index_data": PackedByteArray("gQCCAIMAgwCEAIEAhACFAIEAhACGAIUAhgCHAIUAhgCIAIcAiQCKAIsAiwCMAIkAjQCOAI8AjwCQAI0AkQCSAJMAkwCUAJEAlQCWAJcAlwCYAJUAmQCaAJsAmwCcAJkAnQCeAJ8AnwCgAJ0AoQCiAKMAowCkAKEApQCmAKcApwCoAKUAqQABAAIAAgCqAKkAqwCsAK0ArQAEAKsACAAHAK4ArgCvAAgAAwAAALAAsAAFAAMAsQCyALMAswAGALEAtAC1ALYAtgC3ALQAuAC5ALoAugC7ALgAvAC9AL4AvgC/ALwAwADBAMIAwgDDAMAAwgDEAMMAxADFAMMAxADGAMUAxgDHAMUAyADJAMoAygDLAMgAygDMAMsAzADNAMsAzADOAM0AzgDPAM0A0ADRANIA0gDTANAA1ADVANYA1gDXANQA2ADZANoA2gDbANgA3ADdAN4A3gDfANwA4ADhAOIA4gDjAOAA5ADlAOYA5gDnAOQA6ADpAOoA6gDrAOgA7ADtAO4A7gDvAOwACQAKAAsACwANAAkAEAASAA4ADgAMABAAEwAUAPAA8ADxABMA8gDzAPQA9AD1APIADwARAPYA9gD3AA8A+AD5APoA+gD7APgAFQAWABcAFwAYABUAFwAZABgAGQAaABgA/AAcAB0AHQD9APwAIAD+AP8A/wAbACAAAAEfAB4AHgABAQABAgEDAQQBBAEFAQIBBgEHAQgBCAEJAQYBCQEKAQYBCQELAQoBDAENAQ4BDgEPAQwBIQAiACMAIwAkACEAIwAlACQAJQAmACQAEAERARIBEgETARABJwAoACkAKQArACcAKgAsABQBFAEVASoAFgEXAS0ALQAvABYBGAEZATEAMQAyABgBMwA0ADUANQA2ADMANgA3ADMANgA4ADcALgAwABoBGgEbAS4AHAEdAR4BHgEfARwBOwAgATkAOQA6ADsAOQA9ADoAIQFHAEYARQBGAEcASABGAEUAIgFEAEMAQwBBACIBQQA/ACIBUAAjAU4ATABOACMBSgBMACMBJAElASYBJgEnASQBJgEoAScBKQEqASsBLAErASoBLQErASwBPAA+AC4BLgEvATwALgEwAS8BSwBJADEBMgExAUkAMwExATIBNAE1AUIAQgA2ATQBQgBAADYBNwE4AU8AOQFPADgBTQBPADkBOgE7ATwBPAE9AToBPAE+AT0BPwFAAUEBQgFBAUABQwFBAUIBUwBEAVEAUQBSAFMAUQBVAFIARQFfAF4AXQBeAF8AYABeAF0AWQBXAEYBRgFbAFkARgFcAFsAYgBkAEcBZgBHAWQAaABHAWYAWgBIAVYAVgBYAFoAVgBUAFgASQFnAGMAZQBjAGcAYQBjAGUASgFLAUwBTAFNAUoBTQFOAUoBTwFQAVEBUgFRAVABUwFSAVABVAFVAVYBVgFXAVQBVgFYAVcBWQFaAVsBXAFbAVoBXQFbAVwBXgFfAWABYAFhAV4BYAFiAWEBYwFkAWUBZgFlAWQBZwFlAWYBaAFqAGsAawBtAGgBbQBpAGgBdQBpAXcAeQB3AGkBdgB5AGkBagFrAW8AbwBsAWoBbwBxAGwBbQFuAXsAbwF7AG4BfQB7AG8BbgBsAHABcAFwAG4AcAFyAHAAeAB6AHEBfABxAXoAfgBxAXwAdAByAXMBcwFzAHQAcwF0AXMAdQGAAHYBfwB2AYAAdwF2AX8AeAF5AXoBegF7AXgBegF8AXsBfQF+AX8BgAF/AX4BgQF/AYABggGDAYQBhAGFAYIBhAGGAYUBhwGIAYkBigGJAYgBiwGJAYoB"),
 "lods": [0.6536436, PackedByteArray("AAABAAIAAAADAAEAAgAEAAAAAAAFAAMAAAAEAAYABwAFAAAAAAAGAAgACAAHAAAACQAKAAsACgAJAAwACwANAAkADAAOAAoADQALAA8ADgAMABAADwARAA0AEAASAA4AEwARAA8AEgAQABMADwAUABMAEwAUABIAFQAWABcAFwAYABUAFwAZABgAGQAaABgAGwAcAB0AGwAeABwAGwAfAB4AIAAfABsAIQAiACMAIwAkACEAIwAlACQAJQAmACQAJwAoACkAKAAnACoAKQArACcAKgAsACgAKwApAC0ALAAqAC4ALQAvACsALgAwACwALwAtADEAMQAwAC4AMQAyAC8ALgAyADEAMwA0ADUANQA2ADMANgA3ADMANgA4ADcAOQA6ADsAOwA6ADwAOQA9ADoAPAA+ADsAPQA5AD8APgA8AEAAPwBBAD0AQABCAD4AQwBBAD8AQgBAAEMAPwBEAEMAQgBDAEQARQBGAEcASABGAEUARQBHAEkARgBIAEoASwBJAEcATABKAEgASQBLAE0ATABOAEoATwBNAEsATQBPAE4ATgBPAFAAUABKAE4AUQBSAFMAUgBUAFMAUQBVAFIAVABWAFMAVwBVAFEAVgBUAFgAVwBZAFUAVgBYAFoAVwBbAFkAWgBYAFsAVwBcAFsAWgBbAFwAXQBeAF8AYABeAF0AYQBdAF8AYABiAF4AYwBhAF8AZABiAGAAYQBjAGUAZgBiAGQAZQBjAGcAZQBnAGYAaABiAGYAZgBnAGgAaQBqAGsAbABrAGoAawBtAGkAbABuAGsAaQBtAG8AbABwAG4AbwBxAGkAbAByAHAAcQBvAHMAcAByAHQAcQBzAHQAdABzAHAAdQB2AHcAdwB4AHUAeQB3AHYAegB4AHcAeQB2AHsAfAB4AHoAfQB7AHYAfgB4AHwAewB9AH8AfgB8AIAAfwB9AIAAfwCAAHwA")],
-"material": SubResource("StandardMaterial3D_niqhs"),
+"material": SubResource("ShaderMaterial_nlvci"),
 "name": "colormap",
 "primitive": 3,
 "uv_scale": Vector4(0, 0, 0, 0),
