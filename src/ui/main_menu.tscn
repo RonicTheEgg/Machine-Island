@@ -5,6 +5,9 @@
 [sub_resource type="LabelSettings" id="LabelSettings_ojnr2"]
 font_size = 64
 
+[sub_resource type="LabelSettings" id="LabelSettings_emoma"]
+font_color = Color(1, 0, 0, 1)
+
 [node name="MainMenu" type="Control" unique_id=890210766]
 layout_mode = 3
 anchors_preset = 15
@@ -44,6 +47,21 @@ text = "HOST"
 layout_mode = 2
 theme_override_font_sizes/font_size = 32
 text = "JOIN"
+
+[node name="LineEdit" type="LineEdit" parent="VBoxContainer" unique_id=538320599]
+unique_name_in_owner = true
+layout_mode = 2
+placeholder_text = "Room ID"
+alignment = 1
+context_menu_enabled = false
+
+[node name="Warning" type="Label" parent="VBoxContainer" unique_id=245746444]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+text = "please enter a room id"
+label_settings = SubResource("LabelSettings_emoma")
+horizontal_alignment = 1
 
 [connection signal="pressed" from="VBoxContainer/Host" to="." method="_on_host_pressed"]
 [connection signal="pressed" from="VBoxContainer/Join" to="." method="_on_join_pressed"]
