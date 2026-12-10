@@ -37,6 +37,68 @@ var _grass_tuft_mesh : ArrayMesh
 		if is_node_ready():
 			update_mesh()
 
+@export_group("Island")
+
+## Fades the terrain down to the sea floor towards the edges and adds an
+## ocean. Turn off for the original square terrain with no water.
+@export var island_enabled : bool = true:
+	set(new_enabled):
+		island_enabled = new_enabled
+		if is_node_ready():
+			update_mesh()
+
+## How far from the center (0 = center, 1 = map edge) the land starts to
+## slope down. Lower values give a smaller, rounder island.
+@export_range(0.05, 0.95, 0.05) var island_falloff_start : float = 0.4:
+	set(new_start):
+		island_falloff_start = new_start
+		if is_node_ready():
+			update_mesh()
+
+## Makes the coastline follow the terrain noise instead of a perfect circle.
+@export_range(0.0, 0.5, 0.01) var island_irregularity : float = 0.12:
+	set(new_irregularity):
+		island_irregularity = new_irregularity
+		if is_node_ready():
+			update_mesh()
+
+## Height of the water. Lower it for more land, raise it for more water.
+@export var sea_level : float = 0.0:
+	set(new_level):
+		sea_level = new_level
+		if is_node_ready():
+			update_mesh()
+
+## How far below sea level the sea floor is at the edge of the map.
+@export_range(1.0, 100.0, 1.0) var island_seabed_depth : float = 20.0:
+	set(new_depth):
+		island_seabed_depth = new_depth
+		if is_node_ready():
+			update_mesh()
+
+## Trees and grass stay at least this far above sea level (keeps the beach bare).
+@export var beach_height : float = 1.5:
+	set(new_height):
+		beach_height = new_height
+		if is_node_ready():
+			update_trees()
+			clear_grass()
+
+## A ShaderMaterial that uses water.gdshader.
+@export var water_material : Material:
+	set(new_material):
+		water_material = new_material
+		var water : MeshInstance3D = get_node_or_null("Water")
+		if water:
+			water.material_override = water_material
+
+## Width of the ocean plane, in meters.
+@export_range(512.0, 16384.0, 256.0) var water_size : float = 4096.0:
+	set(new_size):
+		water_size = new_size
+		if is_node_ready():
+			update_water()
+
 @export_group("Trees")
 
 ## The tree scene to spawn (drag your tree scene .tscn here).
@@ -155,7 +217,18 @@ func _process(delta : float) -> void:
 	update_grass_chunks()
 
 func get_height(x : float, y : float) -> float:
-	return noise.get_noise_2d(x, y) * height
+	var n : float = noise.get_noise_2d(x, y)
+	var h : float = n * height
+	if island_enabled:
+		# Distance from the center: 0 in the middle, 1 at the edge of the map.
+		var d : float = Vector2(x, y).length() / (size * 0.5)
+		# Always reach the sea floor by the very edge, whatever the noise says.
+		var edge : float = 1.0 - smoothstep(0.85, 1.0, d)
+		# High ground pushes the coast outward, so it isn't a perfect circle.
+		d -= n * island_irregularity
+		var mask : float = (1.0 - smoothstep(island_falloff_start, 1.0, d)) * edge
+		h = lerpf(sea_level - island_seabed_depth, h, mask)
+	return h
 
 func get_normal(x : float, y : float) -> Vector3:
 	var epsilon : float = size / resolution
@@ -165,6 +238,10 @@ func get_normal(x : float, y : float) -> Vector3:
 		(get_height(x, y + epsilon) - get_height(x, y - epsilon)) / (2.0 * epsilon),
 	)
 	return normal.normalized()
+
+# Trees and grass must be above this height.
+func get_land_floor() -> float:
+	return (sea_level + beach_height) if island_enabled else -INF
 
 func update_mesh() -> void:
 	var plane : PlaneMesh = PlaneMesh.new()
@@ -195,6 +272,7 @@ func update_mesh() -> void:
 	array_mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, plane_arrays)
 	mesh = array_mesh
 	update_collision()
+	update_water()
 	update_trees()
 	# The terrain shape changed, so drop the grass. update_grass_chunks()
 	# rebuilds it around the camera a few chunks at a time.
@@ -211,6 +289,28 @@ func update_collision() -> void:
 		col.name = "CollisionShape3D"
 		body.add_child(col)
 	col.shape = mesh.create_trimesh_shape()
+
+func update_water() -> void:
+	var water : MeshInstance3D = get_node_or_null("Water")
+	
+	if not island_enabled:
+		if water:
+			remove_child(water)
+			water.queue_free()
+		return
+	
+	# Created in code with no owner, so it isn't saved into the scene file.
+	if not water:
+		water = MeshInstance3D.new()
+		water.name = "Water"
+		water.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		add_child(water)
+	
+	var water_plane := PlaneMesh.new()
+	water_plane.size = Vector2(water_size, water_size)
+	water.mesh = water_plane
+	water.position = Vector3(0.0, sea_level, 0.0)
+	water.material_override = water_material
 
 func update_trees() -> void:
 	# Throw away the old forest. remove_child first so the name "Trees"
@@ -234,18 +334,19 @@ func update_trees() -> void:
 	rng.seed = tree_seed
 	
 	var half : float = size / 2.0
+	var min_y : float = maxf(tree_min_height, get_land_floor())
 	var spawned : int = 0
 	var attempts : int = 0
 	
 	# Try up to 10x tree_count random spots, skipping ones that are too
-	# high, too low or too steep.
+	# high, too low, in the water or too steep.
 	while spawned < tree_count and attempts < tree_count * 10:
 		attempts += 1
 		var x : float = rng.randf_range(-half, half)
 		var z : float = rng.randf_range(-half, half)
 		var y : float = get_height(x, z)
 		
-		if y < tree_min_height or y > tree_max_height:
+		if y < min_y or y > tree_max_height:
 			continue
 		if get_normal(x, z).y < tree_min_flatness:
 			continue
@@ -342,6 +443,7 @@ func build_grass_chunk(root : Node3D, cell : Vector2i) -> void:
 	
 	var target : int = int(GRASS_CHUNK_SIZE * GRASS_CHUNK_SIZE * grass_density)
 	var half_chunk : float = GRASS_CHUNK_SIZE / 2.0
+	var min_y : float = maxf(grass_min_height, get_land_floor())
 	var transforms : Array[Transform3D] = []
 	var attempts : int = 0
 	
@@ -351,7 +453,7 @@ func build_grass_chunk(root : Node3D, cell : Vector2i) -> void:
 		var z : float = center.y + rng.randf_range(-half_chunk, half_chunk)
 		var y : float = get_height(x, z)
 		
-		if y < grass_min_height or y > grass_max_height:
+		if y < min_y or y > grass_max_height:
 			continue
 		if get_normal(x, z).y < grass_min_flatness:
 			continue
