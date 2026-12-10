@@ -1,9 +1,32 @@
 [gd_scene format=3 uid="uid://cct58u775whft"]
 
 [ext_resource type="Script" uid="uid://dytga275aqlgr" path="res://src/levels/prototypes/test_level_01/test_level_01.gd" id="1_uov3q"]
+[ext_resource type="Script" uid="uid://d0ila48nxgdwf" path="res://common/multiplayer/scripts/multiplayer_spawner.gd" id="2_h4vcw"]
+[ext_resource type="PackedScene" uid="uid://caowp2dboeup2" path="res://src/gameplay/player/player.tscn" id="3_qibfx"]
+
+[sub_resource type="BoxMesh" id="BoxMesh_ojnr2"]
+size = Vector3(13.699463, 0.16235352, 19.072266)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_uov3q"]
+size = Vector3(13.699463, 0.16235352, 19.072266)
 
 [node name="TestLevel01" type="Node3D" unique_id=686933486 node_paths=PackedStringArray("player_spawn_marker")]
 script = ExtResource("1_uov3q")
 player_spawn_marker = NodePath("PlayerSpawn")
 
 [node name="PlayerSpawn" type="Marker3D" parent="." unique_id=802116925]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.5649946, 0)
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="." unique_id=185567300]
+mesh = SubResource("BoxMesh_ojnr2")
+
+[node name="StaticBody3D" type="StaticBody3D" parent="MeshInstance3D" unique_id=2081607177]
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="MeshInstance3D/StaticBody3D" unique_id=1181646801]
+shape = SubResource("BoxShape3D_uov3q")
+
+[node name="MultiplayerSpawner" type="MultiplayerSpawner" parent="." unique_id=863666329]
+_spawnable_scenes = PackedStringArray("uid://caowp2dboeup2")
+spawn_path = NodePath("..")
+script = ExtResource("2_h4vcw")
+network_player = ExtResource("3_qibfx")

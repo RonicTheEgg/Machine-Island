@@ -16,6 +16,8 @@ func _physics_process(delta: float) -> void:
 	if !parent:
 		push_error("no parent in movement component")
 		return
+	if !parent.is_local:
+		return
 	if not parent.is_on_floor():
 		parent.velocity.y -= gravity * delta
 	
