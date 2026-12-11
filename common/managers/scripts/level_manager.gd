@@ -4,7 +4,7 @@ const MAP : String = "uid://da006typw56tx"
 const PLAYER_SCENE_UID : String = "uid://caowp2dboeup2"
 const TEST_LEVEL_01 = "uid://cct58u775whft"
 
-var _to_load = MAP
+var _to_load : String = TEST_LEVEL_01
 var player : Player = null
 var _current_level : BaseLevel = null
 
@@ -23,10 +23,6 @@ func _ready() -> void:
 		_init_player()
 	load_level(_to_load)
 
-func _process(delta: float) -> void:
-	if Input.is_action_just_pressed("debug_quit"):
-		Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
-
 func _init_player() -> void:
 	var player_scene : PackedScene = ResourceLoader.load(PLAYER_SCENE_UID) as PackedScene
 	if player_scene == null:
@@ -39,7 +35,6 @@ func _init_player() -> void:
 		return
 	
 	entity_root.add_child(player)
-
 
 func load_level(level_scene : String) -> void:
 	_deferred_load_level.call_deferred(level_scene)
@@ -59,6 +54,7 @@ func _deferred_load_level(level_scene_uid : String) -> void:
 	
 	if not new_level:
 		push_error("Could not instantiate new level " + level_scene_uid)
+		return
 	
 	if not new_level is BaseLevel:
 		new_level.free()
@@ -66,7 +62,6 @@ func _deferred_load_level(level_scene_uid : String) -> void:
 		return
 	
 	_current_level = new_level as BaseLevel
-	
 	level_root.add_child(_current_level)
 	
 	if !NetworkHandler.using_multiplayer:
@@ -79,4 +74,15 @@ func place_player_at_level_spawn(player_instance : Player) -> void:
 	if _current_level == null:
 		push_error("Cannot place player cuz no level")
 		return
-	player_instance.global_position = _current_level.get_default_player_spawn()
+
+	var base_spawn : Vector3 = _current_level.get_default_player_spawn()
+	var offset := Vector3.ZERO
+
+	if NetworkHandler.using_multiplayer:
+		# Spread players in a small circle around the spawn marker based on peer ID
+		var angle := float(player_instance.name.to_int() % 8) * (TAU / 8.0)
+		offset = Vector3(cos(angle) * 1.5, 0.1, sin(angle) * 1.5)
+
+	player_instance.velocity = Vector3.ZERO
+	player_instance.global_position = base_spawn + offset
+	player_instance.reset_physics_interpolation()

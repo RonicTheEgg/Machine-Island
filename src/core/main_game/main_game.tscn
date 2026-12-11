@@ -5,6 +5,7 @@
 [ext_resource type="PackedScene" uid="uid://djmof36n138sd" path="res://src/debug/text_overlay/debug_text_overlay.tscn" id="2_6yl8a"]
 [ext_resource type="PackedScene" uid="uid://d2dcveq3nopp5" path="res://src/ui/main_menu.tscn" id="3_ibp4d"]
 [ext_resource type="Script" uid="uid://d0ila48nxgdwf" path="res://common/multiplayer/scripts/multiplayer_spawner.gd" id="4_n4iq1"]
+[ext_resource type="PackedScene" uid="uid://cw7p0bldyweu3" path="res://src/ui/inventory.tscn" id="5_0kore"]
 [ext_resource type="PackedScene" uid="uid://caowp2dboeup2" path="res://src/gameplay/player/player.tscn" id="5_l0hoa"]
 
 [node name="MainGame" type="Node" unique_id=1306677945]
@@ -46,6 +47,9 @@ anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
+
+[node name="Inventory" parent="HudLayer/HudRoot" unique_id=966852284 instance=ExtResource("5_0kore")]
+layout_mode = 1
 
 [node name="MainMenu" parent="HudLayer/HudRoot" unique_id=890210766 instance=ExtResource("3_ibp4d")]
 layout_mode = 1

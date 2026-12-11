@@ -1,8 +1,7 @@
 [gd_scene format=3 uid="uid://cct58u775whft"]
 
 [ext_resource type="Script" uid="uid://dytga275aqlgr" path="res://src/levels/prototypes/test_level_01/test_level_01.gd" id="1_uov3q"]
-[ext_resource type="Script" uid="uid://d0ila48nxgdwf" path="res://common/multiplayer/scripts/multiplayer_spawner.gd" id="2_h4vcw"]
-[ext_resource type="PackedScene" uid="uid://caowp2dboeup2" path="res://src/gameplay/player/player.tscn" id="3_qibfx"]
+[ext_resource type="PackedScene" uid="uid://bckw4ta01braf" path="res://src/gameplay/interactables/log.tscn" id="2_h4vcw"]
 
 [sub_resource type="BoxMesh" id="BoxMesh_ojnr2"]
 size = Vector3(13.699463, 0.16235352, 19.072266)
@@ -10,12 +9,15 @@ size = Vector3(13.699463, 0.16235352, 19.072266)
 [sub_resource type="BoxShape3D" id="BoxShape3D_uov3q"]
 size = Vector3(13.699463, 0.16235352, 19.072266)
 
+[sub_resource type="Environment" id="Environment_ojnr2"]
+background_mode = 1
+
 [node name="TestLevel01" type="Node3D" unique_id=686933486 node_paths=PackedStringArray("player_spawn_marker")]
 script = ExtResource("1_uov3q")
 player_spawn_marker = NodePath("PlayerSpawn")
 
 [node name="PlayerSpawn" type="Marker3D" parent="." unique_id=802116925]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.5649946, 0)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.1390646, 0)
 
 [node name="MeshInstance3D" type="MeshInstance3D" parent="." unique_id=185567300]
 mesh = SubResource("BoxMesh_ojnr2")
@@ -25,8 +27,12 @@ mesh = SubResource("BoxMesh_ojnr2")
 [node name="CollisionShape3D" type="CollisionShape3D" parent="MeshInstance3D/StaticBody3D" unique_id=1181646801]
 shape = SubResource("BoxShape3D_uov3q")
 
-[node name="MultiplayerSpawner" type="MultiplayerSpawner" parent="." unique_id=863666329]
-_spawnable_scenes = PackedStringArray("uid://caowp2dboeup2")
-spawn_path = NodePath("..")
-script = ExtResource("2_h4vcw")
-network_player = ExtResource("3_qibfx")
+[node name="WorldEnvironment" type="WorldEnvironment" parent="." unique_id=1140032982]
+environment = SubResource("Environment_ojnr2")
+
+[node name="DirectionalLight3D" type="DirectionalLight3D" parent="." unique_id=1387352538]
+transform = Transform3D(1, 0, 0, 0, 0.5696601, 0.82188034, 0, -0.82188034, 0.5696601, 0, 0, 0)
+shadow_enabled = true
+
+[node name="Log" parent="." unique_id=1844764764 instance=ExtResource("2_h4vcw")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.4670844, 0.1936537, 1.7063212)

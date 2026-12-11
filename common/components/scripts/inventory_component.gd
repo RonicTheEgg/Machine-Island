@@ -1,0 +1,297 @@
+class_name InventoryComponent extends Node
+
+signal inventory_changed
+signal hotbar_selection_changed(selected_index: int)
+
+@export var parent: Player
+@export var hotbar_slot_count: int = 5
+@export var inventory_slot_count: int = 20
+@export var drop_origin: Node3D
+@export var drop_distance: float = 1.2
+@export var throw_force: float = 4.5
+
+var slots: Array[InventorySlot] = []
+var held_slot: InventorySlot = InventorySlot.new()
+var selected_hotbar_index: int = 0
+
+func _ready() -> void:
+	if !parent:
+		push_error("No parent assigned to inventory component")
+		return
+	if !parent.is_local:
+		return
+
+	var total_slots := hotbar_slot_count + inventory_slot_count
+	slots.resize(total_slots)
+	for i in range(total_slots):
+		slots[i] = InventorySlot.new()
+
+func _unhandled_input(event: InputEvent) -> void:
+	if !parent or !parent.is_local:
+		return
+
+	if event.is_action_pressed("drop"):
+		if !held_slot.is_empty():
+			drop_held_item(1)
+		else:
+			drop_item(selected_hotbar_index, 1)
+		return
+
+	# Allow hotbar slot switching via scroll wheel or number keys (1-9) when inventory is closed
+	if parent.is_inventory_open:
+		return
+
+	if event is InputEventMouseButton and event.pressed:
+		if event.button_index == MOUSE_BUTTON_WHEEL_UP:
+			select_hotbar_slot(posmod(selected_hotbar_index - 1, hotbar_slot_count))
+		elif event.button_index == MOUSE_BUTTON_WHEEL_DOWN:
+			select_hotbar_slot(posmod(selected_hotbar_index + 1, hotbar_slot_count))
+	elif event is InputEventKey and event.pressed and !event.echo:
+		if event.keycode >= KEY_1 and event.keycode <= KEY_9:
+			var index : int = event.keycode - KEY_1
+			if index < hotbar_slot_count:
+				select_hotbar_slot(index)
+
+func select_hotbar_slot(index: int) -> void:
+	if index < 0 or index >= hotbar_slot_count:
+		return
+	selected_hotbar_index = index
+	hotbar_selection_changed.emit(selected_hotbar_index)
+
+# --- Pickup & Space Queries ---
+
+func add_item(data: ItemData, amount: int = 1) -> int:
+	if !parent.is_local or data == null or amount <= 0:
+		return amount
+
+	var remaining := amount
+
+	# 1. Fill existing partial stacks (hotbar indices 0..hotbar_slot_count-1 are checked first)
+	for slot in slots:
+		if !slot.is_empty() and slot.item_data == data and slot.quantity < data.stack_size:
+			var space := data.stack_size - slot.quantity
+			var to_add := mini(space, remaining)
+			slot.quantity += to_add
+			remaining -= to_add
+			if remaining == 0:
+				inventory_changed.emit()
+				return 0
+
+	# 2. Fill empty slots (hotbar indices 0..hotbar_slot_count-1 fill before main inventory)
+	for slot in slots:
+		if slot.is_empty():
+			var to_add := mini(data.stack_size, remaining)
+			slot.item_data = data
+			slot.quantity = to_add
+			remaining -= to_add
+			if remaining == 0:
+				inventory_changed.emit()
+				return 0
+
+	if remaining != amount:
+		inventory_changed.emit()
+	return remaining
+
+func get_available_space_for(data: ItemData) -> int:
+	if !parent.is_local or data == null:
+		return 0
+
+	var space := 0
+	for slot in slots:
+		if slot.is_empty():
+			space += data.stack_size
+		elif slot.item_data == data and slot.quantity < data.stack_size:
+			space += data.stack_size - slot.quantity
+	return space
+
+# --- Cursor Dragging & Slot Clicking ---
+
+func handle_slot_left_click(index: int) -> void:
+	if !parent.is_local or index < 0 or index >= slots.size():
+		return
+
+	var clicked := slots[index]
+
+	# Not holding anything: pick up the entire stack from the slot
+	if held_slot.is_empty():
+		if clicked.is_empty():
+			return
+		held_slot.item_data = clicked.item_data
+		held_slot.quantity = clicked.quantity
+		clicked.clear()
+		inventory_changed.emit()
+		return
+
+	# Holding an item and clicked an empty slot: place the whole stack
+	if clicked.is_empty():
+		clicked.item_data = held_slot.item_data
+		clicked.quantity = held_slot.quantity
+		held_slot.clear()
+		inventory_changed.emit()
+		return
+
+	# Holding the same item type: merge up to stack_size
+	if clicked.item_data == held_slot.item_data:
+		var space := clicked.item_data.stack_size - clicked.quantity
+		if space > 0:
+			var to_move := mini(space, held_slot.quantity)
+			clicked.quantity += to_move
+			held_slot.quantity -= to_move
+			if held_slot.quantity <= 0:
+				held_slot.clear()
+			inventory_changed.emit()
+		return
+
+	# Holding a different item type: swap held stack with slot stack
+	var temp_data := clicked.item_data
+	var temp_qty := clicked.quantity
+	clicked.item_data = held_slot.item_data
+	clicked.quantity = held_slot.quantity
+	held_slot.item_data = temp_data
+	held_slot.quantity = temp_qty
+	inventory_changed.emit()
+
+func handle_slot_right_click(index: int) -> void:
+	if !parent.is_local or index < 0 or index >= slots.size():
+		return
+
+	var clicked := slots[index]
+
+	# Not holding anything: take half the stack (rounded up) into cursor
+	if held_slot.is_empty():
+		if clicked.is_empty():
+			return
+		var take_amount := ceili(clicked.quantity / 2.0)
+		held_slot.item_data = clicked.item_data
+		held_slot.quantity = take_amount
+		clicked.quantity -= take_amount
+		if clicked.quantity <= 0:
+			clicked.clear()
+		inventory_changed.emit()
+		return
+
+	# Holding an item: place 1 item onto empty slot or matching stack
+	if clicked.is_empty():
+		clicked.item_data = held_slot.item_data
+		clicked.quantity = 1
+		held_slot.quantity -= 1
+		if held_slot.quantity <= 0:
+			held_slot.clear()
+		inventory_changed.emit()
+	elif clicked.item_data == held_slot.item_data and clicked.quantity < clicked.item_data.stack_size:
+		clicked.quantity += 1
+		held_slot.quantity -= 1
+		if held_slot.quantity <= 0:
+			held_slot.clear()
+		inventory_changed.emit()
+
+func return_or_drop_held_item() -> void:
+	if !parent.is_local or held_slot.is_empty():
+		return
+	var leftover := add_item(held_slot.item_data, held_slot.quantity)
+	if leftover > 0:
+		_spawn_or_request_drop(held_slot.item_data, leftover)
+	held_slot.clear()
+	inventory_changed.emit()
+
+# --- Dropping ---
+
+func remove_at(index: int, amount: int = 1) -> void:
+	if !parent.is_local or index < 0 or index >= slots.size():
+		return
+	var slot := slots[index]
+	if slot.is_empty():
+		return
+
+	slot.quantity -= amount
+	if slot.quantity <= 0:
+		slot.clear()
+	inventory_changed.emit()
+
+func drop_item(index: int, amount: int = 1) -> void:
+	if !parent.is_local or index < 0 or index >= slots.size():
+		return
+	var slot := slots[index]
+	if slot.is_empty():
+		return
+
+	var data := slot.item_data
+	if data.world_scene_path.is_empty():
+		push_warning("Cannot drop item without world_scene_path assigned: ", data.item_name)
+		return
+
+	var actual_amount := mini(amount, slot.quantity)
+	remove_at(index, actual_amount)
+	_spawn_or_request_drop(data, actual_amount)
+
+func drop_held_item(amount: int = -1) -> void:
+	if !parent.is_local or held_slot.is_empty():
+		return
+
+	var data := held_slot.item_data
+	if data.world_scene_path.is_empty():
+		push_warning("Cannot drop item without world_scene_path assigned: ", data.item_name)
+		return
+
+	var actual_amount := held_slot.quantity if amount < 0 else mini(amount, held_slot.quantity)
+	held_slot.quantity -= actual_amount
+	if held_slot.quantity <= 0:
+		held_slot.clear()
+
+	inventory_changed.emit()
+	_spawn_or_request_drop(data, actual_amount)
+
+func _spawn_or_request_drop(data: ItemData, amount: int) -> void:
+	var origin := drop_origin if drop_origin else parent
+	var forward := -origin.global_basis.z if origin else Vector3.FORWARD
+	var spawn_pos := (origin.global_position if origin else Vector3.ZERO) + forward * drop_distance
+	var throw_vel := forward * throw_force + Vector3.UP * 2.0
+
+	if NetworkHandler.using_multiplayer and !multiplayer.is_server():
+		_request_drop_item.rpc_id(1, data.resource_path, amount, spawn_pos, throw_vel)
+	else:
+		_spawn_world_item(data.resource_path, amount, spawn_pos, throw_vel)
+
+@rpc("any_peer", "call_remote", "reliable")
+func _request_drop_item(item_path: String, amount: int, spawn_pos: Vector3, throw_vel: Vector3) -> void:
+	if !NetworkHandler.using_multiplayer or !multiplayer.is_server():
+		return
+	_spawn_world_item(item_path, amount, spawn_pos, throw_vel)
+
+func _spawn_world_item(item_path: String, amount: int, spawn_pos: Vector3, throw_vel: Vector3) -> bool:
+	var data := load(item_path) as ItemData
+	if !data or data.world_scene_path.is_empty():
+		return false
+
+	# Multiplayer: spawn via MultiplayerSpawner with a unique deterministic name
+	if NetworkHandler.using_multiplayer:
+		var spawner := get_tree().root.get_node_or_null("MainGame/Systems/MultiplayerSpawner")
+		if spawner and spawner.has_method("spawn_dropped_item"):
+			var spawned: Node = spawner.spawn_dropped_item(data.world_scene_path, spawn_pos, throw_vel, amount)
+			return spawned != null
+		push_error("MainGame/Systems/MultiplayerSpawner not found or missing spawn_dropped_item()")
+		return false
+
+	# Singleplayer fallback
+	var scene := load(data.world_scene_path) as PackedScene
+	if !scene:
+		push_error("Failed to load world scene at path: ", data.world_scene_path)
+		return false
+
+	var entity_root := get_tree().root.get_node_or_null("MainGame/World/EntityRoot")
+	if !entity_root:
+		push_error("MainGame/World/EntityRoot not found when dropping item!")
+		return false
+
+	var dropped := scene.instantiate() as Node3D
+	var interaction_comp := dropped.get_node_or_null("InteractionComponent") as InteractionComponent
+	if interaction_comp:
+		interaction_comp.quantity = amount
+
+	dropped.position = spawn_pos
+	entity_root.add_child(dropped, true)
+
+	if dropped is RigidBody3D:
+		dropped.linear_velocity = throw_vel
+
+	return true

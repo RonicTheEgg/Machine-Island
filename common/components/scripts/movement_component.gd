@@ -5,7 +5,7 @@ const gravity = 9.8
 var sprinting : bool = false
 var air : bool = false
 var speed : float
-var direction
+var direction : Vector3
 
 @export var walk_speed : float = 5.0
 @export var sprint_speed : float = 8.0
@@ -31,7 +31,7 @@ func _physics_process(delta: float) -> void:
 		speed = walk_speed
 		
 	
-	var input_dir = Input.get_vector("move_right", "move_left", "move_backward", "move_forward")
+	var input_dir := Input.get_vector("move_right", "move_left", "move_backward", "move_forward")
 	direction = (parent.transform.basis * Vector3(input_dir.x, 0, input_dir.y)).normalized()
 	if direction:
 		parent.velocity.x = direction.x * speed

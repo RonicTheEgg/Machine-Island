@@ -4,4 +4,3 @@
 
 [node name="NetworkHandler" type="Node" unique_id=497604954]
 script = ExtResource("1_hfkd5")
-using_multiplayer = true

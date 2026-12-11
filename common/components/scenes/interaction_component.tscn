@@ -1,0 +1,6 @@
+[gd_scene format=3 uid="uid://dg5mlkh866qqi"]
+
+[ext_resource type="Script" uid="uid://dln21326pl3hf" path="res://common/components/scripts/interaction_component.gd" id="1_fj21s"]
+
+[node name="InteractionComponent" type="Node" unique_id=112148618]
+script = ExtResource("1_fj21s")
