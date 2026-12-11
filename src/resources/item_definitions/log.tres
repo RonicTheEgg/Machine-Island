@@ -1,0 +1,9 @@
+[gd_resource type="Resource" script_class="ItemData" format=3 uid="uid://bvfsns1qcpstf"]
+
+[ext_resource type="Script" uid="uid://dqycjdmclb2kh" path="res://src/resources/item_definitions/item_data.gd" id="1_6i7il"]
+[ext_resource type="Texture2D" uid="uid://m08w33b63llw" path="res://assets/models/ui/icons/inventory/tree-log-small.png" id="1_v1d36"]
+
+[resource]
+script = ExtResource("1_6i7il")
+item_name = "Log"
+icon = ExtResource("1_v1d36")

@@ -22,6 +22,6 @@ func _input(event: InputEvent) -> void:
 		camera_root.rotate_x(deg_to_rad(event.relative.y * sensitivity))
 		camera_root.rotation.x = clamp(camera_root.rotation.x, deg_to_rad(-90), deg_to_rad(90))
 
-func _process(delta: float) -> void:
+func _process(_delta: float) -> void:
 	if Input.is_action_just_pressed("attack"):
 		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED

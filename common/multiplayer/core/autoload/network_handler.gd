@@ -45,5 +45,6 @@ func host_room() -> void:
 	peer.host_room(true, "My Room")
 	
 	print("Hosting room...")
-	var room_id = await peer.room_connected
+	await peer.room_connected
+	var room_id : String = peer.get_room_id()
 	print("Connected to room: ", room_id)
