@@ -17,7 +17,7 @@ script = ExtResource("1_3fed5")
 [node name="LevelManager" parent="Systems" unique_id=1106624133 instance=ExtResource("2_6n4xl")]
 
 [node name="MultiplayerSpawner" type="MultiplayerSpawner" parent="Systems" unique_id=1012916317 node_paths=PackedStringArray("main_game")]
-_spawnable_scenes = PackedStringArray("uid://caowp2dboeup2", "uid://bckw4ta01braf")
+_spawnable_scenes = PackedStringArray("uid://caowp2dboeup2")
 script = ExtResource("4_n4iq1")
 network_player = ExtResource("5_l0hoa")
 main_game = NodePath("../..")
@@ -49,7 +49,6 @@ grow_vertical = 2
 mouse_filter = 2
 
 [node name="Inventory" parent="HudLayer/HudRoot" unique_id=966852284 instance=ExtResource("5_0kore")]
-visible = false
 layout_mode = 1
 
 [node name="MainMenu" parent="HudLayer/HudRoot" unique_id=890210766 instance=ExtResource("3_ibp4d")]
