@@ -23,10 +23,6 @@ func _ready() -> void:
 		_init_player()
 	load_level(_to_load)
 
-func _process(_delta: float) -> void:
-	if Input.is_action_just_pressed("debug_quit"):
-		Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
-
 func _init_player() -> void:
 	var player_scene : PackedScene = ResourceLoader.load(PLAYER_SCENE_UID) as PackedScene
 	if player_scene == null:

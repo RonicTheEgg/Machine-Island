@@ -1,6 +1,7 @@
 class_name Player extends CharacterBody3D
 
 var is_local : bool = false
+var is_inventory_open : bool = false
 
 @onready var level_manager : LevelManager = get_tree().root.get_node("MainGame/Systems/LevelManager")
 
@@ -28,3 +29,8 @@ func setup_inventory() -> void:
 	if hud_root and hud_root.has_node("Inventory"):
 		var inventory_ui := hud_root.get_node("Inventory") as InventoryUI
 		inventory_ui.bind_inventory($Components/InventoryComponent)
+		if !inventory_ui.inventory_toggled.is_connected(_on_inventory_toggled):
+			inventory_ui.inventory_toggled.connect(_on_inventory_toggled)
+
+func _on_inventory_toggled(is_open: bool) -> void:
+	is_inventory_open = is_open

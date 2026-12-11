@@ -1,5 +1,7 @@
 class_name InventoryUI extends Control
 
+signal inventory_toggled(is_open: bool)
+
 @export var slot_scene: PackedScene
 
 @onready var slot_grid: GridContainer = %SlotGrid
@@ -13,6 +15,7 @@ func _unhandled_input(event: InputEvent) -> void:
 	if event.is_action_pressed("inventory"):
 		visible = !visible
 		Input.mouse_mode = Input.MOUSE_MODE_VISIBLE if visible else Input.MOUSE_MODE_CAPTURED
+		inventory_toggled.emit(visible)
 
 func bind_inventory(inv: InventoryComponent) -> void:
 	if !is_node_ready():

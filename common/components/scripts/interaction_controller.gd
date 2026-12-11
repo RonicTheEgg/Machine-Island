@@ -26,6 +26,12 @@ func _process(_delta: float) -> void:
 		return
 
 	reticle.change_reticle("default")
+
+	if parent.is_inventory_open:
+		current_object = null
+		interaction_component = null
+		return
+
 	var potential_object: Object = interaction_raycast.get_collider()
 
 	if potential_object is Node:
