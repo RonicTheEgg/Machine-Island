@@ -49,12 +49,23 @@ _surfaces = [{
 blend_shape_mode = 0
 shadow_mesh = SubResource("ArrayMesh_j76xq")
 
+[sub_resource type="SceneReplicationConfig" id="SceneReplicationConfig_kd8lm"]
+properties/0/path = NodePath(".:position")
+properties/0/spawn = true
+properties/0/replication_mode = 1
+properties/1/path = NodePath(".:rotation")
+properties/1/spawn = true
+properties/1/replication_mode = 1
+properties/2/path = NodePath("InteractionComponent:quantity")
+properties/2/spawn = true
+properties/2/replication_mode = 1
+
 [node name="Log" type="RigidBody3D" unique_id=1844764764]
 
 [node name="InteractionComponent" parent="." unique_id=112148618 node_paths=PackedStringArray("parent") instance=ExtResource("1_whssh")]
 parent = NodePath("..")
 item_data = ExtResource("2_kd8lm")
-quantity = 6
+quantity = 4
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="." unique_id=607576576]
 transform = Transform3D(1, 0, 0, 0, -4.371139e-08, 1, 0, -1, -4.371139e-08, 0, 0, 0)
@@ -63,3 +74,6 @@ shape = SubResource("CylinderShape3D_whssh")
 [node name="MeshInstance3D" type="MeshInstance3D" parent="." unique_id=1459717577]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.119357556, 0)
 mesh = SubResource("ArrayMesh_56315")
+
+[node name="MultiplayerSynchronizer" type="MultiplayerSynchronizer" parent="." unique_id=1543724195]
+replication_config = SubResource("SceneReplicationConfig_kd8lm")

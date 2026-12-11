@@ -12,12 +12,16 @@ func _enter_tree() -> void:
 	is_local = is_multiplayer_authority()
 
 func _ready() -> void:
-	if NetworkHandler.using_multiplayer:
-		level_manager.place_player_at_level_spawn(self)
-		if is_multiplayer_authority():
-			setup_inventory()
-		return
-	setup_inventory()
+	if is_local:
+		setup_inventory()
+		if NetworkHandler.using_multiplayer:
+			_place_at_spawn_when_ready()
+
+func _place_at_spawn_when_ready() -> void:
+	var level_root := get_tree().root.get_node_or_null("MainGame/World/LevelRoot")
+	while level_root and level_root.get_child_count() == 0:
+		await get_tree().process_frame
+	level_manager.place_player_at_level_spawn(self)
 
 func setup_inventory() -> void:
 	var hud_root := get_tree().current_scene.get_node_or_null("%HudRoot")

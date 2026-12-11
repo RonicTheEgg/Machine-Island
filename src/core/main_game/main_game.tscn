@@ -17,7 +17,7 @@ script = ExtResource("1_3fed5")
 [node name="LevelManager" parent="Systems" unique_id=1106624133 instance=ExtResource("2_6n4xl")]
 
 [node name="MultiplayerSpawner" type="MultiplayerSpawner" parent="Systems" unique_id=1012916317 node_paths=PackedStringArray("main_game")]
-_spawnable_scenes = PackedStringArray("uid://caowp2dboeup2")
+_spawnable_scenes = PackedStringArray("uid://caowp2dboeup2", "uid://bckw4ta01braf")
 script = ExtResource("4_n4iq1")
 network_player = ExtResource("5_l0hoa")
 main_game = NodePath("../..")
