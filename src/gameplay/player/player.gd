@@ -23,6 +23,8 @@ func _place_at_spawn_when_ready() -> void:
 	while level_root and level_root.get_child_count() == 0:
 		await get_tree().process_frame
 	level_manager.place_player_at_level_spawn(self)
+	if !multiplayer.is_server():
+		get_node("/root/MainGame/Systems/MultiplayerSpawner").request_removed_items.rpc_id(1)
 
 func setup_inventory() -> void:
 	var hud_root := get_tree().current_scene.get_node_or_null("%HudRoot")

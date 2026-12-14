@@ -5,6 +5,7 @@ class_name CameraComponent extends Node
 
 @onready var camera_root : Node3D = %CameraRoot
 @onready var camera: Camera3D = %Camera3D
+@onready var pause_menu : PauseMenu = get_tree().root.get_node("MainGame/PauseLayer/PauseRoot/PauseMenu")
 
 func _ready() -> void:
 	if !parent:
@@ -16,7 +17,7 @@ func _ready() -> void:
 	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 
 func _input(event: InputEvent) -> void:
-	if !parent or !parent.is_local or parent.is_inventory_open:
+	if !parent or !parent.is_local or parent.is_inventory_open or pause_menu.menu_on:
 		return
 	if event is InputEventMouseMotion:
 		parent.rotate_y(deg_to_rad(-event.relative.x * sensitivity))

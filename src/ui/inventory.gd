@@ -21,6 +21,9 @@ func _ready() -> void:
 	hotbar_panel.visible = false
 	held_item_container.visible = false
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
+	held_item_container.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	held_icon.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	held_count_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
 
 func _process(_delta: float) -> void:
 	if held_item_container.visible:
@@ -71,12 +74,22 @@ func bind_inventory(inv: InventoryComponent) -> void:
 			_inventory.hotbar_selection_changed.disconnect(_update_hotbar_highlight)
 
 	_inventory = inv
+	if !_inventory.tree_exiting.is_connected(_unbind):
+		_inventory.tree_exiting.connect(_unbind)
 	hotbar_panel.visible = true
 	_build_grids()
 	_inventory.inventory_changed.connect(_refresh)
 	_inventory.hotbar_selection_changed.connect(_update_hotbar_highlight)
 	_refresh()
 	_update_hotbar_highlight(_inventory.selected_hotbar_index)
+
+func _unbind() -> void:
+	_inventory = null
+	_is_open = false
+	inventory_panel.visible = false
+	hotbar_panel.visible = false
+	held_item_container.visible = false
+	mouse_filter = Control.MOUSE_FILTER_IGNORE
 
 func _build_grids() -> void:
 	for child in hotbar_grid.get_children():

@@ -1,0 +1,51 @@
+[gd_scene format=3 uid="uid://rmcyxk37conh"]
+
+[ext_resource type="Script" uid="uid://ceqy2glaj5fpt" path="res://src/ui/pause_menu.gd" id="1_yqfnv"]
+
+[sub_resource type="LabelSettings" id="LabelSettings_ojnr2"]
+font_size = 73
+
+[node name="PauseMenu" type="Control" unique_id=1831346264]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1_yqfnv")
+
+[node name="PanelContainer" type="PanelContainer" parent="." unique_id=1260377745]
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -416.0
+offset_top = -391.0
+offset_right = 416.0
+offset_bottom = 391.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="VBoxContainer" type="VBoxContainer" parent="PanelContainer" unique_id=2069385373]
+layout_mode = 2
+
+[node name="OptionsLabel" type="Label" parent="PanelContainer/VBoxContainer" unique_id=363829472]
+layout_mode = 2
+text = "Options"
+label_settings = SubResource("LabelSettings_ojnr2")
+horizontal_alignment = 1
+
+[node name="Resume" type="Button" parent="PanelContainer/VBoxContainer" unique_id=791424733]
+layout_mode = 2
+theme_override_font_sizes/font_size = 32
+text = "Resume"
+
+[node name="Quit" type="Button" parent="PanelContainer/VBoxContainer" unique_id=1165469438]
+layout_mode = 2
+theme_override_font_sizes/font_size = 32
+text = "Quit"
+
+[connection signal="pressed" from="PanelContainer/VBoxContainer/Resume" to="." method="_on_resume_pressed"]
+[connection signal="pressed" from="PanelContainer/VBoxContainer/Quit" to="." method="_on_quit_pressed"]

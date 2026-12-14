@@ -8,6 +8,8 @@ class_name InteractionController extends Node
 var current_object: Object
 var interaction_component: InteractionComponent
 
+@onready var spawner: Node = get_node("/root/MainGame/Systems/MultiplayerSpawner")
+
 func _ready() -> void:
 	if !parent:
 		push_error("No parent found in interaction controller")
@@ -57,22 +59,19 @@ func _on_item_collected(item: Node) -> void:
 
 	var item_comp := item.get_node_or_null("InteractionComponent") as InteractionComponent
 	if !item_comp or !item_comp.item_data:
-		push_warning("Collected item is missing ItemData on its InteractionComponent: ", item)
+		push_warning("Collected item is missing ItemData: ", item)
 		return
 
-	# Singleplayer or Host
+	# Singleplayer or host
 	if !NetworkHandler.using_multiplayer or multiplayer.is_server():
-		var item_path := item.get_path()
 		var leftover := inventory.add_item(item_comp.item_data, item_comp.quantity)
 		if leftover == 0:
-			if NetworkHandler.using_multiplayer:
-				_despawn_world_item.rpc(item_path)
-			item.queue_free()
+			spawner.remove_world_item(item)
 		else:
 			item_comp.quantity = leftover
 		return
 
-	# Multiplayer Client: ask host to validate and despawn the item
+	# Client: ask the host
 	var available_space := inventory.get_available_space_for(item_comp.item_data)
 	if available_space > 0:
 		_request_pickup_item.rpc_id(1, item.get_path(), available_space)
@@ -81,11 +80,11 @@ func _on_item_collected(item: Node) -> void:
 func _request_pickup_item(item_path: NodePath, max_amount: int) -> void:
 	if !NetworkHandler.using_multiplayer or !multiplayer.is_server():
 		return
+	var sender_id := multiplayer.get_remote_sender_id()
 
 	var item := get_node_or_null(item_path)
 	if !item:
 		return
-
 	var item_comp := item.get_node_or_null("InteractionComponent") as InteractionComponent
 	if !item_comp or !item_comp.item_data:
 		return
@@ -95,29 +94,15 @@ func _request_pickup_item(item_path: NodePath, max_amount: int) -> void:
 		return
 
 	item_comp.quantity -= taken
-	var data_path := item_comp.item_data.resource_path
+	_confirm_pickup_item.rpc_id(sender_id, item_comp.item_data.resource_path, taken)
 
 	if item_comp.quantity <= 0:
-		item.queue_free()
-		_despawn_world_item.rpc(item_path)
-
-	var sender_id := multiplayer.get_remote_sender_id()
-	_confirm_pickup_item.rpc_id(sender_id, data_path, taken)
+		spawner.remove_world_item(item)
 
 @rpc("any_peer", "call_remote", "reliable")
 func _confirm_pickup_item(item_path: String, amount: int) -> void:
-	if multiplayer.get_remote_sender_id() != 1:
-		return
-	if !parent.is_local:
+	if multiplayer.get_remote_sender_id() != 1 or !parent.is_local:
 		return
 	var data := load(item_path) as ItemData
 	if data and inventory:
-		inventory.add_item(data, amount)
-
-@rpc("any_peer", "call_remote", "reliable")
-func _despawn_world_item(item_path: NodePath) -> void:
-	if multiplayer.get_remote_sender_id() != 1:
-		return
-	var item := get_node_or_null(item_path)
-	if item:
-		item.queue_free()
+		inventory.add_or_drop(data, amount)

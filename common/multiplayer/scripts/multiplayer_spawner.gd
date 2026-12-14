@@ -6,13 +6,21 @@ extends MultiplayerSpawner
 @onready var level_manager : LevelManager = get_tree().root.get_node("MainGame/Systems/LevelManager")
 
 var _next_item_id: int = 0
+var removed_level_items: Array[NodePath] = []
 
 func _ready() -> void:
 	if !main_game:
 		push_error("main game not found in multiplayer spawner")
-	spawn_path = get_tree().root.get_node("MainGame/World/EntityRoot").get_path()
 	spawn_function = _spawn_entity
 	multiplayer.peer_connected.connect(spawn_player)
+	multiplayer.peer_disconnected.connect(_on_peer_disconnected)
+
+func _on_peer_disconnected(id: int) -> void:
+	if !multiplayer.is_server():
+		return
+	var player := get_node(spawn_path).get_node_or_null(str(id))
+	if player:
+		player.queue_free()
 
 func spawn_player(id : int) -> void:
 	if !multiplayer.is_server():
@@ -63,3 +71,26 @@ func _spawn_entity(data: Dictionary) -> Node:
 					dropped.linear_velocity = data["vel"]
 			return dropped
 	return null
+
+func remove_world_item(item: Node) -> void:
+	# Spawned items (in EntityRoot) despawn on clients automatically.
+	# Level-placed items don't, so tell clients and remember for late joiners.
+	if NetworkHandler.using_multiplayer and item.get_parent() != get_node(spawn_path):
+		var path := item.get_path()
+		removed_level_items.append(path)
+		_remove_level_item.rpc(path)
+	item.queue_free()
+
+@rpc("any_peer", "call_remote", "reliable")
+func request_removed_items() -> void:
+	if !multiplayer.is_server():
+		return
+	var sender_id := multiplayer.get_remote_sender_id()
+	for path in removed_level_items:
+		_remove_level_item.rpc_id(sender_id, path)
+
+@rpc("authority", "call_remote", "reliable")
+func _remove_level_item(path: NodePath) -> void:
+	var item := get_node_or_null(path)
+	if item:
+		item.queue_free()

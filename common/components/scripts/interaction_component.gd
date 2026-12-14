@@ -12,6 +12,12 @@ enum InteractionType {
 
 signal item_collected(item: Node)
 
+func _ready() -> void:
+	var body := parent as RigidBody3D
+	if body and NetworkHandler.using_multiplayer and !multiplayer.is_server():
+		body.freeze_mode = RigidBody3D.FREEZE_MODE_KINEMATIC
+		body.freeze = true
+
 func interact() -> void:
 	match interaction_type:
 		InteractionType.ITEM:
