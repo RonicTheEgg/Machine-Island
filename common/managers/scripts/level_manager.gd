@@ -4,7 +4,7 @@ const MAP : String = "uid://da006typw56tx"
 const PLAYER_SCENE_UID : String = "uid://caowp2dboeup2"
 const TEST_LEVEL_01 = "uid://cct58u775whft"
 
-var _to_load : String = TEST_LEVEL_01
+var _to_load : String = MAP
 var player : Player = null
 var _current_level : BaseLevel = null
 

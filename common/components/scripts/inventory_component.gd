@@ -92,6 +92,11 @@ func add_item(data: ItemData, amount: int = 1) -> int:
 		inventory_changed.emit()
 	return remaining
 
+func add_or_drop(data: ItemData, amount: int) -> void:
+	var leftover := add_item(data, amount)
+	if leftover > 0:
+		_spawn_or_request_drop(data, leftover)
+
 func get_available_space_for(data: ItemData) -> int:
 	if !parent.is_local or data == null:
 		return 0

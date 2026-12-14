@@ -1,0 +1,147 @@
+# Machine Island architecture
+
+Godot 4.7.2 (Forward+, D3D12), GDScript. Last updated: 2026-12-14.
+
+Merged from three chat summaries: terrain collision, terrain and world, and the multiplayer inventory system. When this file disagrees with the code, the code wins. Add a short section here after each finished system.
+
+## Project folders
+Project root: `addons`, `assets` (Kenney files, Git LFS), `common`, `src`, `project.godot`, `export_presets.cfg`, `default_bus_layout.tres`.
+
+| What | Location |
+|---|---|
+| Terrain script | `res://common/scripts/terrain.gd` |
+| Components (`InventoryComponent`, `InteractionController`, `InteractionComponent`) | `res://src/common/components/` |
+| Managers (`LevelManager`) | `res://src/common/managers/` |
+| Multiplayer (`NetworkHandler`, `multiplayer_spawner.gd`) | `res://src/common/multiplayer/` |
+| Player script and scene | `res://src/gameplay/player/` |
+| Interactables (`log.tscn`) | `res://src/gameplay/interactables/` |
+| Inventory UI, slot UI, main menu | `res://src/ui/` |
+| Item data script | `res://src/resources/item_definitions/item_data.gd` |
+| Example item `log.tres` | `res://src/resources/` |
+
+Check: there is both `res://common` and `res://src/common`. Decide which one holds reusable components, since the convention is `common/components`.
+
+## Networking
+- Multiplayer runs over the NodeTunnel relay (`NodeTunnelPeer`). `NetworkHandler` is an autoload that exposes `using_multiplayer`; one code path serves singleplayer and multiplayer.
+- `MultiplayerSpawner` (`multiplayer_spawner.gd`, in `Systems`) uses a custom `spawn_function` (`_spawn_entity`) for two entity types, `"player"` and `"item"`. Spawn Path is `EntityRoot`, Spawn Limit 0.
+- The host spawns a player on `peer_connected` and frees it on disconnect.
+- Dropped items get deterministic names (`Item_N`) with quantity in the spawn data. Clients freeze the physics of spawned rigid bodies and follow the synchronizer; the host simulates them.
+- Player authority comes from the node name (the peer id). `Player` sets `is_local` from it.
+- Late joiners call `request_removed_items` on the host after the level loads. Level-placed items that were picked up are tracked in `removed_level_items`.
+- TODO: lobby flow and the start-game cutscene.
+
+## Scene structure
+```
+MainGame
+- Systems
+  - LevelManager
+  - MultiplayerSpawner
+- World
+  - LevelRoot
+  - EntityRoot
+  - EffectRoot
+- HudLayer
+  - HudRoot
+    - Inventory
+    - MainMenu
+- PauseLayer
+- TransitionLayer
+- DebugLayer
+```
+
+Map scene (loaded under `LevelRoot`):
+```
+Map
+- PlayerSpawn
+- Terrain               (MeshInstance3D, terrain.gd, @tool)
+  - StaticBody3D
+    - CollisionShape3D  (shape assigned by the script)
+- WorldEnvironment
+- DirectionalLight3D
+```
+The terrain script also creates nodes at runtime without an owner, so they are not saved into the scene: `Water`, `TreeChunks/chunk_X_Z`, and `GrassChunks/chunk_X_Z`.
+
+## Player and components
+```
+Player (CharacterBody3D, in EntityRoot)
+- Root                   (visual model: Skeleton3D, characterLargeMale)
+- CollisionShape3D
+- Components             (AnimationComponent, CameraComponent, MovementComponent,
+                          SkinComponent, InventoryComponent, InteractionController)
+- AnimationPlayer
+- CameraRoot             (yaw/pitch pivot, holds Camera3D)
+- MultiplayerSynchronizer
+- AnimationTree
+- GUI
+```
+- `Player` sets `is_local` and authority, tracks `is_inventory_open`, binds the HUD inventory UI to its `InventoryComponent`, and places itself at the level spawn.
+- `CameraComponent`: mouse-look rotates the whole `Player` on yaw and `CameraRoot` on pitch.
+- Smooth model turning is not working yet (see open items).
+
+## Items and inventory
+- `ItemData` (`Resource`): `item_name`, `stack_size` (default 64), `item_type` (`RESOURCE`, `WEAPON`, `BUILD`, `CONSUMABLE`), `icon`, `world_scene_path`. An item cannot be dropped unless `world_scene_path` is set.
+- `InventorySlot` (`RefCounted`): `item_data`, `quantity`, `is_empty()`, `clear()`. Also holds the cursor's stack.
+- `InventoryComponent`: 5 hotbar plus 20 main slots (both exported), created only for the local player. Hotbar selection by scroll wheel or keys 1-9 while the inventory is closed.
+  - `add_item()` fills partial stacks first, then empty slots (hotbar before main) and returns the leftover.
+  - `add_or_drop()` adds and drops any overflow into the world.
+  - `get_available_space_for()`, `handle_slot_left_click()`, `handle_slot_right_click()`, `return_or_drop_held_item()`, `remove_at()`, `drop_item()`, `drop_held_item()`.
+  - The `drop` action drops one item, from the cursor if held, otherwise from the selected hotbar slot. `_spawn_or_request_drop()` computes spawn position (origin + forward * `drop_distance`) and throw velocity. A client sends an RPC to the host; the host or singleplayer spawns directly.
+- Inventories are client-side for now. The host does not know what clients carry.
+
+World item (`Log`, `RigidBody3D`): `InteractionComponent`, `CollisionShape3D`, `MeshInstance3D`, `MultiplayerSynchronizer` (replicates position, rotation, and the component's quantity).
+
+## Interaction
+- `InteractionController` (in `Components`): raycast interaction with a reticle. On `interact` it calls the target's `InteractionComponent`, then runs the pickup flow.
+- `InteractionComponent` (on interactables): exports `parent`, `interaction_type` (only `ITEM` so far), `item_data`, `quantity`; emits `item_collected(parent)`.
+
+Pickup, singleplayer or host: `add_item()` runs locally; if nothing is left, `remove_world_item()` removes the item, otherwise its quantity becomes the leftover.
+
+Pickup, client: the client checks `get_available_space_for()` and sends `_request_pickup_item` to the host. The host takes `min(space, quantity)`, lowers the item's quantity, and sends `_confirm_pickup_item` back. The host removes the item when its quantity hits 0. The client calls `add_or_drop()`.
+
+Removal: all world-item removal goes through `MultiplayerSpawner.remove_world_item()`. Spawner-created items despawn on clients automatically; level-placed items send `_remove_level_item` and are recorded in `removed_level_items`.
+
+## UI
+- `InventoryUI` (`Control`, `class_name InventoryUI`, root of `inventory.tscn`): toggles with the `inventory` action and switches the mouse mode, builds the hotbar and main grids from an exported `slot_scene`, refreshes on `inventory_changed`, draws the held item at the cursor, and drops the whole stack when you click outside the panels while holding one. Emits `inventory_toggled`.
+- `InventorySlotUI` (`PanelContainer`): emits `slot_clicked(index, button)`, draws icon and count, `set_selected()` highlights the active hotbar slot.
+- Left click picks up, places, merges or swaps a stack. Right click takes half or places one.
+- Pause menu: done.
+
+## Terrain and world (`terrain.gd`)
+Final script is `terrain_with_grass.gd`, pasted over `terrain.gd`. It is a `@tool` script.
+- **Mesh:** a `PlaneMesh` (`size` 512, exported `resolution`) displaced by `FastNoiseLite`, with normals and tangents from noise gradients.
+- **Collision:** `update_collision()` builds a trimesh shape on `StaticBody3D/CollisionShape3D`, found with `get_node_or_null`. The shape has no owner, so it is regenerated on load instead of saved into the `.tscn`.
+- **Island:** `get_height()` blends the noise down to a sea floor with a smoothstep mask. The coastline is perturbed by the noise (`island_irregularity`), and a hard edge mask guarantees sea floor at the map border.
+- **Ocean:** `update_water()` creates a large plane at `sea_level` using `water_material` (`water.gdshader`: depth-based color, shoreline foam, ripples; uses the Godot 4.3+ reversed-Z depth formula).
+- **Streaming:** `_process` runs every 0.1 s. Trees (32 m chunks) and grass (16 m chunks) are built only near the camera, a few per update, nearest first; far chunks are freed. Chunks are seeded by cell and seed, so they regenerate identically.
+- **Placement rules:** height range, minimum flatness, and `sea_level + beach_height` so the beach stays bare.
+- **Grass:** `grass.gdshader` (cull disabled, color gradient along UV.y, per-tuft variation, wind sway, matte lighting). Tuft mesh is built in code (3 blades of 3 triangles).
+- **Trees:** scene instances of `Tree` (`Node3D`, `tree.gd`, `class_name TreeObject`, child `MeshInstance3D`) so scripts and collision can be added. Origin must be at the base of the trunk.
+- **Options:** `terrain_casts_shadow` (off by default), `grass_density`, `grass_view_distance`, `tree_count` (whole map), `tree_view_distance`.
+- **Current settings:** size 512, resolution 128, island enabled, falloff start 0.4, irregularity 0.5, sea level -1.0, seabed depth 20, beach height 1.5, water size 4096.
+
+## Decisions
+- Reload the scene after pasting a `@tool` script that adds variables (a `@tool` node keeps old script state).
+- Exported setters rebuild only once `is_node_ready()`; `_ready()` does the first build.
+- Terrain trimesh collision is the starting point; fall back to `HeightMapShape3D` (resolution + 1 samples, shape scaled by `size / resolution`) if it gets slow.
+- Chunk-streamed trees and grass instead of one big node, because a single `MultiMesh` could not be culled.
+- Trees are scene instances, not a `MultiMesh`.
+- Overflow items are dropped, not destroyed (`add_or_drop()` on host-confirmed pickups).
+- The host validates pickups, and removal has one path.
+- `_despawn_world_item` was removed from `InteractionController`.
+- Move inventory authority to the host before chests, trading, or anything the host must verify. The host currently trusts client-reported free space and drop requests.
+
+## Known issues and open items
+- Player model still snaps when turning. `camera_component.gd` eases `model.global_rotation.y` with `lerp_angle`, but it did not smooth the turn. Check what else writes `Root.rotation` (`MovementComponent`, `AnimationComponent`, or a track in `AnimationPlayer` or `AnimationTree`), and print `model` in `_ready()`.
+- The `height` setter calls `material_override.set_shader_parameter(...)`, which errors if `material_override` is null during load. Guard it with `if material_override:`.
+- The terrain shader has no sand color near the shoreline yet.
+- The player can walk into the water and along the sea floor. Swimming and bounds are not built (see todo).
+- `removed_level_items` must be cleared on level change or reload.
+- Confirm Spawn is ticked for all three properties on the Log's `MultiplayerSynchronizer`.
+- The spawner's Auto Spawn List has one entry that has not been reviewed.
+- Suggested but not confirmed as applied: `InventoryUI` held item and children set to `MOUSE_FILTER_IGNORE`; `InteractionComponent._ready()` freezing level-placed rigid bodies on clients; `InventoryUI._unbind()` when the inventory leaves the tree.
+- Test with host plus client: drop and pick up on both sides, collect a level-placed log then join a third instance, and close a client window.
+- Not yet reviewed: `NetworkHandler`, `LevelManager`, `Reticle`, movement, and camera scripts.
+- Camera perspective: the terrain summary calls this a third-person game, while `design.md` says first-person. Confirm which is right.
+
+## World generation
+The terrain and island are generated from noise with a fixed seed per map. Procedural islands per game session are not done yet.

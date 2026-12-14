@@ -1,0 +1,72 @@
+# Machine Island design
+
+Co-op multiplayer survival game made with Godot 4.7. The core loop is not finalized; this file records what is decided and what is open.
+
+## Decisions
+- First-person camera. (Unconfirmed: the terrain chat summary describes the game as third-person, and the player has a visible model with smoothed turning. Confirm which is right.)
+- Co-op, no player limit per world. Friendly fire is an optional setting (off for now).
+- Flow: players join a lobby, the host starts the game, then an intro cutscene plays (story context, and it can mask loading).
+- Islands are procedurally generated.
+- Story-driven, with progression and an ending. World saving is undecided, so do not assume persistence.
+- Art: Kenney asset packs only. No custom assets.
+- Guns are a possible future addition, not confirmed.
+
+## Story (not final)
+- Players are on a helicopter tour. The Criminal shoots the helicopter down.
+- Starting loot is in the back of the helicopter (starting cutscene).
+- The Criminal is the final boss, killed in a boss fight in the finale.
+
+## Characters
+- Criminal: main villain and final boss.
+- Cyborg (feminine): the Criminal's spawn.
+- Zombie: enemy.
+- Adventurer: friendly trader.
+
+## Death and respawn
+- Items drop on death by default. Dropping can be toggled off.
+- Sleeping on a bedroll sets the spawn point.
+- If the bedroll breaks, respawn at the default spawn point.
+
+## Gathering
+- Chop trees with an axe for wood.
+- Mine stone deposits with a pickaxe.
+- Kill zombies for meat.
+- Potions are good.
+- Loot cardboard boxes (meh loot) and barrels (good loot).
+- Catch fish in water with a bucket (minigame idea, not designed).
+
+## Processing
+- Construction bench: general items and buildings.
+- Grinder: refining resources.
+- Anvil: making and upgrading tools.
+
+## Building
+- Walls, beds, tents, and chests (chests store items).
+- Bedroll is the respawn point.
+- Use a hammer to build.
+- Building system:
+  - The outside of a base is fences.
+  - Frames are wood or metal.
+  - Planks for walls.
+  - Metal panels go over planks.
+  - Other metal components replace the doorway, roof, and wall.
+
+## Survival
+- Cook meat and fish over a campfire.
+- Raw meat and fish give less hunger and deal a little damage.
+
+## Upgrades
+- Upgrade tools at the anvil.
+- Fortify with metal panels.
+
+## Economy
+- Currency is undecided.
+- The Adventurer has items to trade.
+- Currency could be earned from killing zombies or from barrel and box loot.
+
+## Open questions
+- Core loop and progression structure.
+- World saving.
+- Currency details.
+- Fishing minigame design.
+- Whether guns are added.
