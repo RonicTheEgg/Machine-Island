@@ -10,16 +10,16 @@ Project root: `addons`, `assets` (Kenney files, Git LFS), `common`, `src`, `proj
 | What | Location |
 |---|---|
 | Terrain script | `res://common/scripts/terrain.gd` |
-| Components (`InventoryComponent`, `InteractionController`, `InteractionComponent`) | `res://src/common/components/` |
-| Managers (`LevelManager`) | `res://src/common/managers/` |
-| Multiplayer (`NetworkHandler`, `multiplayer_spawner.gd`) | `res://src/common/multiplayer/` |
+| Components (`InventoryComponent`, `InteractionController`, `InteractionComponent`) | `res://common/components/` |
+| Managers (`LevelManager`) | `res://common/managers/` |
+| Multiplayer (`NetworkHandler`, `multiplayer_spawner.gd`) | `res://common/multiplayer/` |
 | Player script and scene | `res://src/gameplay/player/` |
 | Interactables (`log.tscn`) | `res://src/gameplay/interactables/` |
 | Inventory UI, slot UI, main menu | `res://src/ui/` |
 | Item data script | `res://src/resources/item_definitions/item_data.gd` |
 | Example item `log.tres` | `res://src/resources/` |
 
-Check: there is both `res://common` and `res://src/common`. Decide which one holds reusable components, since the convention is `common/components`.
+Reusable code (components, managers, multiplayer, shared scripts) lives in `res://common`. Game-specific code lives in `res://src`. There is no `res://src/common`.
 
 ## Networking
 - Multiplayer runs over the NodeTunnel relay (`NodeTunnelPeer`). `NetworkHandler` is an autoload that exposes `using_multiplayer`; one code path serves singleplayer and multiplayer.
