@@ -3,7 +3,7 @@
 Co-op multiplayer survival game made with Godot 4.7. The core loop is not finalized; this file records what is decided and what is open.
 
 ## Decisions
-- First-person camera. (Unconfirmed: the terrain chat summary describes the game as third-person, and the player has a visible model with smoothed turning. Confirm which is right.)
+- First-person camera.
 - Co-op, no player limit per world. Friendly fire is an optional setting (off for now).
 - Flow: players join a lobby, the host starts the game, then an intro cutscene plays (story context, and it can mask loading).
 - Islands are procedurally generated.
@@ -18,7 +18,7 @@ Co-op multiplayer survival game made with Godot 4.7. The core loop is not finali
 
 ## Characters
 - Criminal: main villain and final boss.
-- Cyborg (feminine): the Criminal's spawn.
+- Cyborg (feminine): the Criminal's spawn. A tougher enemy than zombies.
 - Zombie: enemy.
 - Adventurer: friendly trader.
 
@@ -31,7 +31,7 @@ Co-op multiplayer survival game made with Godot 4.7. The core loop is not finali
 - Chop trees with an axe for wood.
 - Mine stone deposits with a pickaxe.
 - Kill zombies for meat.
-- Potions are good.
+- Potions give positive effects. For now they only heal.
 - Loot cardboard boxes (meh loot) and barrels (good loot).
 - Catch fish in water with a bucket (minigame idea, not designed).
 
@@ -70,3 +70,5 @@ Co-op multiplayer survival game made with Godot 4.7. The core loop is not finali
 - Currency details.
 - Fishing minigame design.
 - Whether guns are added.
+- Other potion effects beyond healing.
+- What the Cyborg does in the story, and when the Criminal spawns it.
