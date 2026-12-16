@@ -8,7 +8,7 @@ Work top to bottom, one item per branch. The same list is on the Miro design boa
 - [x] procedural island terrain, ocean, grass, trees, terrain collision
 
 ## Foundations
-1. [ ] patch: guard `material_override` in the terrain `height` setter
+1. [x] patch: guard `material_override` in the terrain `height` setter
 2. [ ] patch: clear `removed_level_items` on level change or reload
 3. [ ] patch: show the room id to the host after hosting, remove the unused duplicate `host_room()` in `NetworkHandler`
 4. [ ] patch: player model snaps when turning (smooth turning in `camera_component.gd` does not work yet)

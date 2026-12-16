@@ -2,8 +2,7 @@ extends MultiplayerSpawner
 
 @export var network_player : PackedScene
 @export var main_game : MainGame
-
-@onready var level_manager : LevelManager = get_tree().root.get_node("MainGame/Systems/LevelManager")
+@export var level_manager : LevelManager
 
 var _next_item_id: int = 0
 var removed_level_items: Array[NodePath] = []
@@ -14,6 +13,10 @@ func _ready() -> void:
 	spawn_function = _spawn_entity
 	multiplayer.peer_connected.connect(spawn_player)
 	multiplayer.peer_disconnected.connect(_on_peer_disconnected)
+	if level_manager:
+		level_manager.level_unloading.connect(_on_level_unloading)
+	else:
+		push_error("level manager not found in multiplayer spawner")
 
 func _on_peer_disconnected(id: int) -> void:
 	if !multiplayer.is_server():
@@ -94,3 +97,8 @@ func _remove_level_item(path: NodePath) -> void:
 	var item := get_node_or_null(path)
 	if item:
 		item.queue_free()
+
+# Removed paths belong to the level that is being freed. A reloaded level reuses
+# the same node paths, so stale entries would delete fresh items for late joiners.
+func _on_level_unloading() -> void:
+	removed_level_items.clear()

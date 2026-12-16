@@ -1,5 +1,9 @@
 class_name LevelManager extends Node
 
+## Emitted on every peer just before the current level is freed, on a level
+## change or reload. Not emitted for the first load.
+signal level_unloading
+
 const MAP : String = "uid://da006typw56tx"
 const PLAYER_SCENE_UID : String = "uid://caowp2dboeup2"
 const TEST_LEVEL_01 = "uid://cct58u775whft"
@@ -41,6 +45,7 @@ func load_level(level_scene : String) -> void:
 
 func _deferred_load_level(level_scene_uid : String) -> void:
 	if is_instance_valid(_current_level):
+		level_unloading.emit()
 		_current_level.queue_free()
 		_current_level = null
 		await get_tree().process_frame
