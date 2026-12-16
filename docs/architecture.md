@@ -1,6 +1,6 @@
 # Machine Island architecture
 
-Godot 4.8 (Forward+, D3D12), GDScript. Version 0.11.0-dev. Last updated: 2026-12-16.
+Godot 4.8 (Forward+, D3D12), GDScript. Version 0.11.1-dev. Last updated: 2026-12-16.
 
 When this file disagrees with the code, the code wins. Add a short section here after each finished system. Known issues live in `todo.md`, design decisions in `design.md`.
 
@@ -49,7 +49,7 @@ common
 
 | What                                                                                                                                                              | Location                                         |
 | ----------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------ |
-| Components (`AnimationComponent`, `CameraComponent`, `HeldItemComponent`, `InteractionComponent`, `InteractionController`, `InventoryComponent`, `MovementComponent`, `SkinComponent`, `VisualSmoothingComponent`) | `res://common/components/scenes/` and `scripts/` |
+| Components (`AnimationComponent`, `CameraComponent`, `FallRecoveryComponent`, `HeldItemComponent`, `InteractionComponent`, `InteractionController`, `InventoryComponent`, `MovementComponent`, `SkinComponent`, `VisualSmoothingComponent`) | `res://common/components/scenes/` and `scripts/` |
 | Managers (`LevelManager`)                                                                                                                                         | `res://common/managers/scenes/` and `scripts/`   |
 | `NetworkHandler` (autoload)                                                                                                                                       | `res://common/multiplayer/core/autoload/`        |
 | `multiplayer_spawner.gd`                                                                                                                                          | `res://common/multiplayer/scripts/`              |
@@ -163,10 +163,18 @@ Player (CharacterBody3D, in EntityRoot)
   - `add_item()` fills partial stacks first, then empty slots (hotbar before main) and returns the leftover.
   - `add_or_drop()` adds and drops any overflow into the world.
   - `get_available_space_for()`, `handle_slot_left_click()`, `handle_slot_right_click()`, `return_or_drop_held_item()`, `remove_at()`, `drop_item()`, `drop_held_item()`.
-  - The `drop` action drops one item, from the cursor if held, otherwise from the selected hotbar slot. `_spawn_or_request_drop()` computes spawn position (origin + forward \* `drop_distance`) and throw velocity. A client sends an RPC to the host; the host or singleplayer spawns directly.
+  - The `drop` action drops one item, from the cursor if held, otherwise from the selected hotbar slot. `_spawn_or_request_drop()` computes spawn position (origin + forward \* `drop_distance`) and throw velocity. A client sends an RPC to the host; the host or singleplayer spawns directly. The client removes the item before the host spawns it, so the host only accepts a drop from the inventory's owner, and if the spawn fails it sends `_return_failed_drop` and the client puts the item back (`_give_back()`, which never drops again, so a failing spawn can't loop). The host and singleplayer put a failed drop back the same way.
 - Inventories are client-side for now. The host does not know what clients carry.
 
-World item (`Log`, `RigidBody3D`): `InteractionComponent`, `CollisionShape3D`, `MeshInstance3D`, `MultiplayerSynchronizer` (replicates position, rotation, and the component's quantity).
+World item (`Log`, `RigidBody3D`): `InteractionComponent`, `FallRecoveryComponent`, `CollisionShape3D`, `MeshInstance3D`, `MultiplayerSynchronizer` (replicates position, rotation, and the component's quantity).
+
+### World item physics
+
+- Dropped items used to disappear for two reasons (tested with 600 simulated drops on the map terrain under Jolt): about 7% tunneled through the terrain trimesh while falling, half rolled 8 m or more downhill, and about a quarter ended up in the sea. The log is a thin cylinder, so it rolls.
+- Every world item `RigidBody3D` sets `continuous_cd = true` (stops tunneling) and `angular_damp = 8.0` (stops long rolls; median travel went from 8 m to under 4 m).
+- `FallRecoveryComponent` is a safety net for gaps in the collision. It has an exported `parent` (`RigidBody3D`) and `min_y` (default -50, below the sea floor). If the parent falls below `min_y`, it is put back where it started, with no velocity. Runs on the server and in singleplayer only; clients follow the synchronized position.
+- New world item scenes should use the same body settings and add a `FallRecoveryComponent`.
+- Items that land in the sea sink (design decision).
 
 ### Held item
 

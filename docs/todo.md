@@ -1,6 +1,6 @@
 # Machine Island todo
 
-Version 0.11.0-dev (versioning rules in `architecture.md`). Each finished patch or feature bumps it.
+Version 0.11.1-dev (versioning rules in `architecture.md`). Each finished patch or feature bumps it.
 
 Work top to bottom, one item per branch. The same list is on the Miro design board under "Build order".
 
@@ -23,7 +23,7 @@ Work top to bottom, one item per branch. The same list is on the Miro design boa
 10. [x] patch: handle NodeTunnel `forced_disconnect` and dropped connections mid-game (no feedback, the player is left in a dead session)
 11. [x] patch: replace absolute `get_tree().root.get_node("MainGame/...")` lookups with exported references or Events (`player.gd` finds LevelManager and MultiplayerSpawner, `camera_component.gd` finds PauseMenu); breaks if MainGame is renamed or restructured; also switch path lookups of components to `find_in()` (`player.gd` uses `$Components/InventoryComponent`, `multiplayer_spawner.gd` uses `get_node_or_null("InteractionComponent")`)
 12. [x] feature: show the selected hotbar item in the player's hand (sets up tools, weapons, building) (0.11.0)
-13. [ ] patch: dropped items sometimes disappear (cause not found yet; check whether they spawn inside or fall through the terrain)
+13. [x] patch: dropped items sometimes disappear, in singleplayer and multiplayer (they tunneled through the terrain collision and rolled far downhill, often into the sea; in multiplayer a failed host spawn also lost the item, now it is returned to the client) (0.11.1)
 14. [ ] feature: tool functionality (equip)
 
 ## Multiplayer
@@ -76,6 +76,7 @@ Work top to bottom, one item per branch. The same list is on the Miro design boa
 49. [ ] patch: sync the cloud time offset so all players see the same clouds (they drift from each peer's own `TIME` now)
 50. [ ] patch: level changes in multiplayer: tell clients to load the new level, clear dropped items in `EntityRoot`
 51. [ ] patch: remove the leftover `.tscn*.tmp` files in `src/ui` and `src/core/main_game`
+52. [ ] patch: hold the item in the player's right hand (`HandAnchor`) in first person too, instead of the static `ViewAnchor` in front of the camera; other players must see it in that peer's hand (ties into 47 and 48)
 
 ## Later (not confirmed)
 - guns (only if there is time)

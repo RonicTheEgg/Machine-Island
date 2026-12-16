@@ -12,6 +12,7 @@ Co-op multiplayer survival game made with Godot 4.8. The core loop is not finali
 - Story-driven, with progression and an ending. World saving is undecided, so do not assume persistence.
 - Art: Kenney asset packs only. No custom assets.
 - Guns are a possible future addition, not confirmed.
+- Items dropped in the sea sink.
 
 ## Story (not final)
 - Players are on a helicopter tour. The Criminal shoots the helicopter down.
