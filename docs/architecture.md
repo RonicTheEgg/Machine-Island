@@ -1,6 +1,6 @@
 # Machine Island architecture
 
-Godot 4.8 (Forward+, D3D12), GDScript. Version 0.8.9-dev. Last updated: 2026-12-16.
+Godot 4.8 (Forward+, D3D12), GDScript. Version 0.9.0-dev. Last updated: 2026-12-16.
 
 When this file disagrees with the code, the code wins. Add a short section here after each finished system. Known issues live in `todo.md`, design decisions in `design.md`.
 
@@ -58,6 +58,7 @@ common
 | Interactables (`log.tscn`)                                                                                                                                        | `res://src/gameplay/interactables/`              |
 | Inventory UI, slot UI, reticle, main menu, pause menu                                                                                                             | `res://src/ui/`                                  |
 | Item data script and item resources (`item_data.gd`, `log.tres`)                                                                                                  | `res://src/resources/item_definitions/`          |
+| Sky material (`sky_clouds_material.tres`: cloud shader, panorama, noise textures)                                                                                  | `res://src/resources/environment/`              |
 
 ## Networking
 
@@ -198,6 +199,17 @@ Removal: all world-item removal goes through `MultiplayerSpawner.remove_world_it
 - **Grass:** `grass.gdshader` (cull disabled, color gradient along UV.y, per-tuft variation, wind sway, matte lighting). Tuft mesh is built in code (3 blades of 3 triangles).
 - **Trees:** scene instances of `Tree` (`Node3D`, `tree.gd`, `class_name TreeObject`, child `MeshInstance3D`) so scripts and collision can be added. Origin must be at the base of the trunk.
 - **Options:** `terrain_casts_shadow` (off by default), `grass_density`, `grass_view_distance`, `tree_count` (whole map), `tree_view_distance`.
+
+## Sky and clouds
+
+- `Map/WorldEnvironment` uses a `Sky` whose material is `res://src/resources/environment/sky_clouds_material.tres`, a `ShaderMaterial` with `res://src/shaders/sky_clouds.gdshader`. `Sky.process_mode` is Incremental: the shader uses `TIME` and `POSITION`, so the radiance map changes every frame, and Incremental spreads that update over several frames.
+- The shader draws the cloudless panorama (`sky_panorama`, `blue_sky.png`) through `SKY_COORDS`, then volumetric clouds over it. Visual only, every peer; clouds drift from each peer's own `TIME`, so they are not synced (todo under Later).
+- Clouds are ray-marched through a shell 450 to 1100 m up (low and small-scale on purpose, so walking around the island visibly shifts the clouds), curved with `planet_radius` so the layer drops towards the horizon. The ray starts at the camera's world `POSITION`, so clouds have real parallax.
+- Density: a 2D weather map sets local coverage and how tall clouds grow; a cumulus height profile gives flat bases and rounded tops; a 3D inverted cellular FBM (`cloud_shape_volume`, 64^3) gives the billowy shape; a 3D simplex FBM (`cloud_detail_volume`, 32^3) erodes edges into wisps (skipped for far clouds and light rays). Everything moves with `wind` (m/s).
+- Lighting per sample: a 5-step march towards the sun (Beer's law with a multiple-scattering approximation and a powder term), a two-lobe Henyey-Greenstein phase (bright silver lining towards the sun), and height-based skylight. Integration is energy-conserving. Distant clouds fade into `haze_tint` (aerial perspective) and are cut off at `max_distance`.
+- Cost: clouds are marched in the quarter resolution pass (`use_quarter_res_pass`) and blended into the full resolution sky. The radiance cubemap pass uses `cubemap_steps` (16), 2 light steps and no detail. Quality knobs are in the `quality` group.
+- The sun direction comes from `sun_panorama_uv` (where the sun is in the image) so cloud lighting matches the painted sunset. `use_scene_light` switches to the first `DirectionalLight3D`.
+- Clouds are not drawn below the horizon; the ocean covers that part of the sky, and water reflections pick up the clouds through the sky radiance and SSR.
 
 ## Decisions
 

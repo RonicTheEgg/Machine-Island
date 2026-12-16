@@ -2,9 +2,9 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://bdub4pin6n4s6"
-path.s3tc="res://.godot/imported/blue_sunset.png-a76d7dd1c4d30b01a827742187159246.s3tc.ctex"
-path.etc2="res://.godot/imported/blue_sunset.png-a76d7dd1c4d30b01a827742187159246.etc2.ctex"
+uid="uid://brx6lxeyypq4o"
+path.s3tc="res://.godot/imported/blue_sky.png-b387e7e7c94af34afcaa3e79bee5b0c8.s3tc.ctex"
+path.etc2="res://.godot/imported/blue_sky.png-b387e7e7c94af34afcaa3e79bee5b0c8.etc2.ctex"
 metadata={
 "imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
@@ -12,8 +12,8 @@ metadata={
 
 [deps]
 
-source_file="res://assets/models/world/skies/blue_sunset.png"
-dest_files=["res://.godot/imported/blue_sunset.png-a76d7dd1c4d30b01a827742187159246.s3tc.ctex", "res://.godot/imported/blue_sunset.png-a76d7dd1c4d30b01a827742187159246.etc2.ctex"]
+source_file="res://assets/models/world/skies/blue_sky.png"
+dest_files=["res://.godot/imported/blue_sky.png-b387e7e7c94af34afcaa3e79bee5b0c8.s3tc.ctex", "res://.godot/imported/blue_sky.png-b387e7e7c94af34afcaa3e79bee5b0c8.etc2.ctex"]
 
 [params]
 

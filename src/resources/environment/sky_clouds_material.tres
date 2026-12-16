@@ -1,0 +1,78 @@
+[gd_resource type="ShaderMaterial" format=3 uid="uid://j3pkn32cdyv6"]
+
+[ext_resource type="Shader" uid="uid://f4sv3twn84hi" path="res://src/shaders/sky_clouds.gdshader" id="1_shader"]
+[ext_resource type="Texture2D" uid="uid://brx6lxeyypq4o" path="res://assets/models/world/skies/blue_sky.png" id="2_wwx10"]
+
+[sub_resource type="FastNoiseLite" id="FastNoiseLite_detail"]
+seed = 13
+frequency = 0.125
+fractal_octaves = 3
+
+[sub_resource type="NoiseTexture3D" id="NoiseTexture3D_detail"]
+width = 32
+height = 32
+depth = 32
+noise = SubResource("FastNoiseLite_detail")
+seamless = true
+
+[sub_resource type="FastNoiseLite" id="FastNoiseLite_shape"]
+noise_type = 2
+seed = 3
+frequency = 0.0625
+fractal_octaves = 3
+
+[sub_resource type="NoiseTexture3D" id="NoiseTexture3D_shape"]
+noise = SubResource("FastNoiseLite_shape")
+seamless = true
+invert = true
+
+[sub_resource type="FastNoiseLite" id="FastNoiseLite_weather"]
+seed = 7
+frequency = 0.0117
+fractal_octaves = 4
+
+[sub_resource type="NoiseTexture2D" id="NoiseTexture2D_weather"]
+width = 256
+height = 256
+noise = SubResource("FastNoiseLite_weather")
+seamless = true
+
+[resource]
+shader = ExtResource("1_shader")
+shader_parameter/sky_panorama = ExtResource("2_wwx10")
+shader_parameter/sky_energy = 1.0000000475
+shader_parameter/weather_map = SubResource("NoiseTexture2D_weather")
+shader_parameter/cloud_shape_volume = SubResource("NoiseTexture3D_shape")
+shader_parameter/cloud_detail_volume = SubResource("NoiseTexture3D_detail")
+shader_parameter/cloud_base = 450.0
+shader_parameter/cloud_top = 1100.0
+shader_parameter/planet_radius = 6371000.0
+shader_parameter/cloud_coverage = 0.534000025365
+shader_parameter/weather_contrast = 1.1470000544825
+shader_parameter/weather_scale = 0.00011
+shader_parameter/shape_scale = 0.000455
+shader_parameter/detail_scale = 0.0055
+shader_parameter/detail_strength = 0.50800002413
+shader_parameter/cloud_density = 0.062000002945
+shader_parameter/wind = Vector3(10, 0, 3.5)
+shader_parameter/sun_color = Color(1, 0.92, 0.82, 1)
+shader_parameter/sun_intensity = 0.4310000204725
+shader_parameter/ambient_bottom = Color(0.39800835, 0.53158486, 0.5546797, 1)
+shader_parameter/ambient_top = Color(0.8499543, 0.9094635, 0.9550583, 1)
+shader_parameter/ambient_intensity = 1.562000074195
+shader_parameter/light_absorption = 0.55
+shader_parameter/multi_scatter = 0.3750000178125
+shader_parameter/powder = 0.5
+shader_parameter/forward_scatter = 0.55
+shader_parameter/back_scatter = -0.3
+shader_parameter/back_scatter_weight = 0.25
+shader_parameter/haze_tint = Color(0.72, 0.73, 0.84, 1)
+shader_parameter/haze_distance = 9000.0
+shader_parameter/march_steps = 48
+shader_parameter/light_steps = 5
+shader_parameter/light_step = 60.0
+shader_parameter/cubemap_steps = 16
+shader_parameter/max_distance = 45000.0
+shader_parameter/max_march_length = 7000.0
+shader_parameter/use_scene_light = true
+shader_parameter/sun_panorama_uv = Vector2(0.4995, 0.486)

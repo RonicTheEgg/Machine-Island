@@ -1,6 +1,6 @@
 # Machine Island todo
 
-Version 0.8.9-dev (versioning rules in `architecture.md`). Each finished patch or feature bumps it.
+Version 0.9.0-dev (versioning rules in `architecture.md`). Each finished patch or feature bumps it.
 
 Work top to bottom, one item per branch. The same list is on the Miro design board under "Build order".
 
@@ -8,6 +8,7 @@ Work top to bottom, one item per branch. The same list is on the Miro design boa
 - [x] pause menu
 - [x] inventory, hotbar, item drop and pickup (singleplayer and multiplayer)
 - [x] procedural island terrain, ocean, grass, trees, terrain collision
+- [x] feature: volumetric clouds with parallax over a cloudless skybox (0.9.0)
 
 ## Foundations
 1. [x] patch: guard `material_override` in the terrain `height` setter
@@ -52,6 +53,7 @@ Work top to bottom, one item per branch. The same list is on the Miro design boa
 - Adventurer trader
 - Cyborg enemy (spawned by the Criminal) and the Criminal boss fight
 - lobby flow and the intro cutscene
+- sync the cloud time offset so all players see the same clouds (they drift from each peer's own `TIME` now)
 - level changes in multiplayer: tell clients to load the new level, clear dropped items in `EntityRoot`
 - guns (future, not confirmed)
 
