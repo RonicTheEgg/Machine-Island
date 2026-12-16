@@ -1,6 +1,6 @@
 # Machine Island
 
-Co-op multiplayer survival game. Godot 4.7, GDScript. Read docs/architecture.md, docs/design.md and docs/todo.md before changing structure or adding files. If they disagree with the code, the code wins; tell me.
+Co-op multiplayer survival game. Godot 4.8, GDScript. Read docs/architecture.md, docs/design.md and docs/todo.md before changing structure or adding files. If they disagree with the code, the code wins; tell me.
 
 ## Architecture rules
 

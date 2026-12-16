@@ -1,6 +1,6 @@
 # Machine Island architecture
 
-Godot 4.7.2 (Forward+, D3D12), GDScript. Last updated: 2026-12-16.
+Godot 4.8 (Forward+, D3D12), GDScript. Last updated: 2026-12-16.
 
 When this file disagrees with the code, the code wins. Add a short section here after each finished system. Known issues live in `todo.md`, design decisions in `design.md`.
 

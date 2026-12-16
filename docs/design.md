@@ -1,6 +1,6 @@
 # Machine Island design
 
-Co-op multiplayer survival game made with Godot 4.7. The core loop is not finalized; this file records what is decided and what is open.
+Co-op multiplayer survival game made with Godot 4.8. The core loop is not finalized; this file records what is decided and what is open.
 
 ## Decisions
 - First-person camera.
