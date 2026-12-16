@@ -6,6 +6,8 @@ extends Node
 signal relay_authenticated
 ## Emitted on the hosting peer once its NodeTunnel room is open.
 signal room_hosted(room_id : String)
+## Emitted on the hosting peer when it presses Play, to join its own game.
+signal host_play_requested
 ## Emitted on a joining peer once it is connected to the host's room.
 signal room_joined(room_id : String)
 ## Emitted on this peer when the relay reports an error (failed auth, host or join).

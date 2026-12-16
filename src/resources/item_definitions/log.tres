@@ -10,3 +10,5 @@ item_name = "Log"
 icon = ExtResource("1_v1d36")
 world_scene_path = "uid://bckw4ta01braf"
 held_scene = ExtResource("1_6nlt1")
+held_position = Vector3(-0.15, 0.16, -0.032)
+held_rotation = Vector3(0, -90, 90)

@@ -1,6 +1,6 @@
 # Machine Island design
 
-Version 0.11.0-dev (versioning rules in `architecture.md`).
+Version 0.13.4-dev (versioning rules in `architecture.md`).
 
 Co-op multiplayer survival game made with Godot 4.8. The core loop is not finalized; this file records what is decided and what is open.
 
@@ -13,6 +13,10 @@ Co-op multiplayer survival game made with Godot 4.8. The core loop is not finali
 - Art: Kenney asset packs only. No custom assets.
 - Guns are a possible future addition, not confirmed.
 - Items dropped in the sea sink.
+- Tools have durability and eventually break. The starter axe is weak on purpose (50 hits). Only hits wear a tool, not swings at air.
+- Holding left click keeps swinging. Empty hands and non-tool items punch. Players can swing while sprinting or jumping.
+- First person should feel lively: the camera and held item bob, sway and react to landing, sprinting and swinging. Camera motion must be possible to turn off.
+- Until the helicopter loot exists, every player starts with a starter axe in the hotbar.
 
 ## Story (not final)
 - Players are on a helicopter tour. The Criminal shoots the helicopter down.

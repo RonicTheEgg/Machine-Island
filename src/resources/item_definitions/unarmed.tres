@@ -1,0 +1,8 @@
+[gd_resource type="Resource" script_class="ToolData" format=3 uid="uid://wrgx1osigtto"]
+
+[ext_resource type="Script" uid="uid://hqd1irmf832h" path="res://src/resources/item_definitions/tool_data.gd" id="1_tdata"]
+
+[resource]
+script = ExtResource("1_tdata")
+tool_type = 0
+use_cooldown = 0.5

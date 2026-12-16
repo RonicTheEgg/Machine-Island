@@ -1,0 +1,6 @@
+[gd_scene format=3 uid="uid://crs2aclkvlxkt"]
+
+[ext_resource type="Script" uid="uid://ctnqco58spv27" path="res://common/components/scripts/tool_component.gd" id="1_toolc"]
+
+[node name="ToolComponent" type="Node" unique_id=229413538]
+script = ExtResource("1_toolc")

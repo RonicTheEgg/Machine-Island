@@ -9,6 +9,8 @@ signal hotbar_selection_changed(selected_index: int)
 @export var drop_origin: Node3D
 @export var drop_distance: float = 1.2
 @export var throw_force: float = 4.5
+## Given to the local player when it spawns, hotbar first.
+@export var starting_items: Array[ItemData] = []
 
 var slots: Array[InventorySlot] = []
 var held_slot: InventorySlot = InventorySlot.new()
@@ -25,6 +27,8 @@ func _ready() -> void:
 	slots.resize(total_slots)
 	for i in range(total_slots):
 		slots[i] = InventorySlot.new()
+	for item: ItemData in starting_items:
+		add_item(item)
 
 func _unhandled_input(event: InputEvent) -> void:
 	if !parent or !parent.is_local:
@@ -68,7 +72,8 @@ func select_hotbar_slot(index: int) -> void:
 
 # --- Pickup & Space Queries ---
 
-func add_item(data: ItemData, amount: int = 1) -> int:
+## Returns how many did not fit. A negative durability means a new item.
+func add_item(data: ItemData, amount: int = 1, durability: int = -1) -> int:
 	if !parent.is_local or data == null or amount <= 0:
 		return amount
 
@@ -91,6 +96,7 @@ func add_item(data: ItemData, amount: int = 1) -> int:
 			var to_add := mini(data.stack_size, remaining)
 			slot.item_data = data
 			slot.quantity = to_add
+			slot.durability = data.get_max_durability() if durability < 0 else durability
 			remaining -= to_add
 			if remaining == 0:
 				inventory_changed.emit()
@@ -100,10 +106,10 @@ func add_item(data: ItemData, amount: int = 1) -> int:
 		inventory_changed.emit()
 	return remaining
 
-func add_or_drop(data: ItemData, amount: int) -> void:
-	var leftover := add_item(data, amount)
+func add_or_drop(data: ItemData, amount: int, durability: int = -1) -> void:
+	var leftover := add_item(data, amount, durability)
 	if leftover > 0:
-		_spawn_or_request_drop(data, leftover)
+		_spawn_or_request_drop(data, leftover, durability)
 
 func get_available_space_for(data: ItemData) -> int:
 	if !parent.is_local or data == null:
@@ -129,17 +135,13 @@ func handle_slot_left_click(index: int) -> void:
 	if held_slot.is_empty():
 		if clicked.is_empty():
 			return
-		held_slot.item_data = clicked.item_data
-		held_slot.quantity = clicked.quantity
-		clicked.clear()
+		held_slot.take_from(clicked, clicked.quantity)
 		inventory_changed.emit()
 		return
 
 	# Holding an item and clicked an empty slot: place the whole stack
 	if clicked.is_empty():
-		clicked.item_data = held_slot.item_data
-		clicked.quantity = held_slot.quantity
-		held_slot.clear()
+		clicked.take_from(held_slot, held_slot.quantity)
 		inventory_changed.emit()
 		return
 
@@ -156,12 +158,7 @@ func handle_slot_left_click(index: int) -> void:
 		return
 
 	# Holding a different item type: swap held stack with slot stack
-	var temp_data := clicked.item_data
-	var temp_qty := clicked.quantity
-	clicked.item_data = held_slot.item_data
-	clicked.quantity = held_slot.quantity
-	held_slot.item_data = temp_data
-	held_slot.quantity = temp_qty
+	clicked.swap_with(held_slot)
 	inventory_changed.emit()
 
 func handle_slot_right_click(index: int) -> void:
@@ -174,22 +171,13 @@ func handle_slot_right_click(index: int) -> void:
 	if held_slot.is_empty():
 		if clicked.is_empty():
 			return
-		var take_amount := ceili(clicked.quantity / 2.0)
-		held_slot.item_data = clicked.item_data
-		held_slot.quantity = take_amount
-		clicked.quantity -= take_amount
-		if clicked.quantity <= 0:
-			clicked.clear()
+		held_slot.take_from(clicked, ceili(clicked.quantity / 2.0))
 		inventory_changed.emit()
 		return
 
 	# Holding an item: place 1 item onto empty slot or matching stack
 	if clicked.is_empty():
-		clicked.item_data = held_slot.item_data
-		clicked.quantity = 1
-		held_slot.quantity -= 1
-		if held_slot.quantity <= 0:
-			held_slot.clear()
+		clicked.take_from(held_slot, 1)
 		inventory_changed.emit()
 	elif clicked.item_data == held_slot.item_data and clicked.quantity < clicked.item_data.stack_size:
 		clicked.quantity += 1
@@ -201,10 +189,25 @@ func handle_slot_right_click(index: int) -> void:
 func return_or_drop_held_item() -> void:
 	if !parent.is_local or held_slot.is_empty():
 		return
-	var leftover := add_item(held_slot.item_data, held_slot.quantity)
+	var leftover := add_item(held_slot.item_data, held_slot.quantity, held_slot.durability)
 	if leftover > 0:
-		_spawn_or_request_drop(held_slot.item_data, leftover)
+		_spawn_or_request_drop(held_slot.item_data, leftover, held_slot.durability)
 	held_slot.clear()
+	inventory_changed.emit()
+
+# --- Durability ---
+
+## Local player. Wears down the item in a slot and removes it when it breaks.
+## Does nothing for items that never break.
+func wear_item(index: int, amount: int = 1) -> void:
+	if !parent.is_local or index < 0 or index >= slots.size() or amount <= 0:
+		return
+	var slot := slots[index]
+	if slot.is_empty() or slot.item_data.get_max_durability() <= 0:
+		return
+	slot.durability -= amount
+	if slot.durability <= 0:
+		slot.clear()
 	inventory_changed.emit()
 
 # --- Dropping ---
@@ -234,8 +237,9 @@ func drop_item(index: int, amount: int = 1) -> void:
 		return
 
 	var actual_amount := mini(amount, slot.quantity)
+	var durability := slot.durability
 	remove_at(index, actual_amount)
-	_spawn_or_request_drop(data, actual_amount)
+	_spawn_or_request_drop(data, actual_amount, durability)
 
 func drop_held_item(amount: int = -1) -> void:
 	if !parent.is_local or held_slot.is_empty():
@@ -247,54 +251,55 @@ func drop_held_item(amount: int = -1) -> void:
 		return
 
 	var actual_amount := held_slot.quantity if amount < 0 else mini(amount, held_slot.quantity)
+	var durability := held_slot.durability
 	held_slot.quantity -= actual_amount
 	if held_slot.quantity <= 0:
 		held_slot.clear()
 
 	inventory_changed.emit()
-	_spawn_or_request_drop(data, actual_amount)
+	_spawn_or_request_drop(data, actual_amount, durability)
 
-func _spawn_or_request_drop(data: ItemData, amount: int) -> void:
+func _spawn_or_request_drop(data: ItemData, amount: int, durability: int) -> void:
 	var origin := drop_origin if drop_origin else parent
 	var forward := -origin.global_basis.z if origin else Vector3.FORWARD
 	var spawn_pos := (origin.global_position if origin else Vector3.ZERO) + forward * drop_distance
 	var throw_vel := forward * throw_force + Vector3.UP * 2.0
 
 	if NetworkHandler.using_multiplayer and !multiplayer.is_server():
-		_request_drop_item.rpc_id(1, data.resource_path, amount, spawn_pos, throw_vel)
-	elif !_spawn_world_item(data.resource_path, amount, spawn_pos, throw_vel):
-		_give_back(data, amount)
+		_request_drop_item.rpc_id(1, data.resource_path, amount, durability, spawn_pos, throw_vel)
+	elif !_spawn_world_item(data.resource_path, amount, durability, spawn_pos, throw_vel):
+		_give_back(data, amount, durability)
 
 # Server. A client has already taken the item out of its inventory, so if the
 # spawn fails the host tells it to put the item back instead of losing it.
 @rpc("any_peer", "call_remote", "reliable")
-func _request_drop_item(item_path: String, amount: int, spawn_pos: Vector3, throw_vel: Vector3) -> void:
+func _request_drop_item(item_path: String, amount: int, durability: int, spawn_pos: Vector3, throw_vel: Vector3) -> void:
 	if !NetworkHandler.using_multiplayer or !multiplayer.is_server():
 		return
 	var sender_id := multiplayer.get_remote_sender_id()
 	if sender_id != parent.get_multiplayer_authority():
 		return
-	if !_spawn_world_item(item_path, amount, spawn_pos, throw_vel):
+	if !_spawn_world_item(item_path, amount, durability, spawn_pos, throw_vel):
 		push_warning("Drop from peer %d failed, returning %d of %s" % [sender_id, amount, item_path])
-		_return_failed_drop.rpc_id(sender_id, item_path, amount)
+		_return_failed_drop.rpc_id(sender_id, item_path, amount, durability)
 
 # Client (owner of this inventory). The host could not spawn the dropped item.
 @rpc("any_peer", "call_remote", "reliable")
-func _return_failed_drop(item_path: String, amount: int) -> void:
+func _return_failed_drop(item_path: String, amount: int, durability: int) -> void:
 	if multiplayer.get_remote_sender_id() != 1 or !parent.is_local:
 		return
 	var data := load(item_path) as ItemData
 	if data:
-		_give_back(data, amount)
+		_give_back(data, amount, durability)
 
 # Puts a failed drop back into the inventory. Never drops again, so a failing
 # spawn can't loop; anything that doesn't fit is reported and lost.
-func _give_back(data: ItemData, amount: int) -> void:
-	var leftover := add_item(data, amount)
+func _give_back(data: ItemData, amount: int, durability: int) -> void:
+	var leftover := add_item(data, amount, durability)
 	if leftover > 0:
 		push_warning("No room to return %d of %s after a failed drop" % [leftover, data.item_name])
 
-func _spawn_world_item(item_path: String, amount: int, spawn_pos: Vector3, throw_vel: Vector3) -> bool:
+func _spawn_world_item(item_path: String, amount: int, durability: int, spawn_pos: Vector3, throw_vel: Vector3) -> bool:
 	var data := load(item_path) as ItemData
 	if !data or data.world_scene_path.is_empty():
 		return false
@@ -304,7 +309,7 @@ func _spawn_world_item(item_path: String, amount: int, spawn_pos: Vector3, throw
 		if !parent.entity_spawner:
 			push_error("No entity spawner on the player; cannot drop item")
 			return false
-		var spawned : Node = parent.entity_spawner.spawn_dropped_item(data.world_scene_path, spawn_pos, throw_vel, amount)
+		var spawned : Node = parent.entity_spawner.spawn_dropped_item(data.world_scene_path, spawn_pos, throw_vel, amount, durability)
 		return spawned != null
 
 	# Singleplayer fallback
@@ -322,6 +327,7 @@ func _spawn_world_item(item_path: String, amount: int, spawn_pos: Vector3, throw
 	var interaction_comp := InteractionComponent.find_in(dropped)
 	if interaction_comp:
 		interaction_comp.quantity = amount
+		interaction_comp.durability = durability
 
 	dropped.position = spawn_pos
 	entity_root.add_child(dropped, true)

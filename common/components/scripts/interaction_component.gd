@@ -8,6 +8,9 @@ enum InteractionType {
 @export var interaction_type: InteractionType = InteractionType.ITEM
 @export var item_data: ItemData
 @export var quantity: int = 1
+## Durability the item is picked up with. -1 means a new item. The host sends it
+## with the pickup, so it does not need to be synced.
+@export var durability: int = -1
 
 signal item_collected(item: Node)
 

@@ -1,7 +1,11 @@
 class_name AnimationComponent extends Node
 ## Blends the run, walk and jump animations from the movement state. Only the
 ## peer that controls the parent computes the blend; the MultiplayerSynchronizer
-## replicates the blend amounts to other peers.
+## replicates the blend amounts to other peers. play_swing() plays the attack or
+## punch once over the upper body, on the peer that calls it.
+
+const ATTACK_ANIMATION : StringName = &"attack/Attack"
+const PUNCH_ANIMATION : StringName = &"punch/Punch"
 
 @export var parent : CharacterBody3D
 @export var movement_component : MovementComponent
@@ -47,6 +51,15 @@ static func find_in(node : Node) -> AnimationComponent:
 		if child is AnimationComponent:
 			return child as AnimationComponent
 	return null
+
+## Every peer. Plays one swing, sped up or slowed down to last duration seconds.
+func play_swing(duration : float, punch : bool) -> void:
+	if !animation_tree or duration <= 0.0:
+		return
+	var shot : String = "Punch" if punch else "Attack"
+	var animation : Animation = animation_tree.get_animation(PUNCH_ANIMATION if punch else ATTACK_ANIMATION)
+	animation_tree["parameters/%sSpeed/scale" % shot] = animation.length / duration
+	animation_tree["parameters/%s/request" % shot] = AnimationNodeOneShot.ONE_SHOT_REQUEST_FIRE
 
 func _update_tree() -> void:
 	animation_tree["parameters/Run/blend_amount"] = run_val

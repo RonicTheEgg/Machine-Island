@@ -2,6 +2,10 @@ class_name MainGame extends Node
 ## Root of the game scene. Quits the game, and reloads itself back to the main
 ## menu when a multiplayer session ends. Runs on every peer for itself.
 
+func _process(_delta: float) -> void:
+	if Input.is_action_just_pressed("debug_quit"):
+		quit_game()
+
 func _ready() -> void:
 	Events.session_ended.connect(_on_session_ended)
 
