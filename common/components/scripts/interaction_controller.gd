@@ -53,6 +53,14 @@ func _process(_delta: float) -> void:
 	current_object = null
 	interaction_component = null
 
+static func find_in(node : Node) -> InteractionController:
+	if node == null:
+		return null
+	for child : Node in node.find_children("*", "", true, false):
+		if child is InteractionController:
+			return child as InteractionController
+	return null
+
 func _on_item_collected(item: Node) -> void:
 	if !parent.is_local or !inventory:
 		return

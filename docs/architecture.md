@@ -1,6 +1,6 @@
 # Machine Island architecture
 
-Godot 4.8 (Forward+, D3D12), GDScript. Version 0.8.8-dev. Last updated: 2026-12-16.
+Godot 4.8 (Forward+, D3D12), GDScript. Version 0.8.9-dev. Last updated: 2026-12-16.
 
 When this file disagrees with the code, the code wins. Add a short section here after each finished system. Known issues live in `todo.md`, design decisions in `design.md`.
 
@@ -148,6 +148,7 @@ Player (CharacterBody3D, in EntityRoot)
 - `MovementComponent` (`_physics_process`, controlling peer only): gravity, jump, walk and sprint from input, then `move_and_slide()`. Position is synced by the `MultiplayerSynchronizer`.
 - `AnimationComponent` (`_process`, controlling peer only): blends the Run, Walk and Jump amounts from the movement state. The blend amounts are synced.
 - `VisualSmoothingComponent`: on peers that don't control the player, makes `Root` (the visual model) `top_level` and eases it toward the synced body transform each frame (position lerp, rotation slerp, frame-rate independent; snaps past `snap_distance`). Removes the snapping of remote players between network updates. Visual only; collision uses the synced body. Does nothing for the local player or in singleplayer.
+- Every component has a typed `static func find_in(node) -> ComponentType` that searches the node's descendants (including instanced scenes) and returns the first match or null. Callers must null-check.
 - `GUI` holds only the `Reticle`. Everything else on screen lives under `HudRoot`.
 
 ## Items and inventory

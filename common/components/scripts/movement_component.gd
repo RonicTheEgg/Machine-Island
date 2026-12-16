@@ -43,3 +43,11 @@ func _physics_process(delta : float) -> void:
 		parent.velocity.z = move_toward(parent.velocity.z, 0, speed)
 	
 	parent.move_and_slide()
+
+static func find_in(node : Node) -> MovementComponent:
+	if node == null:
+		return null
+	for child : Node in node.find_children("*", "", true, false):
+		if child is MovementComponent:
+			return child as MovementComponent
+	return null

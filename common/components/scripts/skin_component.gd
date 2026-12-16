@@ -14,6 +14,14 @@ class_name SkinComponent extends Node
 func _ready() -> void:
 	update_skin()
 
+static func find_in(node : Node) -> SkinComponent:
+	if node == null:
+		return null
+	for child : Node in node.find_children("*", "", true, false):
+		if child is SkinComponent:
+			return child as SkinComponent
+	return null
+
 func update_skin() -> void:
 	if not is_node_ready() or not is_instance_valid(mesh):
 		return

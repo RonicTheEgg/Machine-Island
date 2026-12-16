@@ -40,6 +40,14 @@ func _process(delta : float) -> void:
 		jump_val = lerpf(jump_val, 1, weight)
 	_update_tree()
 
+static func find_in(node : Node) -> AnimationComponent:
+	if node == null:
+		return null
+	for child : Node in node.find_children("*", "", true, false):
+		if child is AnimationComponent:
+			return child as AnimationComponent
+	return null
+
 func _update_tree() -> void:
 	animation_tree["parameters/Run/blend_amount"] = run_val
 	animation_tree["parameters/Walk/blend_amount"] = walk_val
