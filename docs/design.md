@@ -12,6 +12,7 @@ Co-op multiplayer survival game made with Godot 4.8. The core loop is not finali
 - Story-driven, with progression and an ending. World saving is undecided, so do not assume persistence.
 - Art: Kenney asset packs only. No custom assets.
 - Guns are a possible future addition, not confirmed.
+- Items dropped in the sea sink.
 
 ## Story (not final)
 - Players are on a helicopter tour. The Criminal shoots the helicopter down.
@@ -74,3 +75,4 @@ Co-op multiplayer survival game made with Godot 4.8. The core loop is not finali
 - Whether guns are added.
 - Other potion effects beyond healing.
 - What the Cyborg does in the story, and when the Criminal spawns it.
+- Practical player limit: "no player limit" is bounded by the relay, which caps traffic to each peer at 64 KiB/s, and the host receives every client's sync. Not measured yet; see `architecture.md`, NodeTunnel transport and relay limits.

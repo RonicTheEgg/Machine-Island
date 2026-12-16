@@ -262,14 +262,37 @@ func _spawn_or_request_drop(data: ItemData, amount: int) -> void:
 
 	if NetworkHandler.using_multiplayer and !multiplayer.is_server():
 		_request_drop_item.rpc_id(1, data.resource_path, amount, spawn_pos, throw_vel)
-	else:
-		_spawn_world_item(data.resource_path, amount, spawn_pos, throw_vel)
+	elif !_spawn_world_item(data.resource_path, amount, spawn_pos, throw_vel):
+		_give_back(data, amount)
 
+# Server. A client has already taken the item out of its inventory, so if the
+# spawn fails the host tells it to put the item back instead of losing it.
 @rpc("any_peer", "call_remote", "reliable")
 func _request_drop_item(item_path: String, amount: int, spawn_pos: Vector3, throw_vel: Vector3) -> void:
 	if !NetworkHandler.using_multiplayer or !multiplayer.is_server():
 		return
-	_spawn_world_item(item_path, amount, spawn_pos, throw_vel)
+	var sender_id := multiplayer.get_remote_sender_id()
+	if sender_id != parent.get_multiplayer_authority():
+		return
+	if !_spawn_world_item(item_path, amount, spawn_pos, throw_vel):
+		push_warning("Drop from peer %d failed, returning %d of %s" % [sender_id, amount, item_path])
+		_return_failed_drop.rpc_id(sender_id, item_path, amount)
+
+# Client (owner of this inventory). The host could not spawn the dropped item.
+@rpc("any_peer", "call_remote", "reliable")
+func _return_failed_drop(item_path: String, amount: int) -> void:
+	if multiplayer.get_remote_sender_id() != 1 or !parent.is_local:
+		return
+	var data := load(item_path) as ItemData
+	if data:
+		_give_back(data, amount)
+
+# Puts a failed drop back into the inventory. Never drops again, so a failing
+# spawn can't loop; anything that doesn't fit is reported and lost.
+func _give_back(data: ItemData, amount: int) -> void:
+	var leftover := add_item(data, amount)
+	if leftover > 0:
+		push_warning("No room to return %d of %s after a failed drop" % [leftover, data.item_name])
 
 func _spawn_world_item(item_path: String, amount: int, spawn_pos: Vector3, throw_vel: Vector3) -> bool:
 	var data := load(item_path) as ItemData

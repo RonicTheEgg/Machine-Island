@@ -1,6 +1,6 @@
 # Machine Island architecture
 
-Godot 4.8 (Forward+, D3D12), GDScript. Version 0.11.0-dev. Last updated: 2026-12-16.
+Godot 4.8 (Forward+, D3D12), GDScript. Version 0.11.1-dev. Last updated: 2026-12-16.
 
 When this file disagrees with the code, the code wins. Add a short section here after each finished system. Known issues live in `todo.md`, design decisions in `design.md`.
 
@@ -49,7 +49,7 @@ common
 
 | What                                                                                                                                                              | Location                                         |
 | ----------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------ |
-| Components (`AnimationComponent`, `CameraComponent`, `HeldItemComponent`, `InteractionComponent`, `InteractionController`, `InventoryComponent`, `MovementComponent`, `SkinComponent`, `VisualSmoothingComponent`) | `res://common/components/scenes/` and `scripts/` |
+| Components (`AnimationComponent`, `CameraComponent`, `FallRecoveryComponent`, `HeldItemComponent`, `InteractionComponent`, `InteractionController`, `InventoryComponent`, `MovementComponent`, `SkinComponent`, `VisualSmoothingComponent`) | `res://common/components/scenes/` and `scripts/` |
 | Managers (`LevelManager`)                                                                                                                                         | `res://common/managers/scenes/` and `scripts/`   |
 | `NetworkHandler` (autoload)                                                                                                                                       | `res://common/multiplayer/core/autoload/`        |
 | `multiplayer_spawner.gd`                                                                                                                                          | `res://common/multiplayer/scripts/`              |
@@ -62,7 +62,7 @@ common
 
 ## Networking
 
-- Multiplayer runs over the NodeTunnel relay (`NodeTunnelPeer`). One code path serves singleplayer and multiplayer; scripts check `NetworkHandler.using_multiplayer` before using multiplayer APIs.
+- Multiplayer runs over the NodeTunnel relay (`NodeTunnelPeer`, addon `1.2.0_beta`). One code path serves singleplayer and multiplayer; scripts check `NetworkHandler.using_multiplayer` before using multiplayer APIs.
 - `MultiplayerSpawner` (`multiplayer_spawner.gd`, `class_name EntitySpawner`, in `Systems`) uses a custom `spawn_function` (`_spawn_entity`) for two entity types, `"player"` and `"item"`. Spawn Path is `EntityRoot`, Spawn Limit 0. Its one Auto Spawn List entry is the player scene. `get_entity_root()` returns the spawn path node (`EntityRoot`).
 - The host spawns a player on `peer_connected` and frees it on disconnect.
 - Dropped items get deterministic names (`Item_N`) with quantity in the spawn data. Clients freeze the physics of spawned rigid bodies and follow the synchronizer; the host simulates them.
@@ -70,6 +70,22 @@ common
 - No script looks up `MainGame/...` by absolute path. A spawned player can't have exported references to scene nodes, so whoever spawns it injects them before it enters the tree: `EntitySpawner._spawn_entity` (multiplayer, every peer) and `LevelManager._init_player` (singleplayer, using its exported `entity_spawner`) set `Player.level_manager` and `Player.entity_spawner`. Components reach the spawner through `parent.entity_spawner`.
 - Late joiners call `request_removed_items` on the host after the level loads (`LevelManager.has_level()`, or awaiting `LevelManager.level_loaded`). Level-placed items that were picked up are tracked in `removed_level_items`, which is cleared on `LevelManager.level_unloading` (level change or reload).
 - TODO: lobby flow and the start-game cutscene.
+
+### NodeTunnel transport and relay limits
+
+Read from the NodeTunnel plugin and `relay-server` source (Dec 2026). The hosted relay may be configured differently, but these are its defaults.
+
+- Every packet goes client → relay → host (or host → relay → client). With the high-level API's server relay (`is_server_relay_supported()` is true), traffic between two clients also passes through the host, so the host receives the sync traffic of every client.
+- `NodeTunnelPeer` has one channel (0). `set_transfer_channel()` with anything else only warns. Transfer modes are `RELIABLE` (reliable and ordered) or unreliable; `UNRELIABLE_ORDERED` is sent as plain unreliable. Don't rely on channels or on unreliable ordering.
+- Reliability is per hop: the relay acknowledges a reliable packet as soon as it receives it, then sends it on to the target.
+- The relay caps what it sends to each peer at 64 KiB/s, counted in 250 ms windows (16 KiB per window), plus about 32 bytes of overhead per packet. Over the cap it silently drops packets to that peer, **reliable ones included**, and the sender never resends them because they were already acknowledged. After about 20 dropped reliable packets in a burst the relay disconnects that peer. There is also a 2 MB/s cap across the whole relay and daily caps.
+- So keep sync traffic small. This is what made dropped items vanish in multiplayer (todo #13): the player synchronizer sent every property every rendered frame, the host's budget filled up, and the relay dropped client drop RPCs.
+- Sync budget rules:
+  - `MultiplayerSynchronizer`s use a `replication_interval` of at most 20 Hz (`0.05`); the player uses `0.05`, world items `0.1`.
+  - Properties that rarely change (`held_item_path`, quantities) and bodies that come to rest (world item position and rotation) use replication mode On Change (`2`) with a `delta_interval`, so they cost nothing while still. Only continuously changing properties use Always.
+  - Remote players look smooth at 20 Hz because `VisualSmoothingComponent` eases between updates.
+  - Every new synced entity adds to every peer's budget. Check the rates before adding one, and prefer one RPC per event over syncing state every frame.
+- `disconnect_peer()` (used by `NetworkHandler.kick_peer()`) asks the relay to kick the peer and only works on the host.
 
 ### NetworkHandler
 
@@ -82,7 +98,7 @@ common
 - On a NodeTunnel `error` it emits `Events.network_error(message)`. A failed host or join goes back to `READY`; a failed authentication goes to `OFFLINE`.
 - Mid-game disconnects end the session: NodeTunnel `forced_disconnect` (the relay kicks everyone when the host leaves), `multiplayer.server_disconnected` (clients), or the peer status reading `CONNECTION_DISCONNECTED` while `IN_ROOM` (checked in `_process`, since NodeTunnel has no signal for a dropped relay connection; covers the host too). Each goes through `_request_end_session(reason)`, which is guarded by `_ending` so it runs once and is deferred so the peer is never closed inside its own callback. `_end_session()` closes the peer, emits `Events.session_ended(reason)` (or `network_error` if no room was open yet), and reconnects to the relay with a fresh peer. The reason is kept for `take_disconnect_reason()`.
 - `MainGame` listens for `Events.session_ended` and calls `return_to_menu()`: unpauses, frees the mouse and reloads the game scene, so the world and every player are rebuilt from scratch and the main menu shows again.
-- `kick_peer(id)` disconnects a peer. Nothing calls it yet.
+- `kick_peer(id)` asks the relay to kick a peer (host only, NodeTunnel 1.2.0). Nothing calls it yet.
 - `peer` stays null in singleplayer, so `start_server()` and `start_client()` must only be called when `using_multiplayer` is true. The main menu hides itself otherwise.
 
 ## Scene structure
@@ -150,6 +166,7 @@ Player (CharacterBody3D, in EntityRoot)
 - `Player` sets `is_local` and authority, holds the injected `level_manager` and `entity_spawner`, tracks `is_inventory_open` from `Events.inventory_toggled`, and places itself at the level spawn. The local player emits `Events.local_player_ready(self)` (deferred, so HUD scenes later in the tree are ready); the HUD binds to it from there.
 - `CameraComponent`: mouse-look rotates the whole `Player` on yaw and `CameraRoot` on pitch. Ignores the mouse while the inventory is open or while paused (`Events.pause_toggled`).
 - `MovementComponent` (`_physics_process`, controlling peer only): gravity, jump, walk and sprint from input, then `move_and_slide()`. Position is synced by the `MultiplayerSynchronizer`.
+- Player `MultiplayerSynchronizer`: `replication_interval` and `delta_interval` 0.05 (20 Hz). Position, rotation and the three blend amounts are Always; `held_item_path` is On Change.
 - `AnimationComponent` (`_process`, controlling peer only): blends the Run, Walk and Jump amounts from the movement state. The blend amounts are synced.
 - `VisualSmoothingComponent`: on peers that don't control the player, makes `Root` (the visual model) `top_level` and eases it toward the synced body transform each frame (position lerp, rotation slerp, frame-rate independent; snaps past `snap_distance`). Removes the snapping of remote players between network updates. Visual only; collision uses the synced body. Does nothing for the local player or in singleplayer.
 - Every component has a typed `static func find_in(node) -> ComponentType` that searches the node's descendants (including instanced scenes) and returns the first match or null. Callers must null-check. Components are always looked up with `find_in()`, never by node path. `InteractionController` caches the result per collider, since `find_in()` is a recursive search.
@@ -163,10 +180,19 @@ Player (CharacterBody3D, in EntityRoot)
   - `add_item()` fills partial stacks first, then empty slots (hotbar before main) and returns the leftover.
   - `add_or_drop()` adds and drops any overflow into the world.
   - `get_available_space_for()`, `handle_slot_left_click()`, `handle_slot_right_click()`, `return_or_drop_held_item()`, `remove_at()`, `drop_item()`, `drop_held_item()`.
-  - The `drop` action drops one item, from the cursor if held, otherwise from the selected hotbar slot. `_spawn_or_request_drop()` computes spawn position (origin + forward \* `drop_distance`) and throw velocity. A client sends an RPC to the host; the host or singleplayer spawns directly.
+  - The `drop` action drops one item, from the cursor if held, otherwise from the selected hotbar slot. `_spawn_or_request_drop()` computes spawn position (origin + forward \* `drop_distance`) and throw velocity. A client sends an RPC to the host; the host or singleplayer spawns directly. The client removes the item before the host spawns it, so the host only accepts a drop from the inventory's owner, and if the spawn fails it sends `_return_failed_drop` and the client puts the item back (`_give_back()`, which never drops again, so a failing spawn can't loop). The host and singleplayer put a failed drop back the same way.
 - Inventories are client-side for now. The host does not know what clients carry.
 
-World item (`Log`, `RigidBody3D`): `InteractionComponent`, `CollisionShape3D`, `MeshInstance3D`, `MultiplayerSynchronizer` (replicates position, rotation, and the component's quantity).
+World item (`Log`, `RigidBody3D`): `InteractionComponent`, `FallRecoveryComponent`, `CollisionShape3D`, `MeshInstance3D`, `MultiplayerSynchronizer` (position, rotation and the component's quantity, all On Change; `replication_interval` and `delta_interval` 0.1).
+
+### World item physics
+
+- In multiplayer, dropped items also vanished because the relay dropped the client's drop RPC when the host's bandwidth budget was full (see NodeTunnel transport and relay limits). Fixed by lowering the sync rates.
+- Dropped items used to disappear in singleplayer for two reasons (tested with 600 simulated drops on the map terrain under Jolt): about 7% tunneled through the terrain trimesh while falling, half rolled 8 m or more downhill, and about a quarter ended up in the sea. The log is a thin cylinder, so it rolls.
+- Every world item `RigidBody3D` sets `continuous_cd = true` (stops tunneling) and `angular_damp = 8.0` (stops long rolls; median travel went from 8 m to under 4 m).
+- `FallRecoveryComponent` is a safety net for gaps in the collision. It has an exported `parent` (`RigidBody3D`) and `min_y` (default -50, below the sea floor). If the parent falls below `min_y`, it is put back where it started, with no velocity. Runs on the server and in singleplayer only; clients follow the synchronized position.
+- New world item scenes should use the same body settings and add a `FallRecoveryComponent`.
+- Items that land in the sea sink (design decision).
 
 ### Held item
 
