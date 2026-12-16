@@ -3,10 +3,15 @@ class_name LevelManager extends Node
 ## Emitted on every peer just before the current level is freed, on a level
 ## change or reload. Not emitted for the first load.
 signal level_unloading
+## Emitted on every peer once a level is loaded and in the tree.
+signal level_loaded
 
 const MAP : String = "uid://da006typw56tx"
 const PLAYER_SCENE_UID : String = "uid://caowp2dboeup2"
 const TEST_LEVEL_01 : String = "uid://cct58u775whft"
+
+## Given to the singleplayer player so it can spawn and remove world items.
+@export var entity_spawner : EntitySpawner
 
 var player : Player = null
 
@@ -30,6 +35,10 @@ func _ready() -> void:
 
 func load_level(level_scene : String) -> void:
 	_deferred_load_level.call_deferred(level_scene)
+
+## True once a level is loaded and in the tree.
+func has_level() -> bool:
+	return is_instance_valid(_current_level) and _current_level.is_inside_tree()
 
 func place_player_at_level_spawn(player_instance : Player) -> void:
 	if player_instance == null:
@@ -62,6 +71,10 @@ func _init_player() -> void:
 		push_error("Loaded player scene doesn't extend player or DNE: " + PLAYER_SCENE_UID)
 		return
 	
+	player.level_manager = self
+	player.entity_spawner = entity_spawner
+	if entity_spawner == null:
+		push_error("LevelManager has no entity_spawner assigned")
 	entity_root.add_child(player)
 
 func _deferred_load_level(level_scene_uid : String) -> void:
@@ -89,6 +102,7 @@ func _deferred_load_level(level_scene_uid : String) -> void:
 	
 	_current_level = new_level as BaseLevel
 	level_root.add_child(_current_level)
+	level_loaded.emit()
 	
 	if !NetworkHandler.using_multiplayer:
 		place_player_at_level_spawn(player)

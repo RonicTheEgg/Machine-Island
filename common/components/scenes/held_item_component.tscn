@@ -1,0 +1,6 @@
+[gd_scene format=3 uid="uid://6d72uncohmkm"]
+
+[ext_resource type="Script" uid="uid://dudhanlfc5777" path="res://common/components/scripts/held_item_component.gd" id="1_3cjcg"]
+
+[node name="HeldItemComponent" type="Node" unique_id=1330611097]
+script = ExtResource("1_3cjcg")

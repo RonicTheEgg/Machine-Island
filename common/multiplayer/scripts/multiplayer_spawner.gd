@@ -1,4 +1,7 @@
-extends MultiplayerSpawner
+class_name EntitySpawner extends MultiplayerSpawner
+## Spawns players and dropped items into EntityRoot. The server decides every
+## spawn and despawn; spawn_function runs on all peers. Gives each player its
+## level_manager and entity_spawner references before it enters the tree.
 
 @export var network_player : PackedScene
 @export var main_game : MainGame
@@ -32,6 +35,10 @@ func spawn_player(id : int) -> void:
 	if player:
 		level_manager.place_player_at_level_spawn.call_deferred(player)
 
+## The node spawned entities are added to (EntityRoot).
+func get_entity_root() -> Node:
+	return get_node_or_null(spawn_path)
+
 func spawn_dropped_item(scene_path: String, pos: Vector3, vel: Vector3, qty: int) -> Node:
 	if NetworkHandler.using_multiplayer and !multiplayer.is_server():
 		return null
@@ -50,6 +57,8 @@ func _spawn_entity(data: Dictionary) -> Node:
 		"player":
 			var player := network_player.instantiate() as Player
 			player.name = str(data["id"])
+			player.level_manager = level_manager
+			player.entity_spawner = self
 			return player
 		"item":
 			var scene := load(data["scene"]) as PackedScene
@@ -60,7 +69,7 @@ func _spawn_entity(data: Dictionary) -> Node:
 			var dropped := scene.instantiate() as Node3D
 			dropped.name = data["name"]
 
-			var interaction_comp := dropped.get_node_or_null("InteractionComponent") as InteractionComponent
+			var interaction_comp := InteractionComponent.find_in(dropped)
 			if interaction_comp:
 				interaction_comp.quantity = data["qty"]
 

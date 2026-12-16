@@ -1,6 +1,6 @@
 # Machine Island todo
 
-Version 0.9.1-dev (versioning rules in `architecture.md`). Each finished patch or feature bumps it.
+Version 0.11.0-dev (versioning rules in `architecture.md`). Each finished patch or feature bumps it.
 
 Work top to bottom, one item per branch. The same list is on the Miro design board under "Build order".
 
@@ -21,46 +21,70 @@ Work top to bottom, one item per branch. The same list is on the Miro design boa
 8. [x] patch: move `move_and_slide()` out of `AnimationComponent._process` into `MovementComponent._physics_process` (movement currently runs per rendered frame, and the animation component does two jobs; its null checks also run after `parent` is used)
 9. [x] patch: add a typed static `find_in(node)` to every existing component (none have one yet)
 10. [x] patch: handle NodeTunnel `forced_disconnect` and dropped connections mid-game (no feedback, the player is left in a dead session)
-11. [ ] patch: replace absolute `get_tree().root.get_node("MainGame/...")` lookups with exported references or Events (`player.gd` finds LevelManager and MultiplayerSpawner, `camera_component.gd` finds PauseMenu); breaks if MainGame is renamed or restructured; also switch path lookups of components to `find_in()` (`player.gd` uses `$Components/InventoryComponent`, `multiplayer_spawner.gd` uses `get_node_or_null("InteractionComponent")`)
-12. [ ] feature: show the selected hotbar item in the player's hand (sets up tools, weapons, building)
-13. [ ] feature: tool functionality (equip)
+11. [x] patch: replace absolute `get_tree().root.get_node("MainGame/...")` lookups with exported references or Events (`player.gd` finds LevelManager and MultiplayerSpawner, `camera_component.gd` finds PauseMenu); breaks if MainGame is renamed or restructured; also switch path lookups of components to `find_in()` (`player.gd` uses `$Components/InventoryComponent`, `multiplayer_spawner.gd` uses `get_node_or_null("InteractionComponent")`)
+12. [x] feature: show the selected hotbar item in the player's hand (sets up tools, weapons, building) (0.11.0)
+13. [ ] patch: dropped items sometimes disappear (cause not found yet; check whether they spawn inside or fall through the terrain)
+14. [ ] feature: tool functionality (equip)
+
+## Multiplayer
+15. [ ] patch: the host plays too (check that the host gets its own player when it starts or continues; `peer_connected` only fires for remote peers, so the host may have no player)
 
 ## Gathering
-14. [ ] feature: tree chop logic
-15. [ ] feature: all raw resources
-16. [ ] feature: stone spawning
-17. [ ] feature: stone break logic
+16. [ ] feature: tree chop logic (axe)
+17. [ ] feature: all raw resources
+18. [ ] feature: stone spawning
+19. [ ] feature: stone break logic (pickaxe)
+20. [ ] feature: lootable cardboard boxes (modest loot) and barrels (good loot)
 
 ## Survival and combat
-18. [ ] feature: health component and damage (needed by drowning, zombies, potions and friendly fire)
-19. [ ] feature: stamina
-20. [ ] feature: swimming and drowning (swimming uses no stamina)
-21. [ ] patch: player bounds, stop walking out into the sea (ties into swimming)
-22. [ ] feature: death and respawn (items drop with a toggle, respawn at the default spawn)
-23. [ ] feature: zombie logic
-24. [ ] patch: move inventory authority to the host (before currency, chests and trading)
-25. [ ] feature: currency
-26. [ ] feature: potions (healing for now)
+21. [ ] feature: health component and damage (needed by drowning, zombies, food, potions and friendly fire)
+22. [ ] feature: stamina (rules not designed yet)
+23. [ ] feature: swimming and drowning (swimming uses no stamina)
+24. [ ] patch: player bounds, stop walking out into the sea (ties into swimming)
+25. [ ] feature: death and respawn (items drop with a toggle, respawn at the default spawn)
+26. [ ] feature: zombie logic (zombies drop zombie meat)
+27. [ ] feature: hunger, and cooking meat and fish at a campfire (raw food gives less hunger and deals a little damage)
+28. [ ] patch: move inventory authority to the host (before currency, chests and trading)
+29. [ ] feature: currency (earned from zombie kills and box/barrel loot; details undecided)
+30. [ ] feature: potions (healing for now)
+
+## Multiplayer social
+31. [ ] feature: player names (typed in the main menu, sent to the host and synced to everyone)
+32. [ ] feature: player name tags above the player model in multiplayer (not shown on your own player; needs player names)
+33. [ ] feature: chatbox (open with a key, messages go through the host to all players, shows names)
+34. [ ] feature: runnable commands in the chatbox (`/` prefix, host decides what is allowed; command list not designed yet)
+
+## Crafting and building
+35. [ ] feature: processing stations: construction bench (general crafting and buildings), grinder (refining), anvil (make tools)
+36. [ ] feature: upgrade tools at the anvil
+37. [ ] feature: building system with the hammer (fence perimeter, wood frames, plank walls, walls, beds, tents, chests)
+38. [ ] feature: bedroll respawn point (sleeping sets the spawn point; respawn at the default spawn if the bedroll breaks)
+39. [ ] feature: metal tier and fortifying (metal frames, metal panels over planks, metal doorway, roof and wall)
+40. [ ] feature: fishing with a bucket (minigame not designed)
+
+## Story and enemies
+41. [ ] feature: Adventurer trader (spends currency)
+42. [ ] feature: Cyborg enemy (spawned by the Criminal, tougher than zombies)
+43. [ ] feature: the Criminal boss fight and the ending
+44. [ ] feature: lobby flow and the intro cutscene (helicopter tour shot down by the Criminal, starting loot in the helicopter; can mask loading)
 
 ## Polish
-27. [ ] patch: sand color near the shoreline in the terrain shader
-28. [ ] patch: pause menu "Leave game" button that calls `MainGame.return_to_menu()` and closes the room (Quit closes the whole game; the host leaving should also be handled cleanly for clients)
+45. [ ] patch: sand color near the shoreline in the terrain shader
+46. [ ] patch: pause menu "Leave game" button that calls `MainGame.return_to_menu()` and closes the room (Quit closes the whole game; the host leaving should also be handled cleanly for clients)
+47. [ ] patch: arm pose while holding an item (the arm does not raise for the held item)
+48. [ ] patch: stop the first-person held item clipping into walls
+49. [ ] patch: sync the cloud time offset so all players see the same clouds (they drift from each peer's own `TIME` now)
+50. [ ] patch: level changes in multiplayer: tell clients to load the new level, clear dropped items in `EntityRoot`
+51. [ ] patch: remove the leftover `.tscn*.tmp` files in `src/ui` and `src/core/main_game`
 
-## Later (not ordered yet)
-- hunger, and cooking at a campfire
-- processing stations: construction bench, grinder, anvil
-- building system with the hammer, bedroll respawn point, chests
-- fishing with a bucket (minigame not designed)
-- Adventurer trader
-- Cyborg enemy (spawned by the Criminal) and the Criminal boss fight
-- lobby flow and the intro cutscene
-- sync the cloud time offset so all players see the same clouds (they drift from each peer's own `TIME` now)
-- level changes in multiplayer: tell clients to load the new level, clear dropped items in `EntityRoot`
-- guns (future, not confirmed)
+## Later (not confirmed)
+- guns (only if there is time)
 
 ## Open design questions
 - Core loop is not finalized.
-- Currency: how it is earned and spent (likely zombie kills and barrel/box loot, spent with the Adventurer).
+- Story: is the helicopter tour idea final?
+- Currency: name and look, earn rates and prices, what the Adventurer sells (likely earned from zombie kills and barrel/box loot).
+- Stamina rules.
 - World saving: undecided.
 - Fishing minigame: not designed yet.
 - Guns: only if there is time.

@@ -7,6 +7,7 @@
 [ext_resource type="PackedScene" uid="uid://cxsxgskyp3key" path="res://src/levels/level_objects/tree.tscn" id="5_rjsl7"]
 [ext_resource type="Shader" uid="uid://jane053o2xuc" path="res://src/shaders/grass.gdshader" id="5_v0abh"]
 [ext_resource type="Material" uid="uid://j3pkn32cdyv6" path="res://src/resources/environment/sky_clouds_material.tres" id="6_skycl"]
+[ext_resource type="PackedScene" uid="uid://bckw4ta01braf" path="res://src/gameplay/interactables/log.tscn" id="8_j5xct"]
 
 [sub_resource type="Gradient" id="Gradient_yjaey"]
 offsets = PackedFloat32Array(0.25247526, 0.35148516, 0.7079208)
@@ -89,7 +90,7 @@ script = ExtResource("1_ki0ri")
 player_spawn_marker = NodePath("PlayerSpawn")
 
 [node name="PlayerSpawn" type="Marker3D" parent="." unique_id=1899850868]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -14.793992, 0.8342638, 18.2388)
+transform = Transform3D(0.9998208, 0.0016360809, 0.018858887, -0.0024881712, 0.99897265, 0.045248214, -0.018765483, -0.04528703, 0.9987978, -18.898647, 3.3692179, 18.2388)
 
 [node name="Terrain" type="MeshInstance3D" parent="." unique_id=1988424205]
 material_override = SubResource("ShaderMaterial_prqen")
@@ -118,3 +119,6 @@ environment = SubResource("Environment_ojnr2")
 [node name="DirectionalLight3D" type="DirectionalLight3D" parent="." unique_id=1122096560]
 transform = Transform3D(1, 0, 0, 0, 0.71064675, 0.703549, 0, -0.703549, 0.71064675, 0, 9.722265, 0)
 shadow_enabled = true
+
+[node name="Log" parent="." unique_id=1844764764 instance=ExtResource("8_j5xct")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -21.2678, 0.36533394, 17.184397)

@@ -13,3 +13,7 @@ enum Type {
 @export var item_type: Type = Type.RESOURCE
 @export var icon: Texture2D
 @export_file("*.tscn") var world_scene_path: String = ""
+## Visual only: no physics, scripts or synchronizer.
+@export var held_scene: PackedScene
+@export var held_position: Vector3 = Vector3.ZERO
+@export var held_rotation: Vector3 = Vector3.ZERO

@@ -1,6 +1,7 @@
 class_name InventoryUI extends Control
-
-signal inventory_toggled(is_open: bool)
+## Inventory and hotbar screen. Runs on each peer for its own local player only;
+## binds itself on Events.local_player_ready and reports open/close through
+## Events.inventory_toggled.
 
 @export var slot_scene: PackedScene
 
@@ -17,6 +18,7 @@ var _slot_widgets: Array[InventorySlotUI] = []
 var _is_open: bool = false
 
 func _ready() -> void:
+	Events.local_player_ready.connect(_on_local_player_ready)
 	inventory_panel.visible = false
 	hotbar_panel.visible = false
 	held_item_container.visible = false
@@ -54,11 +56,14 @@ func _set_inventory_open(open: bool) -> void:
 	if !_is_open and _inventory:
 		_inventory.return_or_drop_held_item()
 
-	inventory_toggled.emit(_is_open)
+	Events.inventory_toggled.emit(_is_open)
 
 func bind_inventory(inv: InventoryComponent) -> void:
 	if !is_node_ready():
 		await ready
+	if inv == null:
+		push_error("InventoryUI: no InventoryComponent to bind.")
+		return
 
 	if !slot_grid or !hotbar_grid:
 		push_error("InventoryUI: %SlotGrid or %HotbarGrid not found.")
@@ -82,6 +87,9 @@ func bind_inventory(inv: InventoryComponent) -> void:
 	_inventory.hotbar_selection_changed.connect(_update_hotbar_highlight)
 	_refresh()
 	_update_hotbar_highlight(_inventory.selected_hotbar_index)
+
+func _on_local_player_ready(player : Player) -> void:
+	bind_inventory(InventoryComponent.find_in(player))
 
 func _unbind() -> void:
 	_inventory = null

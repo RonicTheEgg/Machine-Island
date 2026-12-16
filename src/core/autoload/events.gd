@@ -13,3 +13,10 @@ signal network_error(message : String)
 ## Emitted on this peer when its room session ends unexpectedly (host left,
 ## relay connection lost). The game returns to the main menu.
 signal session_ended(reason : String)
+## Emitted (deferred) on this peer when its own player is in the tree and ready,
+## so HUD scenes can bind to it without knowing where it lives.
+signal local_player_ready(player : Player)
+## Emitted on this peer when the inventory screen opens or closes.
+signal inventory_toggled(is_open : bool)
+## Emitted on this peer when the pause menu opens or closes.
+signal pause_toggled(is_paused : bool)

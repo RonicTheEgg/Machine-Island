@@ -20,6 +20,7 @@ func set_pause(pause : bool) -> void:
 		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 	if !NetworkHandler.using_multiplayer:
 		get_tree().paused = menu_on
+	Events.pause_toggled.emit(menu_on)
 
 func _on_resume_pressed() -> void:
 	set_pause(false)
