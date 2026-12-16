@@ -39,8 +39,7 @@ var _grass_tuft_mesh : ArrayMesh
 @export_range(4.0, 128.0, 4.0) var height : float = 64:
 	set(new_height):
 		height = new_height
-		if material_override:
-			material_override.set_shader_parameter("height", height * 2.0)
+		_apply_shader_height()
 		if is_node_ready():
 			update_mesh()
 
@@ -230,8 +229,7 @@ var _grass_tuft_mesh : ArrayMesh
 			clear_grass()
 
 func _ready() -> void:
-	if material_override:
-		material_override.set_shader_parameter("height", height * 2.0)
+	_apply_shader_height()
 	apply_terrain_shadow()
 	update_mesh()
 
@@ -551,3 +549,11 @@ func get_grass_tuft_mesh() -> ArrayMesh:
 	st.generate_normals()
 	_grass_tuft_mesh = st.commit()
 	return _grass_tuft_mesh
+
+# Only a ShaderMaterial has shader parameters. Any other material (or none)
+# is left alone, so the setter is safe during scene load and in the editor.
+func _apply_shader_height() -> void:
+	var shader_material : ShaderMaterial = material_override as ShaderMaterial
+	if shader_material == null:
+		return
+	shader_material.set_shader_parameter("height", height * 2.0)
