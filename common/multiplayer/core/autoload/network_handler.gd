@@ -28,6 +28,7 @@ func start_server() -> void:
 	await peer.room_connected
 	var room_id : String = peer.get_room_id()
 	print("connected to room: ", room_id)
+	Events.room_hosted.emit(room_id)
 
 func start_client(room_id : String) -> void:
 	peer.join_room(room_id)
@@ -39,12 +40,3 @@ func start_client(room_id : String) -> void:
 
 func kick_peer(id: int) -> void:
 	multiplayer.multiplayer_peer.disconnect_peer(id)
-
-
-func host_room() -> void:
-	peer.host_room(true, "My Room")
-	
-	print("Hosting room...")
-	await peer.room_connected
-	var room_id : String = peer.get_room_id()
-	print("Connected to room: ", room_id)

@@ -9,31 +9,34 @@ Work top to bottom, one item per branch. The same list is on the Miro design boa
 
 ## Foundations
 1. [x] patch: guard `material_override` in the terrain `height` setter
-2. [ ] patch: clear `removed_level_items` on level change or reload
-3. [ ] patch: show the room id to the host after hosting, remove the unused duplicate `host_room()` in `NetworkHandler`
+2. [x] patch: clear `removed_level_items` on level change or reload
+3. [x] patch: show the room id to the host after hosting, remove the unused duplicate `host_room()` in `NetworkHandler`
 4. [ ] patch: player model snaps when turning (smooth turning in `camera_component.gd` does not work yet)
-5. [ ] feature: show the selected hotbar item in the player's hand (sets up tools, weapons, building)
-6. [ ] feature: tool functionality (equip)
+5. [ ] patch: remove the stale Join `pressed` connection in `main_game.tscn` to `LevelManager._on_join_pressed` (method does not exist, errors when Join is pressed)
+6. [ ] patch: main menu waits for relay authentication before enabling Host and Join, and handles a failed host or join (Join hides the menu before the room connects)
+7. [ ] patch: conventions in `terrain.gd` (no `class_name`, script order) and `level_manager.gd` (untyped `TEST_LEVEL_01`, `transtition_root` typo)
+8. [ ] feature: show the selected hotbar item in the player's hand (sets up tools, weapons, building)
+9. [ ] feature: tool functionality (equip)
 
 ## Gathering
-7. [ ] feature: tree chop logic
-8. [ ] feature: all raw resources
-9. [ ] feature: stone spawning
-10. [ ] feature: stone break logic
+10. [ ] feature: tree chop logic
+11. [ ] feature: all raw resources
+12. [ ] feature: stone spawning
+13. [ ] feature: stone break logic
 
 ## Survival and combat
-11. [ ] feature: health component and damage (needed by drowning, zombies, potions and friendly fire)
-12. [ ] feature: stamina
-13. [ ] feature: swimming and drowning (swimming uses no stamina)
-14. [ ] patch: player bounds, stop walking out into the sea (ties into swimming)
-15. [ ] feature: death and respawn (items drop with a toggle, respawn at the default spawn)
-16. [ ] feature: zombie logic
-17. [ ] patch: move inventory authority to the host (before currency, chests and trading)
-18. [ ] feature: currency
-19. [ ] feature: potions (healing for now)
+14. [ ] feature: health component and damage (needed by drowning, zombies, potions and friendly fire)
+15. [ ] feature: stamina
+16. [ ] feature: swimming and drowning (swimming uses no stamina)
+17. [ ] patch: player bounds, stop walking out into the sea (ties into swimming)
+18. [ ] feature: death and respawn (items drop with a toggle, respawn at the default spawn)
+19. [ ] feature: zombie logic
+20. [ ] patch: move inventory authority to the host (before currency, chests and trading)
+21. [ ] feature: currency
+22. [ ] feature: potions (healing for now)
 
 ## Polish
-20. [ ] patch: sand color near the shoreline in the terrain shader
+23. [ ] patch: sand color near the shoreline in the terrain shader
 
 ## Later (not ordered yet)
 - hunger, and cooking at a campfire
@@ -43,6 +46,7 @@ Work top to bottom, one item per branch. The same list is on the Miro design boa
 - Adventurer trader
 - Cyborg enemy (spawned by the Criminal) and the Criminal boss fight
 - lobby flow and the intro cutscene
+- level changes in multiplayer: tell clients to load the new level, clear dropped items in `EntityRoot`
 - guns (future, not confirmed)
 
 ## Open design questions

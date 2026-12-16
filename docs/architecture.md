@@ -1,6 +1,6 @@
 # Machine Island architecture
 
-Godot 4.7.2 (Forward+, D3D12), GDScript. Last updated: 2026-12-15.
+Godot 4.7.2 (Forward+, D3D12), GDScript. Last updated: 2026-12-16.
 
 When this file disagrees with the code, the code wins. Add a short section here after each finished system. Known issues live in `todo.md`, design decisions in `design.md`.
 
@@ -44,7 +44,7 @@ common
 - The host spawns a player on `peer_connected` and frees it on disconnect.
 - Dropped items get deterministic names (`Item_N`) with quantity in the spawn data. Clients freeze the physics of spawned rigid bodies and follow the synchronizer; the host simulates them.
 - Player authority comes from the node name (the peer id). `Player` sets `is_local` from it.
-- Late joiners call `request_removed_items` on the host after the level loads. Level-placed items that were picked up are tracked in `removed_level_items`.
+- Late joiners call `request_removed_items` on the host after the level loads. Level-placed items that were picked up are tracked in `removed_level_items`, which is cleared on `LevelManager.level_unloading` (level change or reload).
 - TODO: lobby flow and the start-game cutscene.
 
 ### NetworkHandler
@@ -53,10 +53,9 @@ common
 
 - `using_multiplayer` (exported, set to true in the scene) turns online play on. When it is false, `_ready()` returns before anything else, no peer is created, and the game runs as singleplayer.
 - `_ready()` (multiplayer only) creates the `NodeTunnelPeer`, routes its `error` signal to `push_error`, connects to the relay, assigns the peer to `multiplayer.multiplayer_peer`, and waits for the peer to authenticate.
-- `start_server()` hosts a public room and waits until it is connected. The room id is only printed to the output; nothing in the UI shows it yet. The main menu Host button calls this.
+- `start_server()` hosts a public room, waits until it is connected, then emits `Events.room_hosted(room_id)`. The main menu Host button calls this.
 - `start_client(room_id)` joins a room by id and waits until it is connected. The main menu Join button calls this.
 - `kick_peer(id)` disconnects a peer. Nothing calls it yet.
-- `host_room()` does the same as `start_server()` and is not used.
 - `peer` stays null in singleplayer, so `start_server()` and `start_client()` must only be called when `using_multiplayer` is true. The main menu hides itself otherwise.
 
 ## Scene structure
@@ -153,7 +152,7 @@ Removal: all world-item removal goes through `MultiplayerSpawner.remove_world_it
 - `InventoryUI` (`Control`, `class_name InventoryUI`, root of `inventory.tscn`): toggles with the `inventory` action and switches the mouse mode, builds the hotbar and main grids from an exported `slot_scene`, refreshes on `inventory_changed`, draws the held item at the cursor, and drops the whole stack when you click outside the panels while holding one. Emits `inventory_toggled`.
 - `InventorySlotUI` (`PanelContainer`): emits `slot_clicked(index, button)`, draws icon and count, `set_selected()` highlights the active hotbar slot.
 - Left click picks up, places, merges or swaps a stack. Right click takes half or places one.
-- `MainMenu` (`Control`, `src/ui/main_menu.gd`, under `HudRoot`): hides itself when `using_multiplayer` is false. Host calls `NetworkHandler.start_server()`. Join shows a warning if the room id field is empty, otherwise calls `NetworkHandler.start_client()` and hides the menu. The menu stays visible after Host.
+- `MainMenu` (`Control`, `src/ui/main_menu.gd`, under `HudRoot`): hides itself when `using_multiplayer` is false. Host disables Host and Join and calls `NetworkHandler.start_server()`. On `Events.room_hosted` it swaps to `RoomInfo`: the room id in a read-only `LineEdit`, Copy (clipboard) and Continue (hides the menu, a stand-in until the lobby flow). Join shows a warning if the room id field is empty, otherwise calls `NetworkHandler.start_client()` and hides the menu.
 - `Reticle` (`Control`, `class_name Reticle`, `reticle.tscn`): lives under `Player/GUI`, hidden for players that are not local. `change_reticle()` swaps its texture.
 - Pause menu: done.
 
