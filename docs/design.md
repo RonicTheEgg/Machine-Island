@@ -75,3 +75,4 @@ Co-op multiplayer survival game made with Godot 4.8. The core loop is not finali
 - Whether guns are added.
 - Other potion effects beyond healing.
 - What the Cyborg does in the story, and when the Criminal spawns it.
+- Practical player limit: "no player limit" is bounded by the relay, which caps traffic to each peer at 64 KiB/s, and the host receives every client's sync. Not measured yet; see `architecture.md`, NodeTunnel transport and relay limits.

@@ -74,8 +74,6 @@ func _spawn_entity(data: Dictionary) -> Node:
 				interaction_comp.quantity = data["qty"]
 
 			dropped.position = data["pos"]
-			debug_drop("spawn_function built %s qty %d at %s" % [data["name"], data["qty"], data["pos"]])  # DEBUG_DROPS
-			_trace_item(dropped)  # DEBUG_DROPS
 			if dropped is RigidBody3D:
 				if NetworkHandler.using_multiplayer and !multiplayer.is_server():
 					# Let the server simulate physics; clients follow MultiplayerSynchronizer
@@ -89,7 +87,6 @@ func _spawn_entity(data: Dictionary) -> Node:
 func remove_world_item(item: Node) -> void:
 	# Spawned items (in EntityRoot) despawn on clients automatically.
 	# Level-placed items don't, so tell clients and remember for late joiners.
-	debug_drop("remove_world_item %s at %s" % [item.name, (item as Node3D).global_position if item is Node3D else Vector3.ZERO])  # DEBUG_DROPS
 	if NetworkHandler.using_multiplayer and item.get_parent() != get_node(spawn_path):
 		var path := item.get_path()
 		removed_level_items.append(path)
@@ -114,23 +111,3 @@ func _remove_level_item(path: NodePath) -> void:
 # the same node paths, so stale entries would delete fresh items for late joiners.
 func _on_level_unloading() -> void:
 	removed_level_items.clear()
-
-# --- Temporary drop tracing. Remove every line marked DEBUG_DROPS when #13 is done. ---  # DEBUG_DROPS
-  # DEBUG_DROPS
-## Prints a drop trace line tagged with this peer's id.  # DEBUG_DROPS
-func debug_drop(message: String) -> void:  # DEBUG_DROPS
-	var peer_id := multiplayer.get_unique_id() if NetworkHandler.using_multiplayer else 1  # DEBUG_DROPS
-	print("[drop peer %d t=%.2f] %s" % [peer_id, Time.get_ticks_msec() / 1000.0, message])  # DEBUG_DROPS
-  # DEBUG_DROPS
-func _trace_item(item: Node3D) -> void:  # DEBUG_DROPS
-	item.tree_exiting.connect(func() -> void: debug_drop("%s leaving tree at %s" % [item.name, item.global_position]))  # DEBUG_DROPS
-	item.ready.connect(func() -> void:  # DEBUG_DROPS
-		debug_drop("%s in tree at %s, frozen %s" % [item.name, item.global_position, (item as RigidBody3D).freeze if item is RigidBody3D else false])  # DEBUG_DROPS
-		var item_ref : WeakRef = weakref(item)  # DEBUG_DROPS
-		for delay: float in [0.5, 3.0]:  # DEBUG_DROPS
-			get_tree().create_timer(delay).timeout.connect(func() -> void:  # DEBUG_DROPS
-				var live := item_ref.get_ref() as Node3D  # DEBUG_DROPS
-				if live:  # DEBUG_DROPS
-					debug_drop("%s after %.1fs at %s, visible %s" % [live.name, delay, live.global_position, live.is_visible_in_tree()])  # DEBUG_DROPS
-			)  # DEBUG_DROPS
-	, CONNECT_ONE_SHOT)  # DEBUG_DROPS

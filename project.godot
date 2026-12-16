@@ -11,7 +11,7 @@ config_version=5
 [application]
 
 config/name="Machine Island"
-config/version="0.11.0-dev"
+config/version="0.11.1-dev"
 run/main_scene="uid://5rs2as6fytr"
 config/features=PackedStringArray("4.8", "Forward Plus")
 config/icon="uid://dcp07c1svl47h"
@@ -36,7 +36,7 @@ window/stretch/aspect="expand"
 
 [editor_plugins]
 
-enabled=PackedStringArray("res://addons/godot_state_charts/plugin.cfg", "res://addons/gut/plugin.cfg", "res://addons/nodetunnel/plugin.cfg")
+enabled=PackedStringArray("res://addons/godot_state_charts/plugin.cfg", "res://addons/gut/plugin.cfg")
 
 [file_customization]
 

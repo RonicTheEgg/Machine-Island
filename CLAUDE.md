@@ -15,6 +15,8 @@ Co-op multiplayer survival game. Godot 4.8, GDScript. Read docs/architecture.md,
 - NodeTunnel relay via NetworkHandler. Server-authoritative for damage, death, drops and spawning. Clients request, the server decides.
 - Say whether code runs on the server, client, or both. Guard one-shot signals like died.
 - UI scenes under HudRoot are gated by is_local.
+- NodeTunnel 1.2.0_beta: one channel (0) only; UNRELIABLE_ORDERED is sent as unreliable.
+- The relay caps traffic to each peer at 64 KiB/s and silently drops packets over the cap, reliable ones too. Keep sync small: synchronizers at most 20 Hz (replication_interval 0.05), On Change for rarely changing or resting properties, an RPC per event instead of per-frame state. Check the budget before adding a synced entity. Details: docs/architecture.md, NodeTunnel transport and relay limits.
 
 ## Code style
 

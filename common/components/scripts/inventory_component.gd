@@ -261,7 +261,6 @@ func _spawn_or_request_drop(data: ItemData, amount: int) -> void:
 	var throw_vel := forward * throw_force + Vector3.UP * 2.0
 
 	if NetworkHandler.using_multiplayer and !multiplayer.is_server():
-		if parent.entity_spawner: parent.entity_spawner.debug_drop("client requests drop of %d %s at %s" % [amount, data.item_name, spawn_pos])  # DEBUG_DROPS
 		_request_drop_item.rpc_id(1, data.resource_path, amount, spawn_pos, throw_vel)
 	elif !_spawn_world_item(data.resource_path, amount, spawn_pos, throw_vel):
 		_give_back(data, amount)
@@ -273,9 +272,7 @@ func _request_drop_item(item_path: String, amount: int, spawn_pos: Vector3, thro
 	if !NetworkHandler.using_multiplayer or !multiplayer.is_server():
 		return
 	var sender_id := multiplayer.get_remote_sender_id()
-	parent.entity_spawner.debug_drop("host got drop request from %d for player %s (authority %d) at %s" % [sender_id, parent.name, parent.get_multiplayer_authority(), spawn_pos])  # DEBUG_DROPS
 	if sender_id != parent.get_multiplayer_authority():
-		parent.entity_spawner.debug_drop("host rejected drop: sender is not the owner")  # DEBUG_DROPS
 		return
 	if !_spawn_world_item(item_path, amount, spawn_pos, throw_vel):
 		push_warning("Drop from peer %d failed, returning %d of %s" % [sender_id, amount, item_path])
@@ -308,7 +305,6 @@ func _spawn_world_item(item_path: String, amount: int, spawn_pos: Vector3, throw
 			push_error("No entity spawner on the player; cannot drop item")
 			return false
 		var spawned : Node = parent.entity_spawner.spawn_dropped_item(data.world_scene_path, spawn_pos, throw_vel, amount)
-		parent.entity_spawner.debug_drop("host spawn result: %s" % (str(spawned.name) if spawned else "null"))  # DEBUG_DROPS
 		return spawned != null
 
 	# Singleplayer fallback
