@@ -15,6 +15,7 @@ func _ready() -> void:
 		push_error("main game not found in multiplayer spawner")
 	spawn_function = _spawn_entity
 	multiplayer.peer_connected.connect(spawn_player)
+	Events.host_play_requested.connect(_on_host_play_requested)
 	multiplayer.peer_disconnected.connect(_on_peer_disconnected)
 	if level_manager:
 		level_manager.level_unloading.connect(_on_level_unloading)
@@ -35,11 +36,17 @@ func spawn_player(id : int) -> void:
 	if player:
 		level_manager.place_player_at_level_spawn.call_deferred(player)
 
+# peer_connected only fires for remote peers, so the host spawns its own player.
+func _on_host_play_requested() -> void:
+	var id := multiplayer.get_unique_id()
+	if !get_entity_root().has_node(str(id)):
+		spawn_player(id)
+
 ## The node spawned entities are added to (EntityRoot).
 func get_entity_root() -> Node:
 	return get_node_or_null(spawn_path)
 
-func spawn_dropped_item(scene_path: String, pos: Vector3, vel: Vector3, qty: int) -> Node:
+func spawn_dropped_item(scene_path: String, pos: Vector3, vel: Vector3, qty: int, durability: int = -1) -> Node:
 	if NetworkHandler.using_multiplayer and !multiplayer.is_server():
 		return null
 	_next_item_id += 1
@@ -50,6 +57,7 @@ func spawn_dropped_item(scene_path: String, pos: Vector3, vel: Vector3, qty: int
 		"pos": pos,
 		"vel": vel,
 		"qty": qty,
+		"durability": durability,
 	})
 
 func _spawn_entity(data: Dictionary) -> Node:
@@ -72,6 +80,7 @@ func _spawn_entity(data: Dictionary) -> Node:
 			var interaction_comp := InteractionComponent.find_in(dropped)
 			if interaction_comp:
 				interaction_comp.quantity = data["qty"]
+				interaction_comp.durability = data["durability"]
 
 			dropped.position = data["pos"]
 			if dropped is RigidBody3D:

@@ -96,12 +96,12 @@ layout_mode = 2
 theme_override_font_sizes/font_size = 32
 text = "COPY"
 
-[node name="Continue" type="Button" parent="VBoxContainer/RoomInfo" unique_id=961979385]
+[node name="Play" type="Button" parent="VBoxContainer/RoomInfo" unique_id=961979385]
 layout_mode = 2
 theme_override_font_sizes/font_size = 32
-text = "CONTINUE"
+text = "PLAY"
 
 [connection signal="pressed" from="VBoxContainer/Host" to="." method="_on_host_pressed"]
 [connection signal="pressed" from="VBoxContainer/Join" to="." method="_on_join_pressed"]
 [connection signal="pressed" from="VBoxContainer/RoomInfo/Copy" to="." method="_on_copy_pressed"]
-[connection signal="pressed" from="VBoxContainer/RoomInfo/Continue" to="." method="_on_continue_pressed"]
+[connection signal="pressed" from="VBoxContainer/RoomInfo/Play" to="." method="_on_play_pressed"]

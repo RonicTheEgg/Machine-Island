@@ -1,6 +1,6 @@
 # Machine Island todo
 
-Version 0.11.1-dev (versioning rules in `architecture.md`). Each finished patch or feature bumps it.
+Version 0.13.4-dev (versioning rules in `architecture.md`). Each finished patch or feature bumps it.
 
 Work top to bottom, one item per branch. The same list is on the Miro design board under "Build order".
 
@@ -24,13 +24,14 @@ Work top to bottom, one item per branch. The same list is on the Miro design boa
 11. [x] patch: replace absolute `get_tree().root.get_node("MainGame/...")` lookups with exported references or Events (`player.gd` finds LevelManager and MultiplayerSpawner, `camera_component.gd` finds PauseMenu); breaks if MainGame is renamed or restructured; also switch path lookups of components to `find_in()` (`player.gd` uses `$Components/InventoryComponent`, `multiplayer_spawner.gd` uses `get_node_or_null("InteractionComponent")`)
 12. [x] feature: show the selected hotbar item in the player's hand (sets up tools, weapons, building) (0.11.0)
 13. [x] patch: dropped items sometimes disappear, in singleplayer and multiplayer (they tunneled through the terrain collision and rolled far downhill, often into the sea; in multiplayer the relay dropped the client's drop RPC because player sync used up the host's bandwidth; sync now runs at 20 Hz with On Change for resting items and rarely changing properties, and a failed host spawn returns the item to the client) (0.11.1)
-14. [ ] feature: tool functionality (equip)
+14. [x] feature: tool functionality (starter axe, swinging and punching synced in multiplayer, durability data that survives drop and pickup) (0.12.0)
 
 ## Multiplayer
-15. [ ] patch: the host plays too (check that the host gets its own player when it starts or continues; `peer_connected` only fires for remote peers, so the host may have no player)
+15. [x] patch: the host plays too (Play replaces Continue on the host's room screen and spawns the host's own player) (0.13.4)
+65. [ ] feature: multiplayer peer head follows where the camera is looking (camera pitch is not synced, so remote players' heads can't follow it yet; sync the pitch within the 20 Hz sync budget and turn the head bone on remote players, smoothed like `VisualSmoothingComponent`)
 
 ## Gathering
-16. [ ] feature: tree chop logic (axe)
+16. [ ] feature: tree chop logic (axe) (connect to `ToolComponent.tool_used` and call `wear_tool()` on a hit; trees only exist near each peer's own camera, so a chop needs a stable tree id and the host must keep the list of chopped trees, also for late joiners; camera pitch is not synced, so the client has to send its aim or target)
 17. [ ] feature: all raw resources
 18. [ ] feature: stone spawning
 19. [ ] feature: stone break logic (pickaxe)
@@ -71,14 +72,24 @@ Work top to bottom, one item per branch. The same list is on the Miro design boa
 ## Polish
 45. [ ] patch: sand color near the shoreline in the terrain shader
 46. [ ] patch: pause menu "Leave game" button that calls `MainGame.return_to_menu()` and closes the room (Quit closes the whole game; the host leaving should also be handled cleanly for clients)
-47. [ ] patch: arm pose while holding an item (the arm does not raise for the held item)
+47. [ ] patch: raise the arm while holding an item, as other players see it (the grip is right since 0.12.1, but the arm hangs down in idle; the local arm is already raised into view)
 48. [ ] patch: stop the first-person held item clipping into walls
 49. [ ] patch: sync the cloud time offset so all players see the same clouds (they drift from each peer's own `TIME` now)
 50. [ ] patch: level changes in multiplayer: tell clients to load the new level, clear dropped items in `EntityRoot`
 51. [ ] patch: remove the leftover `.tscn*.tmp` files in `src/ui` and `src/core/main_game`
-52. [ ] patch: hold the item in the player's right hand (`HandAnchor`) in first person too, instead of the static `ViewAnchor` in front of the camera; other players must see it in that peer's hand (ties into 47 and 48)
+52. [x] patch: hold the item in the player's right hand (`HandAnchor`) in first person too, with a proper grip, and a bigger axe (0.12.1)
 53. [ ] patch: client drop and pickup requests wait for the host's confirmation and retry if none comes (the relay can drop acknowledged reliable packets when a peer is over its bandwidth cap)
 54. [ ] patch: report to NodeTunnel `relay-server` that reliable packets are acknowledged and then dropped under its rate limit
+55. [ ] patch: `InteractionController._request_pickup_item` should check that the sender owns that player, like the drop RPC does, and that the item is in reach
+56. [ ] patch: durability bar on inventory slots (do it with 16, when tools start to wear)
+57. [ ] patch: remove the starter axe from `starting_items` on the Player's InventoryComponent once the helicopter has starting loot (with 44)
+58. [x] feature: first-person camera and held item motion (bob, sway, strafe tilt, landing, sprint, swing kick) and a more natural hand position (0.13.0)
+59. [ ] feature: settings menu with a camera motion slider (`ViewMotionComponent.camera_strength`, 0 turns it off; for players who get motion sick)
+60. [x] patch: first-person axe held upright at the right edge with the blade side-on, and a harder side chop (0.13.1)
+61. [x] patch: first-person axe blade faces forward, and a smoother forward chop with a softer camera kick (0.13.2)
+62. [x] patch: first-person axe leans further left, and the first-person chop follows the hand path of the third-person attack animation (0.13.3)
+63. [ ] patch: show the room id in the pause menu while hosting (after Play the host can't see or copy it anymore)
+64. [ ] patch: ignore the pause key while the main menu is open (closing the pause menu there captures the mouse)
 
 ## Later (not confirmed)
 - guns (only if there is time)

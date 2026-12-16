@@ -83,7 +83,7 @@ func _on_item_collected(item: Node) -> void:
 
 	# Singleplayer or host
 	if !NetworkHandler.using_multiplayer or multiplayer.is_server():
-		var leftover := inventory.add_item(item_comp.item_data, item_comp.quantity)
+		var leftover := inventory.add_item(item_comp.item_data, item_comp.quantity, item_comp.durability)
 		if leftover == 0:
 			parent.entity_spawner.remove_world_item(item)
 		else:
@@ -113,15 +113,15 @@ func _request_pickup_item(item_path: NodePath, max_amount: int) -> void:
 		return
 
 	item_comp.quantity -= taken
-	_confirm_pickup_item.rpc_id(sender_id, item_comp.item_data.resource_path, taken)
+	_confirm_pickup_item.rpc_id(sender_id, item_comp.item_data.resource_path, taken, item_comp.durability)
 
 	if item_comp.quantity <= 0:
 		parent.entity_spawner.remove_world_item(item)
 
 @rpc("any_peer", "call_remote", "reliable")
-func _confirm_pickup_item(item_path: String, amount: int) -> void:
+func _confirm_pickup_item(item_path: String, amount: int, durability: int) -> void:
 	if multiplayer.get_remote_sender_id() != 1 or !parent.is_local:
 		return
 	var data := load(item_path) as ItemData
 	if data and inventory:
-		inventory.add_or_drop(data, amount)
+		inventory.add_or_drop(data, amount, durability)

@@ -1,0 +1,6 @@
+[gd_scene format=3 uid="uid://bvm7t0n4qk2hx"]
+
+[ext_resource type="Script" uid="uid://cu8ghgy7fbwyu" path="res://common/components/scripts/view_motion_component.gd" id="1_vmotn"]
+
+[node name="ViewMotionComponent" type="Node" unique_id=771204518]
+script = ExtResource("1_vmotn")

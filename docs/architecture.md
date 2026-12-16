@@ -1,6 +1,6 @@
 # Machine Island architecture
 
-Godot 4.8 (Forward+, D3D12), GDScript. Version 0.11.1-dev. Last updated: 2026-12-16.
+Godot 4.8 (Forward+, D3D12), GDScript. Version 0.13.4-dev. Last updated: 2026-12-16.
 
 When this file disagrees with the code, the code wins. Add a short section here after each finished system. Known issues live in `todo.md`, design decisions in `design.md`.
 
@@ -49,22 +49,22 @@ common
 
 | What                                                                                                                                                              | Location                                         |
 | ----------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------ |
-| Components (`AnimationComponent`, `CameraComponent`, `FallRecoveryComponent`, `HeldItemComponent`, `InteractionComponent`, `InteractionController`, `InventoryComponent`, `MovementComponent`, `SkinComponent`, `VisualSmoothingComponent`) | `res://common/components/scenes/` and `scripts/` |
+| Components (`AnimationComponent`, `CameraComponent`, `FallRecoveryComponent`, `HandIKModifier`, `HeldItemComponent`, `InteractionComponent`, `InteractionController`, `InventoryComponent`, `MovementComponent`, `SkinComponent`, `ToolComponent`, `ViewMotionComponent`, `VisualSmoothingComponent`) | `res://common/components/scenes/` and `scripts/` |
 | Managers (`LevelManager`)                                                                                                                                         | `res://common/managers/scenes/` and `scripts/`   |
 | `NetworkHandler` (autoload)                                                                                                                                       | `res://common/multiplayer/core/autoload/`        |
 | `multiplayer_spawner.gd`                                                                                                                                          | `res://common/multiplayer/scripts/`              |
 | Terrain script                                                                                                                                                    | `res://common/scripts/terrain.gd`                |
 | Player script and scene                                                                                                                                           | `res://src/gameplay/player/`                     |
-| Interactables (`log.tscn`)                                                                                                                                        | `res://src/gameplay/interactables/`              |
+| Interactables (`log.tscn`, `starter_axe.tscn`)                                                                                                                    | `res://src/gameplay/interactables/`              |
 | Inventory UI, slot UI, reticle, main menu, pause menu                                                                                                             | `res://src/ui/`                                  |
-| Item data script and item resources (`item_data.gd`, `log.tres`)                                                                                                  | `res://src/resources/item_definitions/`          |
+| Item and tool data scripts and resources (`item_data.gd`, `tool_data.gd`, `log.tres`, `starter_axe.tres`, `unarmed.tres`)                                                                                                  | `res://src/resources/item_definitions/`          |
 | Sky material (`sky_clouds_material.tres`: cloud shader, panorama, noise textures)                                                                                  | `res://src/resources/environment/`              |
 
 ## Networking
 
 - Multiplayer runs over the NodeTunnel relay (`NodeTunnelPeer`, addon `1.2.0_beta`). One code path serves singleplayer and multiplayer; scripts check `NetworkHandler.using_multiplayer` before using multiplayer APIs.
 - `MultiplayerSpawner` (`multiplayer_spawner.gd`, `class_name EntitySpawner`, in `Systems`) uses a custom `spawn_function` (`_spawn_entity`) for two entity types, `"player"` and `"item"`. Spawn Path is `EntityRoot`, Spawn Limit 0. Its one Auto Spawn List entry is the player scene. `get_entity_root()` returns the spawn path node (`EntityRoot`).
-- The host spawns a player on `peer_connected` and frees it on disconnect.
+- The host spawns a player for each client on `peer_connected` and frees it on disconnect. `peer_connected` only fires for remote peers, so the host gets its own player (id 1) when it presses Play in the main menu: `Events.host_play_requested` makes `EntitySpawner` spawn it, once. Clients can join before or after that.
 - Dropped items get deterministic names (`Item_N`) with quantity in the spawn data. Clients freeze the physics of spawned rigid bodies and follow the synchronizer; the host simulates them.
 - Player authority comes from the node name (the peer id). `Player` sets `is_local` from it.
 - No script looks up `MainGame/...` by absolute path. A spawned player can't have exported references to scene nodes, so whoever spawns it injects them before it enters the tree: `EntitySpawner._spawn_entity` (multiplayer, every peer) and `LevelManager._init_player` (singleplayer, using its exported `entity_spawner`) set `Player.level_manager` and `Player.entity_spawner`. Components reach the spawner through `parent.entity_spawner`.
@@ -150,12 +150,14 @@ Player (CharacterBody3D, in EntityRoot)
 - CollisionShape3D
 - Components             (AnimationComponent, CameraComponent, MovementComponent,
                           SkinComponent, InventoryComponent, InteractionController,
-                          VisualSmoothingComponent, HeldItemComponent)
+                          VisualSmoothingComponent, HeldItemComponent, ToolComponent,
+                          ViewMotionComponent)
 - AnimationPlayer
 - CameraRoot             (yaw/pitch pivot)
   - Camera3D
     - InteractionRaycast (RayCast3D, 4 m forward from the camera)
-    - ViewAnchor       (first-person held item)
+    - ItemSway         (moved by ViewMotionComponent)
+      - ViewAnchor     (where the local player's hand is held)
 - MultiplayerSynchronizer
 - AnimationTree
 - GUI                    (Node)
@@ -167,20 +169,25 @@ Player (CharacterBody3D, in EntityRoot)
 - `CameraComponent`: mouse-look rotates the whole `Player` on yaw and `CameraRoot` on pitch. Ignores the mouse while the inventory is open or while paused (`Events.pause_toggled`).
 - `MovementComponent` (`_physics_process`, controlling peer only): gravity, jump, walk and sprint from input, then `move_and_slide()`. Position is synced by the `MultiplayerSynchronizer`.
 - Player `MultiplayerSynchronizer`: `replication_interval` and `delta_interval` 0.05 (20 Hz). Position, rotation and the three blend amounts are Always; `held_item_path` is On Change.
-- `AnimationComponent` (`_process`, controlling peer only): blends the Run, Walk and Jump amounts from the movement state. The blend amounts are synced.
+- `ViewMotionComponent` (`_process`, local player only, visual, not synced): moves `Camera3D` and `ItemSway` around their rest pose. `CameraComponent` still owns the look direction (`CameraRoot` and the body's yaw), and `HeldItemComponent` moves `ViewAnchor` for swings, so the three never write to the same node.
+  - Bob follows the distance walked on the ground, two dips per cycle. Sway, strafe tilt, landing and swing kicks go through springs that run in fixed small steps, so they feel the same at any frame rate. Sprinting widens the FOV by 6 degrees.
+  - `ToolComponent` calls `play_swing()` for the kick when a swing lands. `camera_strength` and `item_strength` scale everything; 0 turns it off.
+- `AnimationComponent` (`_process`, controlling peer only): blends the Run, Walk and Jump amounts from the movement state. The blend amounts are synced. `play_swing(duration, punch)` fires the `Attack` or `Punch` one-shot in the AnimationTree, scaled to the duration and filtered to the upper body, so the legs keep walking or jumping.
 - `VisualSmoothingComponent`: on peers that don't control the player, makes `Root` (the visual model) `top_level` and eases it toward the synced body transform each frame (position lerp, rotation slerp, frame-rate independent; snaps past `snap_distance`). Removes the snapping of remote players between network updates. Visual only; collision uses the synced body. Does nothing for the local player or in singleplayer.
 - Every component has a typed `static func find_in(node) -> ComponentType` that searches the node's descendants (including instanced scenes) and returns the first match or null. Callers must null-check. Components are always looked up with `find_in()`, never by node path. `InteractionController` caches the result per collider, since `find_in()` is a recursive search.
 - `GUI` holds only the `Reticle`. Everything else on screen lives under `HudRoot`.
 
 ## Items and inventory
 
-- `ItemData` (`Resource`): `item_name`, `stack_size` (default 64), `item_type` (`RESOURCE`, `WEAPON`, `BUILD`, `CONSUMABLE`), `icon`, `world_scene_path`. An item cannot be dropped unless `world_scene_path` is set. Item resources sit next to `item_data.gd` in `src/resources/item_definitions/`; `log.tres` is the example.
-- `InventorySlot` (`RefCounted`): `item_data`, `quantity`, `is_empty()`, `clear()`. Also holds the cursor's stack.
+- `ItemData` (`Resource`): `item_name`, `stack_size` (default 64), `item_type` (`RESOURCE`, `WEAPON`, `BUILD`, `CONSUMABLE`, `TOOL`), `icon`, `world_scene_path`, and an optional `tool_data`. An item cannot be dropped unless `world_scene_path` is set. Item resources sit next to `item_data.gd` in `src/resources/item_definitions/`; `log.tres` is the example.
+- `InventorySlot` (`RefCounted`): `item_data`, `quantity`, `durability`, `is_empty()`, `clear()`, `take_from()`, `swap_with()`. Also holds the cursor's stack.
 - `InventoryComponent`: 5 hotbar plus 20 main slots (both exported), created only for the local player. Hotbar selection by scroll wheel or keys 1-9 while the inventory is closed.
   - `add_item()` fills partial stacks first, then empty slots (hotbar before main) and returns the leftover.
   - `add_or_drop()` adds and drops any overflow into the world.
   - `get_available_space_for()`, `handle_slot_left_click()`, `handle_slot_right_click()`, `return_or_drop_held_item()`, `remove_at()`, `drop_item()`, `drop_held_item()`.
   - The `drop` action drops one item, from the cursor if held, otherwise from the selected hotbar slot. `_spawn_or_request_drop()` computes spawn position (origin + forward \* `drop_distance`) and throw velocity. A client sends an RPC to the host; the host or singleplayer spawns directly. The client removes the item before the host spawns it, so the host only accepts a drop from the inventory's owner, and if the spawn fails it sends `_return_failed_drop` and the client puts the item back (`_give_back()`, which never drops again, so a failing spawn can't loop). The host and singleplayer put a failed drop back the same way.
+- `starting_items` (exported on `InventoryComponent`, set on the Player) go to the local player when it spawns. The starter axe is there until the helicopter loot exists.
+- Durability belongs to the slot, not the resource. It travels with every move, drop RPC, spawn (`InteractionComponent.durability`) and pickup confirmation, so a worn tool stays worn. `-1` means a new item. `wear_item()` lowers it and removes the item at 0.
 - Inventories are client-side for now. The host does not know what clients carry.
 
 World item (`Log`, `RigidBody3D`): `InteractionComponent`, `FallRecoveryComponent`, `CollisionShape3D`, `MeshInstance3D`, `MultiplayerSynchronizer` (position, rotation and the component's quantity, all On Change; `replication_interval` and `delta_interval` 0.1).
@@ -196,9 +203,21 @@ World item (`Log`, `RigidBody3D`): `InteractionComponent`, `FallRecoveryComponen
 
 ### Held item
 
-- `HeldItemComponent` shows the model of the selected hotbar item. The local player sees it at `ViewAnchor` under the camera; other peers see it at `HandAnchor`, a `BoneAttachment3D` on `RightHand` under `Root/Skeleton3D`.
+- `HeldItemComponent` shows the model of the selected hotbar item. Every peer sees it at `HandAnchor`, a `BoneAttachment3D` on `RightHand` under `Root/Skeleton3D`.
+- In first person, `HandIKModifier` (`SkeletonModifier3D` under `Root/Skeleton3D`) bends the local player's right arm so the hand follows `ViewAnchor` under the camera, also when looking up or down. It is only active for the local player while an item is shown. Swinging moves `ViewAnchor`, so hand and item move together. The axe chop is the hand path of the third-person `Attack` animation, sampled every 0.05 of its length into `_CHOP_OFFSETS` and `_CHOP_TURNS` (camera-space offsets and rotation vectors, scaled down to fit the view), so the owner sees the same swing other players see. If the attack animation changes, sample it again. Punches use `_add_swing_key()` poses. The rest grip is the `ViewAnchor` transform in `player.tscn` (rotation Y 76 degrees, tuned by eye in the editor); the chop is relative to it, so the grip can be adjusted in the editor without touching the code. Known: the local arm stretches to reach the wind-up pose (only the owner sees it). `ViewAnchor` uses the hand bone's axes.
 - The owning peer sets `held_item_path` (the `ItemData` resource path, empty for bare hands) and the `MultiplayerSynchronizer` replicates it (on spawn and on change). Visual only; the host does not validate it.
-- `ItemData.held_scene` is a visual-only scene (no physics, scripts or synchronizer), placed with `held_position` and `held_rotation`. `log.tres` uses `tree-log-small.glb` directly.
+- `ItemData.held_scene` is a visual-only scene (no physics, scripts or synchronizer). `held_position`, `held_rotation` and `held_scale` place it in the hand, the same for every player. `view_scale` shrinks it around the fist in first person only (the axe uses 0.85). Hand bone axes: +Y to the fingers, -X to the thumb, -Z out of the palm; the middle of the fist is about `(0, 0.16, -0.06)`. A tool handle runs along -X with the blade towards +Y. `log.tres` uses `tree-log-small.glb` directly.
+
+### Tools
+
+- `ToolData` (`Resource`, in `ItemData.tool_data`): `tool_type` (`HAND`, `AXE`, `PICKAXE`, `HAMMER`), `tier`, `use_cooldown`, `max_durability` (0 never breaks). `starter_axe.tres` swings every 0.6 s and has 50 durability. `unarmed.tres` is the punch (0.5 s), used for empty hands and non-tool items. Tools have a `stack_size` of 1.
+- `ToolComponent` turns a held `attack` input into swings. One path for singleplayer, host and clients:
+  - Owning peer: swings only while the mouse is captured and the inventory is closed. Plays its own swing at once, then sends `_request_use` to the host.
+  - Server: checks that the sender owns the player and limits the swing rate (one swing may come early, because lag can bunch requests), plays the swing, emits `tool_used(tool)` and sends one unreliable `_show_use` to every other peer. Nothing is synced per frame.
+  - The tool comes from the replicated `held_item_path`. After switching items there is a 0.2 s `equip_delay`, so the host knows the new item before its first swing.
+- To make a swing do something, connect to `tool_used` on the server. On a hit, call `wear_tool()`, which wears the tool in the owner's inventory. Nothing calls it yet, so tools don't wear until tree chopping.
+- The local player doesn't play the body attack animation with a tool, because it bends the head into the camera; `HeldItemComponent.play_swing()` swings the hand through `ViewAnchor` instead. Punching shows the own arm.
+- New tool: an `ItemData` resource with `tool_data`, and a world scene copied from `starter_axe.tscn` (mesh embedded in the scene, not inherited from the `.glb`).
 
 ## Interaction
 
@@ -217,7 +236,7 @@ Removal: all world-item removal goes through `MultiplayerSpawner.remove_world_it
 - `InventoryUI` (`Control`, `class_name InventoryUI`, root of `inventory.tscn`): toggles with the `inventory` action and switches the mouse mode, builds the hotbar and main grids from an exported `slot_scene`, refreshes on `inventory_changed`, draws the held item at the cursor, and drops the whole stack when you click outside the panels while holding one. Binds itself on `Events.local_player_ready` (`InventoryComponent.find_in(player)`) and emits `Events.inventory_toggled`.
 - `InventorySlotUI` (`PanelContainer`): emits `slot_clicked(index, button)`, draws icon and count, `set_selected()` highlights the active hotbar slot.
 - Left click picks up, places, merges or swaps a stack. Right click takes half or places one.
-- `MainMenu` (`Control`, `src/ui/main_menu.gd`, under `HudRoot`): hides itself when `using_multiplayer` is false. Host and Join stay disabled, with a `Status` label, until `Events.relay_authenticated`. Host and Join disable both buttons while in progress. On `Events.room_hosted` it swaps to `RoomInfo`: the room id in a read-only `LineEdit`, Copy (clipboard) and Continue (hides the menu, a stand-in until the lobby flow). Join warns if the room id is empty, and the menu hides on `Events.room_joined`. On `Events.network_error` it shows the message in `Warning` and re-enables the buttons if a retry is possible. After a session ends it shows `NetworkHandler.take_disconnect_reason()` in `Warning` while the relay reconnects.
+- `MainMenu` (`Control`, `src/ui/main_menu.gd`, under `HudRoot`): hides itself when `using_multiplayer` is false. Host and Join stay disabled, with a `Status` label, until `Events.relay_authenticated`. Host and Join disable both buttons while in progress. On `Events.room_hosted` it swaps to `RoomInfo`: the room id in a read-only `LineEdit`, Copy (clipboard) and Play (hides the menu and emits `Events.host_play_requested`, so the host joins its own game). Join warns if the room id is empty, and the menu hides on `Events.room_joined`. On `Events.network_error` it shows the message in `Warning` and re-enables the buttons if a retry is possible. After a session ends it shows `NetworkHandler.take_disconnect_reason()` in `Warning` while the relay reconnects.
 - `Reticle` (`Control`, `class_name Reticle`, `reticle.tscn`): lives under `Player/GUI`, hidden for players that are not local. `change_reticle()` swaps its texture.
 - `PauseMenu` (`Control`, `src/ui/pause_menu.gd`, under `PauseRoot`): toggles with the `pause` action, frees or captures the mouse, pauses the tree in singleplayer only, and emits `Events.pause_toggled`. Quit closes the game.
 

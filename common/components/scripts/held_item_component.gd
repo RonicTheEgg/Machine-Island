@@ -1,13 +1,72 @@
 class_name HeldItemComponent extends Node
-## Shows the model of the selected hotbar item. Runs on every peer; only the
-## local player picks the item, others receive held_item_path by sync.
+## Shows the model of the selected hotbar item in the player's right hand.
+## Runs on every peer; only the local player picks the item, others receive
+## held_item_path by sync. The local player's hand is also brought into view and
+## swung by moving view_anchor, which hand_ik follows.
+
+## Emitted on every peer when the held item changes (also to empty hands).
+signal held_item_changed
+
+## Middle of the closed fist, relative to the RightHand bone.
+const FIST: Vector3 = Vector3(0.0, 0.16, -0.06)
+
+# The chop is the hand path of the third-person attack animation, sampled every
+# 0.05 of its length: offsets in metres and turns as rotation vectors in degrees
+# (axis times angle), both along the camera's axes and relative to the rest grip.
+const _CHOP_STEP: float = 0.05
+const _CHOP_OFFSETS: Array[Vector3] = [
+	Vector3(0.000, -0.001, -0.001),
+	Vector3(0.034, 0.027, -0.088),
+	Vector3(0.067, 0.133, -0.228),
+	Vector3(0.097, 0.319, -0.300),
+	Vector3(0.100, 0.481, -0.283),
+	Vector3(0.083, 0.573, -0.248),
+	Vector3(0.064, 0.598, -0.277),
+	Vector3(0.050, 0.531, -0.451),
+	Vector3(-0.030, 0.323, -0.629),
+	Vector3(-0.117, 0.038, -0.593),
+	Vector3(-0.123, -0.110, -0.399),
+	Vector3(-0.107, -0.120, -0.291),
+	Vector3(-0.073, -0.101, -0.223),
+	Vector3(-0.047, -0.077, -0.153),
+	Vector3(-0.029, -0.052, -0.088),
+	Vector3(-0.009, -0.031, -0.039),
+	Vector3(0.004, -0.016, -0.001),
+	Vector3(0.010, -0.006, 0.027),
+	Vector3(0.012, -0.001, 0.010),
+	Vector3(0.007, -0.000, -0.003),
+]
+const _CHOP_TURNS: Array[Vector3] = [
+	Vector3(0.0, -0.0, -0.0),
+	Vector3(19.5, -3.5, 2.4),
+	Vector3(43.9, -6.7, 4.3),
+	Vector3(71.6, -8.4, 6.2),
+	Vector3(93.9, -7.1, 7.3),
+	Vector3(107.6, -3.8, 6.9),
+	Vector3(108.0, -1.0, 5.1),
+	Vector3(86.6, -2.1, 3.6),
+	Vector3(51.9, 1.3, 2.7),
+	Vector3(14.5, 5.8, 1.9),
+	Vector3(-10.4, 4.1, 0.2),
+	Vector3(-17.1, 3.2, -0.5),
+	Vector3(-18.0, 3.4, 0.1),
+	Vector3(-17.0, 2.3, -0.3),
+	Vector3(-14.5, 1.0, -0.9),
+	Vector3(-10.5, 0.5, -0.5),
+	Vector3(-6.6, 0.2, 0.0),
+	Vector3(-3.2, 0.1, 0.5),
+	Vector3(1.0, -0.1, 0.7),
+	Vector3(1.7, -0.2, 0.5),
+]
 
 @export var parent: Player
 @export var inventory: InventoryComponent
-## Used by the local player (child of Camera3D).
-@export var view_anchor: Node3D
-## Used for remote players (BoneAttachment3D on RightHand).
+## BoneAttachment3D on RightHand. Holds the item on every peer.
 @export var hand_anchor: Node3D
+## Where the local player's hand is held in first person (child of Camera3D).
+@export var view_anchor: Node3D
+## Moves the local player's arm to view_anchor. Stays off for remote players.
+@export var hand_ik: HandIKModifier
 
 ## ItemData resource path, "" for empty hands. Replicated.
 @export var held_item_path: String = "":
@@ -17,13 +76,19 @@ class_name HeldItemComponent extends Node
 		held_item_path = value
 		if is_node_ready():
 			_update_visual()
+			held_item_changed.emit()
 
 var _visual: Node3D = null
+var _held_item: ItemData = null
+var _swing_tween: Tween = null
+var _view_rest: Transform3D = Transform3D.IDENTITY
 
 func _ready() -> void:
-	if !parent or !inventory or !view_anchor or !hand_anchor:
+	if !parent or !inventory or !view_anchor or !hand_anchor or !hand_ik:
 		push_error("held item component is missing a reference")
 		return
+	_view_rest = view_anchor.transform
+	hand_ik.active = false
 	if parent.is_local:
 		inventory.inventory_changed.connect(_refresh_selection)
 		inventory.hotbar_selection_changed.connect(_on_hotbar_selection_changed)
@@ -37,6 +102,43 @@ static func find_in(node: Node) -> HeldItemComponent:
 		if child is HeldItemComponent:
 			return child as HeldItemComponent
 	return null
+
+## The item in this player's hand, or null for empty hands. Works on every peer.
+func get_held_item() -> ItemData:
+	return _held_item
+
+## Local player only: swings the first-person item. punch pushes it forward
+## instead of chopping. Remote players swing through the AnimationComponent.
+func play_swing(duration: float, punch: bool) -> void:
+	if !parent.is_local:
+		return
+	if _swing_tween:
+		_swing_tween.kill()
+	view_anchor.transform = _view_rest
+	_swing_tween = create_tween()
+	if punch:
+		_add_swing_key(Vector3(0.0, 0.0, 0.1), Vector3.ZERO, duration * 0.25, Tween.TRANS_SINE, Tween.EASE_OUT)
+		_add_swing_key(Vector3(-0.15, 0.05, -0.35), Vector3.ZERO, duration * 0.15, Tween.TRANS_QUAD, Tween.EASE_IN)
+	else:
+		for i in _CHOP_OFFSETS.size() - 1:
+			_add_swing_pose(_CHOP_OFFSETS[i], _chop_turn(_CHOP_TURNS[i]), duration * _CHOP_STEP, Tween.TRANS_LINEAR, Tween.EASE_IN_OUT)
+	_add_swing_pose(Vector3.ZERO, Basis.IDENTITY, duration * (_CHOP_STEP if !punch else 0.34), Tween.TRANS_SINE, Tween.EASE_IN_OUT)
+
+# Moves the hand to its rest pose plus an offset in metres and a rotation in
+# degrees, both along the camera's axes (right, up, backwards).
+func _add_swing_key(offset: Vector3, degrees: Vector3, duration: float, transition: Tween.TransitionType, ease_type: Tween.EaseType) -> void:
+	_add_swing_pose(offset, Basis.from_euler(degrees * (PI / 180.0)), duration, transition, ease_type)
+
+func _add_swing_pose(offset: Vector3, turn: Basis, duration: float, transition: Tween.TransitionType, ease_type: Tween.EaseType) -> void:
+	var pose := Transform3D(turn * _view_rest.basis, _view_rest.origin + offset)
+	_swing_tween.tween_property(view_anchor, "transform", pose, duration).set_trans(transition).set_ease(ease_type)
+
+# Turns a rotation vector in degrees (axis times angle) into a basis.
+func _chop_turn(rotation_vector: Vector3) -> Basis:
+	var angle: float = rotation_vector.length()
+	if angle < 0.001:
+		return Basis.IDENTITY
+	return Basis(rotation_vector / angle, deg_to_rad(angle))
 
 func _on_hotbar_selection_changed(_index: int) -> void:
 	_refresh_selection()
@@ -52,13 +154,19 @@ func _update_visual() -> void:
 	if _visual:
 		_visual.queue_free()
 		_visual = null
+	_held_item = null
+	hand_ik.active = false
 	if held_item_path.is_empty():
 		return
 	var data := load(held_item_path) as ItemData
+	_held_item = data
 	if !data or !data.held_scene:
 		return
-	var anchor: Node3D = view_anchor if parent.is_local else hand_anchor
 	_visual = data.held_scene.instantiate() as Node3D
-	anchor.add_child(_visual)
-	_visual.position = data.held_position
+	hand_anchor.add_child(_visual)
+	# Scale around the fist, so the grip stays where it is.
+	var view_scale := data.view_scale if parent.is_local else 1.0
+	_visual.position = FIST + (data.held_position - FIST) * view_scale
 	_visual.rotation_degrees = data.held_rotation
+	_visual.scale = Vector3.ONE * data.held_scale * view_scale
+	hand_ik.active = parent.is_local

@@ -1,7 +1,8 @@
 extends Control
 ## Host and join screen. Runs on each peer for itself only (pure UI, nothing is
 ## synced). Host and Join stay disabled until the relay has authenticated. After
-## hosting it shows the room id; after joining it hides once the room connects.
+## hosting it shows the room id and Play, which puts the host in its own game;
+## after joining it hides once the room connects.
 ## After a session ends (host left, connection lost) it shows the reason.
 
 @onready var host_button : Button = %Host
@@ -44,8 +45,10 @@ func _on_join_pressed() -> void:
 func _on_copy_pressed() -> void:
 	DisplayServer.clipboard_set(room_id_field.text)
 
-func _on_continue_pressed() -> void:
+# Host only. The room is already open; this asks for the host's own player.
+func _on_play_pressed() -> void:
 	visible = false
+	Events.host_play_requested.emit()
 
 func _on_relay_authenticated() -> void:
 	_set_busy(false, "")
