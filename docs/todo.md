@@ -28,6 +28,7 @@ Work top to bottom, one item per branch. The same list is on the Miro design boa
 
 ## Multiplayer
 15. [x] patch: the host plays too (Play replaces Continue on the host's room screen and spawns the host's own player) (0.13.4)
+65. [ ] feature: multiplayer peer head follows where the camera is looking (camera pitch is not synced, so remote players' heads can't follow it yet; sync the pitch within the 20 Hz sync budget and turn the head bone on remote players, smoothed like `VisualSmoothingComponent`)
 
 ## Gathering
 16. [ ] feature: tree chop logic (axe) (connect to `ToolComponent.tool_used` and call `wear_tool()` on a hit; trees only exist near each peer's own camera, so a chop needs a stable tree id and the host must keep the list of chopped trees, also for late joiners; camera pitch is not synced, so the client has to send its aim or target)
