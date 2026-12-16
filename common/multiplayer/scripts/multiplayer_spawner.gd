@@ -1,9 +1,11 @@
-extends MultiplayerSpawner
+class_name EntitySpawner extends MultiplayerSpawner
+## Spawns players and dropped items into EntityRoot. The server decides every
+## spawn and despawn; spawn_function runs on all peers. Gives each player its
+## level_manager and entity_spawner references before it enters the tree.
 
 @export var network_player : PackedScene
 @export var main_game : MainGame
-
-@onready var level_manager : LevelManager = get_tree().root.get_node("MainGame/Systems/LevelManager")
+@export var level_manager : LevelManager
 
 var _next_item_id: int = 0
 var removed_level_items: Array[NodePath] = []
@@ -14,6 +16,10 @@ func _ready() -> void:
 	spawn_function = _spawn_entity
 	multiplayer.peer_connected.connect(spawn_player)
 	multiplayer.peer_disconnected.connect(_on_peer_disconnected)
+	if level_manager:
+		level_manager.level_unloading.connect(_on_level_unloading)
+	else:
+		push_error("level manager not found in multiplayer spawner")
 
 func _on_peer_disconnected(id: int) -> void:
 	if !multiplayer.is_server():
@@ -28,6 +34,10 @@ func spawn_player(id : int) -> void:
 	var player := spawn({"type": "player", "id": id}) as Player
 	if player:
 		level_manager.place_player_at_level_spawn.call_deferred(player)
+
+## The node spawned entities are added to (EntityRoot).
+func get_entity_root() -> Node:
+	return get_node_or_null(spawn_path)
 
 func spawn_dropped_item(scene_path: String, pos: Vector3, vel: Vector3, qty: int) -> Node:
 	if NetworkHandler.using_multiplayer and !multiplayer.is_server():
@@ -47,6 +57,8 @@ func _spawn_entity(data: Dictionary) -> Node:
 		"player":
 			var player := network_player.instantiate() as Player
 			player.name = str(data["id"])
+			player.level_manager = level_manager
+			player.entity_spawner = self
 			return player
 		"item":
 			var scene := load(data["scene"]) as PackedScene
@@ -57,7 +69,7 @@ func _spawn_entity(data: Dictionary) -> Node:
 			var dropped := scene.instantiate() as Node3D
 			dropped.name = data["name"]
 
-			var interaction_comp := dropped.get_node_or_null("InteractionComponent") as InteractionComponent
+			var interaction_comp := InteractionComponent.find_in(dropped)
 			if interaction_comp:
 				interaction_comp.quantity = data["qty"]
 
@@ -94,3 +106,8 @@ func _remove_level_item(path: NodePath) -> void:
 	var item := get_node_or_null(path)
 	if item:
 		item.queue_free()
+
+# Removed paths belong to the level that is being freed. A reloaded level reuses
+# the same node paths, so stale entries would delete fresh items for late joiners.
+func _on_level_unloading() -> void:
+	removed_level_items.clear()

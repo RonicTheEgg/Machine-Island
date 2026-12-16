@@ -1,5 +1,4 @@
-class_name InteractionComponent
-extends Node
+class_name InteractionComponent extends Node
 
 enum InteractionType {
 	ITEM,
@@ -17,6 +16,14 @@ func _ready() -> void:
 	if body and NetworkHandler.using_multiplayer and !multiplayer.is_server():
 		body.freeze_mode = RigidBody3D.FREEZE_MODE_KINEMATIC
 		body.freeze = true
+
+static func find_in(node : Node) -> InteractionComponent:
+	if node == null:
+		return null
+	for child : Node in node.find_children("*", "", true, false):
+		if child is InteractionComponent:
+			return child as InteractionComponent
+	return null
 
 func interact() -> void:
 	match interaction_type:

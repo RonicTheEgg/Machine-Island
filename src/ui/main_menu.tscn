@@ -39,11 +39,13 @@ horizontal_alignment = 1
 vertical_alignment = 1
 
 [node name="Host" type="Button" parent="VBoxContainer" unique_id=1960810902]
+unique_name_in_owner = true
 layout_mode = 2
 theme_override_font_sizes/font_size = 32
 text = "HOST"
 
 [node name="Join" type="Button" parent="VBoxContainer" unique_id=328686033]
+unique_name_in_owner = true
 layout_mode = 2
 theme_override_font_sizes/font_size = 32
 text = "JOIN"
@@ -55,6 +57,13 @@ placeholder_text = "Room ID"
 alignment = 1
 context_menu_enabled = false
 
+[node name="Status" type="Label" parent="VBoxContainer" unique_id=1722043918]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+text = "Connecting to relay..."
+horizontal_alignment = 1
+
 [node name="Warning" type="Label" parent="VBoxContainer" unique_id=245746444]
 unique_name_in_owner = true
 visible = false
@@ -63,5 +72,36 @@ text = "please enter a room id"
 label_settings = SubResource("LabelSettings_emoma")
 horizontal_alignment = 1
 
+[node name="RoomInfo" type="VBoxContainer" parent="VBoxContainer" unique_id=1494908382]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+
+[node name="RoomIdLabel" type="Label" parent="VBoxContainer/RoomInfo" unique_id=252256145]
+layout_mode = 2
+theme_override_font_sizes/font_size = 24
+text = "Room ID"
+horizontal_alignment = 1
+
+[node name="RoomId" type="LineEdit" parent="VBoxContainer/RoomInfo" unique_id=1315792059]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_font_sizes/font_size = 32
+alignment = 1
+editable = false
+expand_to_text_length = true
+
+[node name="Copy" type="Button" parent="VBoxContainer/RoomInfo" unique_id=867784332]
+layout_mode = 2
+theme_override_font_sizes/font_size = 32
+text = "COPY"
+
+[node name="Continue" type="Button" parent="VBoxContainer/RoomInfo" unique_id=961979385]
+layout_mode = 2
+theme_override_font_sizes/font_size = 32
+text = "CONTINUE"
+
 [connection signal="pressed" from="VBoxContainer/Host" to="." method="_on_host_pressed"]
 [connection signal="pressed" from="VBoxContainer/Join" to="." method="_on_join_pressed"]
+[connection signal="pressed" from="VBoxContainer/RoomInfo/Copy" to="." method="_on_copy_pressed"]
+[connection signal="pressed" from="VBoxContainer/RoomInfo/Continue" to="." method="_on_continue_pressed"]

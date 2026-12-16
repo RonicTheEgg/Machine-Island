@@ -1,11 +1,21 @@
 class_name LevelManager extends Node
 
+## Emitted on every peer just before the current level is freed, on a level
+## change or reload. Not emitted for the first load.
+signal level_unloading
+## Emitted on every peer once a level is loaded and in the tree.
+signal level_loaded
+
 const MAP : String = "uid://da006typw56tx"
 const PLAYER_SCENE_UID : String = "uid://caowp2dboeup2"
-const TEST_LEVEL_01 = "uid://cct58u775whft"
+const TEST_LEVEL_01 : String = "uid://cct58u775whft"
+
+## Given to the singleplayer player so it can spawn and remove world items.
+@export var entity_spawner : EntitySpawner
+
+var player : Player = null
 
 var _to_load : String = MAP
-var player : Player = null
 var _current_level : BaseLevel = null
 
 @onready var level_root: Node3D = %LevelRoot
@@ -14,7 +24,7 @@ var _current_level : BaseLevel = null
 
 @onready var hud_root: Control = %HudRoot
 @onready var pause_root: Control = %PauseRoot
-@onready var transtition_root: Control = %TransitionRoot
+@onready var transition_root: Control = %TransitionRoot
 @onready var debug_root: Control = %DebugRoot
 
 func _ready() -> void:
@@ -22,6 +32,33 @@ func _ready() -> void:
 		print("not using multiplayer")
 		_init_player()
 	load_level(_to_load)
+
+func load_level(level_scene : String) -> void:
+	_deferred_load_level.call_deferred(level_scene)
+
+## True once a level is loaded and in the tree.
+func has_level() -> bool:
+	return is_instance_valid(_current_level) and _current_level.is_inside_tree()
+
+func place_player_at_level_spawn(player_instance : Player) -> void:
+	if player_instance == null:
+		push_error("Cannot place player cuz its null")
+		return
+	if _current_level == null:
+		push_error("Cannot place player cuz no level")
+		return
+
+	var base_spawn : Vector3 = _current_level.get_default_player_spawn()
+	var offset := Vector3.ZERO
+
+	if NetworkHandler.using_multiplayer:
+		# Spread players in a small circle around the spawn marker based on peer ID
+		var angle := float(player_instance.name.to_int() % 8) * (TAU / 8.0)
+		offset = Vector3(cos(angle) * 1.5, 0.1, sin(angle) * 1.5)
+
+	player_instance.velocity = Vector3.ZERO
+	player_instance.global_position = base_spawn + offset
+	player_instance.reset_physics_interpolation()
 
 func _init_player() -> void:
 	var player_scene : PackedScene = ResourceLoader.load(PLAYER_SCENE_UID) as PackedScene
@@ -34,13 +71,15 @@ func _init_player() -> void:
 		push_error("Loaded player scene doesn't extend player or DNE: " + PLAYER_SCENE_UID)
 		return
 	
+	player.level_manager = self
+	player.entity_spawner = entity_spawner
+	if entity_spawner == null:
+		push_error("LevelManager has no entity_spawner assigned")
 	entity_root.add_child(player)
-
-func load_level(level_scene : String) -> void:
-	_deferred_load_level.call_deferred(level_scene)
 
 func _deferred_load_level(level_scene_uid : String) -> void:
 	if is_instance_valid(_current_level):
+		level_unloading.emit()
 		_current_level.queue_free()
 		_current_level = null
 		await get_tree().process_frame
@@ -63,26 +102,7 @@ func _deferred_load_level(level_scene_uid : String) -> void:
 	
 	_current_level = new_level as BaseLevel
 	level_root.add_child(_current_level)
+	level_loaded.emit()
 	
 	if !NetworkHandler.using_multiplayer:
 		place_player_at_level_spawn(player)
-
-func place_player_at_level_spawn(player_instance : Player) -> void:
-	if player_instance == null:
-		push_error("Cannot place player cuz its null")
-		return
-	if _current_level == null:
-		push_error("Cannot place player cuz no level")
-		return
-
-	var base_spawn : Vector3 = _current_level.get_default_player_spawn()
-	var offset := Vector3.ZERO
-
-	if NetworkHandler.using_multiplayer:
-		# Spread players in a small circle around the spawn marker based on peer ID
-		var angle := float(player_instance.name.to_int() % 8) * (TAU / 8.0)
-		offset = Vector3(cos(angle) * 1.5, 0.1, sin(angle) * 1.5)
-
-	player_instance.velocity = Vector3.ZERO
-	player_instance.global_position = base_spawn + offset
-	player_instance.reset_physics_interpolation()

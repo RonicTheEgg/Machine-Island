@@ -52,6 +52,14 @@ func _unhandled_input(event: InputEvent) -> void:
 			if index < hotbar_slot_count:
 				select_hotbar_slot(index)
 
+static func find_in(node : Node) -> InventoryComponent:
+	if node == null:
+		return null
+	for child : Node in node.find_children("*", "", true, false):
+		if child is InventoryComponent:
+			return child as InventoryComponent
+	return null
+
 func select_hotbar_slot(index: int) -> void:
 	if index < 0 or index >= hotbar_slot_count:
 		return
@@ -270,12 +278,11 @@ func _spawn_world_item(item_path: String, amount: int, spawn_pos: Vector3, throw
 
 	# Multiplayer: spawn via MultiplayerSpawner with a unique deterministic name
 	if NetworkHandler.using_multiplayer:
-		var spawner := get_tree().root.get_node_or_null("MainGame/Systems/MultiplayerSpawner")
-		if spawner and spawner.has_method("spawn_dropped_item"):
-			var spawned: Node = spawner.spawn_dropped_item(data.world_scene_path, spawn_pos, throw_vel, amount)
-			return spawned != null
-		push_error("MainGame/Systems/MultiplayerSpawner not found or missing spawn_dropped_item()")
-		return false
+		if !parent.entity_spawner:
+			push_error("No entity spawner on the player; cannot drop item")
+			return false
+		var spawned : Node = parent.entity_spawner.spawn_dropped_item(data.world_scene_path, spawn_pos, throw_vel, amount)
+		return spawned != null
 
 	# Singleplayer fallback
 	var scene := load(data.world_scene_path) as PackedScene
@@ -283,13 +290,13 @@ func _spawn_world_item(item_path: String, amount: int, spawn_pos: Vector3, throw
 		push_error("Failed to load world scene at path: ", data.world_scene_path)
 		return false
 
-	var entity_root := get_tree().root.get_node_or_null("MainGame/World/EntityRoot")
+	var entity_root : Node = parent.entity_spawner.get_entity_root() if parent.entity_spawner else null
 	if !entity_root:
-		push_error("MainGame/World/EntityRoot not found when dropping item!")
+		push_error("No entity root to drop the item into")
 		return false
 
 	var dropped := scene.instantiate() as Node3D
-	var interaction_comp := dropped.get_node_or_null("InteractionComponent") as InteractionComponent
+	var interaction_comp := InteractionComponent.find_in(dropped)
 	if interaction_comp:
 		interaction_comp.quantity = amount
 

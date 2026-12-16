@@ -15,14 +15,16 @@ script = ExtResource("1_3fed5")
 
 [node name="Systems" type="Node" parent="." unique_id=251858225]
 
-[node name="LevelManager" parent="Systems" unique_id=1106624133 instance=ExtResource("2_6n4xl")]
+[node name="LevelManager" parent="Systems" unique_id=1106624133 node_paths=PackedStringArray("entity_spawner") instance=ExtResource("2_6n4xl")]
+entity_spawner = NodePath("../MultiplayerSpawner")
 
-[node name="MultiplayerSpawner" type="MultiplayerSpawner" parent="Systems" unique_id=1012916317 node_paths=PackedStringArray("main_game")]
+[node name="MultiplayerSpawner" type="MultiplayerSpawner" parent="Systems" unique_id=1012916317 node_paths=PackedStringArray("main_game", "level_manager")]
 _spawnable_scenes = PackedStringArray("uid://caowp2dboeup2")
 spawn_path = NodePath("../../World/EntityRoot")
 script = ExtResource("4_n4iq1")
 network_player = ExtResource("5_l0hoa")
 main_game = NodePath("../..")
+level_manager = NodePath("../LevelManager")
 
 [node name="World" type="Node3D" parent="." unique_id=381811079]
 process_mode = 1
@@ -107,7 +109,3 @@ mouse_filter = 2
 layout_mode = 1
 mouse_filter = 2
 mouse_behavior_recursive = 1
-
-[connection signal="pressed" from="HudLayer/HudRoot/MainMenu/VBoxContainer/Join" to="Systems/LevelManager" method="_on_join_pressed"]
-
-[editable path="HudLayer/HudRoot/MainMenu"]

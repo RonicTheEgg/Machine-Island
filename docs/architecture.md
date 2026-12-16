@@ -1,8 +1,30 @@
 # Machine Island architecture
 
-Godot 4.7.2 (Forward+, D3D12), GDScript. Last updated: 2026-12-15.
+Godot 4.8 (Forward+, D3D12), GDScript. Version 0.11.0-dev. Last updated: 2026-12-16.
 
 When this file disagrees with the code, the code wins. Add a short section here after each finished system. Known issues live in `todo.md`, design decisions in `design.md`.
+
+## Versioning
+
+Format `X.Y.Z-S`, set in project settings (`config/version`) and repeated at the top of each doc. Every patch, feature or release increments it.
+
+| Part | Meaning                                  | Bump when                                  |
+| ---- | ---------------------------------------- | ------------------------------------------ |
+| X    | Major: big updates and releases          | a big update or a release                  |
+| Y    | Minor: added features                    | a feature is finished (Z resets to 0)      |
+| Z    | Patch: fixes                             | a patch is finished                        |
+| S    | Stage tag: how complete and stable it is | the game moves to the next stage           |
+
+| Tag      | Meaning                                              |
+| -------- | ---------------------------------------------------- |
+| `-dev`   | Prototype with core movements and grayboxes          |
+| `-alpha` | Core gameplay done, major mechanics being added      |
+| `-beta`  | Filling out remaining assets, levels and balancing   |
+| `-rc`    | Release candidates for 1.0.0 versions                |
+| `-demo`  | Builds with less content                             |
+| `-ptr`   | Post launch testing for multiplayer tests            |
+
+Example: `0.5.12-alpha`. Tag releases `vX.Y.Z-stage`.
 
 ## Project folders
 
@@ -27,7 +49,7 @@ common
 
 | What                                                                                                                                                              | Location                                         |
 | ----------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------ |
-| Components (`AnimationComponent`, `CameraComponent`, `InteractionComponent`, `InteractionController`, `InventoryComponent`, `MovementComponent`, `SkinComponent`) | `res://common/components/scenes/` and `scripts/` |
+| Components (`AnimationComponent`, `CameraComponent`, `HeldItemComponent`, `InteractionComponent`, `InteractionController`, `InventoryComponent`, `MovementComponent`, `SkinComponent`, `VisualSmoothingComponent`) | `res://common/components/scenes/` and `scripts/` |
 | Managers (`LevelManager`)                                                                                                                                         | `res://common/managers/scenes/` and `scripts/`   |
 | `NetworkHandler` (autoload)                                                                                                                                       | `res://common/multiplayer/core/autoload/`        |
 | `multiplayer_spawner.gd`                                                                                                                                          | `res://common/multiplayer/scripts/`              |
@@ -36,27 +58,31 @@ common
 | Interactables (`log.tscn`)                                                                                                                                        | `res://src/gameplay/interactables/`              |
 | Inventory UI, slot UI, reticle, main menu, pause menu                                                                                                             | `res://src/ui/`                                  |
 | Item data script and item resources (`item_data.gd`, `log.tres`)                                                                                                  | `res://src/resources/item_definitions/`          |
+| Sky material (`sky_clouds_material.tres`: cloud shader, panorama, noise textures)                                                                                  | `res://src/resources/environment/`              |
 
 ## Networking
 
 - Multiplayer runs over the NodeTunnel relay (`NodeTunnelPeer`). One code path serves singleplayer and multiplayer; scripts check `NetworkHandler.using_multiplayer` before using multiplayer APIs.
-- `MultiplayerSpawner` (`multiplayer_spawner.gd`, in `Systems`) uses a custom `spawn_function` (`_spawn_entity`) for two entity types, `"player"` and `"item"`. Spawn Path is `EntityRoot`, Spawn Limit 0. Its one Auto Spawn List entry is the player scene.
+- `MultiplayerSpawner` (`multiplayer_spawner.gd`, `class_name EntitySpawner`, in `Systems`) uses a custom `spawn_function` (`_spawn_entity`) for two entity types, `"player"` and `"item"`. Spawn Path is `EntityRoot`, Spawn Limit 0. Its one Auto Spawn List entry is the player scene. `get_entity_root()` returns the spawn path node (`EntityRoot`).
 - The host spawns a player on `peer_connected` and frees it on disconnect.
 - Dropped items get deterministic names (`Item_N`) with quantity in the spawn data. Clients freeze the physics of spawned rigid bodies and follow the synchronizer; the host simulates them.
 - Player authority comes from the node name (the peer id). `Player` sets `is_local` from it.
-- Late joiners call `request_removed_items` on the host after the level loads. Level-placed items that were picked up are tracked in `removed_level_items`.
+- No script looks up `MainGame/...` by absolute path. A spawned player can't have exported references to scene nodes, so whoever spawns it injects them before it enters the tree: `EntitySpawner._spawn_entity` (multiplayer, every peer) and `LevelManager._init_player` (singleplayer, using its exported `entity_spawner`) set `Player.level_manager` and `Player.entity_spawner`. Components reach the spawner through `parent.entity_spawner`.
+- Late joiners call `request_removed_items` on the host after the level loads (`LevelManager.has_level()`, or awaiting `LevelManager.level_loaded`). Level-placed items that were picked up are tracked in `removed_level_items`, which is cleared on `LevelManager.level_unloading` (level change or reload).
 - TODO: lobby flow and the start-game cutscene.
 
 ### NetworkHandler
 
-`network_handler.gd` (`extends Node`) is the connection layer between the game and the NodeTunnel relay. It is an autoload, registered from `network_handler.tscn`, and it is not placed in `MainGame`. It runs on every peer. It only opens and manages the connection. Spawning and despawning players is handled by `MultiplayerSpawner`.
+`network_handler.gd` (`extends Node`) is the connection layer between the game and the NodeTunnel relay. It is an autoload, registered from `network_handler.tscn`, and it is not placed in `MainGame`. It runs on every peer. It only opens and manages the connection and reports results through `Events`. Spawning and despawning players is handled by `MultiplayerSpawner`.
 
 - `using_multiplayer` (exported, set to true in the scene) turns online play on. When it is false, `_ready()` returns before anything else, no peer is created, and the game runs as singleplayer.
-- `_ready()` (multiplayer only) creates the `NodeTunnelPeer`, routes its `error` signal to `push_error`, connects to the relay, assigns the peer to `multiplayer.multiplayer_peer`, and waits for the peer to authenticate.
-- `start_server()` hosts a public room and waits until it is connected. The room id is only printed to the output; nothing in the UI shows it yet. The main menu Host button calls this.
-- `start_client(room_id)` joins a room by id and waits until it is connected. The main menu Join button calls this.
+- `state` (`OFFLINE`, `AUTHENTICATING`, `READY`, `HOSTING`, `JOINING`, `IN_ROOM`) tracks the connection. `can_start_room()` is true only in `READY`.
+- `_ready()` (multiplayer only) connects `multiplayer.server_disconnected` and calls `_connect_to_relay()`, which creates the `NodeTunnelPeer`, connects its `error`, `authenticated`, `room_connected` and `forced_disconnect` signals, connects to the relay (`RELAY_ADDRESS`, `APP_ID`), and assigns the peer to `multiplayer.multiplayer_peer`. On `authenticated` it emits `Events.relay_authenticated`.
+- `start_server()` hosts a public room; `start_client(room_id)` joins one. Both refuse (warning) unless `can_start_room()`. On `room_connected` it emits `Events.room_hosted(room_id)` or `Events.room_joined(room_id)` depending on which was requested.
+- On a NodeTunnel `error` it emits `Events.network_error(message)`. A failed host or join goes back to `READY`; a failed authentication goes to `OFFLINE`.
+- Mid-game disconnects end the session: NodeTunnel `forced_disconnect` (the relay kicks everyone when the host leaves), `multiplayer.server_disconnected` (clients), or the peer status reading `CONNECTION_DISCONNECTED` while `IN_ROOM` (checked in `_process`, since NodeTunnel has no signal for a dropped relay connection; covers the host too). Each goes through `_request_end_session(reason)`, which is guarded by `_ending` so it runs once and is deferred so the peer is never closed inside its own callback. `_end_session()` closes the peer, emits `Events.session_ended(reason)` (or `network_error` if no room was open yet), and reconnects to the relay with a fresh peer. The reason is kept for `take_disconnect_reason()`.
+- `MainGame` listens for `Events.session_ended` and calls `return_to_menu()`: unpauses, frees the mouse and reloads the game scene, so the world and every player are rebuilt from scratch and the main menu shows again.
 - `kick_peer(id)` disconnects a peer. Nothing calls it yet.
-- `host_room()` does the same as `start_server()` and is not used.
 - `peer` stays null in singleplayer, so `start_server()` and `start_client()` must only be called when `using_multiplayer` is true. The main menu hides itself otherwise.
 
 ## Scene structure
@@ -107,11 +133,13 @@ Player (CharacterBody3D, in EntityRoot)
 - Root                   (visual model: Skeleton3D, characterLargeMale)
 - CollisionShape3D
 - Components             (AnimationComponent, CameraComponent, MovementComponent,
-                          SkinComponent, InventoryComponent, InteractionController)
+                          SkinComponent, InventoryComponent, InteractionController,
+                          VisualSmoothingComponent, HeldItemComponent)
 - AnimationPlayer
 - CameraRoot             (yaw/pitch pivot)
   - Camera3D
     - InteractionRaycast (RayCast3D, 4 m forward from the camera)
+    - ViewAnchor       (first-person held item)
 - MultiplayerSynchronizer
 - AnimationTree
 - GUI                    (Node)
@@ -119,8 +147,12 @@ Player (CharacterBody3D, in EntityRoot)
 ```
 
 - The camera is first-person.
-- `Player` sets `is_local` and authority, tracks `is_inventory_open`, binds the HUD inventory UI to its `InventoryComponent`, and places itself at the level spawn.
-- `CameraComponent`: mouse-look rotates the whole `Player` on yaw and `CameraRoot` on pitch.
+- `Player` sets `is_local` and authority, holds the injected `level_manager` and `entity_spawner`, tracks `is_inventory_open` from `Events.inventory_toggled`, and places itself at the level spawn. The local player emits `Events.local_player_ready(self)` (deferred, so HUD scenes later in the tree are ready); the HUD binds to it from there.
+- `CameraComponent`: mouse-look rotates the whole `Player` on yaw and `CameraRoot` on pitch. Ignores the mouse while the inventory is open or while paused (`Events.pause_toggled`).
+- `MovementComponent` (`_physics_process`, controlling peer only): gravity, jump, walk and sprint from input, then `move_and_slide()`. Position is synced by the `MultiplayerSynchronizer`.
+- `AnimationComponent` (`_process`, controlling peer only): blends the Run, Walk and Jump amounts from the movement state. The blend amounts are synced.
+- `VisualSmoothingComponent`: on peers that don't control the player, makes `Root` (the visual model) `top_level` and eases it toward the synced body transform each frame (position lerp, rotation slerp, frame-rate independent; snaps past `snap_distance`). Removes the snapping of remote players between network updates. Visual only; collision uses the synced body. Does nothing for the local player or in singleplayer.
+- Every component has a typed `static func find_in(node) -> ComponentType` that searches the node's descendants (including instanced scenes) and returns the first match or null. Callers must null-check. Components are always looked up with `find_in()`, never by node path. `InteractionController` caches the result per collider, since `find_in()` is a recursive search.
 - `GUI` holds only the `Reticle`. Everything else on screen lives under `HudRoot`.
 
 ## Items and inventory
@@ -136,6 +168,12 @@ Player (CharacterBody3D, in EntityRoot)
 
 World item (`Log`, `RigidBody3D`): `InteractionComponent`, `CollisionShape3D`, `MeshInstance3D`, `MultiplayerSynchronizer` (replicates position, rotation, and the component's quantity).
 
+### Held item
+
+- `HeldItemComponent` shows the model of the selected hotbar item. The local player sees it at `ViewAnchor` under the camera; other peers see it at `HandAnchor`, a `BoneAttachment3D` on `RightHand` under `Root/Skeleton3D`.
+- The owning peer sets `held_item_path` (the `ItemData` resource path, empty for bare hands) and the `MultiplayerSynchronizer` replicates it (on spawn and on change). Visual only; the host does not validate it.
+- `ItemData.held_scene` is a visual-only scene (no physics, scripts or synchronizer), placed with `held_position` and `held_rotation`. `log.tres` uses `tree-log-small.glb` directly.
+
 ## Interaction
 
 - `InteractionController` (in `Components`) uses the `InteractionRaycast` under `CameraRoot/Camera3D`, which reaches 4 m forward from the camera. Only the local player runs it. Each frame it resets the reticle to default, then checks what the ray hits (nothing is checked while the inventory is open). If the target has an `InteractionComponent`, the reticle changes, and on `interact` the controller calls the component and runs the pickup flow.
@@ -150,18 +188,18 @@ Removal: all world-item removal goes through `MultiplayerSpawner.remove_world_it
 
 ## UI
 
-- `InventoryUI` (`Control`, `class_name InventoryUI`, root of `inventory.tscn`): toggles with the `inventory` action and switches the mouse mode, builds the hotbar and main grids from an exported `slot_scene`, refreshes on `inventory_changed`, draws the held item at the cursor, and drops the whole stack when you click outside the panels while holding one. Emits `inventory_toggled`.
+- `InventoryUI` (`Control`, `class_name InventoryUI`, root of `inventory.tscn`): toggles with the `inventory` action and switches the mouse mode, builds the hotbar and main grids from an exported `slot_scene`, refreshes on `inventory_changed`, draws the held item at the cursor, and drops the whole stack when you click outside the panels while holding one. Binds itself on `Events.local_player_ready` (`InventoryComponent.find_in(player)`) and emits `Events.inventory_toggled`.
 - `InventorySlotUI` (`PanelContainer`): emits `slot_clicked(index, button)`, draws icon and count, `set_selected()` highlights the active hotbar slot.
 - Left click picks up, places, merges or swaps a stack. Right click takes half or places one.
-- `MainMenu` (`Control`, `src/ui/main_menu.gd`, under `HudRoot`): hides itself when `using_multiplayer` is false. Host calls `NetworkHandler.start_server()`. Join shows a warning if the room id field is empty, otherwise calls `NetworkHandler.start_client()` and hides the menu. The menu stays visible after Host.
+- `MainMenu` (`Control`, `src/ui/main_menu.gd`, under `HudRoot`): hides itself when `using_multiplayer` is false. Host and Join stay disabled, with a `Status` label, until `Events.relay_authenticated`. Host and Join disable both buttons while in progress. On `Events.room_hosted` it swaps to `RoomInfo`: the room id in a read-only `LineEdit`, Copy (clipboard) and Continue (hides the menu, a stand-in until the lobby flow). Join warns if the room id is empty, and the menu hides on `Events.room_joined`. On `Events.network_error` it shows the message in `Warning` and re-enables the buttons if a retry is possible. After a session ends it shows `NetworkHandler.take_disconnect_reason()` in `Warning` while the relay reconnects.
 - `Reticle` (`Control`, `class_name Reticle`, `reticle.tscn`): lives under `Player/GUI`, hidden for players that are not local. `change_reticle()` swaps its texture.
-- Pause menu: done.
+- `PauseMenu` (`Control`, `src/ui/pause_menu.gd`, under `PauseRoot`): toggles with the `pause` action, frees or captures the mouse, pauses the tree in singleplayer only, and emits `Events.pause_toggled`. Quit closes the game.
 
 ## Terrain and world (`terrain.gd`)
 
-`terrain.gd` is a `@tool` script. The island is generated from noise with a fixed seed per map; a new island per game session is not done yet.
+`terrain.gd` (`class_name Terrain`) is a `@tool` script. The island is generated from noise with a fixed seed per map; a new island per game session is not done yet.
 
-- **Mesh:** a `PlaneMesh` (`size` 512, exported `resolution`) displaced by `FastNoiseLite`, with normals and tangents from noise gradients.
+- **Mesh:** a `PlaneMesh` (`MAP_SIZE` 512, exported `resolution`) displaced by `FastNoiseLite`, with normals and tangents from noise gradients.
 - **Collision:** `update_collision()` builds a trimesh shape on `StaticBody3D/CollisionShape3D`, found with `get_node_or_null`. The shape has no owner, so it is regenerated on load instead of saved into the `.tscn`.
 - **Island:** `get_height()` blends the noise down to a sea floor with a smoothstep mask. The coastline is perturbed by the noise (`island_irregularity`), and a hard edge mask guarantees sea floor at the map border.
 - **Ocean:** `update_water()` creates a large plane at `sea_level` using `water_material` (`water.gdshader`: depth-based color, shoreline foam, ripples; uses the Godot 4.3+ reversed-Z depth formula).
@@ -170,6 +208,17 @@ Removal: all world-item removal goes through `MultiplayerSpawner.remove_world_it
 - **Grass:** `grass.gdshader` (cull disabled, color gradient along UV.y, per-tuft variation, wind sway, matte lighting). Tuft mesh is built in code (3 blades of 3 triangles).
 - **Trees:** scene instances of `Tree` (`Node3D`, `tree.gd`, `class_name TreeObject`, child `MeshInstance3D`) so scripts and collision can be added. Origin must be at the base of the trunk.
 - **Options:** `terrain_casts_shadow` (off by default), `grass_density`, `grass_view_distance`, `tree_count` (whole map), `tree_view_distance`.
+
+## Sky and clouds
+
+- `Map/WorldEnvironment` uses a `Sky` whose material is `res://src/resources/environment/sky_clouds_material.tres`, a `ShaderMaterial` with `res://src/shaders/sky_clouds.gdshader`. `Sky.process_mode` is Incremental: the shader uses `TIME` and `POSITION`, so the radiance map changes every frame, and Incremental spreads that update over several frames.
+- The shader draws the cloudless panorama (`sky_panorama`, `blue_sky.png`) through `SKY_COORDS`, then volumetric clouds over it. Visual only, every peer; clouds drift from each peer's own `TIME`, so they are not synced (todo under Later).
+- Clouds are ray-marched through a shell 450 to 1100 m up (low and small-scale on purpose, so walking around the island visibly shifts the clouds), curved with `planet_radius` so the layer drops towards the horizon. The ray starts at the camera's world `POSITION`, so clouds have real parallax.
+- Density: a 2D weather map sets local coverage and how tall clouds grow; a cumulus height profile gives flat bases and rounded tops; a 3D inverted cellular FBM (`cloud_shape_volume`, 64^3) gives the billowy shape; a 3D simplex FBM (`cloud_detail_volume`, 32^3) erodes edges into wisps (skipped for far clouds and light rays). Everything moves with `wind` (m/s).
+- Lighting per sample: a 5-step march towards the sun (Beer's law with a multiple-scattering approximation and a powder term), a two-lobe Henyey-Greenstein phase (bright silver lining towards the sun), and height-based skylight. Integration is energy-conserving. Distant clouds fade into `haze_tint` (aerial perspective) and are cut off at `max_distance`.
+- Cost: clouds are marched in the quarter resolution pass (`use_quarter_res_pass`) and blended into the full resolution sky. The radiance cubemap pass uses `cubemap_steps` (16), 2 light steps and no detail. Quality knobs are in the `quality` group.
+- The sun direction comes from `sun_panorama_uv` (where the sun is in the image) so cloud lighting matches the painted sunset. `use_scene_light` switches to the first `DirectionalLight3D`.
+- Clouds are not drawn below the horizon; the ocean covers that part of the sky, and water reflections pick up the clouds through the sky radiance and SSR.
 
 ## Decisions
 
