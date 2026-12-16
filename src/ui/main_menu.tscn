@@ -57,6 +57,13 @@ placeholder_text = "Room ID"
 alignment = 1
 context_menu_enabled = false
 
+[node name="Status" type="Label" parent="VBoxContainer" unique_id=1722043918]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+text = "Connecting to relay..."
+horizontal_alignment = 1
+
 [node name="Warning" type="Label" parent="VBoxContainer" unique_id=245746444]
 unique_name_in_owner = true
 visible = false
