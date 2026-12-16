@@ -1,9 +1,12 @@
 @tool
-extends MeshInstance3D
+class_name Terrain extends MeshInstance3D
+## Procedural island: noise-displaced terrain mesh with trimesh collision, an
+## ocean plane, and trees and grass streamed in chunks around the camera.
+## Editor and every peer; generated from a fixed seed, so nothing is synced.
 
 # Map size in meters. Cost depends on `resolution`, not on this, so keep
-# resolution around size / 4 (for example 128 for a 512 map).
-const size : float = 512.0
+# resolution around MAP_SIZE / 4 (for example 128 for a 512 map).
+const MAP_SIZE : float = 512.0
 
 # Trees and grass are split into square chunks that are built around the
 # camera as it moves, and removed again when they are far away. Only chunks
@@ -16,9 +19,6 @@ const GRASS_FADE_MARGIN : float = 10.0
 const CHUNK_UPDATE_INTERVAL : float = 0.1
 const GRASS_CHUNKS_PER_UPDATE : int = 4
 const TREE_CHUNKS_PER_UPDATE : int = 2
-
-var _chunk_timer : float = 0.0
-var _grass_tuft_mesh : ArrayMesh
 
 @export_range(4, 256, 4) var resolution : int = 128:
 	set(new_resolution):
@@ -228,6 +228,9 @@ var _grass_tuft_mesh : ArrayMesh
 		if is_node_ready():
 			clear_grass()
 
+var _chunk_timer : float = 0.0
+var _grass_tuft_mesh : ArrayMesh
+
 func _ready() -> void:
 	_apply_shader_height()
 	apply_terrain_shadow()
@@ -251,7 +254,7 @@ func get_height(x : float, y : float) -> float:
 	var h : float = n * height
 	if island_enabled:
 		# Distance from the center: 0 in the middle, 1 at the edge of the map.
-		var d : float = Vector2(x, y).length() / (size * 0.5)
+		var d : float = Vector2(x, y).length() / (MAP_SIZE * 0.5)
 		# Always reach the sea floor by the very edge, whatever the noise says.
 		var edge : float = 1.0 - smoothstep(0.85, 1.0, d)
 		# High ground pushes the coast outward, so it isn't a perfect circle.
@@ -261,7 +264,7 @@ func get_height(x : float, y : float) -> float:
 	return h
 
 func get_normal(x : float, y : float) -> Vector3:
-	var epsilon : float = size / resolution
+	var epsilon : float = MAP_SIZE / resolution
 	var normal : Vector3 = Vector3(
 		(get_height(x + epsilon, y) - get_height(x - epsilon, y)) / (2.0 * epsilon),
 		1.0,
@@ -277,7 +280,7 @@ func update_mesh() -> void:
 	var plane : PlaneMesh = PlaneMesh.new()
 	plane.subdivide_depth = resolution
 	plane.subdivide_width = resolution
-	plane.size = Vector2(size, size)
+	plane.size = Vector2(MAP_SIZE, MAP_SIZE)
 	
 	var plane_arrays := plane.get_mesh_arrays()
 	var vertex_array : PackedVector3Array = plane_arrays[ArrayMesh.ARRAY_VERTEX]
@@ -359,8 +362,8 @@ func clear_grass() -> void:
 
 func chunk_center(cell : Vector2i, chunk_size : float) -> Vector2:
 	return Vector2(
-		-size / 2.0 + (cell.x + 0.5) * chunk_size,
-		-size / 2.0 + (cell.y + 0.5) * chunk_size,
+		-MAP_SIZE / 2.0 + (cell.x + 0.5) * chunk_size,
+		-MAP_SIZE / 2.0 + (cell.y + 0.5) * chunk_size,
 	)
 
 # Runs a few times per second for both trees and grass.
@@ -402,8 +405,8 @@ func stream_chunks(root_name : String, chunk_size : float, build_distance : floa
 			chunk.queue_free()
 	
 	# Find chunks inside the build radius that don't exist yet.
-	var cells : int = int(size / chunk_size)
-	var half : float = size / 2.0
+	var cells : int = int(MAP_SIZE / chunk_size)
+	var half : float = MAP_SIZE / 2.0
 	var min_x : int = maxi(0, floori((center_xz.x - build_distance + half) / chunk_size))
 	var max_x : int = mini(cells - 1, floori((center_xz.x + build_distance + half) / chunk_size))
 	var min_z : int = maxi(0, floori((center_xz.y - build_distance + half) / chunk_size))
@@ -437,7 +440,7 @@ func build_tree_chunk(root : Node3D, cell : Vector2i) -> void:
 	rng.seed = hash(Vector3i(cell.x, cell.y, tree_seed))
 	
 	# tree_count is for the whole map, so each chunk gets its share.
-	var expected : float = tree_count * (TREE_CHUNK_SIZE * TREE_CHUNK_SIZE) / (size * size)
+	var expected : float = tree_count * (TREE_CHUNK_SIZE * TREE_CHUNK_SIZE) / (MAP_SIZE * MAP_SIZE)
 	var target : int = int(expected + rng.randf())
 	
 	var half_chunk : float = TREE_CHUNK_SIZE / 2.0

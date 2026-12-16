@@ -1,8 +1,30 @@
 # Machine Island architecture
 
-Godot 4.8 (Forward+, D3D12), GDScript. Last updated: 2026-12-16.
+Godot 4.8 (Forward+, D3D12), GDScript. Version 0.8.7-dev. Last updated: 2026-12-16.
 
 When this file disagrees with the code, the code wins. Add a short section here after each finished system. Known issues live in `todo.md`, design decisions in `design.md`.
+
+## Versioning
+
+Format `X.Y.Z-S`, set in project settings (`config/version`) and repeated at the top of each doc. Every patch, feature or release increments it.
+
+| Part | Meaning                                  | Bump when                                  |
+| ---- | ---------------------------------------- | ------------------------------------------ |
+| X    | Major: big updates and releases          | a big update or a release                  |
+| Y    | Minor: added features                    | a feature is finished (Z resets to 0)      |
+| Z    | Patch: fixes                             | a patch is finished                        |
+| S    | Stage tag: how complete and stable it is | the game moves to the next stage           |
+
+| Tag      | Meaning                                              |
+| -------- | ---------------------------------------------------- |
+| `-dev`   | Prototype with core movements and grayboxes          |
+| `-alpha` | Core gameplay done, major mechanics being added      |
+| `-beta`  | Filling out remaining assets, levels and balancing   |
+| `-rc`    | Release candidates for 1.0.0 versions                |
+| `-demo`  | Builds with less content                             |
+| `-ptr`   | Post launch testing for multiplayer tests            |
+
+Example: `0.5.12-alpha`. Tag releases `vX.Y.Z-stage`.
 
 ## Project folders
 
@@ -162,9 +184,9 @@ Removal: all world-item removal goes through `MultiplayerSpawner.remove_world_it
 
 ## Terrain and world (`terrain.gd`)
 
-`terrain.gd` is a `@tool` script. The island is generated from noise with a fixed seed per map; a new island per game session is not done yet.
+`terrain.gd` (`class_name Terrain`) is a `@tool` script. The island is generated from noise with a fixed seed per map; a new island per game session is not done yet.
 
-- **Mesh:** a `PlaneMesh` (`size` 512, exported `resolution`) displaced by `FastNoiseLite`, with normals and tangents from noise gradients.
+- **Mesh:** a `PlaneMesh` (`MAP_SIZE` 512, exported `resolution`) displaced by `FastNoiseLite`, with normals and tangents from noise gradients.
 - **Collision:** `update_collision()` builds a trimesh shape on `StaticBody3D/CollisionShape3D`, found with `get_node_or_null`. The shape has no owner, so it is regenerated on load instead of saved into the `.tscn`.
 - **Island:** `get_height()` blends the noise down to a sea floor with a smoothstep mask. The coastline is perturbed by the noise (`island_irregularity`), and a hard edge mask guarantees sea floor at the map border.
 - **Ocean:** `update_water()` creates a large plane at `sea_level` using `water_material` (`water.gdshader`: depth-based color, shoreline foam, ripples; uses the Godot 4.3+ reversed-Z depth formula).
