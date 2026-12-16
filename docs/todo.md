@@ -1,6 +1,6 @@
 # Machine Island todo
 
-Version 0.8.7-dev (versioning rules in `architecture.md`). Each finished patch or feature bumps it.
+Version 0.8.8-dev (versioning rules in `architecture.md`). Each finished patch or feature bumps it.
 
 Work top to bottom, one item per branch. The same list is on the Miro design board under "Build order".
 
@@ -17,7 +17,7 @@ Work top to bottom, one item per branch. The same list is on the Miro design boa
 5. [x] patch: remove the stale Join `pressed` connection in `main_game.tscn` to `LevelManager._on_join_pressed` (method does not exist, errors when Join is pressed)
 6. [x] patch: main menu waits for relay authentication before enabling Host and Join, and handles a failed host or join (Join hides the menu before the room connects)
 7. [x] patch: conventions in `terrain.gd` (no `class_name`, script order) and `level_manager.gd` (untyped `TEST_LEVEL_01`, `transtition_root` typo)
-8. [ ] patch: move `move_and_slide()` out of `AnimationComponent._process` into `MovementComponent._physics_process` (movement currently runs per rendered frame, and the animation component does two jobs; its null checks also run after `parent` is used)
+8. [x] patch: move `move_and_slide()` out of `AnimationComponent._process` into `MovementComponent._physics_process` (movement currently runs per rendered frame, and the animation component does two jobs; its null checks also run after `parent` is used)
 9. [ ] patch: add a typed static `find_in(node)` to every existing component (none have one yet)
 10. [ ] patch: handle NodeTunnel `forced_disconnect` and dropped connections mid-game (no feedback, the player is left in a dead session)
 11. [ ] patch: replace absolute `get_tree().root.get_node("MainGame/...")` lookups with exported references or Events (`player.gd` finds LevelManager and MultiplayerSpawner, `camera_component.gd` finds PauseMenu); breaks if MainGame is renamed or restructured
