@@ -11,32 +11,34 @@ Work top to bottom, one item per branch. The same list is on the Miro design boa
 1. [x] patch: guard `material_override` in the terrain `height` setter
 2. [x] patch: clear `removed_level_items` on level change or reload
 3. [x] patch: show the room id to the host after hosting, remove the unused duplicate `host_room()` in `NetworkHandler`
-4. [ ] patch: player model snaps when turning (smooth turning in `camera_component.gd` does not work yet)
+4. [x] patch: player model snaps when turning (smooth turning in `camera_component.gd` does not work yet)
 5. [ ] patch: remove the stale Join `pressed` connection in `main_game.tscn` to `LevelManager._on_join_pressed` (method does not exist, errors when Join is pressed)
 6. [ ] patch: main menu waits for relay authentication before enabling Host and Join, and handles a failed host or join (Join hides the menu before the room connects)
 7. [ ] patch: conventions in `terrain.gd` (no `class_name`, script order) and `level_manager.gd` (untyped `TEST_LEVEL_01`, `transtition_root` typo)
-8. [ ] feature: show the selected hotbar item in the player's hand (sets up tools, weapons, building)
-9. [ ] feature: tool functionality (equip)
+8. [ ] patch: move `move_and_slide()` out of `AnimationComponent._process` into `MovementComponent._physics_process` (movement currently runs per rendered frame, and the animation component does two jobs; its null checks also run after `parent` is used)
+9. [ ] patch: add a typed static `find_in(node)` to every existing component (none have one yet)
+10. [ ] feature: show the selected hotbar item in the player's hand (sets up tools, weapons, building)
+11. [ ] feature: tool functionality (equip)
 
 ## Gathering
-10. [ ] feature: tree chop logic
-11. [ ] feature: all raw resources
-12. [ ] feature: stone spawning
-13. [ ] feature: stone break logic
+12. [ ] feature: tree chop logic
+13. [ ] feature: all raw resources
+14. [ ] feature: stone spawning
+15. [ ] feature: stone break logic
 
 ## Survival and combat
-14. [ ] feature: health component and damage (needed by drowning, zombies, potions and friendly fire)
-15. [ ] feature: stamina
-16. [ ] feature: swimming and drowning (swimming uses no stamina)
-17. [ ] patch: player bounds, stop walking out into the sea (ties into swimming)
-18. [ ] feature: death and respawn (items drop with a toggle, respawn at the default spawn)
-19. [ ] feature: zombie logic
-20. [ ] patch: move inventory authority to the host (before currency, chests and trading)
-21. [ ] feature: currency
-22. [ ] feature: potions (healing for now)
+16. [ ] feature: health component and damage (needed by drowning, zombies, potions and friendly fire)
+17. [ ] feature: stamina
+18. [ ] feature: swimming and drowning (swimming uses no stamina)
+19. [ ] patch: player bounds, stop walking out into the sea (ties into swimming)
+20. [ ] feature: death and respawn (items drop with a toggle, respawn at the default spawn)
+21. [ ] feature: zombie logic
+22. [ ] patch: move inventory authority to the host (before currency, chests and trading)
+23. [ ] feature: currency
+24. [ ] feature: potions (healing for now)
 
 ## Polish
-23. [ ] patch: sand color near the shoreline in the terrain shader
+25. [ ] patch: sand color near the shoreline in the terrain shader
 
 ## Later (not ordered yet)
 - hunger, and cooking at a campfire
