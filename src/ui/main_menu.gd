@@ -2,6 +2,7 @@ extends Control
 ## Host and join screen. Runs on each peer for itself only (pure UI, nothing is
 ## synced). Host and Join stay disabled until the relay has authenticated. After
 ## hosting it shows the room id; after joining it hides once the room connects.
+## After a session ends (host left, connection lost) it shows the reason.
 
 @onready var host_button : Button = %Host
 @onready var join_button : Button = %Join
@@ -23,8 +24,12 @@ func _ready() -> void:
 		_set_busy(false, "")
 	else:
 		_set_busy(true, "Connecting to relay...")
+	var reason : String = NetworkHandler.take_disconnect_reason()
+	if !reason.is_empty():
+		_show_warning(reason)
 
 func _on_host_pressed() -> void:
+	warning.visible = false
 	_set_busy(true, "Hosting...")
 	NetworkHandler.start_server()
 
@@ -32,6 +37,7 @@ func _on_join_pressed() -> void:
 	if line_edit.text.strip_edges().is_empty():
 		_show_warning("please enter a room id")
 		return
+	warning.visible = false
 	_set_busy(true, "Joining...")
 	NetworkHandler.start_client(line_edit.text.strip_edges())
 
@@ -73,7 +79,6 @@ func _set_busy(busy : bool, status_text : String) -> void:
 	join_button.disabled = busy
 	status.text = status_text
 	status.visible = !status_text.is_empty()
-	warning.visible = false
 
 func _show_warning(text : String) -> void:
 	warning.text = text

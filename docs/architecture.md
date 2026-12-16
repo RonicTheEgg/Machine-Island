@@ -1,6 +1,6 @@
 # Machine Island architecture
 
-Godot 4.8 (Forward+, D3D12), GDScript. Version 0.9.0-dev. Last updated: 2026-12-16.
+Godot 4.8 (Forward+, D3D12), GDScript. Version 0.9.1-dev. Last updated: 2026-12-16.
 
 When this file disagrees with the code, the code wins. Add a short section here after each finished system. Known issues live in `todo.md`, design decisions in `design.md`.
 
@@ -76,10 +76,11 @@ common
 
 - `using_multiplayer` (exported, set to true in the scene) turns online play on. When it is false, `_ready()` returns before anything else, no peer is created, and the game runs as singleplayer.
 - `state` (`OFFLINE`, `AUTHENTICATING`, `READY`, `HOSTING`, `JOINING`, `IN_ROOM`) tracks the connection. `can_start_room()` is true only in `READY`.
-- `_ready()` (multiplayer only) creates the `NodeTunnelPeer`, connects its `error`, `authenticated` and `room_connected` signals, connects to the relay (`RELAY_ADDRESS`, `APP_ID`), and assigns the peer to `multiplayer.multiplayer_peer`. On `authenticated` it emits `Events.relay_authenticated`.
+- `_ready()` (multiplayer only) connects `multiplayer.server_disconnected` and calls `_connect_to_relay()`, which creates the `NodeTunnelPeer`, connects its `error`, `authenticated`, `room_connected` and `forced_disconnect` signals, connects to the relay (`RELAY_ADDRESS`, `APP_ID`), and assigns the peer to `multiplayer.multiplayer_peer`. On `authenticated` it emits `Events.relay_authenticated`.
 - `start_server()` hosts a public room; `start_client(room_id)` joins one. Both refuse (warning) unless `can_start_room()`. On `room_connected` it emits `Events.room_hosted(room_id)` or `Events.room_joined(room_id)` depending on which was requested.
 - On a NodeTunnel `error` it emits `Events.network_error(message)`. A failed host or join goes back to `READY`; a failed authentication goes to `OFFLINE`.
-- `forced_disconnect` is not handled yet (todo).
+- Mid-game disconnects end the session: NodeTunnel `forced_disconnect` (the relay kicks everyone when the host leaves), `multiplayer.server_disconnected` (clients), or the peer status reading `CONNECTION_DISCONNECTED` while `IN_ROOM` (checked in `_process`, since NodeTunnel has no signal for a dropped relay connection; covers the host too). Each goes through `_request_end_session(reason)`, which is guarded by `_ending` so it runs once and is deferred so the peer is never closed inside its own callback. `_end_session()` closes the peer, emits `Events.session_ended(reason)` (or `network_error` if no room was open yet), and reconnects to the relay with a fresh peer. The reason is kept for `take_disconnect_reason()`.
+- `MainGame` listens for `Events.session_ended` and calls `return_to_menu()`: unpauses, frees the mouse and reloads the game scene, so the world and every player are rebuilt from scratch and the main menu shows again.
 - `kick_peer(id)` disconnects a peer. Nothing calls it yet.
 - `peer` stays null in singleplayer, so `start_server()` and `start_client()` must only be called when `using_multiplayer` is true. The main menu hides itself otherwise.
 
@@ -182,7 +183,7 @@ Removal: all world-item removal goes through `MultiplayerSpawner.remove_world_it
 - `InventoryUI` (`Control`, `class_name InventoryUI`, root of `inventory.tscn`): toggles with the `inventory` action and switches the mouse mode, builds the hotbar and main grids from an exported `slot_scene`, refreshes on `inventory_changed`, draws the held item at the cursor, and drops the whole stack when you click outside the panels while holding one. Emits `inventory_toggled`.
 - `InventorySlotUI` (`PanelContainer`): emits `slot_clicked(index, button)`, draws icon and count, `set_selected()` highlights the active hotbar slot.
 - Left click picks up, places, merges or swaps a stack. Right click takes half or places one.
-- `MainMenu` (`Control`, `src/ui/main_menu.gd`, under `HudRoot`): hides itself when `using_multiplayer` is false. Host and Join stay disabled, with a `Status` label, until `Events.relay_authenticated`. Host and Join disable both buttons while in progress. On `Events.room_hosted` it swaps to `RoomInfo`: the room id in a read-only `LineEdit`, Copy (clipboard) and Continue (hides the menu, a stand-in until the lobby flow). Join warns if the room id is empty, and the menu hides on `Events.room_joined`. On `Events.network_error` it shows the message in `Warning` and re-enables the buttons if a retry is possible.
+- `MainMenu` (`Control`, `src/ui/main_menu.gd`, under `HudRoot`): hides itself when `using_multiplayer` is false. Host and Join stay disabled, with a `Status` label, until `Events.relay_authenticated`. Host and Join disable both buttons while in progress. On `Events.room_hosted` it swaps to `RoomInfo`: the room id in a read-only `LineEdit`, Copy (clipboard) and Continue (hides the menu, a stand-in until the lobby flow). Join warns if the room id is empty, and the menu hides on `Events.room_joined`. On `Events.network_error` it shows the message in `Warning` and re-enables the buttons if a retry is possible. After a session ends it shows `NetworkHandler.take_disconnect_reason()` in `Warning` while the relay reconnects.
 - `Reticle` (`Control`, `class_name Reticle`, `reticle.tscn`): lives under `Player/GUI`, hidden for players that are not local. `change_reticle()` swaps its texture.
 - Pause menu: done.
 

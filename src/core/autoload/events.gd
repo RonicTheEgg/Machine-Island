@@ -10,3 +10,6 @@ signal room_hosted(room_id : String)
 signal room_joined(room_id : String)
 ## Emitted on this peer when the relay reports an error (failed auth, host or join).
 signal network_error(message : String)
+## Emitted on this peer when its room session ends unexpectedly (host left,
+## relay connection lost). The game returns to the main menu.
+signal session_ended(reason : String)

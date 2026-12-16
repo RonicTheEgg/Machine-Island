@@ -1,6 +1,6 @@
 # Machine Island todo
 
-Version 0.9.0-dev (versioning rules in `architecture.md`). Each finished patch or feature bumps it.
+Version 0.9.1-dev (versioning rules in `architecture.md`). Each finished patch or feature bumps it.
 
 Work top to bottom, one item per branch. The same list is on the Miro design board under "Build order".
 
@@ -20,7 +20,7 @@ Work top to bottom, one item per branch. The same list is on the Miro design boa
 7. [x] patch: conventions in `terrain.gd` (no `class_name`, script order) and `level_manager.gd` (untyped `TEST_LEVEL_01`, `transtition_root` typo)
 8. [x] patch: move `move_and_slide()` out of `AnimationComponent._process` into `MovementComponent._physics_process` (movement currently runs per rendered frame, and the animation component does two jobs; its null checks also run after `parent` is used)
 9. [x] patch: add a typed static `find_in(node)` to every existing component (none have one yet)
-10. [ ] patch: handle NodeTunnel `forced_disconnect` and dropped connections mid-game (no feedback, the player is left in a dead session)
+10. [x] patch: handle NodeTunnel `forced_disconnect` and dropped connections mid-game (no feedback, the player is left in a dead session)
 11. [ ] patch: replace absolute `get_tree().root.get_node("MainGame/...")` lookups with exported references or Events (`player.gd` finds LevelManager and MultiplayerSpawner, `camera_component.gd` finds PauseMenu); breaks if MainGame is renamed or restructured; also switch path lookups of components to `find_in()` (`player.gd` uses `$Components/InventoryComponent`, `multiplayer_spawner.gd` uses `get_node_or_null("InteractionComponent")`)
 12. [ ] feature: show the selected hotbar item in the player's hand (sets up tools, weapons, building)
 13. [ ] feature: tool functionality (equip)
@@ -44,6 +44,7 @@ Work top to bottom, one item per branch. The same list is on the Miro design boa
 
 ## Polish
 27. [ ] patch: sand color near the shoreline in the terrain shader
+28. [ ] patch: pause menu "Leave game" button that calls `MainGame.return_to_menu()` and closes the room (Quit closes the whole game; the host leaving should also be handled cleanly for clients)
 
 ## Later (not ordered yet)
 - hunger, and cooking at a campfire
