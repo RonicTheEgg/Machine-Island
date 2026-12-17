@@ -1,0 +1,25 @@
+[gd_resource type="Resource" script_class="SoundData" format=3 uid="uid://boh512p0qnb5x"]
+
+[ext_resource type="Script" uid="uid://cu8edqk8jvlj" path="res://common/scripts/sound_data.gd" id="1_sound"]
+[ext_resource type="AudioStream" uid="uid://luj5hoqwdhax" path="res://assets/audio/sfx/impact/impactTin_medium_000.ogg" id="2_strm0"]
+[ext_resource type="AudioStream" uid="uid://bdq83tmojsht1" path="res://assets/audio/sfx/impact/impactTin_medium_001.ogg" id="3_strm1"]
+[ext_resource type="AudioStream" uid="uid://bil1rkfynixah" path="res://assets/audio/sfx/impact/impactTin_medium_002.ogg" id="4_strm2"]
+[ext_resource type="AudioStream" uid="uid://c0af58cyc0ulj" path="res://assets/audio/sfx/impact/impactTin_medium_003.ogg" id="5_strm3"]
+[ext_resource type="AudioStream" uid="uid://cl8iq7tme4av7" path="res://assets/audio/sfx/impact/impactTin_medium_004.ogg" id="6_strm4"]
+
+[sub_resource type="AudioStreamRandomizer" id="AudioStreamRandomizer_open"]
+random_pitch = 1.08
+random_volume_offset_db = 1.5
+streams_count = 5
+stream_0/stream = ExtResource("2_strm0")
+stream_1/stream = ExtResource("3_strm1")
+stream_2/stream = ExtResource("4_strm2")
+stream_3/stream = ExtResource("5_strm3")
+stream_4/stream = ExtResource("6_strm4")
+
+[resource]
+script = ExtResource("1_sound")
+stream = SubResource("AudioStreamRandomizer_open")
+volume_db = -6.0
+pitch_scale = 0.85
+max_distance = 35.0

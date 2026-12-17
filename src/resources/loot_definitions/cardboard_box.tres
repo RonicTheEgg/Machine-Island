@@ -1,0 +1,41 @@
+[gd_resource type="Resource" script_class="LootData" format=3 uid="uid://decvnlohywxf"]
+
+[ext_resource type="Script" uid="uid://bwytt6y5b5nnr" path="res://src/resources/loot_definitions/loot_data.gd" id="1_ldata"]
+[ext_resource type="Script" uid="uid://2vficsxdrogl" path="res://src/resources/loot_definitions/loot_entry.gd" id="2_entry"]
+[ext_resource type="PackedScene" uid="uid://bywpyprtev1ne" path="res://src/levels/level_objects/box.tscn" id="3_scen0"]
+[ext_resource type="PackedScene" uid="uid://dxiry7rk0t8u" path="res://src/levels/level_objects/box_large.tscn" id="3_scen1"]
+[ext_resource type="Resource" uid="uid://c7vw73tepmei" path="res://src/resources/item_definitions/scrap_metal.tres" id="4_scrap_metal"]
+[ext_resource type="Resource" uid="uid://c1gia3vxlaky" path="res://src/resources/item_definitions/planks.tres" id="4_planks"]
+[ext_resource type="Resource" uid="uid://dwv8oninlfiqt" path="res://src/resources/item_definitions/starter_axe.tres" id="4_starter_axe"]
+[ext_resource type="Resource" uid="uid://ds7xcpkt7yasp" path="res://src/resources/item_definitions/starter_pickaxe.tres" id="4_starter_pickaxe"]
+
+[sub_resource type="Resource" id="Resource_scrap_metal"]
+script = ExtResource("2_entry")
+item = ExtResource("4_scrap_metal")
+weight = 50.0
+
+[sub_resource type="Resource" id="Resource_planks"]
+script = ExtResource("2_entry")
+item = ExtResource("4_planks")
+weight = 47.0
+
+[sub_resource type="Resource" id="Resource_starter_axe"]
+script = ExtResource("2_entry")
+item = ExtResource("4_starter_axe")
+weight = 1.5
+
+[sub_resource type="Resource" id="Resource_starter_pickaxe"]
+script = ExtResource("2_entry")
+item = ExtResource("4_starter_pickaxe")
+weight = 1.5
+
+[resource]
+script = ExtResource("1_ldata")
+container_name = "box"
+open_time = 1.0
+scenes = Array[PackedScene]([ExtResource("3_scen0"), ExtResource("3_scen1")])
+count = 40
+radius = 0.85
+min_items = 1
+max_items = 2
+entries = Array[ExtResource("2_entry")]([SubResource("Resource_scrap_metal"), SubResource("Resource_planks"), SubResource("Resource_starter_axe"), SubResource("Resource_starter_pickaxe")])

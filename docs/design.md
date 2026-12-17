@@ -1,6 +1,6 @@
 # Machine Island design
 
-Version 0.20.0-dev (versioning rules in `architecture.md`).
+Version 0.21.0-dev (versioning rules in `architecture.md`).
 
 Co-op multiplayer survival game made with Godot 4.8. The core loop is not finalized; this file records what is decided and what is open.
 
@@ -47,7 +47,9 @@ Co-op multiplayer survival game made with Godot 4.8. The core loop is not finali
 - Metal comes from scrap metal, found in barrels and cardboard boxes. There is no ore.
 - Kill zombies for meat.
 - Potions give positive effects. For now they only heal.
-- Loot cardboard boxes (meh loot) and barrels (good loot).
+- Loot cardboard boxes (meh loot) and barrels (good loot). Hold interact to open: 1 second for a box, 2 for a barrel.
+- A box gives 1 to 2 items, a barrel 3 to 5: scrap metal and planks, and rarely a spare starter axe or pickaxe. The loot pops out on the ground, for anyone to pick up.
+- About 40 boxes and 15 barrels per island, in small camps and washed up on the beach. They stay open and empty, and do not refill during a session.
 - Fish come in two sizes, raw fish and large raw fish.
 - Catch fish in water with a bucket (minigame idea, not designed).
 

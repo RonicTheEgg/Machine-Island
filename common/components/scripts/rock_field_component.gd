@@ -17,6 +17,8 @@ const CHUNKS_PER_UPDATE: int = 2
 ## Tries per cluster. Only a small part of the map is land, less is steep.
 const CLUSTER_ATTEMPTS: int = 3000
 const ROCK_ATTEMPTS: int = 12
+## The models are about 0.8 wide before scaling.
+const ROCK_RADIUS: float = 0.4
 
 @export var terrain: Terrain
 ## One is picked at random for every rock.
@@ -145,6 +147,20 @@ func get_rock_node(id: Vector3i) -> Node3D:
 	var cell := _get_cell(_transforms[id].origin)
 	return terrain.get_node_or_null("%s/chunk_%d_%d/%s" % [CHUNK_ROOT, cell.x, cell.y, _get_rock_name(id)]) as Node3D
 
+## True if a circle (relative to the terrain) touches no rock or tree trunk. For
+## other things that are placed on the island.
+func is_clear(at: Vector2, radius: float) -> bool:
+	_generate()
+	var cell := _get_cell(Vector3(at.x, 0.0, at.y))
+	for y: int in range(cell.y - 1, cell.y + 2):
+		for x: int in range(cell.x - 1, cell.x + 2):
+			for id: Vector3i in _ids_by_cell.get(Vector2i(x, y), []):
+				var rock := _transforms[id]
+				var distance := radius + rock.basis.get_scale().x * ROCK_RADIUS
+				if at.distance_to(Vector2(rock.origin.x, rock.origin.z)) < distance:
+					return false
+	return _is_clear_of_trees(at, radius)
+
 ## Keeps a rock from being built again. Returns the rock if there is one; the
 ## caller has to free it.
 func remove_rock(id: Vector3i) -> Node3D:
@@ -250,8 +266,7 @@ func _place_cluster(cluster: int, center: Vector2, rng: RandomNumberGenerator) -
 			var yaw := rng.randf() * TAU
 			var scene := rock_scenes[rng.randi() % rock_scenes.size()]
 			var at := center + offset
-			# The models are about 0.8 wide before scaling.
-			if !_is_free(at, rock_scale * 0.4) or !_is_far_from(at, placed, rock_scale * 0.7):
+			if !_is_free(at, rock_scale * ROCK_RADIUS) or !_is_far_from(at, placed, rock_scale * 0.7):
 				continue
 			placed.append(at)
 			_add_rock(Vector3i(cluster, 0, ID_START + i), at, rock_scale, yaw, scene)
@@ -264,6 +279,9 @@ func _is_free(at: Vector2, radius: float) -> bool:
 		var clear_at := terrain.to_local(keep_clear.global_position)
 		if at.distance_to(Vector2(clear_at.x, clear_at.z)) < keep_clear_radius + radius:
 			return false
+	return _is_clear_of_trees(at, radius)
+
+func _is_clear_of_trees(at: Vector2, radius: float) -> bool:
 	var distance := radius + tree_clearance
 	var tree_size := Terrain.TREE_CHUNK_SIZE
 	var half := Terrain.MAP_SIZE / 2.0
