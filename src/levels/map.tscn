@@ -10,7 +10,11 @@
 [ext_resource type="PackedScene" uid="uid://d22y5c6gl8f57" path="res://src/levels/level_objects/tree_stump.tscn" id="9_stump"]
 [ext_resource type="PackedScene" uid="uid://b4p4grh5wu7w" path="res://common/components/scenes/harvest_registry_component.tscn" id="10_hvreg"]
 [ext_resource type="Resource" uid="uid://ck7v1gbjipnwx" path="res://src/resources/harvest_definitions/tree.tres" id="11_treeh"]
-[ext_resource type="PackedScene" uid="uid://dlippvwg6j1c" path="res://src/gameplay/interactables/stone.tscn" id="12_stone"]
+[ext_resource type="Resource" uid="uid://ci1l6r1a55vyq" path="res://src/resources/harvest_definitions/rock.tres" id="11_rockh"]
+[ext_resource type="PackedScene" uid="uid://c7r7ph03aqpml" path="res://common/components/scenes/rock_field_component.tscn" id="12_rockf"]
+[ext_resource type="PackedScene" uid="uid://df202jyvuul1t" path="res://src/levels/level_objects/rock_a.tscn" id="12_rocka"]
+[ext_resource type="PackedScene" uid="uid://bdkpb2hsn4omb" path="res://src/levels/level_objects/rock_b.tscn" id="12_rockb"]
+[ext_resource type="PackedScene" uid="uid://c6hdhouxp0j4t" path="res://src/levels/level_objects/rock_c.tscn" id="12_rockc"]
 [ext_resource type="PackedScene" uid="uid://betiao3k87xy" path="res://src/gameplay/interactables/planks.tscn" id="13_plank"]
 [ext_resource type="PackedScene" uid="uid://deu0iq7f4t6a" path="res://src/gameplay/interactables/scrap_metal.tscn" id="15_scrap"]
 [ext_resource type="PackedScene" uid="uid://btlp6j2guixs" path="res://src/gameplay/interactables/raw_fish.tscn" id="16_raw_f"]
@@ -122,9 +126,16 @@ grass_scale_range = Vector2(1, 3)
 [node name="CollisionShape3D" type="CollisionShape3D" parent="Terrain/StaticBody3D" unique_id=24009833]
 shape = SubResource("ConcavePolygonShape3D_w3w24")
 
-[node name="HarvestRegistryComponent" parent="Terrain" unique_id=1156386211 node_paths=PackedStringArray("terrain") instance=ExtResource("10_hvreg")]
+[node name="HarvestRegistryComponent" parent="Terrain" unique_id=1156386211 node_paths=PackedStringArray("terrain", "rock_field") instance=ExtResource("10_hvreg")]
 terrain = NodePath("..")
 tree_data = ExtResource("11_treeh")
+rock_field = NodePath("../RockFieldComponent")
+rock_data = ExtResource("11_rockh")
+
+[node name="RockFieldComponent" parent="Terrain" node_paths=PackedStringArray("terrain", "keep_clear") instance=ExtResource("12_rockf")]
+terrain = NodePath("..")
+rock_scenes = Array[PackedScene]([ExtResource("12_rocka"), ExtResource("12_rockb"), ExtResource("12_rockc")])
+keep_clear = NodePath("../../PlayerSpawn")
 
 [node name="WorldEnvironment" type="WorldEnvironment" parent="." unique_id=1776590061]
 environment = SubResource("Environment_ojnr2")
@@ -134,12 +145,6 @@ transform = Transform3D(1, 0, 0, 0, 0.71064675, 0.703549, 0, -0.703549, 0.710646
 shadow_enabled = true
 
 [node name="TestResources" type="Node3D" parent="." unique_id=2059325590]
-
-[node name="Stone" parent="TestResources" unique_id=1714140038 instance=ExtResource("12_stone")]
-transform = Transform3D(0.46078, -0.24, -0.85445, 0.26678, 0.95567, -0.12456, 0.84647, -0.17055, 0.50438, -23.2723, 0.61057, 20.7042)
-
-[node name="InteractionComponent" parent="TestResources/Stone" index="0"]
-quantity = 64
 
 [node name="Planks" parent="TestResources" unique_id=762397247 instance=ExtResource("13_plank")]
 transform = Transform3D(0.74024, -0.22403, -0.63392, 0.24695, 0.96755, -0.05357, 0.62535, -0.11689, 0.77154, -22.1305, 0.94721, 22.0623)
@@ -171,7 +176,6 @@ transform = Transform3D(0.93696, 0.05386, 0.34526, -0.07887, 0.99515, 0.0588, -0
 [node name="InteractionComponent" parent="TestResources/ZombieMeat" index="0"]
 quantity = 64
 
-[editable path="TestResources/Stone"]
 [editable path="TestResources/Planks"]
 [editable path="TestResources/ScrapMetal"]
 [editable path="TestResources/RawFish"]

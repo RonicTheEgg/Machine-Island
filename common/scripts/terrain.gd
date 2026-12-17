@@ -4,6 +4,9 @@ class_name Terrain extends MeshInstance3D
 ## ocean plane, and trees and grass streamed in chunks around the camera.
 ## Editor and every peer; generated from a fixed seed, so nothing is synced.
 
+## The terrain got a new shape, so everything standing on it has to move.
+signal shape_changed
+
 # Map size in meters. Cost depends on `resolution`, not on this, so keep
 # resolution around MAP_SIZE / 4 (for example 128 for a 512 map).
 const MAP_SIZE : float = 512.0
@@ -315,6 +318,7 @@ func update_mesh() -> void:
 	# rebuilds them around the camera a few chunks at a time.
 	clear_trees()
 	clear_grass()
+	shape_changed.emit()
 
 func update_collision() -> void:
 	var body : StaticBody3D = get_node_or_null("StaticBody3D")
@@ -376,20 +380,22 @@ func update_chunks() -> void:
 	if not noise or not mesh:
 		return
 	
-	# Center on the game camera. The editor has no game camera, so there
-	# everything is built around the middle of the map instead.
-	var center_xz : Vector2 = Vector2.ZERO
-	var cam : Camera3D = get_viewport().get_camera_3d()
-	if cam:
-		var local_cam : Vector3 = to_local(cam.global_position)
-		center_xz = Vector2(local_cam.x, local_cam.z)
-	
+	var center_xz : Vector2 = get_stream_center()
 	if grass_density > 0.0:
 		stream_chunks(GRASS_ROOT, GRASS_CHUNK_SIZE, grass_view_distance + GRASS_FADE_MARGIN,
 			GRASS_CHUNKS_PER_UPDATE, center_xz, build_grass_chunk)
 	if tree_scene and tree_count > 0:
 		stream_chunks(TREE_ROOT, TREE_CHUNK_SIZE, tree_view_distance,
 			TREE_CHUNKS_PER_UPDATE, center_xz, build_tree_chunk)
+
+## Where chunks are built around: the game camera. The editor has no game camera,
+## so there everything is built around the middle of the map instead.
+func get_stream_center() -> Vector2:
+	var cam : Camera3D = get_viewport().get_camera_3d()
+	if not cam:
+		return Vector2.ZERO
+	var local_cam : Vector3 = to_local(cam.global_position)
+	return Vector2(local_cam.x, local_cam.z)
 
 # Removes chunks that are too far from the center, then builds the nearest
 # missing ones (a few per call, so there are no frame spikes).

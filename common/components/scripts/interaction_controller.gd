@@ -69,6 +69,8 @@ func _process(_delta: float) -> void:
 	var harvest_target := harvest.get_target() if harvest else null
 	if harvest_target:
 		var reticle_name := "chop" if harvest.has_best_tool(harvest_target) else "punch"
+		if !harvest.can_damage(harvest_target):
+			reticle_name = "blocked"
 		reticle.change_reticle(reticle_name, harvest.get_verb(harvest_target))
 
 static func find_in(node : Node) -> InteractionController:

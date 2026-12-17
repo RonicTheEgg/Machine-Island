@@ -22,6 +22,7 @@
 [ext_resource type="Resource" uid="uid://wrgx1osigtto" path="res://src/resources/item_definitions/unarmed.tres" id="18_unarm"]
 [ext_resource type="Script" uid="uid://dqycjdmclb2kh" path="res://src/resources/item_definitions/item_data.gd" id="19_idata"]
 [ext_resource type="Resource" uid="uid://dwv8oninlfiqt" path="res://src/resources/item_definitions/starter_axe.tres" id="20_axe"]
+[ext_resource type="Resource" uid="uid://ds7xcpkt7yasp" path="res://src/resources/item_definitions/starter_pickaxe.tres" id="20_pick"]
 [ext_resource type="Script" uid="uid://bk7fu5qg14huq" path="res://common/components/scripts/hand_ik_modifier.gd" id="21_hndik"]
 [ext_resource type="PackedScene" uid="uid://bvm7t0n4qk2hx" path="res://common/components/scenes/view_motion_component.tscn" id="22_vmotn"]
 [ext_resource type="Script" uid="uid://dwblmnq0gaxw2" path="res://common/components/scripts/look_modifier.gd" id="23_lookm"]
@@ -707,7 +708,7 @@ hand_ik = NodePath("../../Root/Skeleton3D/HandIKModifier")
 [node name="InventoryComponent" parent="Components" unique_id=664184870 node_paths=PackedStringArray("parent", "drop_origin") instance=ExtResource("3_xptrr")]
 parent = NodePath("../..")
 drop_origin = NodePath("../../CameraRoot/Camera3D")
-starting_items = Array[ExtResource("19_idata")]([ExtResource("20_axe")])
+starting_items = Array[ExtResource("19_idata")]([ExtResource("20_axe"), ExtResource("20_pick")])
 
 [node name="ToolComponent" parent="Components" unique_id=229413538 node_paths=PackedStringArray("parent", "inventory", "held_item", "animation", "view_motion", "body_turn") instance=ExtResource("17_toolc")]
 parent = NodePath("../..")

@@ -1,5 +1,5 @@
 class_name HarvestComponent extends Node
-## Turns the player's swings into hits on trees.
+## Turns the player's swings into hits on trees and rocks.
 ## Owning peer: checks what the swing lands on, shows the hit and reports it.
 ## Server: checks the report against the swing and the distance, then applies it.
 
@@ -54,10 +54,18 @@ func has_best_tool(target: HarvestableComponent) -> bool:
 	var registry := _get_registry()
 	return registry != null and registry.get_data(target.id).is_best_tool(tool_component.get_tool())
 
-## Local player. What swinging at the target does, for the prompt.
+## Local player. False if swinging at the target does nothing with this tool.
+func can_damage(target: HarvestableComponent) -> bool:
+	var registry := _get_registry()
+	return registry != null and registry.get_data(target.id).get_damage(tool_component.get_tool()) > 0
+
+## Local player. What the prompt says about the target.
 func get_verb(target: HarvestableComponent) -> String:
 	if has_best_tool(target):
 		return _get_registry().get_data(target.id).verb
+	if !can_damage(target):
+		var registry := _get_registry()
+		return registry.get_data(target.id).needs_tool_text if registry else ""
 	return "Punch" if tool_component.get_tool().tool_type == ToolData.ToolType.HAND else "Hit"
 
 func _get_registry() -> HarvestRegistryComponent:

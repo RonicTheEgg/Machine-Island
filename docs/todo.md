@@ -1,6 +1,6 @@
 # Machine Island todo
 
-Version 0.19.0-dev (versioning rules in `architecture.md`). Each finished patch or feature bumps it.
+Version 0.20.0-dev (versioning rules in `architecture.md`). Each finished patch or feature bumps it.
 
 Work top to bottom, one item per branch. The same list is on the Miro design board under "Build order".
 
@@ -33,8 +33,8 @@ Work top to bottom, one item per branch. The same list is on the Miro design boa
 ## Gathering
 16. [x] feature: tree chop logic (axe or slow punching, 4 to 7 axe hits by tree size, falling trees with solid stumps, 2 to 4 logs, shake, wood chips, reticle prompts, late joiners see chopped trees) (0.15.0)
 17. [x] feature: all raw resources (stone, planks, scrap metal, raw fish, large raw fish and zombie meat as items: hold, drop, stack, pick up; a test stack of each lies near the spawn) (0.17.0)
-18. [ ] feature: stone spawning
-19. [ ] feature: stone break logic (pickaxe)
+18. [x] feature: stone spawning (about 250 solid rocks in clusters of 2 to 4: among the trees, on high ground and on slopes too steep for trees) (0.20.0)
+19. [x] feature: stone break logic (starter pickaxe, 5 to 8 hits by rock size, 2 to 4 stone, rocks shrink with every hit and burst, other tools do nothing, late joiners don't see mined rocks) (0.20.0)
 20. [ ] feature: lootable cardboard boxes (modest loot) and barrels (good loot)
 
 ## Survival and combat
@@ -82,7 +82,7 @@ Work top to bottom, one item per branch. The same list is on the Miro design boa
 54. [ ] patch: report to NodeTunnel `relay-server` that reliable packets are acknowledged and then dropped under its rate limit
 55. [ ] patch: `InteractionController._request_pickup_item` should check that the sender owns that player, like the drop RPC does, and that the item is in reach
 56. [x] patch: durability bar on inventory slots (done with 16, 0.15.0)
-57. [ ] patch: remove the starter axe from `starting_items` on the Player's InventoryComponent once the helicopter has starting loot (with 44)
+57. [ ] patch: remove the starter axe and starter pickaxe from `starting_items` on the Player's InventoryComponent once the helicopter has starting loot (with 44)
 58. [x] feature: first-person camera and held item motion (bob, sway, strafe tilt, landing, sprint, swing kick) and a more natural hand position (0.13.0)
 59. [ ] feature: settings menu with a camera motion slider (`ViewMotionComponent.camera_strength`, 0 turns it off; for players who get motion sick)
 60. [x] patch: first-person axe held upright at the right edge with the blade side-on, and a harder side chop (0.13.1)
@@ -95,9 +95,9 @@ Work top to bottom, one item per branch. The same list is on the Miro design boa
 68. [x] feature: sounds (chopping, punching, falling trees, footsteps, landing, dropped items, pickup, tool break, hotbar, inventory, menus) (0.16.0)
 71. [x] feature: dropped stacks show how many items they hold, above the item (0.16.0)
 72. [ ] patch: swing sound for tools and punches that miss (the Kenney impact and interface packs have no whoosh)
-73. [ ] patch: test tree chopping, dropped item sync, sounds and the stack label over the real NodeTunnel relay (so far only tested with direct ENet host and client processes)
+73. [ ] patch: test tree chopping, rock mining, dropped item sync, sounds and the stack label over the real NodeTunnel relay (so far only tested with direct ENet host and client processes)
 74. [ ] patch: tune the `SoundData` volumes by ear in `src/resources/sounds/` (set by measured loudness only)
-75. [ ] patch: remove the `TestResources` node from `map.tscn` once the resources can be gathered (stone with 19, scrap metal with 20, zombie meat with 26, fish with 40; planks with 35)
+75. [ ] patch: remove the `TestResources` node from `map.tscn` once the resources can be gathered (the stone is already gone, scrap metal with 20, zombie meat with 26, fish with 40; planks with 35)
 76. [ ] patch: items placed in a level stay frozen on the host in multiplayer, so they never fall or roll (the level loads in the main menu, before the host has a peer id, and `InteractionComponent`, `FallRecoveryComponent` and `ImpactSoundComponent` check `is_server()` in `_ready()`); until then place them exactly on the ground
 77. [x] feature: hovering an item in the open inventory shows its name (0.18.0)
 78. [ ] feature: show the item name for controller focus too (`ItemTooltip` is already placed by the slot; needs slot focus, with 69)

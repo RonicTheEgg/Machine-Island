@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="HarvestData" format=3 uid="uid://ci1l6r1a55vyq"]
+
+[ext_resource type="Script" uid="uid://c7rj5gc68ktc3" path="res://src/resources/harvest_definitions/harvest_data.gd" id="1_hdata"]
+[ext_resource type="Resource" uid="uid://c61yvc3nt3wm" path="res://src/resources/item_definitions/stone.tres" id="2_stone"]
+
+[resource]
+script = ExtResource("1_hdata")
+best_tool = 2
+verb = "Mine"
+min_hits = 5
+max_hits = 8
+wrong_tool_factor = 1
+needs_best_tool = true
+needs_tool_text = "Needs a pickaxe"
+drop_item = ExtResource("2_stone")

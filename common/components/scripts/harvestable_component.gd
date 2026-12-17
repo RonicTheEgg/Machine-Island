@@ -3,7 +3,8 @@ class_name HarvestableComponent extends Node
 ## is the same for it on every peer. Put it under the body, so whatever hits the
 ## body can find it.
 
-## Chunk x, chunk y and index in the chunk. Set by Terrain when it is built.
+## Tree: chunk x, chunk y and index in the chunk, set by Terrain. Rock: see
+## RockFieldComponent, which sets it. Set when the object is built.
 var id: Vector3i = Vector3i.ZERO
 
 static func find_in(node: Node) -> HarvestableComponent:

@@ -10,6 +10,10 @@ class_name HarvestData extends Resource
 @export var max_hits: int = 7
 ## How many times more hits it takes with bare hands or any other tool.
 @export_range(1, 10, 1) var wrong_tool_factor: int = 3
+## Only the best tool does damage. wrong_tool_factor is ignored.
+@export var needs_best_tool: bool = false
+## Shown next to the reticle without the best tool, if it is needed.
+@export var needs_tool_text: String = ""
 
 @export_group("Drops")
 @export var drop_item: ItemData
@@ -21,7 +25,9 @@ func get_health(size: float) -> int:
 	return roundi(lerpf(min_hits, max_hits, clampf(size, 0.0, 1.0))) * wrong_tool_factor
 
 func get_damage(tool: ToolData) -> int:
-	return wrong_tool_factor if is_best_tool(tool) else 1
+	if is_best_tool(tool):
+		return wrong_tool_factor
+	return 0 if needs_best_tool else 1
 
 func get_drop_count(size: float) -> int:
 	return roundi(lerpf(min_drops, max_drops, clampf(size, 0.0, 1.0)))
