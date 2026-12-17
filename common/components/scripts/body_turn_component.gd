@@ -41,6 +41,11 @@ func _process(delta: float) -> void:
 		return
 	_face_time_left = maxf(_face_time_left - delta, 0.0)
 	var look_yaw := parent.global_rotation.y
+	# A knocked body turns where it crawls, and the head doesn't lead.
+	if parent is Player and (parent as Player).is_knocked:
+		_body_yaw = look_yaw
+		smoothing.yaw_offset = 0.0
+		return
 	var fast := _face_time_left > 0.0 or _is_moving(delta)
 	var weight := 1.0 - exp(-(moving_speed if fast else standing_speed) * delta)
 	_body_yaw = lerp_angle(_body_yaw, look_yaw, weight)

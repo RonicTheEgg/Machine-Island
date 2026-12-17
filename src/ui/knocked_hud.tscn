@@ -1,0 +1,103 @@
+[gd_scene format=3 uid="uid://dyv2y06auh4gd"]
+
+[ext_resource type="Script" uid="uid://dv616qfbk73dx" path="res://src/ui/knocked_hud.gd" id="1_khud"]
+
+[sub_resource type="LabelSettings" id="LabelSettings_value"]
+font_size = 18
+outline_size = 6
+outline_color = Color(0, 0, 0, 0.8)
+
+[sub_resource type="LabelSettings" id="LabelSettings_prompt"]
+font_size = 22
+outline_size = 8
+outline_color = Color(0, 0, 0, 0.85)
+
+[node name="KnockedHud" type="Control"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+script = ExtResource("1_khud")
+
+[node name="Bar" type="ProgressBar" parent="."]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = 7
+anchor_left = 0.5
+anchor_top = 1.0
+anchor_right = 0.5
+anchor_bottom = 1.0
+offset_left = -532.0
+offset_top = -208.0
+offset_right = -6.0
+offset_bottom = -180.0
+grow_horizontal = 2
+grow_vertical = 0
+mouse_filter = 2
+theme_type_variation = &"BleedBar"
+step = 0.01
+value = 100.0
+show_percentage = false
+
+[node name="ValueLabel" type="Label" parent="Bar"]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 12.0
+grow_horizontal = 2
+grow_vertical = 2
+text = "100"
+label_settings = SubResource("LabelSettings_value")
+vertical_alignment = 1
+
+[node name="BleedLabel" type="Label" parent="Bar"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_right = -12.0
+grow_horizontal = 2
+grow_vertical = 2
+text = "Bleeding out"
+label_settings = SubResource("LabelSettings_value")
+horizontal_alignment = 2
+vertical_alignment = 1
+
+[node name="Prompt" type="VBoxContainer" parent="."]
+layout_mode = 1
+anchors_preset = 7
+anchor_left = 0.5
+anchor_top = 1.0
+anchor_right = 0.5
+anchor_bottom = 1.0
+offset_left = -300.0
+offset_top = -330.0
+offset_right = 300.0
+offset_bottom = -240.0
+grow_horizontal = 2
+grow_vertical = 0
+mouse_filter = 2
+alignment = 2
+
+[node name="PromptLabel" type="Label" parent="Prompt"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "Hold E to give up"
+label_settings = SubResource("LabelSettings_prompt")
+horizontal_alignment = 1
+
+[node name="GiveUpBar" type="ProgressBar" parent="Prompt"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(240, 10)
+layout_mode = 2
+size_flags_horizontal = 4
+mouse_filter = 2
+theme_type_variation = &"BleedBar"
+max_value = 1.0
+step = 0.001
+show_percentage = false

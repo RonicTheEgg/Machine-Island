@@ -3,13 +3,13 @@
 importer="animation_library"
 importer_version=1
 type="AnimationLibrary"
-uid="uid://8ffuy6wjyly1"
-path="res://.godot/imported/death.glb-0b0b1e3ad18140c2b6e214f00625413e.res"
+uid="uid://bpkpj2j242e56"
+path="res://.godot/imported/attack.glb-5c68c6f9cc465037ec9f31f4b80d27ab.res"
 
 [deps]
 
-source_file="res://assets/animations/entities/death.glb"
-dest_files=["res://.godot/imported/death.glb-0b0b1e3ad18140c2b6e214f00625413e.res"]
+source_file="res://assets/animations/entities/player/attack.glb"
+dest_files=["res://.godot/imported/attack.glb-5c68c6f9cc465037ec9f31f4b80d27ab.res"]
 
 [params]
 

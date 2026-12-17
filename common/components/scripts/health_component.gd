@@ -9,6 +9,9 @@ signal health_changed(current: int, maximum: int)
 signal damaged(amount: int)
 ## Server and singleplayer only. Emitted once, until restore() is called.
 signal died
+## Server and singleplayer only. Damage that arrived at 0 health, for a knocked
+## player's bleed.
+signal hit_at_zero(amount: int)
 
 @export_range(1, 1000) var max_health: int = 100
 
@@ -34,7 +37,10 @@ static func find_in(node: Node) -> HealthComponent:
 
 ## Server and singleplayer. Returns the health that was lost.
 func apply_damage(amount: int) -> int:
-	if !_is_in_charge() or _is_dead or amount <= 0:
+	if !_is_in_charge() or amount <= 0:
+		return 0
+	if _is_dead:
+		hit_at_zero.emit(amount)
 		return 0
 	var lost := mini(amount, health)
 	_is_dead = lost == health
@@ -49,12 +55,13 @@ func heal(amount: int) -> void:
 		return
 	_change(mini(health + amount, max_health), 0)
 
-## Server and singleplayer. Back to full health, also from death.
-func restore() -> void:
+## Server and singleplayer. Back to amount health (full by default), also from
+## death.
+func restore(amount: int = -1) -> void:
 	if !_is_in_charge():
 		return
 	_is_dead = false
-	_change(max_health, 0)
+	_change(max_health if amount < 0 else clampi(amount, 1, max_health), 0)
 
 func _is_in_charge() -> bool:
 	return !NetworkHandler.using_multiplayer or multiplayer.is_server()

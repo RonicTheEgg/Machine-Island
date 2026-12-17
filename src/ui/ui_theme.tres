@@ -14,6 +14,13 @@ corner_radius_top_right = 8
 corner_radius_bottom_right = 8
 corner_radius_bottom_left = 8
 
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_bleed_fill"]
+bg_color = Color(0.55, 0.06, 0.1, 1)
+corner_radius_top_left = 8
+corner_radius_top_right = 8
+corner_radius_bottom_right = 8
+corner_radius_bottom_left = 8
+
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_health_fill"]
 bg_color = Color(0.82, 0.22, 0.22, 1)
 corner_radius_top_left = 8
@@ -87,6 +94,9 @@ corner_radius_bottom_left = 8
 
 [resource]
 default_font = ExtResource("1_kfont")
+BleedBar/base_type = &"ProgressBar"
+BleedBar/styles/background = SubResource("StyleBoxFlat_health_bg")
+BleedBar/styles/fill = SubResource("StyleBoxFlat_bleed_fill")
 HealthBar/base_type = &"ProgressBar"
 HealthBar/styles/background = SubResource("StyleBoxFlat_health_bg")
 HealthBar/styles/fill = SubResource("StyleBoxFlat_health_fill")

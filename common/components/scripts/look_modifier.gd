@@ -17,6 +17,9 @@ class_name LookModifier extends SkeletonModifier3D
 @export_range(0.0, 90.0, 1.0) var max_yaw: float = 70.0
 ## Higher follows look_source more tightly. Frame-rate independent.
 @export var follow_speed: float = 15.0
+## Optional. While this tree is off, a full-body animation (knocked, kneeling,
+## dead) plays and the look would bend it, so the modifier rests.
+@export var animation_tree: AnimationTree
 
 # Eased look direction in radians. Yaw is in world space, so a turning body
 # doesn't drag the head along. NAN until the first update.
@@ -26,6 +29,9 @@ var _pitch: float = 0.0
 func _process_modification_with_delta(delta: float) -> void:
 	var skeleton := get_skeleton()
 	if !skeleton or !is_instance_valid(look_source) or !look_source.is_inside_tree():
+		return
+	if animation_tree and !animation_tree.active:
+		_yaw = NAN
 		return
 	_follow_look(delta)
 

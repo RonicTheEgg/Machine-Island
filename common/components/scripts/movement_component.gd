@@ -25,6 +25,9 @@ func _physics_process(delta : float) -> void:
 		return
 	if !parent.is_local:
 		return
+	# CrawlComponent moves a knocked player.
+	if parent.is_knocked and !parent.is_dead:
+		return
 	# A body on the ground stays there. Otherwise the items it drops carry it along.
 	if parent.is_dead and parent.is_on_floor():
 		parent.velocity = Vector3.ZERO
@@ -33,18 +36,19 @@ func _physics_process(delta : float) -> void:
 	if not parent.is_on_floor():
 		parent.velocity.y -= GRAVITY * delta
 	
-	if !parent.is_dead and Input.is_action_just_pressed("jump") and parent.is_on_floor():
+	var is_busy : bool = parent.is_dead or parent.is_reviving
+	if !is_busy and Input.is_action_just_pressed("jump") and parent.is_on_floor():
 		parent.velocity.y = jump_velocity
 	
-	sprinting = !parent.is_dead and Input.is_action_pressed("sprint")
+	sprinting = !is_busy and Input.is_action_pressed("sprint")
 	if sprinting:
 		speed = sprint_speed
 	else:
 		speed = walk_speed
 	
 	var input_dir := Input.get_vector("move_right", "move_left", "move_backward", "move_forward")
-	# A dead body still falls, but ignores the keys.
-	if parent.is_dead:
+	# A dead body still falls, but ignores the keys. So does a kneeling reviver.
+	if is_busy:
 		input_dir = Vector2.ZERO
 	direction = (parent.transform.basis * Vector3(input_dir.x, 0, input_dir.y)).normalized()
 	if direction:

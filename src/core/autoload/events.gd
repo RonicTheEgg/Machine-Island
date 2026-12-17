@@ -22,6 +22,10 @@ signal local_player_ready(player : Player)
 signal local_player_died
 ## Emitted on this peer when its own player is alive again.
 signal local_player_respawned
+## Emitted on this peer when its own player is knocked down (multiplayer only).
+signal local_player_knocked
+## Emitted on this peer when its own player has been revived and stood up.
+signal local_player_revived
 ## Emitted on this peer when the inventory screen opens or closes.
 signal inventory_toggled(is_open : bool)
 ## Emitted on this peer when the pause menu opens or closes.

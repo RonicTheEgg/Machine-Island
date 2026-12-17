@@ -15,6 +15,9 @@ func _ready() -> void:
 	Events.local_player_ready.connect(_on_local_player_ready)
 	Events.local_player_died.connect(hide)
 	Events.local_player_respawned.connect(show)
+	# KnockedHud shows the bleed bar in its place.
+	Events.local_player_knocked.connect(hide)
+	Events.local_player_revived.connect(show)
 
 func _on_local_player_ready(player: Player) -> void:
 	var health := HealthComponent.find_in(player)

@@ -3,13 +3,13 @@
 importer="animation_library"
 importer_version=1
 type="AnimationLibrary"
-uid="uid://jqxn84bf1peg"
-path="res://.godot/imported/walk.glb-0bd4380651b9ce4f36be618c2ae4e1d1.res"
+uid="uid://dnjwxloy7ok2k"
+path="res://.godot/imported/run.glb-beca1d94d804ef988517d8e2daaf74e9.res"
 
 [deps]
 
-source_file="res://assets/animations/entities/walk.glb"
-dest_files=["res://.godot/imported/walk.glb-0bd4380651b9ce4f36be618c2ae4e1d1.res"]
+source_file="res://assets/animations/entities/player/run.glb"
+dest_files=["res://.godot/imported/run.glb-beca1d94d804ef988517d8e2daaf74e9.res"]
 
 [params]
 
@@ -42,7 +42,7 @@ materials/extract_format=0
 materials/extract_path=""
 _subresources={
 "animations": {
-"Walk": {
+"Run": {
 "save_to_file/enabled": false,
 "save_to_file/fallback_path": "",
 "save_to_file/keep_custom_tracks": "",

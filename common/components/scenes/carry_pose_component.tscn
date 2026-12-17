@@ -1,0 +1,6 @@
+[gd_scene format=3 uid="uid://cjlm8cesbain8"]
+
+[ext_resource type="Script" uid="uid://bkrnh6pjtfc3m" path="res://common/components/scripts/carry_pose_component.gd" id="1_scrpt"]
+
+[node name="CarryPoseComponent" type="Node"]
+script = ExtResource("1_scrpt")

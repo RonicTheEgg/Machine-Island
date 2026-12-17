@@ -33,7 +33,7 @@ func _ready() -> void:
 		add_item(item)
 
 func _unhandled_input(event: InputEvent) -> void:
-	if !parent or !parent.is_local or parent.is_dead:
+	if !parent or !parent.is_local or parent.is_dead or parent.is_knocked:
 		return
 
 	if event.is_action_pressed("drop"):

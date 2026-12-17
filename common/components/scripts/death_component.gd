@@ -15,6 +15,9 @@ const MISSED_DEATH_TIME: float = 2.0
 @export var parent: Player
 @export var health: HealthComponent
 @export var rules: GameRules
+## Optional. In multiplayer, 0 health knocks the player down first and the death
+## comes when it bleeds out.
+@export var knock: KnockComponent
 
 # Server. Kept for peers that ask later.
 var _drops_items: bool = false
@@ -24,6 +27,8 @@ func _ready() -> void:
 		push_error("death component is missing a reference")
 		return
 	health.died.connect(_on_health_died)
+	if knock:
+		knock.bled_out.connect(_die)
 	if NetworkHandler.using_multiplayer and !multiplayer.is_server():
 		request_state.rpc_id(1)
 		if parent.is_local:
@@ -48,6 +53,12 @@ func revive() -> void:
 
 # Server and singleplayer.
 func _on_health_died() -> void:
+	if knock and knock.try_knock():
+		return
+	_die()
+
+# Server and singleplayer.
+func _die() -> void:
 	_drops_items = !rules.keep_inventory
 	_show_death(_drops_items)
 	if NetworkHandler.using_multiplayer:
@@ -73,10 +84,10 @@ func _show_respawn() -> void:
 # Owning client. The relay can lose a packet, and without its death the player
 # would be stuck at 0 health.
 func _on_health_changed(current: int, _maximum: int) -> void:
-	if current > 0:
+	if current > 0 or parent.is_knocked:
 		return
 	await get_tree().create_timer(MISSED_DEATH_TIME).timeout
-	if health.health == 0 and !parent.is_dead:
+	if health.health == 0 and !parent.is_dead and !parent.is_knocked:
 		request_state.rpc_id(1)
 
 ## Server. Tells the asking peer if this player is dead. For late joiners and

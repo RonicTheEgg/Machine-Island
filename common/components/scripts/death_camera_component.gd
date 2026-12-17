@@ -24,6 +24,7 @@ var _angle: float = 0.0
 var _start: Transform3D = Transform3D.IDENTITY
 # Part of the way to the drone's place that is free of trees and rocks.
 var _free: float = 1.0
+var _offset: float = 0.0
 
 func _ready() -> void:
 	set_process(false)
@@ -37,7 +38,7 @@ func _ready() -> void:
 func _process(delta: float) -> void:
 	_time += delta
 	_angle += deg_to_rad(turn_speed) * delta
-	var focus := parent.global_position - parent.global_basis.z * body_offset + Vector3.UP * focus_height
+	var focus := parent.global_position - parent.global_basis.z * _offset + Vector3.UP * focus_height
 	var arm := Vector3(sin(_angle) * distance, height - focus_height, cos(_angle) * distance)
 	_free = lerpf(_free, _get_free_part(focus, arm), 1.0 - exp(-4.0 * delta))
 	var place := focus + arm * _free
@@ -64,11 +65,16 @@ func _get_free_part(from: Vector3, arm: Vector3) -> float:
 func _on_died(_drops_items: bool) -> void:
 	_time = 0.0
 	_free = 1.0
-	_start = camera.global_transform.orthonormalized()
+	# From the current view: the eyes, or the knocked camera.
+	var current := parent.get_viewport().get_camera_3d()
+	var from := current if current else camera
+	_start = from.global_transform.orthonormalized()
 	# The player faces +Z, so the drone starts behind it.
 	var behind := -parent.global_basis.z
 	_angle = atan2(behind.x, behind.z)
-	drone.fov = camera.fov
+	# A knocked body lies on the player's position instead of behind it.
+	_offset = 0.0 if parent.is_knocked else body_offset
+	drone.fov = from.fov
 	drone.global_transform = _start
 	drone.make_current()
 	set_process(true)

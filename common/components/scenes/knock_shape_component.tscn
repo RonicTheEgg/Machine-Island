@@ -1,0 +1,6 @@
+[gd_scene format=3 uid="uid://v6nqa7fodrgs"]
+
+[ext_resource type="Script" uid="uid://1lklprqmsyn6" path="res://common/components/scripts/knock_shape_component.gd" id="1_scrpt"]
+
+[node name="KnockShapeComponent" type="Node"]
+script = ExtResource("1_scrpt")

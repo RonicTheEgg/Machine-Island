@@ -1,0 +1,6 @@
+[gd_scene format=3 uid="uid://csn0q04jx0kib"]
+
+[ext_resource type="Script" uid="uid://ds7wtmty8b7bn" path="res://common/components/scripts/carried_follow_component.gd" id="1_scrpt"]
+
+[node name="CarriedFollowComponent" type="Node"]
+script = ExtResource("1_scrpt")

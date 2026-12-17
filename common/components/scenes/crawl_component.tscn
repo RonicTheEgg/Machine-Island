@@ -1,0 +1,6 @@
+[gd_scene format=3 uid="uid://brujp8letqgip"]
+
+[ext_resource type="Script" uid="uid://co3li0xmc5v8m" path="res://common/components/scripts/crawl_component.gd" id="1_scrpt"]
+
+[node name="CrawlComponent" type="Node"]
+script = ExtResource("1_scrpt")

@@ -12,6 +12,7 @@ class_name DeathPoseComponent extends Node
 
 var _alive_layer: int = 0
 var _alive_look: bool = false
+var _played_death: bool = false
 
 func _ready() -> void:
 	if !parent or !death or !held_item or !animation_tree or !animation_player or !look:
@@ -30,17 +31,24 @@ static func find_in(node: Node) -> DeathPoseComponent:
 
 func _on_died(_drops_items: bool) -> void:
 	_alive_layer = parent.collision_layer
-	_alive_look = look.active
 	parent.collision_layer = 0
-	look.active = false
 	held_item.update_hand()
+	# A knocked body already lies down (KnockPoseComponent) and stays as it is.
+	_played_death = !parent.is_knocked
+	if !_played_death:
+		return
+	_alive_look = look.active
+	look.active = false
 	# The tree blends the living poses and would overwrite the animation.
 	animation_tree.active = false
+	animation_player.speed_scale = 1.0
 	animation_player.play(death_animation)
 
 func _on_respawned() -> void:
 	parent.collision_layer = _alive_layer
-	look.active = _alive_look
+	if _played_death:
+		look.active = _alive_look
 	held_item.update_hand()
+	animation_player.speed_scale = 1.0
 	animation_player.stop()
 	animation_tree.active = true

@@ -11,6 +11,8 @@ signal item_picked_up(item: ItemData)
 @export var inventory: InventoryComponent
 @export var harvest: HarvestComponent
 @export var loot: LootComponent
+@export var revive: ReviveComponent
+@export var carry: CarryComponent
 
 var current_object: Object
 var interaction_component: InteractionComponent
@@ -36,6 +38,8 @@ func _ready() -> void:
 		push_error("No harvest component found in interaction controller")
 	if !loot:
 		push_error("No loot component found in interaction controller")
+	if !revive or !carry:
+		push_error("No revive or carry component found in interaction controller")
 	if !parent.entity_spawner:
 		push_error("No entity spawner on the player for interaction controller")
 
@@ -45,7 +49,25 @@ func _process(_delta: float) -> void:
 
 	reticle.change_reticle("default")
 
-	if parent.is_inventory_open or parent.is_dead:
+	if parent.is_inventory_open or parent.is_dead or parent.is_knocked:
+		current_object = null
+		interaction_component = null
+		return
+
+	# Hands full: only the carry key does something.
+	if parent.is_carrying:
+		current_object = null
+		interaction_component = null
+		reticle.change_reticle("blocked", "Right click to put down")
+		return
+
+	if revive and (revive.target or revive.progress > 0.0):
+		current_object = null
+		interaction_component = null
+		reticle.change_reticle("grab", "Hold to revive   Right click to carry", revive.progress)
+		return
+
+	if !parent.has_free_hands():
 		current_object = null
 		interaction_component = null
 		return

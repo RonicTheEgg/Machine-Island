@@ -86,12 +86,14 @@ const _PUNCH_RETURN: float = 0.35
 
 var _visual: Node3D = null
 var _held_item: ItemData = null
+var _is_shown: bool = true
 var _swing_tween: Tween = null
 var _view_rest: Transform3D = Transform3D.IDENTITY
 
 func _ready() -> void:
 	if !parent or !inventory or !view_anchor or !hand_anchor or !hand_ik:
 		push_error("held item component is missing a reference")
+		set_process(false)
 		return
 	_view_rest = view_anchor.transform
 	hand_ik.active = false
@@ -100,6 +102,17 @@ func _ready() -> void:
 		inventory.hotbar_selection_changed.connect(_on_hotbar_selection_changed)
 		_refresh_selection()
 	_update_visual()
+
+# Every peer. Hides the item while the hands are busy (knocked, carrying,
+# reviving). A dead body keeps it until its items drop.
+func _process(_delta: float) -> void:
+	var shown := parent.is_dead or parent.has_free_hands()
+	if shown == _is_shown:
+		return
+	_is_shown = shown
+	if _visual:
+		_visual.visible = shown
+	update_hand()
 
 static func find_in(node: Node) -> HeldItemComponent:
 	if node == null:
@@ -136,7 +149,7 @@ func play_swing(duration: float, punch: bool) -> void:
 ## Every peer. Brings the local player's hand into view while it holds an item.
 ## Call it after the player died or respawned, because a body's arm hangs free.
 func update_hand() -> void:
-	hand_ik.active = parent.is_local and _visual != null and !parent.is_dead
+	hand_ik.active = parent.is_local and _visual != null and parent.has_free_hands()
 
 # Moves the hand to its rest pose plus an offset in metres and a turn, both along
 # the camera's axes (right, up, backwards).
@@ -174,6 +187,7 @@ func _update_visual() -> void:
 	if !data or !data.held_scene:
 		return
 	_visual = data.held_scene.instantiate() as Node3D
+	_visual.visible = _is_shown
 	hand_anchor.add_child(_visual)
 	# Scale around the fist, so the grip stays where it is.
 	var view_scale := data.view_scale if parent.is_local else 1.0

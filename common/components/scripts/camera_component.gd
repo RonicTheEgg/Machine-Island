@@ -22,7 +22,7 @@ func _ready() -> void:
 	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 
 func _input(event: InputEvent) -> void:
-	if !parent or !parent.is_local or parent.is_inventory_open or parent.is_dead or _paused:
+	if !parent or !parent.is_local or parent.is_inventory_open or parent.is_dead or parent.is_knocked or _paused:
 		return
 	if event is InputEventMouseMotion:
 		parent.rotate_y(deg_to_rad(-event.relative.x * sensitivity))

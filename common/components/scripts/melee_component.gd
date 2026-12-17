@@ -44,6 +44,10 @@ func _on_swing_started(tool: ToolData) -> void:
 	var body := raycast.get_collider() as CollisionObject3D
 	if !body or raycast.global_position.distance_to(raycast.get_collision_point()) > reach:
 		return
+	# A knocked player's hitbox stands for the player.
+	var player := KnockHitboxComponent.get_player(body)
+	if player:
+		body = player
 	if !HealthComponent.find_in(body):
 		return
 	if NetworkHandler.using_multiplayer and !multiplayer.is_server():

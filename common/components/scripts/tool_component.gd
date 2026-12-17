@@ -68,7 +68,7 @@ func wear_tool(amount: int = 1) -> void:
 
 # The mouse is only captured during play, so menus and the inventory block swings.
 func _can_use() -> bool:
-	return !parent.is_inventory_open and !parent.is_dead and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED
+	return !parent.is_inventory_open and parent.has_free_hands() and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED
 
 func _use_tool() -> void:
 	var tool := get_tool()
@@ -118,7 +118,7 @@ func _request_use() -> void:
 		return
 	if multiplayer.get_remote_sender_id() != parent.get_multiplayer_authority():
 		return
-	if parent.is_dead:
+	if !parent.has_free_hands():
 		return
 	var tool := get_tool()
 	var now := Time.get_ticks_msec() / 1000.0

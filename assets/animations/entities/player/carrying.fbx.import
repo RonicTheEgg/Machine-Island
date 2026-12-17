@@ -3,13 +3,13 @@
 importer="animation_library"
 importer_version=1
 type="AnimationLibrary"
-uid="uid://bpkpj2j242e56"
-path="res://.godot/imported/attack.glb-bfa0233ab41ed457c5df04126fe95b03.res"
+uid="uid://cb668g3pedrin"
+path="res://.godot/imported/carrying.fbx-f44a78e29e0aa1307c32fa4da0382386.res"
 
 [deps]
 
-source_file="res://assets/animations/entities/attack.glb"
-dest_files=["res://.godot/imported/attack.glb-bfa0233ab41ed457c5df04126fe95b03.res"]
+source_file="res://assets/animations/entities/player/carrying.fbx"
+dest_files=["res://.godot/imported/carrying.fbx-f44a78e29e0aa1307c32fa4da0382386.res"]
 
 [params]
 
@@ -34,13 +34,14 @@ skins/use_named_skins=true
 animation/import=true
 animation/fps=30
 animation/trimming=false
-animation/remove_immutable_tracks=true
+animation/remove_immutable_tracks=false
 animation/import_rest_as_RESET=false
-import_script/path=""
+import_script/path="res://common/importers/mixamo_import.gd"
 materials/extract=0
 materials/extract_format=0
 materials/extract_path=""
 _subresources={}
-gltf/naming_version=2
-gltf/embedded_image_handling=1
-gltf/texture_map_mode=1
+fbx/importer=0
+fbx/allow_geometry_helper_nodes=false
+fbx/embedded_image_handling=1
+fbx/naming_version=2
