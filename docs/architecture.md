@@ -308,6 +308,16 @@ Removal: all world-item removal goes through `MultiplayerSpawner.remove_world_it
 - The sun direction comes from `sun_panorama_uv` (where the sun is in the image) so cloud lighting matches the painted sunset. `use_scene_light` switches to the first `DirectionalLight3D`.
 - Clouds are not drawn below the horizon; the ocean covers that part of the sky, and water reflections pick up the clouds through the sky radiance and SSR.
 
+## Testing without the editor
+
+Used to check systems before they are committed. Not part of the game.
+
+- Run the Godot 4.8 binary headless (or under `xvfb` when frames are needed) on a copy of the project. Run a scene, not a `-s` script: `-s` scripts get no autoloads (`Events`, `NetworkHandler`).
+- Multiplayer: start two processes on direct ENet (one host, one client) and drive both with an autoload test script that logs what each peer sees (hits, sounds, bone angles, spawned nodes). This does not use the NodeTunnel relay, so relay bandwidth limits are not covered (todo 73).
+- Software rendering is slow: in the test copy only, remove the sky shader, grass and effects.
+- After changing resources from outside the editor, run an import (`--headless --import`). A stale import cache gives false "invalid UID" warnings.
+- Movement runs in the physics step, so code that detects motion (footsteps, bob) must look at a short time window, not a single frame; at high fps most frames show no movement. `FootstepComponent` uses `STILL_TIME` for this.
+
 ## Decisions
 
 - Terrain trimesh collision is the starting point; fall back to `HeightMapShape3D` (resolution + 1 samples, shape scaled by `size / resolution`) if it gets slow.

@@ -95,6 +95,8 @@ Work top to bottom, one item per branch. The same list is on the Miro design boa
 68. [x] feature: sounds (chopping, punching, falling trees, footsteps, landing, dropped items, pickup, tool break, hotbar, inventory, menus) (0.16.0)
 71. [x] feature: dropped stacks show how many items they hold, above the item (0.16.0)
 72. [ ] patch: swing sound for tools and punches that miss (the Kenney impact and interface packs have no whoosh)
+73. [ ] patch: test tree chopping, dropped item sync, sounds and the stack label over the real NodeTunnel relay (so far only tested with direct ENet host and client processes)
+74. [ ] patch: tune the `SoundData` volumes by ear in `src/resources/sounds/` (set by measured loudness only)
 
 ## Platforms and local play
 69. [ ] feature: controller and console support (gamepad input map, menus without a mouse, prompt icons that follow the device using the Xbox, PlayStation and generic icons in `assets/models/ui/icons`; console builds also need a developer account and a Godot console port)
