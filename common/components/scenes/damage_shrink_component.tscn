@@ -1,0 +1,6 @@
+[gd_scene format=3 uid="uid://dvy7d2062c5m0"]
+
+[ext_resource type="Script" uid="uid://cgpcg3pft0a6f" path="res://common/components/scripts/damage_shrink_component.gd" id="1_scrpt"]
+
+[node name="DamageShrinkComponent" type="Node"]
+script = ExtResource("1_scrpt")

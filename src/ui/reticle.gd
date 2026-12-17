@@ -26,17 +26,20 @@ func _ready() -> void:
 		return
 	change_reticle("default")
 
-## prompt_text is shown next to the input icon. Empty hides the prompt.
+## prompt_text is shown next to the input icon. Empty hides the prompt. "blocked"
+## shows only the text, for something the input does nothing to.
 func change_reticle(texture : String, prompt_text : String = "") -> void:
 	match texture:
 		"default" : _show(default, null, prompt_text)
 		"grab" : _show(grab, interact_icon, prompt_text)
 		"chop" : _show(chop, attack_icon, prompt_text)
 		"punch" : _show(punch, attack_icon, prompt_text)
+		"blocked" : _show(default, null, prompt_text)
 		var unknown_texture: push_error("unknown texture in reticle: ", unknown_texture)
 
 func _show(texture : Texture2D, icon : Texture2D, prompt_text : String) -> void:
 	texture_rect.texture = texture
 	prompt_icon.texture = icon
 	prompt_label.text = prompt_text
-	prompt.visible = icon != null and !prompt_text.is_empty()
+	prompt_icon.visible = icon != null
+	prompt.visible = !prompt_text.is_empty()

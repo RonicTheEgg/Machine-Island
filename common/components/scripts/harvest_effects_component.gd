@@ -1,6 +1,6 @@
 class_name HarvestEffectsComponent extends Node
-## Shows hits on its parent: shakes it, throws chips, and topples it when it is
-## cut down, with the sounds that go with it. Every peer; changes no game state.
+## Shows hits on its parent: shakes it, throws chips, and topples or bursts it in
+## the end, with the sounds that go with it. Every peer; changes no game state.
 
 @export var parent: Node3D
 ## Shaken on a hit. The collision stays still.
@@ -11,6 +11,10 @@ class_name HarvestEffectsComponent extends Node
 @export var chips_scene: PackedScene
 @export var shake_degrees: float = 1.0
 @export var shake_time: float = 0.35
+## Off: a hit without the right tool only makes a sound.
+@export var react_to_weak_hits: bool = true
+## One-shot CPUParticles3D for play_break(). Only needed by things that burst.
+@export var burst_scene: PackedScene
 ## Height of the cut above the parent's origin, before scaling.
 @export var cut_height: float = 0.1
 
@@ -39,10 +43,12 @@ static func find_in(node: Node) -> HarvestEffectsComponent:
 ## point is where the hit landed, in world space. strong means the right tool.
 func play_hit(point: Vector3, strong: bool) -> void:
 	OneShotSound.play_at(hit_sound if strong else weak_hit_sound, parent.get_parent(), point)
+	if !strong and !react_to_weak_hits:
+		return
 	var outwards := point - parent.global_position
 	outwards.y = 0.0
 	outwards = outwards.normalized() if !outwards.is_zero_approx() else Vector3.FORWARD
-	_spawn_chips(point, outwards)
+	_spawn_particles(chips_scene, point, outwards)
 
 	# Rock away from the hit and back, weaker every time.
 	if _tween:
@@ -50,6 +56,14 @@ func play_hit(point: Vector3, strong: bool) -> void:
 	var axis := (parent.global_basis.orthonormalized().inverse() * Vector3.UP.cross(-outwards)).normalized()
 	_tween = create_tween()
 	_tween.tween_method(_shake.bind(axis), 0.0, 1.0, shake_time)
+
+## Bursts the parent into pieces and removes it.
+func play_break() -> void:
+	collision.set_deferred("disabled", true)
+	var center := collision.global_position
+	OneShotSound.play_at(cut_sound, parent.get_parent(), center)
+	_spawn_particles(burst_scene, center, Vector3.ZERO)
+	parent.queue_free()
 
 ## Topples the parent until it points along direction, then removes it.
 func play_fall(direction: Vector3, duration: float) -> void:
@@ -83,13 +97,13 @@ func _fall(progress: float, start: Transform3D, pivot: Vector3, turn: Quaternion
 func _play_land(at: Vector3) -> void:
 	OneShotSound.play_at(land_sound, parent.get_parent(), at)
 
-# Added next to the parent, so the chips outlive a tree that falls or streams out.
-func _spawn_chips(point: Vector3, outwards: Vector3) -> void:
-	var chips := chips_scene.instantiate() as CPUParticles3D
-	if !chips:
+# Added next to the parent, so they outlive a parent that is removed.
+func _spawn_particles(scene: PackedScene, point: Vector3, outwards: Vector3) -> void:
+	var particles := scene.instantiate() as CPUParticles3D if scene else null
+	if !particles:
 		return
-	parent.get_parent().add_child(chips)
-	chips.global_position = point
-	chips.direction = (outwards + Vector3.UP * 0.6).normalized()
-	chips.finished.connect(chips.queue_free)
-	chips.emitting = true
+	parent.get_parent().add_child(particles)
+	particles.global_position = point
+	particles.direction = (outwards + Vector3.UP * 0.6).normalized()
+	particles.finished.connect(particles.queue_free)
+	particles.emitting = true

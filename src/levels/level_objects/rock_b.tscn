@@ -1,0 +1,41 @@
+[gd_scene format=3 uid="uid://bdkpb2hsn4omb"]
+
+[ext_resource type="PackedScene" uid="uid://clv01pxmgixr7" path="res://assets/models/world/props/rock-b.glb" id="1_model"]
+[ext_resource type="PackedScene" uid="uid://coninkq66ghq6" path="res://common/components/scenes/harvestable_component.tscn" id="2_harvb"]
+[ext_resource type="PackedScene" uid="uid://rtf73xfc7f5k" path="res://common/components/scenes/harvest_effects_component.tscn" id="3_hrvfx"]
+[ext_resource type="PackedScene" uid="uid://dvy7d2062c5m0" path="res://common/components/scenes/damage_shrink_component.tscn" id="4_shrnk"]
+[ext_resource type="PackedScene" uid="uid://dl4ptge7slhse" path="res://src/gameplay/effects/stone_chips.tscn" id="5_chips"]
+[ext_resource type="PackedScene" uid="uid://dhf1qf4qwidu0" path="res://src/gameplay/effects/stone_burst.tscn" id="6_burst"]
+[ext_resource type="Resource" uid="uid://dxqq5x6ndl5re" path="res://src/resources/sounds/rock_mine.tres" id="7_mine"]
+[ext_resource type="Resource" uid="uid://blurth6250sts" path="res://src/resources/sounds/rock_dull.tres" id="8_dull"]
+[ext_resource type="Resource" uid="uid://b3mebalbc0yr0" path="res://src/resources/sounds/rock_break.tres" id="9_break"]
+
+[sub_resource type="ConvexPolygonShape3D" id="ConvexPolygonShape3D_rock"]
+points = PackedVector3Array(-0.3784, 0, 0.0083, -0.2802, 0.1563, 0.0304, -0.277, 0, 0.3204, -0.2578, 0.0496, 0.2907, -0.2473, 0.1563, 0.1317, -0.2164, 0, -0.1871, -0.2042, 0.0496, -0.1844, -0.1181, 0.2743, -0.1943, -0.0934, 0.4186, -0.0042, -0.0451, 0.4186, 0.1443, -0.0339, 0, -0.3197, -0.0339, 0.2743, -0.2555, 0.033, 0, 0.3698, 0.033, 0.4186, -0.096, 0.0748, 0.1892, 0.3055, 0.1111, 0.4186, 0.1443, 0.1288, 0.4186, -0.0264, 0.1288, 0.4186, 0.0898, 0.1568, 0.1892, 0.3055, 0.1816, 0, -0.3549, 0.1816, 0.0992, -0.2708, 0.2355, 0.1892, 0.2484, 0.2517, 0.0314, 0.3591, 0.2517, 0.0992, -0.2198, 0.2587, 0, 0.3698, 0.3764, 0.0496, -0.1713, 0.4207, 0, -0.1812, 0.4359, 0.0259, 0.1772, 0.4417, 0.0259, 0.1288, 0.4473, -0, 0.1918, 0.4563, -0, 0.1173)
+
+[node name="RockB" type="Node3D"]
+
+[node name="StaticBody3D" type="StaticBody3D" parent="."]
+
+[node name="Model" parent="StaticBody3D" instance=ExtResource("1_model")]
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="StaticBody3D"]
+shape = SubResource("ConvexPolygonShape3D_rock")
+
+[node name="HarvestableComponent" parent="StaticBody3D" instance=ExtResource("2_harvb")]
+
+[node name="HarvestEffectsComponent" parent="." node_paths=PackedStringArray("parent", "visual", "collision") instance=ExtResource("3_hrvfx")]
+parent = NodePath("..")
+visual = NodePath("../StaticBody3D/Model")
+collision = NodePath("../StaticBody3D/CollisionShape3D")
+chips_scene = ExtResource("5_chips")
+shake_degrees = 2.0
+shake_time = 0.2
+react_to_weak_hits = false
+burst_scene = ExtResource("6_burst")
+hit_sound = ExtResource("7_mine")
+weak_hit_sound = ExtResource("8_dull")
+cut_sound = ExtResource("9_break")
+
+[node name="DamageShrinkComponent" parent="." node_paths=PackedStringArray("target") instance=ExtResource("4_shrnk")]
+target = NodePath("../StaticBody3D")

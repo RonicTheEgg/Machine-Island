@@ -1,0 +1,6 @@
+[gd_scene format=3 uid="uid://c7r7ph03aqpml"]
+
+[ext_resource type="Script" uid="uid://bv0dsylcucex6" path="res://common/components/scripts/rock_field_component.gd" id="1_scrpt"]
+
+[node name="RockFieldComponent" type="Node"]
+script = ExtResource("1_scrpt")

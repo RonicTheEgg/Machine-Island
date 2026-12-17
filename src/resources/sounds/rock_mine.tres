@@ -1,0 +1,23 @@
+[gd_resource type="Resource" script_class="SoundData" format=3 uid="uid://dxqq5x6ndl5re"]
+
+[ext_resource type="Script" uid="uid://cu8edqk8jvlj" path="res://common/scripts/sound_data.gd" id="1_sdata"]
+[ext_resource type="AudioStream" uid="uid://2hijc4er46g3" path="res://assets/audio/sfx/impact/impactMining_000.ogg" id="2_strm0"]
+[ext_resource type="AudioStream" uid="uid://djp8pywyrc0gr" path="res://assets/audio/sfx/impact/impactMining_001.ogg" id="3_strm1"]
+[ext_resource type="AudioStream" uid="uid://ba2m0q6ikgdk6" path="res://assets/audio/sfx/impact/impactMining_002.ogg" id="4_strm2"]
+[ext_resource type="AudioStream" uid="uid://c7f7g0jct2jow" path="res://assets/audio/sfx/impact/impactMining_003.ogg" id="5_strm3"]
+[ext_resource type="AudioStream" uid="uid://dij6q1rr8dc4e" path="res://assets/audio/sfx/impact/impactMining_004.ogg" id="6_strm4"]
+
+[sub_resource type="AudioStreamRandomizer" id="AudioStreamRandomizer_rand"]
+random_pitch = 1.08
+random_volume_offset_db = 1.5
+streams_count = 5
+stream_0/stream = ExtResource("2_strm0")
+stream_1/stream = ExtResource("3_strm1")
+stream_2/stream = ExtResource("4_strm2")
+stream_3/stream = ExtResource("5_strm3")
+stream_4/stream = ExtResource("6_strm4")
+
+[resource]
+script = ExtResource("1_sdata")
+stream = SubResource("AudioStreamRandomizer_rand")
+max_distance = 60.0

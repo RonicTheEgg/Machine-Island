@@ -1,6 +1,6 @@
 # Machine Island design
 
-Version 0.19.0-dev (versioning rules in `architecture.md`).
+Version 0.20.0-dev (versioning rules in `architecture.md`).
 
 Co-op multiplayer survival game made with Godot 4.8. The core loop is not finalized; this file records what is decided and what is open.
 
@@ -19,7 +19,7 @@ Co-op multiplayer survival game made with Godot 4.8. The core loop is not finali
 - Tools have durability and eventually break. The starter axe is weak on purpose (50 hits). Only hits wear a tool, not swings at air.
 - Holding left click keeps swinging. Empty hands and non-tool items punch. Players can swing while sprinting or jumping.
 - First person should feel lively: the camera and held item bob, sway and react to landing, sprinting and swinging. Camera motion must be possible to turn off.
-- Until the helicopter loot exists, every player starts with a starter axe in the hotbar.
+- Until the helicopter loot exists, every player starts with a starter axe and a starter pickaxe in the hotbar.
 - Other players' heads show where they look: the head, neck and upper chest bend up and down (60 degrees at most), and when turning on the spot the head leads and the body catches up.
 
 ## Story (not final)
@@ -42,7 +42,8 @@ Co-op multiplayer survival game made with Godot 4.8. The core loop is not finali
 - Chop trees with an axe for wood. Small trees take 4 starter axe hits, large ones 7. Punching works too, at three times the hits.
 - A chopped tree falls away from the player and leaves a solid stump. 2 to 4 logs (by tree size) appear on the ground, for anyone to pick up.
 - Trees do not grow back during a session.
-- Mine stone deposits with a pickaxe.
+- Mine stone deposits with a pickaxe. Nothing else damages them. 5 to 8 starter pickaxe hits and 2 to 4 stone, by size.
+- Rocks come in clusters of 2 to 4: among the trees, on high ground and on steep slopes, never on the beach. They shrink with every hit, then burst, and do not grow back during a session.
 - Metal comes from scrap metal, found in barrels and cardboard boxes. There is no ore.
 - Kill zombies for meat.
 - Potions give positive effects. For now they only heal.

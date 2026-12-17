@@ -1,6 +1,6 @@
 # Machine Island architecture
 
-Godot 4.8 (Forward+, D3D12), GDScript. Version 0.19.0-dev. Last updated: 2026-12-17.
+Godot 4.8 (Forward+, D3D12), GDScript. Version 0.20.0-dev. Last updated: 2026-12-17.
 
 When this file disagrees with the code, the code wins. Add a short section here after each finished system. Known issues live in `todo.md`, design decisions in `design.md`.
 
@@ -49,7 +49,7 @@ common
 
 | What                                                                                                                                                              | Location                                         |
 | ----------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------ |
-| Components (`AnimationComponent`, `BodyTurnComponent`, `CameraComponent`, `FallRecoveryComponent`, `FootstepComponent`, `HandIKModifier`, `HarvestComponent`, `HarvestEffectsComponent`, `HarvestRegistryComponent`, `HarvestableComponent`, `HeldItemComponent`, `ImpactSoundComponent`, `InteractionComponent`, `InteractionController`, `InventoryComponent`, `LookModifier`, `MovementComponent`, `SkinComponent`, `StackLabelComponent`, `ToolComponent`, `ViewMotionComponent`, `VisualSmoothingComponent`) | `res://common/components/scenes/` and `scripts/` |
+| Components (`AnimationComponent`, `BodyTurnComponent`, `CameraComponent`, `DamageShrinkComponent`, `FallRecoveryComponent`, `FootstepComponent`, `HandIKModifier`, `HarvestComponent`, `HarvestEffectsComponent`, `HarvestRegistryComponent`, `HarvestableComponent`, `HeldItemComponent`, `ImpactSoundComponent`, `InteractionComponent`, `InteractionController`, `InventoryComponent`, `LookModifier`, `MovementComponent`, `RockFieldComponent`, `SkinComponent`, `StackLabelComponent`, `ToolComponent`, `ViewMotionComponent`, `VisualSmoothingComponent`) | `res://common/components/scenes/` and `scripts/` |
 | Managers (`LevelManager`)                                                                                                                                         | `res://common/managers/scenes/` and `scripts/`   |
 | `NetworkHandler` (autoload)                                                                                                                                       | `res://common/multiplayer/core/autoload/`        |
 | `multiplayer_spawner.gd`                                                                                                                                          | `res://common/multiplayer/scripts/`              |
@@ -57,10 +57,10 @@ common
 | Player script and scene                                                                                                                                           | `res://src/gameplay/player/`                     |
 | Interactables (one `.tscn` per item, named like its `.tres`)                                                                                                                    | `res://src/gameplay/interactables/`              |
 | Inventory UI, slot UI, reticle, main menu, pause menu                                                                                                             | `res://src/ui/`                                  |
-| Item and tool data scripts and resources (`item_data.gd`, `tool_data.gd`, `log.tres`, `starter_axe.tres`, `unarmed.tres`)                                                                                                  | `res://src/resources/item_definitions/`          |
-| Harvest data (`harvest_data.gd`, `tree.tres`)                                                                                                                      | `res://src/resources/harvest_definitions/`      |
-| Trees and stumps (`tree.tscn`, `tree_stump.tscn`)                                                                                                                  | `res://src/levels/level_objects/`               |
-| Effects (`wood_chips.tscn`)                                                                                                                                        | `res://src/gameplay/effects/`                   |
+| Item and tool data scripts and resources (`item_data.gd`, `tool_data.gd`, `log.tres`, `starter_axe.tres`, `starter_pickaxe.tres`, `unarmed.tres`)                                                                                                  | `res://src/resources/item_definitions/`          |
+| Harvest data (`harvest_data.gd`, `tree.tres`, `rock.tres`)                                                                                                                      | `res://src/resources/harvest_definitions/`      |
+| Trees, stumps and rocks (`tree.tscn`, `tree_stump.tscn`, `rock_a.tscn` to `rock_c.tscn`)                                                                                                                  | `res://src/levels/level_objects/`               |
+| Effects (`wood_chips.tscn`, `stone_chips.tscn`, `stone_burst.tscn`)                                                                                                                                        | `res://src/gameplay/effects/`                   |
 | Sounds (one `SoundData` `.tres` per sound)                                                                                                                         | `res://src/resources/sounds/`                   |
 | Sky material (`sky_clouds_material.tres`: cloud shader, panorama, noise textures)                                                                                  | `res://src/resources/environment/`              |
 
@@ -142,11 +142,12 @@ Map
   - StaticBody3D
     - CollisionShape3D  (shape assigned by the script)
   - HarvestRegistryComponent
+  - RockFieldComponent
 - WorldEnvironment
 - DirectionalLight3D
 ```
 
-The terrain script also creates nodes at runtime without an owner, so they are not saved into the scene: `Water`, `TreeChunks/chunk_X_Z`, and `GrassChunks/chunk_X_Z`.
+The terrain script also creates nodes at runtime without an owner, so they are not saved into the scene: `Water`, `TreeChunks/chunk_X_Z`, `RockChunks/chunk_X_Z`, and `GrassChunks/chunk_X_Z`.
 
 ## Player and components
 
@@ -203,7 +204,7 @@ Visual only, on peers that don't control the player. The local player and single
   - `add_or_drop()` adds and drops any overflow into the world.
   - `get_available_space_for()`, `handle_slot_left_click()`, `handle_slot_right_click()`, `return_or_drop_held_item()`, `remove_at()`, `drop_item()`, `drop_held_item()`.
   - The `drop` action drops one item, from the cursor if held, otherwise from the selected hotbar slot. `_spawn_or_request_drop()` computes spawn position (origin + forward \* `drop_distance`) and throw velocity. A client sends an RPC to the host; the host or singleplayer spawns directly. The client removes the item before the host spawns it, so the host only accepts a drop from the inventory's owner, and if the spawn fails it sends `_return_failed_drop` and the client puts the item back (`_give_back()`, which never drops again, so a failing spawn can't loop). The host and singleplayer put a failed drop back the same way.
-- `starting_items` (exported on `InventoryComponent`, set on the Player) go to the local player when it spawns. The starter axe is there until the helicopter loot exists.
+- `starting_items` (exported on `InventoryComponent`, set on the Player) go to the local player when it spawns. The starter axe and pickaxe are there until the helicopter loot exists.
 - Durability belongs to the slot, not the resource. It travels with every move, drop RPC, spawn (`InteractionComponent.durability`) and pickup confirmation, so a worn tool stays worn. `-1` means a new item. `wear_item()` lowers it and removes the item at 0.
 - Inventories are client-side for now. The host does not know what clients carry.
 
@@ -216,7 +217,7 @@ One `ItemData` in `src/resources/item_definitions/` and one world scene with the
 | Item | File | Model | Type | Comes from |
 | ---- | ---- | ----- | ---- | ---------- |
 | Log | `log` | `tree-log-small` | `RESOURCE` | trees |
-| Stone | `stone` | `resource-stone` | `RESOURCE` | stone deposits (todo 18, 19) |
+| Stone | `stone` | `resource-stone` | `RESOURCE` | rocks |
 | Planks | `planks` | `resource-planks` | `RESOURCE` | processed from logs (todo 35) |
 | Scrap Metal | `scrap_metal` | `metal-panel-narrow` | `RESOURCE` | barrels and boxes (todo 20) |
 | Raw Fish, Large Raw Fish | `raw_fish`, `raw_fish_large` | `fish`, `fish-large` | `CONSUMABLE` | fishing (todo 40) |
@@ -224,7 +225,7 @@ One `ItemData` in `src/resources/item_definitions/` and one world scene with the
 
 - The world scenes use the `.glb` as a child node (`Model`) instead of an embedded mesh, with the body's origin in the middle of the model and a box shape at least 0.12 m thick. Copy `stone.tscn` for a new item.
 - Nothing uses `CONSUMABLE` yet; eating comes with todo 27.
-- `TestResources` in `map.tscn` holds a stack of 64 of each near the spawn, for testing. Delete the node to remove them (todo 75).
+- `TestResources` in `map.tscn` holds a stack of 64 of each near the spawn, except logs and stone, for testing. Delete the node to remove them (todo 75).
 - Items placed in a level are frozen on every peer in multiplayer, also on the host (todo 76), so place them exactly on the ground. Items spawned by `EntitySpawner` are not affected.
 
 ### World item physics
@@ -253,7 +254,7 @@ One `ItemData` in `src/resources/item_definitions/` and one world scene with the
   - The tool comes from the replicated `held_item_path`. After switching items there is a 0.2 s `equip_delay`, so the host knows the new item before its first swing.
 - To make a swing do something, connect to `tool_used` on the server. On a hit, call `wear_tool()`, which wears the tool in the owner's inventory. `swing_started` is for the owning peer only and fires when its swing begins.
 - The local player doesn't play the body attack animation with a tool, because it bends the head into the camera; `HeldItemComponent.play_swing()` swings the hand through `ViewAnchor` instead. Punching shows the own arm.
-- New tool: an `ItemData` resource with `tool_data`, and a world scene copied from `starter_axe.tscn` (mesh embedded in the scene, not inherited from the `.glb`).
+- New tool: an `ItemData` resource with `tool_data`, and a world scene copied from `starter_pickaxe.tscn` (the `.glb` as a child node, like the raw resources). `starter_pickaxe.tres` uses the same grip values and swing as the axe.
 
 ### Harvesting (trees)
 
@@ -270,10 +271,22 @@ Trees only exist near each peer's own camera, so everything goes by id. An id is
 - `EntitySpawner.spawn_dropped_item()` now also works in singleplayer, so everything that drops items uses it.
 - Changing `tree_count`, `tree_seed`, the noise or the placement rules changes which tree an id means, so all players need the same build.
 
+### Mining (rocks)
+
+Rocks use the same path as trees (swing, hit request, `HarvestRegistryComponent`). What differs:
+
+- `RockFieldComponent` (under `Terrain`, editor and every peer) places all rocks once from `rock_seed`, about 15 ms, and streams the near ones through `Terrain.stream_chunks()`. Nothing is synced. `rock_count` is the real number on the island, while `tree_count` is spread over the whole map, sea included.
+- Each cluster belongs to a zone: steep (`steep_share`, steeper than `tree_min_flatness`), high ground (`high_share`, above `high_ground`), or anywhere trees can grow. Rocks keep clear of tree trunks, each other and the player spawn, and lie along the slope.
+- A rock id is `Vector3i(cluster, 0, 512 + rock in cluster)`. Tree ids stay below 512 in z, so one registry holds both; `RockFieldComponent.is_rock_id()` tells them apart.
+- `rock.tres` sets `needs_best_tool`: other tools do no damage and don't wear. The reticle then shows `needs_tool_text` without an input icon (`blocked`).
+- The server sends the total damage with every hit (unreliable, `_receive_damage`), and `DamageShrinkComponent` shrinks the rock and its collision to match. A lost packet is fixed by the next hit. A late joiner sees a half-mined rock at full size until its next hit; broken rocks are in the same list as cut trees.
+- `HarvestEffectsComponent.play_break()` bursts the rock. The server spawns the stone in a ring where it was.
+- Changing the rock settings, the terrain or the tree settings changes where rocks are, so all players need the same build.
+
 ## Interaction
 
 - `InteractionController` (in `Components`) uses the `InteractionRaycast` under `CameraRoot/Camera3D`, which reaches 4 m forward from the camera. Only the local player runs it. Each frame it resets the reticle to default, then checks what the ray hits (nothing is checked while the inventory is open). If the target has an `InteractionComponent`, the reticle changes, and on `interact` the controller calls the component and runs the pickup flow.
-- Reticle: `change_reticle(name, prompt_text)` with `default`, `grab` (item), `chop` (right tool) and `punch` (anything else that can be hit). Under it a prompt shows the input icon and what it does, for example the item's name. The icons are fixed to keyboard and mouse until keybinding or controllers exist. The controller asks `HarvestComponent.get_target()` when the ray does not hit an item.
+- Reticle: `change_reticle(name, prompt_text)` with `default`, `grab` (item), `chop` (right tool) `punch` (anything else that can be hit) and `blocked` (text only, for something the tool in hand does nothing to). Under it a prompt shows the input icon and what it does, for example the item's name. The icons are fixed to keyboard and mouse until keybinding or controllers exist. The controller asks `HarvestComponent.get_target()` when the ray does not hit an item.
 - `InteractionComponent` (on interactables): exports `parent`, `interaction_type` (only `ITEM` so far), `item_data`, `quantity`; emits `item_collected(parent)`.
 
 Pickup, singleplayer or host: `add_item()` runs locally; if nothing is left, `remove_world_item()` removes the item, otherwise its quantity becomes the leftover.
@@ -301,7 +314,7 @@ Removal: all world-item removal goes through `MultiplayerSpawner.remove_world_it
 - `FootstepComponent` (Player, every peer): one step per 2.6 m walked, matching the camera bob, and a louder one after a fall. It watches the smoothed model and the synced jump blend, so nothing extra is synced. Always grass for now.
 - Landing sounds: `item_land_wood` (logs, planks), `item_land_stone`, `item_land_metal` (axe, scrap metal) and `item_land_soft` (fish, meat).
 - `ImpactSoundComponent` (world items): the peer that simulates the body notices hits above 1.5 m/s and sends one unreliable RPC per hit, at most 4 per second.
-- `HarvestEffectsComponent` plays the hit, cut and landing sounds of trees with the effects it already shows.
+- `HarvestEffectsComponent` plays the hit, cut and landing sounds of trees, and the hit and break sounds of rocks (`rock_mine`, `rock_dull` for the wrong tool, `rock_break`), with the effects it already shows.
 
 ## Terrain and world (`terrain.gd`)
 
@@ -312,6 +325,7 @@ Removal: all world-item removal goes through `MultiplayerSpawner.remove_world_it
 - **Island:** `get_height()` blends the noise down to a sea floor with a smoothstep mask. The coastline is perturbed by the noise (`island_irregularity`), and a hard edge mask guarantees sea floor at the map border.
 - **Ocean:** `update_water()` creates a large plane at `sea_level` using `water_material` (`water.gdshader`: depth-based color, shoreline foam, ripples; uses the Godot 4.3+ reversed-Z depth formula).
 - **Streaming:** `_process` runs every 0.1 s. Trees (32 m chunks) and grass (16 m chunks) are built only near the camera, a few per update, nearest first; far chunks are freed. Chunks are seeded by cell and seed, so they regenerate identically.
+- `shape_changed` is emitted when the mesh is rebuilt, so `RockFieldComponent` can place its rocks again. `get_stream_center()` is the point chunks are built around.
 - **Placement rules:** height range, minimum flatness, and `sea_level + beach_height` so the beach stays bare.
 - **Grass:** `grass.gdshader` (cull disabled, color gradient along UV.y, per-tuft variation, wind sway, matte lighting). Tuft mesh is built in code (3 blades of 3 triangles).
 - **Trees:** scene instances of `Tree` (`Node3D`, `tree.gd`, `class_name TreeObject`, child `MeshInstance3D`) so scripts and collision can be added. Origin must be at the base of the trunk.
