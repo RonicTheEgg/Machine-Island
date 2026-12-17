@@ -1,0 +1,29 @@
+[gd_scene format=3 uid="uid://dxiry7rk0t8u"]
+
+[ext_resource type="PackedScene" uid="uid://6j2f3jy5ydpi" path="res://assets/models/world/props/box-large.glb" id="1_closd"]
+[ext_resource type="PackedScene" uid="uid://dv18jeao6wylk" path="res://assets/models/world/props/box-large-open.glb" id="2_opend"]
+[ext_resource type="PackedScene" uid="uid://bfrejvsrhp1dh" path="res://common/components/scenes/lootable_component.tscn" id="3_lootb"]
+[ext_resource type="Resource" uid="uid://bi7fkcop11tdd" path="res://src/resources/sounds/box_open.tres" id="4_sound"]
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_body"]
+size = Vector3(0.75, 0.75, 1.5)
+
+[node name="BoxLarge" type="Node3D"]
+
+[node name="StaticBody3D" type="StaticBody3D" parent="."]
+
+[node name="ClosedModel" parent="StaticBody3D" instance=ExtResource("1_closd")]
+transform = Transform3D(3.0, 0, 0, 0, 3.0, 0, 0, 0, 3.0, 0, 0, 0)
+
+[node name="OpenModel" parent="StaticBody3D" instance=ExtResource("2_opend")]
+transform = Transform3D(3.0, 0, 0, 0, 3.0, 0, 0, 0, 3.0, 0, 0, 0)
+visible = false
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="StaticBody3D"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.375, 0)
+shape = SubResource("BoxShape3D_body")
+
+[node name="LootableComponent" parent="StaticBody3D" node_paths=PackedStringArray("closed_model", "open_model") instance=ExtResource("3_lootb")]
+closed_model = NodePath("../ClosedModel")
+open_model = NodePath("../OpenModel")
+open_sound = ExtResource("4_sound")

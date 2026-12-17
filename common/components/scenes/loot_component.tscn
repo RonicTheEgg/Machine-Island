@@ -1,0 +1,6 @@
+[gd_scene format=3 uid="uid://bm1bnh50x0jcm"]
+
+[ext_resource type="Script" uid="uid://l2hmgnnk6cgr" path="res://common/components/scripts/loot_component.gd" id="1_scrpt"]
+
+[node name="LootComponent" type="Node"]
+script = ExtResource("1_scrpt")

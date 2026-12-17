@@ -19,6 +19,7 @@ class_name Reticle extends Control
 @onready var prompt : Control = %Prompt
 @onready var prompt_icon : TextureRect = %PromptIcon
 @onready var prompt_label : Label = %PromptLabel
+@onready var progress_ring : ProgressRing = %ProgressRing
 
 func _ready() -> void:
 	if !parent.is_local:
@@ -27,8 +28,10 @@ func _ready() -> void:
 	change_reticle("default")
 
 ## prompt_text is shown next to the input icon. Empty hides the prompt. "blocked"
-## shows only the text, for something the input does nothing to.
-func change_reticle(texture : String, prompt_text : String = "") -> void:
+## shows only the text, for something the input does nothing to. progress (0 to 1)
+## fills a ring around the reticle, for inputs that have to be held.
+func change_reticle(texture : String, prompt_text : String = "", progress : float = 0.0) -> void:
+	progress_ring.value = progress
 	match texture:
 		"default" : _show(default, null, prompt_text)
 		"grab" : _show(grab, interact_icon, prompt_text)

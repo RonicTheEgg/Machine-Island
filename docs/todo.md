@@ -1,6 +1,6 @@
 # Machine Island todo
 
-Version 0.20.0-dev (versioning rules in `architecture.md`). Each finished patch or feature bumps it.
+Version 0.21.0-dev (versioning rules in `architecture.md`). Each finished patch or feature bumps it.
 
 Work top to bottom, one item per branch. The same list is on the Miro design board under "Build order".
 
@@ -35,7 +35,7 @@ Work top to bottom, one item per branch. The same list is on the Miro design boa
 17. [x] feature: all raw resources (stone, planks, scrap metal, raw fish, large raw fish and zombie meat as items: hold, drop, stack, pick up; a test stack of each lies near the spawn) (0.17.0)
 18. [x] feature: stone spawning (about 250 solid rocks in clusters of 2 to 4: among the trees, on high ground and on slopes too steep for trees) (0.20.0)
 19. [x] feature: stone break logic (starter pickaxe, 5 to 8 hits by rock size, 2 to 4 stone, rocks shrink with every hit and burst, other tools do nothing, late joiners don't see mined rocks) (0.20.0)
-20. [ ] feature: lootable cardboard boxes (modest loot) and barrels (good loot)
+20. [x] feature: lootable cardboard boxes (modest loot) and barrels (good loot) (40 boxes and 15 barrels in small camps and on the beach, hold interact to open, 1 to 2 or 3 to 5 items pop out, they stay open and empty, late joiners see opened ones) (0.21.0)
 
 ## Survival and combat
 21. [ ] feature: health component and damage (needed by drowning, zombies, food, potions and friendly fire)
@@ -95,13 +95,15 @@ Work top to bottom, one item per branch. The same list is on the Miro design boa
 68. [x] feature: sounds (chopping, punching, falling trees, footsteps, landing, dropped items, pickup, tool break, hotbar, inventory, menus) (0.16.0)
 71. [x] feature: dropped stacks show how many items they hold, above the item (0.16.0)
 72. [ ] patch: swing sound for tools and punches that miss (the Kenney impact and interface packs have no whoosh)
-73. [ ] patch: test tree chopping, rock mining, dropped item sync, sounds and the stack label over the real NodeTunnel relay (so far only tested with direct ENet host and client processes)
+73. [ ] patch: test tree chopping, rock mining, opening boxes and barrels, dropped item sync, sounds and the stack label over the real NodeTunnel relay (so far only tested with direct ENet host and client processes)
 74. [ ] patch: tune the `SoundData` volumes by ear in `src/resources/sounds/` (set by measured loudness only)
-75. [ ] patch: remove the `TestResources` node from `map.tscn` once the resources can be gathered (the stone is already gone, scrap metal with 20, zombie meat with 26, fish with 40; planks with 35)
+75. [ ] patch: remove the `TestResources` node from `map.tscn` once the resources can be gathered (the stone and scrap metal are already gone, zombie meat with 26, fish with 40; planks with 35)
 76. [ ] patch: items placed in a level stay frozen on the host in multiplayer, so they never fall or roll (the level loads in the main menu, before the host has a peer id, and `InteractionComponent`, `FallRecoveryComponent` and `ImpactSoundComponent` check `is_server()` in `_ready()`); until then place them exactly on the ground
 77. [x] feature: hovering an item in the open inventory shows its name (0.18.0)
 78. [ ] feature: show the item name for controller focus too (`ItemTooltip` is already placed by the slot; needs slot focus, with 69)
 79. [x] feature: inventory upgrade (9 hotbar slots with their keys, raised from the screen edge, 27 main slots, larger restyled slots, right click outside drops one item, softer pickup sound, punching with an item uses the bare hand punch) (0.19.0)
+80. [ ] patch: some rocks and trees float above or sink into the ground (about 50 rocks and 65 trees are more than 0.3 m too high, up to 1.3 m): they are placed with `Terrain.get_height()`, but the mesh is coarser. Use `get_surface_height()`, like the boxes and barrels do
+81. [ ] patch: add potions and currency to the box and barrel loot tables in `src/resources/loot_definitions/` (with 29 and 30)
 
 ## Platforms and local play
 69. [ ] feature: controller and console support (gamepad input map, menus without a mouse, prompt icons and hotbar key numbers that follow the device using the Xbox, PlayStation and generic icons in `assets/models/ui/icons`; console builds also need a developer account and a Godot console port)

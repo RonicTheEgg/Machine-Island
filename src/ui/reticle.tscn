@@ -8,6 +8,7 @@
 [ext_resource type="Texture2D" uid="uid://d4ccxavqx30a7" path="res://assets/models/ui/icons/kbm/keyboard_e.png" id="6_keye"]
 [ext_resource type="Texture2D" uid="uid://yfr3n2cirdru" path="res://assets/models/ui/icons/kbm/mouse_left.png" id="7_mouse"]
 [ext_resource type="Theme" uid="uid://cn886nv13m5f8" path="res://src/ui/ui_theme.tres" id="8_theme"]
+[ext_resource type="Script" uid="uid://blshxfix0y7mp" path="res://src/ui/progress_ring.gd" id="9_ring"]
 
 [sub_resource type="LabelSettings" id="LabelSettings_prompt"]
 font_size = 22
@@ -47,6 +48,23 @@ grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
 texture = ExtResource("1_kt5fk")
+
+[node name="ProgressRing" type="Control" parent="."]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -40.0
+offset_top = -40.0
+offset_right = 40.0
+offset_bottom = 40.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+script = ExtResource("9_ring")
 
 [node name="Prompt" type="HBoxContainer" parent="."]
 unique_name_in_owner = true

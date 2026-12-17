@@ -10,6 +10,7 @@ signal item_picked_up(item: ItemData)
 @export var reticle: Reticle
 @export var inventory: InventoryComponent
 @export var harvest: HarvestComponent
+@export var loot: LootComponent
 
 var current_object: Object
 var interaction_component: InteractionComponent
@@ -33,6 +34,8 @@ func _ready() -> void:
 		push_error("No inventory component found in interaction controller")
 	if !harvest:
 		push_error("No harvest component found in interaction controller")
+	if !loot:
+		push_error("No loot component found in interaction controller")
 	if !parent.entity_spawner:
 		push_error("No entity spawner on the player for interaction controller")
 
@@ -65,6 +68,13 @@ func _process(_delta: float) -> void:
 
 	current_object = null
 	interaction_component = null
+
+	if loot and loot.target:
+		if loot.target.is_open:
+			reticle.change_reticle("blocked", "Empty")
+		else:
+			reticle.change_reticle("grab", "Hold to open %s" % loot.target.data.container_name, loot.progress)
+		return
 
 	var harvest_target := harvest.get_target() if harvest else null
 	if harvest_target:

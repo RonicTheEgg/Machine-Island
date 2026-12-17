@@ -280,6 +280,25 @@ func get_normal(x : float, y : float) -> Vector3:
 	)
 	return normal.normalized()
 
+## Height of the mesh itself, which is what things stand on. The mesh is a grid of
+## flat triangles, so it can be a metre away from get_height() where the ground
+## bends sharply. Use this for objects with a flat bottom.
+func get_surface_height(x : float, y : float) -> float:
+	var step : float = MAP_SIZE / (resolution + 1)
+	var grid := (Vector2(x, y) + Vector2.ONE * MAP_SIZE / 2.0) / step
+	var corner := grid.floor()
+	var part := grid - corner
+	var from := corner * step - Vector2.ONE * MAP_SIZE / 2.0
+	var to := from + Vector2.ONE * step
+	var right : float = get_height(to.x, from.y)
+	var below : float = get_height(from.x, to.y)
+	# Every square of the grid is two triangles that share the edge right-below.
+	if part.x + part.y <= 1.0:
+		var near : float = get_height(from.x, from.y)
+		return near + (right - near) * part.x + (below - near) * part.y
+	var far : float = get_height(to.x, to.y)
+	return far + (below - far) * (1.0 - part.x) + (right - far) * (1.0 - part.y)
+
 # Trees and grass must be above this height.
 func get_land_floor() -> float:
 	return (sea_level + beach_height) if island_enabled else -INF

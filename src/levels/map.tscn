@@ -15,8 +15,12 @@
 [ext_resource type="PackedScene" uid="uid://df202jyvuul1t" path="res://src/levels/level_objects/rock_a.tscn" id="12_rocka"]
 [ext_resource type="PackedScene" uid="uid://bdkpb2hsn4omb" path="res://src/levels/level_objects/rock_b.tscn" id="12_rockb"]
 [ext_resource type="PackedScene" uid="uid://c6hdhouxp0j4t" path="res://src/levels/level_objects/rock_c.tscn" id="12_rockc"]
+[ext_resource type="PackedScene" uid="uid://bjh6il0k65frj" path="res://common/components/scenes/loot_field_component.tscn" id="21_lootf"]
+[ext_resource type="PackedScene" uid="uid://6xsjk20eweh7" path="res://common/components/scenes/loot_registry_component.tscn" id="21_lootr"]
+[ext_resource type="Script" uid="uid://bwytt6y5b5nnr" path="res://src/resources/loot_definitions/loot_data.gd" id="21_ldata"]
+[ext_resource type="Resource" uid="uid://decvnlohywxf" path="res://src/resources/loot_definitions/cardboard_box.tres" id="21_lbox"]
+[ext_resource type="Resource" uid="uid://32whmnt0lfr1" path="res://src/resources/loot_definitions/barrel.tres" id="21_lbarl"]
 [ext_resource type="PackedScene" uid="uid://betiao3k87xy" path="res://src/gameplay/interactables/planks.tscn" id="13_plank"]
-[ext_resource type="PackedScene" uid="uid://deu0iq7f4t6a" path="res://src/gameplay/interactables/scrap_metal.tscn" id="15_scrap"]
 [ext_resource type="PackedScene" uid="uid://btlp6j2guixs" path="res://src/gameplay/interactables/raw_fish.tscn" id="16_raw_f"]
 [ext_resource type="PackedScene" uid="uid://dad5fpd8td7s" path="res://src/gameplay/interactables/raw_fish_large.tscn" id="17_raw_f"]
 [ext_resource type="PackedScene" uid="uid://b5wm2q3fhp5e" path="res://src/gameplay/interactables/zombie_meat.tscn" id="18_zombi"]
@@ -137,6 +141,15 @@ terrain = NodePath("..")
 rock_scenes = Array[PackedScene]([ExtResource("12_rocka"), ExtResource("12_rockb"), ExtResource("12_rockc")])
 keep_clear = NodePath("../../PlayerSpawn")
 
+[node name="LootFieldComponent" parent="Terrain" node_paths=PackedStringArray("terrain", "rock_field", "keep_clear") instance=ExtResource("21_lootf")]
+terrain = NodePath("..")
+rock_field = NodePath("../RockFieldComponent")
+containers = Array[ExtResource("21_ldata")]([ExtResource("21_lbox"), ExtResource("21_lbarl")])
+keep_clear = NodePath("../../PlayerSpawn")
+
+[node name="LootRegistryComponent" parent="Terrain" node_paths=PackedStringArray("field") instance=ExtResource("21_lootr")]
+field = NodePath("../LootFieldComponent")
+
 [node name="WorldEnvironment" type="WorldEnvironment" parent="." unique_id=1776590061]
 environment = SubResource("Environment_ojnr2")
 
@@ -150,12 +163,6 @@ shadow_enabled = true
 transform = Transform3D(0.74024, -0.22403, -0.63392, 0.24695, 0.96755, -0.05357, 0.62535, -0.11689, 0.77154, -22.1305, 0.94721, 22.0623)
 
 [node name="InteractionComponent" parent="TestResources/Planks" index="0"]
-quantity = 64
-
-[node name="ScrapMetal" parent="TestResources" unique_id=1168279388 instance=ExtResource("15_scrap")]
-transform = Transform3D(0.99991, 0.0132, 0.00177, -0.0133, 0.99637, 0.08402, -0.00065, -0.08404, 0.99646, -18.8983, 1.0452, 23.2339)
-
-[node name="InteractionComponent" parent="TestResources/ScrapMetal" index="0"]
 quantity = 64
 
 [node name="RawFish" parent="TestResources" unique_id=649010986 instance=ExtResource("16_raw_f")]
@@ -177,7 +184,6 @@ transform = Transform3D(0.93696, 0.05386, 0.34526, -0.07887, 0.99515, 0.0588, -0
 quantity = 64
 
 [editable path="TestResources/Planks"]
-[editable path="TestResources/ScrapMetal"]
 [editable path="TestResources/RawFish"]
 [editable path="TestResources/RawFishLarge"]
 [editable path="TestResources/ZombieMeat"]
