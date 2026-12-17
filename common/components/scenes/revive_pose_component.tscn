@@ -1,0 +1,6 @@
+[gd_scene format=3 uid="uid://3qtw5ex52xxo"]
+
+[ext_resource type="Script" uid="uid://dh1t54r8sf7ek" path="res://common/components/scripts/revive_pose_component.gd" id="1_scrpt"]
+
+[node name="RevivePoseComponent" type="Node"]
+script = ExtResource("1_scrpt")

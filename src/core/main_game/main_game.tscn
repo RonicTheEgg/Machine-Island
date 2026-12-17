@@ -10,6 +10,10 @@
 [ext_resource type="PackedScene" uid="uid://rmcyxk37conh" path="res://src/ui/pause_menu.tscn" id="7_0kore"]
 [ext_resource type="Theme" uid="uid://cn886nv13m5f8" path="res://src/ui/ui_theme.tres" id="8_theme"]
 [ext_resource type="PackedScene" uid="uid://dr7diyyl788yh" path="res://src/ui/ui_sound_player.tscn" id="9_uisnd"]
+[ext_resource type="PackedScene" uid="uid://ddbfglmf8hwlv" path="res://src/ui/damage_flash.tscn" id="10_flash"]
+[ext_resource type="PackedScene" uid="uid://diqjgjjxigdb8" path="res://src/ui/health_bar.tscn" id="11_hbar"]
+[ext_resource type="PackedScene" uid="uid://c2sofgn7liw7p" path="res://src/ui/death_screen.tscn" id="12_death"]
+[ext_resource type="PackedScene" uid="uid://dyv2y06auh4gd" path="res://src/ui/knocked_hud.tscn" id="13_khud"]
 
 [node name="MainGame" type="Node" unique_id=1306677945]
 process_mode = 3
@@ -57,7 +61,21 @@ grow_vertical = 2
 mouse_filter = 2
 theme = ExtResource("8_theme")
 
+[node name="DamageFlash" parent="HudLayer/HudRoot" unique_id=1574457454 instance=ExtResource("10_flash")]
+layout_mode = 1
+
+[node name="HealthBar" parent="HudLayer/HudRoot" unique_id=414441713 instance=ExtResource("11_hbar")]
+layout_mode = 1
+
+[node name="KnockedHud" parent="HudLayer/HudRoot" unique_id=1425055430 instance=ExtResource("13_khud")]
+visible = false
+layout_mode = 1
+
 [node name="Inventory" parent="HudLayer/HudRoot" unique_id=966852284 instance=ExtResource("5_0kore")]
+layout_mode = 1
+
+[node name="DeathScreen" parent="HudLayer/HudRoot" unique_id=1442138094 instance=ExtResource("12_death")]
+visible = false
 layout_mode = 1
 
 [node name="MainMenu" parent="HudLayer/HudRoot" unique_id=890210766 instance=ExtResource("3_ibp4d")]

@@ -1,0 +1,6 @@
+[gd_scene format=3 uid="uid://dqvkkgo3u78cc"]
+
+[ext_resource type="Script" uid="uid://culn2r8ytao8c" path="res://common/components/scripts/fall_damage_component.gd" id="1_scrpt"]
+
+[node name="FallDamageComponent" type="Node"]
+script = ExtResource("1_scrpt")

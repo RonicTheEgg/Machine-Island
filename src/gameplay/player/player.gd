@@ -5,6 +5,15 @@ class_name Player extends CharacterBody3D
 
 var is_local : bool = false
 var is_inventory_open : bool = false
+## Set on every peer by DeathComponent. Components ignore input while it is true.
+var is_dead : bool = false
+## Set on every peer by KnockComponent: down at 0 health, or still getting up.
+## Stays true through a death that follows, until the respawn.
+var is_knocked : bool = false
+## Set on every peer by CarryComponent while this player carries a knocked one.
+var is_carrying : bool = false
+## Set on every peer by ReviveComponent while this player kneels to revive one.
+var is_reviving : bool = false
 ## Set by whoever spawns the player (EntitySpawner in multiplayer, LevelManager
 ## in singleplayer) before it enters the tree.
 var level_manager : LevelManager = null
@@ -29,6 +38,11 @@ func _ready() -> void:
 	Events.local_player_ready.emit.call_deferred(self)
 	if NetworkHandler.using_multiplayer:
 		_place_at_spawn_when_ready()
+
+## Every peer. False while dead, knocked, carrying someone or reviving, when
+## the hands can't swing, use items or pick things up.
+func has_free_hands() -> bool:
+	return !is_dead and !is_knocked and !is_carrying and !is_reviving
 
 func _place_at_spawn_when_ready() -> void:
 	if level_manager == null:

@@ -1,0 +1,117 @@
+[gd_resource type="Resource" script_class="RetargetProfile" format=3]
+
+[ext_resource type="Script" uid="uid://dpt27ydk5rtfw" path="res://src/resources/animation_definitions/retarget_clip.gd" id="1_usvqi"]
+[ext_resource type="Script" uid="uid://dwdeoapj17py1" path="res://src/resources/animation_definitions/retarget_profile.gd" id="2_lkgmr"]
+
+[sub_resource type="Resource" id="Resource_063ms"]
+script = ExtResource("1_usvqi")
+source_file = "crawling.fbx"
+name = &"crawl"
+loop_mode = 1
+turn = 180.0
+
+[sub_resource type="Resource" id="Resource_byxwh"]
+script = ExtResource("1_usvqi")
+source_file = "fall.fbx"
+name = &"fall"
+centering = 1
+
+[sub_resource type="Resource" id="Resource_w8ojb"]
+script = ExtResource("1_usvqi")
+source_file = "fall.fbx"
+name = &"lying"
+start_frame = 60
+end_frame = 60
+loop_mode = 1
+centering = 3
+
+[sub_resource type="Resource" id="Resource_h3o3e"]
+script = ExtResource("1_usvqi")
+source_file = "stand_up.fbx"
+name = &"stand_up"
+centering = 2
+
+[sub_resource type="Resource" id="Resource_fjx0p"]
+script = ExtResource("1_usvqi")
+source_file = "revive.fbx"
+name = &"kneel"
+end_frame = 136
+
+[sub_resource type="Resource" id="Resource_m5tqb"]
+script = ExtResource("1_usvqi")
+source_file = "revive.fbx"
+name = &"kneel_idle"
+start_frame = 136
+end_frame = 168
+loop_mode = 1
+
+[sub_resource type="Resource" id="Resource_xlifk"]
+script = ExtResource("1_usvqi")
+source_file = "revive.fbx"
+name = &"get_up"
+start_frame = 168
+
+[sub_resource type="Resource" id="Resource_8fppp"]
+script = ExtResource("1_usvqi")
+source_file = "carrying.fbx"
+name = &"carry_idle"
+loop_mode = 1
+
+[sub_resource type="Resource" id="Resource_tfv1w"]
+script = ExtResource("1_usvqi")
+source_file = "carry_walk.fbx"
+name = &"carry_walk"
+loop_mode = 1
+
+[sub_resource type="Resource" id="Resource_ap0u4"]
+script = ExtResource("1_usvqi")
+source_file = "carry_run.fbx"
+name = &"carry_run"
+loop_mode = 1
+
+[sub_resource type="Resource" id="Resource_st7rf"]
+script = ExtResource("1_usvqi")
+source_file = "being_carried.fbx"
+name = &"carried"
+loop_mode = 2
+
+[resource]
+script = ExtResource("2_lkgmr")
+bone_names = PackedStringArray("HipsCtrl", "Hips", "LeftUpLeg", "LeftLeg", "LeftFoot", "LeftToes", "RightUpLeg", "RightLeg", "RightFoot", "RightToes", "Spine", "Chest", "UpperChest", "LeftShoulder", "LeftArm", "LeftForeArm", "LeftHand", "LeftHandIndex1", "LeftHandIndex2", "LeftHandIndex3", "LeftHandThumb1", "LeftHandThumb2", "Neck", "Head", "RightShoulder", "RightArm", "RightForeArm", "RightHand", "RightHandIndex1", "RightHandIndex2", "RightHandIndex3", "RightHandThumb1", "RightHandThumb2", "LeftFootCtrl", "LeftFootRollCtrl", "LeftHeelRoll", "LeftToeRoll", "LeftFootIK", "LeftKneeCtrl", "RightFootCtrl", "RightFootRollCtrl", "RightHeelRoll", "RightToeRoll", "RightFootIK", "RightKneeCtrl")
+bone_parents = PackedInt32Array(-1, 0, 1, 2, 3, 4, 1, 6, 7, 8, 1, 10, 11, 12, 13, 14, 15, 16, 17, 18, 16, 20, 12, 22, 12, 24, 25, 26, 27, 28, 29, 27, 31, -1, 33, 33, 35, 36, 33, -1, 39, 39, 41, 42, 39)
+bone_rests = Array[Transform3D]([Transform3D(-0.99999577, 0.0028861396, 0.00018603067, -0.0028861393, -0.9999957, 2.4699207e-07, 0.0001860306, -2.8991943e-07, 1, 0.00055431825, 1.7208878, 0.06887968), Transform3D(-0.9999999, -0.0028861335, 0.00018602819, 0.002886145, -0.9999958, -7.961137e-07, 0.00018603049, -2.5920818e-07, 0.99999994, 0.00046459865, 0.3219511, -4.3881556e-08), Transform3D(0.9769106, 0.20774244, -0.049994934, 0.21125664, -0.9741408, 0.08013489, -0.032054823, -0.08884583, -0.99553055, 0.13438334, 0.084251925, 8.201156e-08), Transform3D(0.9828646, -0.13556795, 0.124894224, 0.14584252, 0.9862965, -0.0771313, -0.11272619, 0.0940245, 0.9891676, -1.8102583e-08, 0.57142353, -3.7252903e-09), Transform3D(0.98066926, 0.18820013, -0.053557713, -0.039774973, 0.45972776, 0.88716877, 0.19158722, -0.86788887, 0.45832658, 2.0023435e-08, 0.7308667, -7.450581e-09), Transform3D(-0.9916109, -0.000968564, 0.12925404, -0.07452737, 0.8213018, -0.5656045, -0.10560879, -0.5704925, -0.8144843, 5.2154064e-08, 0.3012542, 1.4901161e-08), Transform3D(0.96036917, -0.2077423, -0.18586245, -0.18585789, -0.97414076, 0.1284822, -0.20774822, -0.08884573, -0.9741406, -0.13438335, 0.08425193, 8.1902044e-08), Transform3D(0.98120046, 0.15416782, 0.11609404, -0.14584246, 0.98629636, -0.07713125, -0.1263943, 0.058749773, 0.9902388, 2.0721927e-08, 0.5714235, -1.4901161e-08), Transform3D(0.9749644, -0.18819872, 0.11842974, -0.019106274, 0.4597288, 0.8878537, -0.2215385, -0.8678886, 0.4446234, -5.5879354e-09, 0.73086655, -5.5879354e-09), Transform3D(-0.9971068, 0.03877387, -0.065381505, 0.06907025, 0.8213019, -0.56629765, 0.03174039, -0.56917506, -0.8216038, 3.8417056e-08, 0.301254, -3.7252903e-09), Transform3D(1, 3.0011567e-08, -2.668148e-07, -1.2816014e-08, 0.997936, 0.06421538, 2.6819131e-07, -0.06421537, 0.99793607, -1.5990044e-11, 0.3219518, 4.1515402e-13), Transform3D(1, -4.3985384e-08, 5.0333296e-07, 1.8024135e-08, 0.9986749, 0.051462896, -5.049295e-07, -0.05146289, 0.99867505, -1.055227e-10, 0.21135661, 7.1782913e-09), Transform3D(1, -1.7851487e-08, 6.670962e-10, 1.7851328e-08, 0.997193, -0.07487419, 6.7139216e-10, 0.0748742, 0.99719286, -4.895906e-11, 0.25961402, 3.9671173e-09), Transform3D(0.0887258, 0.90446573, 0.41721627, -0.042326834, -0.41506627, 0.9088059, 0.9951563, -0.09829399, 0.0014560864, 0.08828002, 0.21279132, 0.052277565), Transform3D(-0.009611845, 0.064354345, 0.9978807, 0.34434792, 0.93710285, -0.057117887, -0.93879294, 0.3430691, -0.031167576, -7.450581e-09, 0.17930952, -3.5541598e-07), Transform3D(0.9991521, 0.033120207, 0.024452038, -0.029898422, 0.9920725, -0.12205815, -0.028300783, 0.12122359, 0.9922217, 1.1573138e-07, 0.514359, -5.5879354e-09), Transform3D(-0.04852044, -0.035804335, 0.99818015, -0.0997486, 0.9945351, 0.030824913, -0.99382883, -0.098071456, -0.05182671, 6.752089e-08, 0.36507076, 3.7252903e-09), Transform3D(0.9880314, -0.012359575, -0.15375693, -0.011554936, 0.98805386, -0.15367478, 0.1538195, 0.15361215, 0.9760854, 1.6298145e-08, 0.124401584, -4.656613e-07), Transform3D(0.987568, -0.08327633, 0.13332072, 0.09766715, 0.9896316, -0.105310366, -0.12316855, 0.1170222, 0.9854619, 1.6763806e-08, 0.08915478, -1.7089769e-07), Transform3D(0.99694365, 0.002609386, -0.078079194, -0.018061513, 0.9800634, -0.19786258, 0.07600625, 0.1986681, 0.97711515, 0, 0.10336645, 1.899898e-07), Transform3D(-0.23663172, -0.91034085, 0.33953616, 0.064871155, 0.33387804, 0.9403814, -0.9694313, 0.24455017, -0.01995128, -0.06431044, 0.07430156, 0.010819012), Transform3D(0.9983056, -0.04203319, -0.040236555, 0.024458723, 0.9305751, -0.36528343, 0.05279716, 0.36368045, 0.9300263, 1.7881393e-07, 0.10562487, -1.899898e-07), Transform3D(1, -8.8283194e-08, 1.6947428e-08, 8.8283194e-08, 0.928917, -0.37028804, 1.694746e-08, 0.37028804, 0.928917, -8.638934e-11, 0.28752822, 2.105472e-09), Transform3D(1, 5.6502078e-08, 6.7918995e-09, -5.6502078e-08, 0.9715126, 0.23698792, 6.7918933e-09, -0.23698792, 0.9715126, -7.382184e-11, 0.098756574, 4.4951275e-08), Transform3D(0.08872627, -0.9044656, 0.4172163, -0.40847743, -0.41506615, -0.8129368, 0.90844566, -0.098294586, -0.40628117, -0.088280074, 0.21279132, 0.05227752), Transform3D(-0.8890962, -0.080817394, -0.45052892, 0.08621361, 0.9371031, -0.33823875, 0.44952756, -0.33956867, -0.8262069, -6.519258e-08, 0.17930946, 1.3411045e-07), Transform3D(0.9683058, -0.1179654, -0.22015412, 0.12459123, 0.9920724, 0.016407615, 0.2164733, -0.043316867, 0.9753271, -7.450581e-09, 0.514359, 1.5832484e-08), Transform3D(0.97124475, 0.101391874, 0.21541409, -0.09353714, 0.9945352, -0.046377137, -0.21893908, 0.024894342, 0.975421, 1.4901161e-08, 0.36507055, -1.3690442e-07), Transform3D(0.9880319, 0.012359129, -0.1537539, 0.011554925, 0.98805386, 0.15367495, 0.15381643, -0.15361235, 0.97608596, 7.916242e-09, 0.124401644, 1.6298145e-08), Transform3D(0.9860438, -0.09983897, 0.13322793, 0.08451133, 0.98963183, 0.11613153, -0.14344102, -0.103251494, 0.9842581, 2.0489097e-08, 0.08915467, 1.9231811e-07), Transform3D(0.9987909, 0.026114188, -0.041650124, -0.017370792, 0.98006254, 0.19792858, 0.045988463, -0.19696574, 0.9793313, 0, 0.10336642, 7.7765435e-08), Transform3D(-0.46138757, -0.85953146, -0.21983583, -0.18124832, 0.33387935, -0.9250264, 0.8684877, -0.38695085, -0.30983627, -0.061753396, 0.074301496, -0.020962095), Transform3D(0.98931605, -0.13491964, -0.055230062, 0.14565957, 0.9305753, 0.33587605, 0.006079459, -0.3403324, 0.9402855, 1.0430813e-07, 0.10562475, 1.6018748e-07), Transform3D(-3.576279e-07, 2.0058584e-09, -1, -1.13191696e-07, -0.99999994, -2.0058182e-09, -1, 1.1319169e-07, 3.576279e-07, 0.30363274, 0.20890644, -0.111170575), Transform3D(-3.5762787e-07, 0.99999994, 1.1920929e-07, 0, 1.1920928e-07, -1, -1, -3.5762784e-07, -4.2632564e-14, -4.3642245e-09, -4.1390805e-08, -1.4814785e-08), Transform3D(-0.0005354881, -0.99999964, -0.00089899055, -0.03172803, 0.0009155283, -0.9994961, 0.99949646, -0.0005066952, -0.0317285, 0.07085257, 0.17990153, -0.022240443), Transform3D(-0.97855824, 0.20347857, 0.03172833, -0.20360802, -0.97905153, -0.0009155184, 0.03087717, -0.0073560816, 0.99949604, -0.028664239, 0.3069329, 0.0010425355), Transform3D(0.98764205, 0.006046093, 0.15660961, -0.08881656, -0.8017205, 0.5910629, 0.12913083, -0.5976685, -0.79127544, -0.0018214306, 0.2415218, 0.18005005), Transform3D(-4.7683716e-07, 3.5619645e-15, -0.99999994, 3.6709777e-15, -1, -3.5619667e-15, -0.99999994, -3.67098e-15, 5.364418e-07, -0.61795783, -0.5414661, 0.028641218), Transform3D(-3.576279e-07, 2.0058584e-09, -1, -1.13191696e-07, -0.99999994, -2.0058182e-09, -1, 1.1319169e-07, 3.576279e-07, -0.3015949, 0.20890644, -0.111170575), Transform3D(-3.5762787e-07, 0.99999994, 1.1920929e-07, 0, 1.1920928e-07, -1, -1, -3.5762784e-07, -4.2632564e-14, 1.1881696e-10, -4.381882e-08, -1.4814785e-08), Transform3D(0.00047796965, -0.9999995, -0.0009313226, -0.031726032, 0.00091570616, -0.9994962, 0.9994965, 0.00050726533, -0.031725526, 0.07085259, 0.17990153, 0.022240387), Transform3D(-0.9785455, -0.20353556, 0.031726204, 0.20360792, -0.9790516, -0.00091563945, 0.031247709, 0.005563756, 0.99949616, 0.028672656, 0.30693293, -0.00077751273), Transform3D(0.9958496, -0.006046259, -0.09081253, 0.049450293, -0.8017206, 0.5956498, -0.07640773, -0.5976684, -0.7980941, 0.0018214851, 0.2415218, 0.18005005), Transform3D(-4.7683716e-07, 3.5619645e-15, -0.99999994, 3.6709777e-15, -1, -3.5619667e-15, -0.99999994, -3.67098e-15, 5.364418e-07, -0.61795783, -0.5414661, -0.028640753)])
+bone_map = Dictionary[StringName, StringName]({
+&"Chest": &"Spine1",
+&"Head": &"Head",
+&"Hips": &"Hips",
+&"LeftArm": &"LeftArm",
+&"LeftFoot": &"LeftFoot",
+&"LeftForeArm": &"LeftForeArm",
+&"LeftHand": &"LeftHand",
+&"LeftHandIndex1": &"LeftHandIndex1",
+&"LeftHandIndex2": &"LeftHandIndex2",
+&"LeftHandIndex3": &"LeftHandIndex3",
+&"LeftHandThumb1": &"LeftHandThumb1",
+&"LeftHandThumb2": &"LeftHandThumb2",
+&"LeftLeg": &"LeftLeg",
+&"LeftShoulder": &"LeftShoulder",
+&"LeftToes": &"LeftToeBase",
+&"LeftUpLeg": &"LeftUpLeg",
+&"Neck": &"Neck",
+&"RightArm": &"RightArm",
+&"RightFoot": &"RightFoot",
+&"RightForeArm": &"RightForeArm",
+&"RightHand": &"RightHand",
+&"RightHandIndex1": &"RightHandIndex1",
+&"RightHandIndex2": &"RightHandIndex2",
+&"RightHandIndex3": &"RightHandIndex3",
+&"RightHandThumb1": &"RightHandThumb1",
+&"RightHandThumb2": &"RightHandThumb2",
+&"RightLeg": &"RightLeg",
+&"RightShoulder": &"RightShoulder",
+&"RightToes": &"RightToeBase",
+&"RightUpLeg": &"RightUpLeg",
+&"Spine": &"Spine",
+&"UpperChest": &"Spine2"
+})
+clips = Array[ExtResource("1_usvqi")]([SubResource("Resource_063ms"), SubResource("Resource_byxwh"), SubResource("Resource_w8ojb"), SubResource("Resource_h3o3e"), SubResource("Resource_fjx0p"), SubResource("Resource_m5tqb"), SubResource("Resource_xlifk"), SubResource("Resource_8fppp"), SubResource("Resource_tfv1w"), SubResource("Resource_ap0u4"), SubResource("Resource_st7rf")])

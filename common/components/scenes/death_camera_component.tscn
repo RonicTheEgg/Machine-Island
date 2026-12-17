@@ -1,0 +1,9 @@
+[gd_scene format=3 uid="uid://d2xpp3reemuuw"]
+
+[ext_resource type="Script" uid="uid://hs3ohlbjyaio" path="res://common/components/scripts/death_camera_component.gd" id="1_scrpt"]
+
+[node name="DeathCameraComponent" type="Node" node_paths=PackedStringArray("drone")]
+script = ExtResource("1_scrpt")
+drone = NodePath("Drone")
+
+[node name="Drone" type="Camera3D" parent="."]

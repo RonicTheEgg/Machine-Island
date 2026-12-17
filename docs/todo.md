@@ -1,6 +1,6 @@
 # Machine Island todo
 
-Version 0.21.0-dev (versioning rules in `architecture.md`). Each finished patch or feature bumps it.
+Version 0.24.2-dev (versioning rules in `architecture.md`). Each finished patch or feature bumps it.
 
 Work top to bottom, one item per branch. The same list is on the Miro design board under "Build order".
 
@@ -38,12 +38,13 @@ Work top to bottom, one item per branch. The same list is on the Miro design boa
 20. [x] feature: lootable cardboard boxes (modest loot) and barrels (good loot) (40 boxes and 15 barrels in small camps and on the beach, hold interact to open, 1 to 2 or 3 to 5 items pop out, they stay open and empty, late joiners see opened ones) (0.21.0)
 
 ## Survival and combat
-21. [ ] feature: health component and damage (needed by drowning, zombies, food, potions and friendly fire)
+21. [x] feature: health component and damage (100 health decided by the host, fall damage, friendly fire as a host switch that is off by default, slow healing up to half health, health bar, red flash and hurt sound; at 0 health a simple respawn with all items until 25) (0.22.0)
 22. [ ] feature: stamina (rules not designed yet)
-23. [ ] feature: swimming and drowning (swimming uses no stamina)
+23. [ ] feature: swimming and drowning (swimming uses no stamina; landing in water should also stop fall damage, now a fall into the sea hurts when you hit the sea floor)
 24. [ ] patch: player bounds, stop walking out into the sea (ties into swimming)
-25. [ ] feature: death and respawn (items drop with a toggle, respawn at the default spawn)
-26. [ ] feature: zombie logic (zombies drop zombie meat)
+25. [x] feature: death and respawn (death animation, a drone shot that circles the body, a menu with a Respawn button, all items scatter around the body, host switch to keep inventories, respawn at the default spawn) (0.23.0)
+82. [x] feature: knocked state, multiplayer only (at 0 health a player is knocked: third-person view, crawling at 1 m/s, a bleed bar that drains in 1 minute and takes the hits, hold E 3 s to give up; others revive them by holding E 10 s for 20 health, which pauses the bleeding; others pick them up and put them down with right click and carry them at normal speed with their hands full; the carried player can break free with Space; bleeding out leads to the normal death, see 25; singleplayer skips it; Mixamo animations through an import script) (0.24.0)
+26. [ ] feature: zombie logic (zombies drop zombie meat, and ignore knocked players: `Player.is_knocked`)
 27. [ ] feature: hunger, and cooking meat and fish at a campfire (raw food gives less hunger and deals a little damage)
 28. [ ] patch: move inventory authority to the host (before currency, chests and trading)
 29. [ ] feature: currency (earned from zombie kills and box/barrel loot; details undecided)
@@ -84,7 +85,7 @@ Work top to bottom, one item per branch. The same list is on the Miro design boa
 56. [x] patch: durability bar on inventory slots (done with 16, 0.15.0)
 57. [ ] patch: remove the starter axe and starter pickaxe from `starting_items` on the Player's InventoryComponent once the helicopter has starting loot (with 44)
 58. [x] feature: first-person camera and held item motion (bob, sway, strafe tilt, landing, sprint, swing kick) and a more natural hand position (0.13.0)
-59. [ ] feature: settings menu with a camera motion slider (`ViewMotionComponent.camera_strength`, 0 turns it off; for players who get motion sick)
+59. [ ] feature: settings menu with a camera motion slider (`ViewMotionComponent.camera_strength`, 0 turns it off; for players who get motion sick; `play_hurt()` should follow it too, and the host should be able to change friendly fire and keep inventory during a game, and singleplayer needs the keep inventory switch too)
 60. [x] patch: first-person axe held upright at the right edge with the blade side-on, and a harder side chop (0.13.1)
 61. [x] patch: first-person axe blade faces forward, and a smoother forward chop with a softer camera kick (0.13.2)
 62. [x] patch: first-person axe leans further left, and the first-person chop follows the hand path of the third-person attack animation (0.13.3)
@@ -95,7 +96,7 @@ Work top to bottom, one item per branch. The same list is on the Miro design boa
 68. [x] feature: sounds (chopping, punching, falling trees, footsteps, landing, dropped items, pickup, tool break, hotbar, inventory, menus) (0.16.0)
 71. [x] feature: dropped stacks show how many items they hold, above the item (0.16.0)
 72. [ ] patch: swing sound for tools and punches that miss (the Kenney impact and interface packs have no whoosh)
-73. [ ] patch: test tree chopping, rock mining, opening boxes and barrels, dropped item sync, sounds and the stack label over the real NodeTunnel relay (so far only tested with direct ENet host and client processes)
+73. [ ] patch: test tree chopping, rock mining, opening boxes and barrels, health, friendly fire, dying and respawning, the knocked state, reviving, carrying, dropped item sync, sounds and the stack label over the real NodeTunnel relay (so far only tested with direct ENet host and client processes)
 74. [ ] patch: tune the `SoundData` volumes by ear in `src/resources/sounds/` (set by measured loudness only)
 75. [ ] patch: remove the `TestResources` node from `map.tscn` once the resources can be gathered (the stone and scrap metal are already gone, zombie meat with 26, fish with 40; planks with 35)
 76. [ ] patch: items placed in a level stay frozen on the host in multiplayer, so they never fall or roll (the level loads in the main menu, before the host has a peer id, and `InteractionComponent`, `FallRecoveryComponent` and `ImpactSoundComponent` check `is_server()` in `_ready()`); until then place them exactly on the ground
@@ -103,6 +104,14 @@ Work top to bottom, one item per branch. The same list is on the Miro design boa
 78. [ ] feature: show the item name for controller focus too (`ItemTooltip` is already placed by the slot; needs slot focus, with 69)
 79. [x] feature: inventory upgrade (9 hotbar slots with their keys, raised from the screen edge, 27 main slots, larger restyled slots, right click outside drops one item, softer pickup sound, punching with an item uses the bare hand punch) (0.19.0)
 80. [ ] patch: some rocks and trees float above or sink into the ground (about 50 rocks and 65 trees are more than 0.3 m too high, up to 1.3 m): they are placed with `Terrain.get_height()`, but the mesh is coarser. Use `get_surface_height()`, like the boxes and barrels do
+83. [x] patch: softer hurt sound, and passive healing slowed from 2 health per second to 1 per 3 seconds (0.22.1)
+84. [x] patch: items in a pile never came to rest and were synced forever, about 15 KiB/s for a full inventory (they now freeze once settled, `SettleComponent`) (0.23.0)
+85. [ ] patch: items lying on a rock or tree that gets harvested may hang in the air (only a removed item wakes the items around it, `SettleComponent.wake()`)
+86. [ ] patch: late joiners don't see a revive that is already running (the reviver stands until the revive ends); `ReviveComponent` has no `request_state()` yet
+87. [ ] patch: sounds for the knocked state (falling, crawling, kneeling, picking up and putting down)
+88. [ ] patch: a carried player has no collision, so it passes through trees and walls in its carrier's arms (it is put down in front of the carrier, never inside a wall)
+89. [x] patch: knocked players get a big hitbox along the body, so the revive and carry prompt shows up easily and stays on the target while kneeling (0.24.1)
+90. [x] patch: `tools/` folder with the headless test runner, the knock and death suites, screenshots and an animation preview (0.24.2)
 81. [ ] patch: add potions and currency to the box and barrel loot tables in `src/resources/loot_definitions/` (with 29 and 30)
 
 ## Platforms and local play

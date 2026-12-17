@@ -1,0 +1,27 @@
+[gd_scene format=3 uid="uid://ddbfglmf8hwlv"]
+
+[ext_resource type="Script" uid="uid://d38fhjwd1e8dw" path="res://src/ui/damage_flash.gd" id="1_flash"]
+
+[sub_resource type="Gradient" id="Gradient_edges"]
+offsets = PackedFloat32Array(0.45, 1)
+colors = PackedColorArray(0.75, 0.05, 0.05, 0, 0.75, 0.05, 0.05, 0.75)
+
+[sub_resource type="GradientTexture2D" id="GradientTexture2D_edges"]
+gradient = SubResource("Gradient_edges")
+width = 256
+height = 256
+fill = 1
+fill_from = Vector2(0.5, 0.5)
+fill_to = Vector2(1, 1)
+
+[node name="DamageFlash" type="TextureRect"]
+modulate = Color(1, 1, 1, 0)
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+texture = SubResource("GradientTexture2D_edges")
+expand_mode = 1
+script = ExtResource("1_flash")

@@ -6,6 +6,7 @@
 [ext_resource type="PackedScene" uid="uid://btf04crwnem0l" path="res://common/components/scenes/fall_recovery_component.tscn" id="4_fallr"]
 [ext_resource type="PackedScene" uid="uid://bdxho3tfwceu0" path="res://common/components/scenes/impact_sound_component.tscn" id="5_impct"]
 [ext_resource type="Resource" uid="uid://cipy7f0tqt83j" path="res://src/resources/sounds/item_land_metal.tres" id="6_land"]
+[ext_resource type="PackedScene" uid="uid://4mnieh6f5tns" path="res://common/components/scenes/settle_component.tscn" id="20_settl"]
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_body"]
 size = Vector3(0.86, 1.15, 0.19)
@@ -46,3 +47,6 @@ parent = NodePath("..")
 [node name="ImpactSoundComponent" parent="." node_paths=PackedStringArray("parent") instance=ExtResource("5_impct")]
 parent = NodePath("..")
 sound = ExtResource("6_land")
+
+[node name="SettleComponent" parent="." node_paths=PackedStringArray("parent") instance=ExtResource("20_settl")]
+parent = NodePath("..")

@@ -8,6 +8,7 @@
 [sub_resource type="Resource" id="Resource_picktl"]
 script = ExtResource("2_tdata")
 tool_type = 2
+damage = 15
 max_durability = 50
 
 [resource]

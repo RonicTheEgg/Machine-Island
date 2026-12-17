@@ -39,6 +39,10 @@ func _process(delta: float) -> void:
 		return
 	var moved := visual.global_position - _last_position
 	_last_position = visual.global_position
+	# Crawling and being carried make no steps.
+	if parent.is_knocked:
+		_air_time = 0.0
+		return
 	var distance := Vector2(moved.x, moved.z).length()
 	if distance > MAX_FRAME_DISTANCE:
 		return

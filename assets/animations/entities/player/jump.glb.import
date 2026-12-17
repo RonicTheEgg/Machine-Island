@@ -4,12 +4,12 @@ importer="animation_library"
 importer_version=1
 type="AnimationLibrary"
 uid="uid://dnph54x3awcdr"
-path="res://.godot/imported/jump.glb-178a36be603afda5f8257dcf0a7c990d.res"
+path="res://.godot/imported/jump.glb-c1440026335ead894854d3305925dda8.res"
 
 [deps]
 
-source_file="res://assets/animations/entities/jump.glb"
-dest_files=["res://.godot/imported/jump.glb-178a36be603afda5f8257dcf0a7c990d.res"]
+source_file="res://assets/animations/entities/player/jump.glb"
+dest_files=["res://.godot/imported/jump.glb-c1440026335ead894854d3305925dda8.res"]
 
 [params]
 

@@ -44,6 +44,12 @@ func _process(delta : float) -> void:
 	var smoothed_basis : Basis = Basis(from_rotation.slerp(to_rotation, weight)) * Basis.from_scale(target.basis.get_scale())
 	visual.global_transform = Transform3D(smoothed_basis, visual.global_position.lerp(target.origin, weight))
 
+## Every peer. Puts the visual on the synced transform now, for an entity that
+## was just moved exactly (a carried player). Does nothing where it isn't active.
+func snap() -> void:
+	if _active:
+		visual.global_transform = _target_transform()
+
 static func find_in(node : Node) -> VisualSmoothingComponent:
 	if node == null:
 		return null

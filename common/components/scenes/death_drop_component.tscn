@@ -1,0 +1,6 @@
+[gd_scene format=3 uid="uid://dg7pu4xmq1moo"]
+
+[ext_resource type="Script" uid="uid://c0e8jruxqt2b8" path="res://common/components/scripts/death_drop_component.gd" id="1_scrpt"]
+
+[node name="DeathDropComponent" type="Node"]
+script = ExtResource("1_scrpt")

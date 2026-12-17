@@ -4,12 +4,12 @@ importer="animation_library"
 importer_version=1
 type="AnimationLibrary"
 uid="uid://b2amttaofgabb"
-path="res://.godot/imported/idle.glb-819a0c138c0499f0c4aa019e72155e22.res"
+path="res://.godot/imported/idle.glb-899f942d9bafb890c77361bc784e17af.res"
 
 [deps]
 
-source_file="res://assets/animations/entities/idle.glb"
-dest_files=["res://.godot/imported/idle.glb-819a0c138c0499f0c4aa019e72155e22.res"]
+source_file="res://assets/animations/entities/player/idle.glb"
+dest_files=["res://.godot/imported/idle.glb-899f942d9bafb890c77361bc784e17af.res"]
 
 [params]
 

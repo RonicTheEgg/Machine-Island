@@ -134,6 +134,14 @@ func play_swing(duration: float, punch: bool) -> void:
 	_camera_rotation.velocity += Vector3(-24.0, 5.0, 7.0) if !punch else Vector3(-8.0, 16.0, 6.0)
 	_camera_position.velocity += Vector3(0.0, -0.1, -0.15) if !punch else Vector3(0.0, 0.0, -0.25)
 
+## Local player only. Jolts the camera when the player gets hurt. strength is the
+## part of the maximum health that was lost.
+func play_hurt(strength: float) -> void:
+	if !parent.is_local:
+		return
+	var jolt := lerpf(0.5, 1.5, clampf(strength * 2.0, 0.0, 1.0))
+	_camera_rotation.velocity += Vector3(20.0, 0.0, 45.0 * (1.0 if randf() < 0.5 else -1.0)) * jolt
+
 func _get_look() -> Vector2:
 	# Positive x looks right, positive y looks up.
 	return Vector2(-parent.global_rotation.y, -camera_root.rotation.x)

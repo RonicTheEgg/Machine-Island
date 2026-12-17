@@ -7,6 +7,7 @@
 
 [sub_resource type="Resource" id="Resource_axetl"]
 script = ExtResource("2_tdata")
+damage = 20
 max_durability = 50
 
 [resource]
