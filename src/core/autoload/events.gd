@@ -18,6 +18,10 @@ signal session_ended(reason : String)
 ## Emitted (deferred) on this peer when its own player is in the tree and ready,
 ## so HUD scenes can bind to it without knowing where it lives.
 signal local_player_ready(player : Player)
+## Emitted on this peer when its own player dies.
+signal local_player_died
+## Emitted on this peer when its own player is alive again.
+signal local_player_respawned
 ## Emitted on this peer when the inventory screen opens or closes.
 signal inventory_toggled(is_open : bool)
 ## Emitted on this peer when the pause menu opens or closes.

@@ -133,6 +133,11 @@ func play_swing(duration: float, punch: bool) -> void:
 		_add_swing_pose(_CHOP_OFFSETS[i], _chop_turn(_CHOP_TURNS[i]), duration * _CHOP_STEP, Tween.TRANS_LINEAR, Tween.EASE_IN_OUT)
 	_add_swing_pose(Vector3.ZERO, Basis.IDENTITY, duration * _CHOP_STEP, Tween.TRANS_SINE, Tween.EASE_IN_OUT)
 
+## Every peer. Brings the local player's hand into view while it holds an item.
+## Call it after the player died or respawned, because a body's arm hangs free.
+func update_hand() -> void:
+	hand_ik.active = parent.is_local and _visual != null and !parent.is_dead
+
 # Moves the hand to its rest pose plus an offset in metres and a turn, both along
 # the camera's axes (right, up, backwards).
 func _add_swing_pose(offset: Vector3, turn: Basis, duration: float, transition: Tween.TransitionType, ease_type: Tween.EaseType) -> void:
@@ -175,4 +180,4 @@ func _update_visual() -> void:
 	_visual.position = FIST + (data.held_position - FIST) * view_scale
 	_visual.rotation_degrees = data.held_rotation
 	_visual.scale = Vector3.ONE * data.held_scale * view_scale
-	hand_ik.active = parent.is_local
+	update_hand()

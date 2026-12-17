@@ -33,7 +33,7 @@ func _ready() -> void:
 		add_item(item)
 
 func _unhandled_input(event: InputEvent) -> void:
-	if !parent or !parent.is_local:
+	if !parent or !parent.is_local or parent.is_dead:
 		return
 
 	if event.is_action_pressed("drop"):
@@ -216,6 +216,29 @@ func wear_item(index: int, amount: int = 1) -> void:
 
 # --- Dropping ---
 
+## Local player. Empties the inventory and returns what was in it. Items that
+## can't exist in the world stay.
+func take_all() -> Array[InventorySlot]:
+	var taken: Array[InventorySlot] = []
+	if !parent.is_local:
+		return taken
+	for slot: InventorySlot in slots:
+		if slot.is_empty() or slot.item_data.world_scene_path.is_empty():
+			continue
+		var stack := InventorySlot.new()
+		stack.take_from(slot, slot.quantity)
+		taken.append(stack)
+	inventory_changed.emit()
+	return taken
+
+## Local player. Puts items that already left the inventory into the world. A
+## client asks the server to spawn them.
+func drop_at(data: ItemData, amount: int, durability: int, spawn_pos: Vector3, throw_vel: Vector3) -> void:
+	if NetworkHandler.using_multiplayer and !multiplayer.is_server():
+		_request_drop_item.rpc_id(1, data.resource_path, amount, durability, spawn_pos, throw_vel)
+	elif !_spawn_world_item(data.resource_path, amount, durability, spawn_pos, throw_vel):
+		_give_back(data, amount, durability)
+
 func remove_at(index: int, amount: int = 1) -> void:
 	if !parent.is_local or index < 0 or index >= slots.size():
 		return
@@ -268,11 +291,7 @@ func _spawn_or_request_drop(data: ItemData, amount: int, durability: int) -> voi
 	var forward := -origin.global_basis.z if origin else Vector3.FORWARD
 	var spawn_pos := (origin.global_position if origin else Vector3.ZERO) + forward * drop_distance
 	var throw_vel := forward * throw_force + Vector3.UP * 2.0
-
-	if NetworkHandler.using_multiplayer and !multiplayer.is_server():
-		_request_drop_item.rpc_id(1, data.resource_path, amount, durability, spawn_pos, throw_vel)
-	elif !_spawn_world_item(data.resource_path, amount, durability, spawn_pos, throw_vel):
-		_give_back(data, amount, durability)
+	drop_at(data, amount, durability, spawn_pos, throw_vel)
 
 # Server. A client has already taken the item out of its inventory, so if the
 # spawn fails the host tells it to put the item back instead of losing it.

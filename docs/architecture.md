@@ -1,6 +1,6 @@
 # Machine Island architecture
 
-Godot 4.8 (Forward+, D3D12), GDScript. Version 0.21.0-dev. Last updated: 2026-12-17.
+Godot 4.8 (Forward+, D3D12), GDScript. Version 0.23.0-dev. Last updated: 2026-12-17.
 
 When this file disagrees with the code, the code wins. Add a short section here after each finished system. Known issues live in `todo.md`, design decisions in `design.md`.
 
@@ -49,17 +49,18 @@ common
 
 | What                                                                                                                                                              | Location                                         |
 | ----------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------ |
-| Components (`AnimationComponent`, `BodyTurnComponent`, `CameraComponent`, `DamageShrinkComponent`, `FallRecoveryComponent`, `FootstepComponent`, `HandIKModifier`, `HarvestComponent`, `HarvestEffectsComponent`, `HarvestRegistryComponent`, `HarvestableComponent`, `HeldItemComponent`, `ImpactSoundComponent`, `InteractionComponent`, `InteractionController`, `InventoryComponent`, `LookModifier`, `LootableComponent`, `LootComponent`, `LootFieldComponent`, `LootRegistryComponent`, `MovementComponent`, `RockFieldComponent`, `SkinComponent`, `StackLabelComponent`, `ToolComponent`, `ViewMotionComponent`, `VisualSmoothingComponent`) | `res://common/components/scenes/` and `scripts/` |
+| Components (`AnimationComponent`, `BodyTurnComponent`, `CameraComponent`, `DamageShrinkComponent`, `DeathCameraComponent`, `DeathComponent`, `DeathDropComponent`, `DeathPoseComponent`, `FallDamageComponent`, `FallRecoveryComponent`, `FootstepComponent`, `HandIKModifier`, `HarvestComponent`, `HarvestEffectsComponent`, `HarvestRegistryComponent`, `HarvestableComponent`, `HealthComponent`, `HealthRegenComponent`, `HeldItemComponent`, `HurtEffectsComponent`, `ImpactSoundComponent`, `InteractionComponent`, `InteractionController`, `InventoryComponent`, `LookModifier`, `LootableComponent`, `LootComponent`, `LootFieldComponent`, `LootRegistryComponent`, `MeleeComponent`, `MovementComponent`, `RespawnComponent`, `RockFieldComponent`, `SettleComponent`, `SkinComponent`, `StackLabelComponent`, `ToolComponent`, `ViewMotionComponent`, `VisualSmoothingComponent`) | `res://common/components/scenes/` and `scripts/` |
 | Managers (`LevelManager`)                                                                                                                                         | `res://common/managers/scenes/` and `scripts/`   |
 | `NetworkHandler` (autoload)                                                                                                                                       | `res://common/multiplayer/core/autoload/`        |
 | `multiplayer_spawner.gd`                                                                                                                                          | `res://common/multiplayer/scripts/`              |
 | Terrain script                                                                                                                                                    | `res://common/scripts/terrain.gd`                |
 | Player script and scene                                                                                                                                           | `res://src/gameplay/player/`                     |
 | Interactables (one `.tscn` per item, named like its `.tres`)                                                                                                                    | `res://src/gameplay/interactables/`              |
-| Inventory UI, slot UI, reticle, main menu, pause menu                                                                                                             | `res://src/ui/`                                  |
+| Inventory UI, slot UI, reticle, health bar, damage flash, death screen, main menu, pause menu                                                                                                             | `res://src/ui/`                                  |
 | Item and tool data scripts and resources (`item_data.gd`, `tool_data.gd`, `log.tres`, `starter_axe.tres`, `starter_pickaxe.tres`, `unarmed.tres`)                                                                                                  | `res://src/resources/item_definitions/`          |
 | Harvest data (`harvest_data.gd`, `tree.tres`, `rock.tres`)                                                                                                                      | `res://src/resources/harvest_definitions/`      |
 | Loot data (`loot_data.gd`, `loot_entry.gd`, `cardboard_box.tres`, `barrel.tres`) | `res://src/resources/loot_definitions/` |
+| Rules the host sets (`game_rules.gd`, `game_rules.tres`) | `res://src/resources/` |
 | Trees, stumps, rocks and containers (`tree.tscn`, `tree_stump.tscn`, `rock_a.tscn` to `rock_c.tscn`, `box.tscn`, `box_large.tscn`, `barrel.tscn`)                                                                                                                  | `res://src/levels/level_objects/`               |
 | Effects (`wood_chips.tscn`, `stone_chips.tscn`, `stone_burst.tscn`)                                                                                                                                        | `res://src/gameplay/effects/`                   |
 | Sounds (one `SoundData` `.tres` per sound)                                                                                                                         | `res://src/resources/sounds/`                   |
@@ -120,7 +121,10 @@ MainGame
   - EffectRoot
 - HudLayer
   - HudRoot
+    - DamageFlash
+    - HealthBar
     - Inventory
+    - DeathScreen
     - MainMenu
 - PauseLayer
   - PauseRoot
@@ -162,7 +166,9 @@ Player (CharacterBody3D, in EntityRoot)
                           SkinComponent, InventoryComponent, InteractionController,
                           VisualSmoothingComponent, HeldItemComponent, ToolComponent,
                           ViewMotionComponent, BodyTurnComponent, HarvestComponent, LootComponent,
-                          FootstepComponent)
+                          FootstepComponent, HealthComponent, HealthRegenComponent,
+                          FallDamageComponent, MeleeComponent, HurtEffectsComponent, DeathComponent,
+                          RespawnComponent, DeathPoseComponent, DeathCameraComponent, DeathDropComponent)
 - AnimationPlayer
 - CameraRoot             (yaw/pitch pivot)
   - Camera3D
@@ -178,7 +184,7 @@ Player (CharacterBody3D, in EntityRoot)
 - The camera is first-person.
 - `Player` sets `is_local` and authority, holds the injected `level_manager` and `entity_spawner`, tracks `is_inventory_open` from `Events.inventory_toggled`, and places itself at the level spawn. The local player emits `Events.local_player_ready(self)` (deferred, so HUD scenes later in the tree are ready); the HUD binds to it from there.
 - `CameraComponent`: mouse-look rotates the whole `Player` on yaw and `CameraRoot` on pitch. Ignores the mouse while the inventory is open or while paused (`Events.pause_toggled`).
-- `MovementComponent` (`_physics_process`, controlling peer only): gravity, jump, walk and sprint from input, then `move_and_slide()`. Position is synced by the `MultiplayerSynchronizer`.
+- `MovementComponent` (`_physics_process`, controlling peer only): gravity, jump, walk and sprint from input, then `move_and_slide()`. Emits `landed(speed)` when it touches the ground. Position is synced by the `MultiplayerSynchronizer`.
 - Player `MultiplayerSynchronizer`: `replication_interval` and `delta_interval` 0.05 (20 Hz). Position, rotation, `CameraRoot:rotation` (look pitch) and the three blend amounts are Always; `held_item_path` is On Change.
 - `ViewMotionComponent` (`_process`, local player only, visual, not synced): moves `Camera3D` and `ItemSway` around their rest pose. `CameraComponent` still owns the look direction (`CameraRoot` and the body's yaw), and `HeldItemComponent` moves `ViewAnchor` for swings, so the three never write to the same node.
   - Bob follows the distance walked on the ground, two dips per cycle. Sway, strafe tilt, landing and swing kicks go through springs that run in fixed small steps, so they feel the same at any frame rate. Sprinting widens the FOV by 6 degrees.
@@ -198,6 +204,29 @@ Visual only, on peers that don't control the player. The local player and single
 - `ToolComponent` calls `BodyTurnComponent.face_look()` on each swing, so a swing goes where the player looks.
 - The host can read a player's aim from `CameraRoot` (for tree chopping). It is up to one sync interval plus latency old, and not validated.
 - Known: there is no turn-on-the-spot animation, so the feet slide while the body catches up.
+
+## Health and damage
+
+Server-authoritative. Only events are sent, nothing is synced per frame.
+
+- `HealthComponent` (anything that can be hurt; on the Player now, enemies later). The server changes the health with `apply_damage()`, `heal()` and `restore()`; on clients they do nothing. Every change is one reliable RPC with the new health, so a lost packet is fixed by the next one. `health_changed` and `damaged` fire on every peer. `died` fires on the server only, once, until `restore()`. Late joiners ask for the health when the node appears.
+- `FallDamageComponent`: the owning peer gets `MovementComponent.landed` and reports hard landings. The server works out the damage between `safe_speed` (11 m/s, about 6 m) and `deadly_speed` (22 m/s, about 25 m). The speed is not verified, because clients move themselves.
+- `MeleeComponent`: like `HarvestComponent`, but for anything with a `HealthComponent`. The owning peer checks the raycast when the swing lands and sends the body's path. The server accepts one hit per accepted swing, within `reach + reach_slack`, and applies `ToolData.damage`. It will also hit enemies once they have a `HealthComponent`. The attacker shows no hit of its own, because only the server knows if friendly fire is on.
+- `GameRules` (`game_rules.tres`): rules the host picks. The main menu's switch and `MeleeComponent` use the same loaded resource, so nothing has to be passed around. Only the host's copy counts; it is not synced or saved. Holds `friendly_fire` and `keep_inventory`.
+- `HealthRegenComponent` (server): `delay` 8 s without damage, then 1 health every `seconds_per_health` (3) up to `limit` (half). One packet per point, only while healing.
+- `HurtEffectsComponent`: the hurt sound on every peer and `ViewMotionComponent.play_hurt()` for the local player.
+- `HealthBar` and `DamageFlash` (`src/ui/`, under `HudRoot`) bind on `Events.local_player_ready`. The bar covers the left half above the hotbar; the right half is free for stamina and hunger. Its looks are the `HealthBar` type variation in `ui_theme.tres`.
+
+### Death and respawn
+
+`HealthComponent.died` (server) starts it. `DeathComponent` tells every peer with one reliable RPC and sets `Player.is_dead`, which the input components check (movement, camera, tools, interaction, loot, inventory). The local player also emits `Events.local_player_died` and `local_player_respawned`, which the HUD follows.
+
+- `DeathComponent` (every peer, server decides): `died(drops_items)` and `respawned`. Late joiners ask with `request_state()`. So does an owner whose health is 0 without a death, in case the relay lost the packet. The knocked state (todo 82) goes between `HealthComponent.died` and this.
+- `DeathPoseComponent` (every peer): turns the AnimationTree off and plays `death/Death` on the AnimationPlayer. A body has no collision layer, so it doesn't block players or their aim.
+- `DeathCameraComponent` (owning peer): its own camera pulls out of the head and circles the body; a ray keeps it out of trees and rocks.
+- `DeathDropComponent` (owning peer, because inventories are client-side): takes everything out at once, then drops one stack every 0.1 s through `InventoryComponent.drop_at()`. A full inventory of 36 stacks peaked at about 6 KiB per 250 ms to one client (the relay allows 16).
+- `DeathScreen` (`src/ui/`): the menu, 3 s after dying. The button calls `RespawnComponent.request_respawn()`, the server checks that the player is dead, and the owner moves itself to the level spawn.
+- `MovementComponent` stops moving a dead body once it is on the ground. Otherwise the items that drop inside it carry it away.
 
 ## Items and inventory
 
@@ -238,7 +267,8 @@ One `ItemData` in `src/resources/item_definitions/` and one world scene with the
 - Dropped items used to disappear in singleplayer for two reasons (tested with 600 simulated drops on the map terrain under Jolt): about 7% tunneled through the terrain trimesh while falling, half rolled 8 m or more downhill, and about a quarter ended up in the sea. The log is a thin cylinder, so it rolls.
 - Every world item `RigidBody3D` sets `continuous_cd = true` (stops tunneling) and `angular_damp = 8.0` (stops long rolls; median travel went from 8 m to under 4 m).
 - `FallRecoveryComponent` is a safety net for gaps in the collision. It has an exported `parent` (`RigidBody3D`) and `min_y` (default -50, below the sea floor). If the parent falls below `min_y`, it is put back where it started, with no velocity. Runs on the server and in singleplayer only; clients follow the synchronized position.
-- New world item scenes should use the same body settings and add a `FallRecoveryComponent`, an `ImpactSoundComponent`, and for stackable items a `StackLabelComponent`.
+- New world item scenes should use the same body settings and add a `FallRecoveryComponent`, a `SettleComponent`, an `ImpactSoundComponent`, and for stackable items a `StackLabelComponent`.
+- `SettleComponent` (server and singleplayer) freezes an item once it has come to rest. Items in a pile shake by a few millimetres and keep each other awake, so they were synced forever (about 15 KiB/s for 36 items). An item that leaves wakes the ones within 2 m, so they fall.
 - `StackLabelComponent` shows the stack size above the item when it is more than 1. It follows `InteractionComponent.quantity_changed`, so it also updates when the synced quantity arrives.
 - Items that land in the sea sink (design decision).
 
@@ -251,7 +281,7 @@ One `ItemData` in `src/resources/item_definitions/` and one world scene with the
 
 ### Tools
 
-- `ToolData` (`Resource`, in `ItemData.tool_data`): `tool_type` (`HAND`, `AXE`, `PICKAXE`, `HAMMER`), `tier`, `use_cooldown`, `max_durability` (0 never breaks). `starter_axe.tres` swings every 0.6 s and has 50 durability. `unarmed.tres` is the punch (0.5 s), used for empty hands and non-tool items. Tools have a `stack_size` of 1.
+- `ToolData` (`Resource`, in `ItemData.tool_data`): `tool_type` (`HAND`, `AXE`, `PICKAXE`, `HAMMER`), `tier`, `use_cooldown`, `damage` (health a hit takes), `max_durability` (0 never breaks). `starter_axe.tres` swings every 0.6 s and has 50 durability. `unarmed.tres` is the punch (0.5 s), used for empty hands and non-tool items. Tools have a `stack_size` of 1.
 - `ToolComponent` turns a held `attack` input into swings. One path for singleplayer, host and clients:
   - Owning peer: swings only while the mouse is captured and the inventory is closed. Plays its own swing at once, then sends `_request_use` to the host.
   - Server: checks that the sender owns the player and limits the swing rate (one swing may come early, because lag can bunch requests), plays the swing, emits `tool_used(tool)` and sends one unreliable `_show_use` to every other peer. Nothing is synced per frame.
@@ -318,7 +348,7 @@ Removal: all world-item removal goes through `MultiplayerSpawner.remove_world_it
 - `InventorySlotUI` (`PanelContainer`): emits `slot_clicked(index, button)`, draws icon, count and a durability bar on worn tools, `set_selected()` highlights the active hotbar slot and `set_hovered()` the one under the mouse. `key_text` is the key shown in the corner (hotbar only).
 - `ItemTooltip` (`item_tooltip.tscn`, under `Inventory`): the name of the hovered item, shown while the inventory is open and the cursor holds nothing. `InventorySlotUI` emits `hover_changed(index, is_hovered)` and `InventoryUI` decides what to show. It is placed above the slot, not at the mouse, so controller focus can use it too. Local only, nothing is synced.
 - Left click picks up, places, merges or swaps a stack. Right click takes half or places one.
-- `MainMenu` (`Control`, `src/ui/main_menu.gd`, under `HudRoot`): hides itself when `using_multiplayer` is false. Host and Join stay disabled, with a `Status` label, until `Events.relay_authenticated`. Host and Join disable both buttons while in progress. On `Events.room_hosted` it swaps to `RoomInfo`: the room id in a read-only `LineEdit`, Copy (clipboard) and Play (hides the menu and emits `Events.host_play_requested`, so the host joins its own game). Join warns if the room id is empty, and the menu hides on `Events.room_joined`. On `Events.network_error` it shows the message in `Warning` and re-enables the buttons if a retry is possible. After a session ends it shows `NetworkHandler.take_disconnect_reason()` in `Warning` while the relay reconnects.
+- `MainMenu` (`Control`, `src/ui/main_menu.gd`, under `HudRoot`): hides itself when `using_multiplayer` is false. Host and Join stay disabled, with a `Status` label, until `Events.relay_authenticated`. Host and Join disable both buttons while in progress. On `Events.room_hosted` it swaps to `RoomInfo`: the room id in a read-only `LineEdit`, Copy (clipboard), switches for friendly fire and keep inventory (write to `GameRules`) and Play (hides the menu and emits `Events.host_play_requested`, so the host joins its own game). Join warns if the room id is empty, and the menu hides on `Events.room_joined`. On `Events.network_error` it shows the message in `Warning` and re-enables the buttons if a retry is possible. After a session ends it shows `NetworkHandler.take_disconnect_reason()` in `Warning` while the relay reconnects.
 - `Reticle` (`Control`, `class_name Reticle`, `reticle.tscn`): lives under `Player/GUI`, hidden for players that are not local. `change_reticle()` swaps its texture.
 - `PauseMenu` (`Control`, `src/ui/pause_menu.gd`, under `PauseRoot`): toggles with the `pause` action, frees or captures the mouse, pauses the tree in singleplayer only, and emits `Events.pause_toggled`. Quit closes the game.
 

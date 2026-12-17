@@ -1,0 +1,76 @@
+class_name MeleeComponent extends Node
+## Turns the player's swings into damage on anything with a HealthComponent.
+## Owning peer: checks what the swing lands on and reports it.
+## Server: checks the report against the swing, the distance and the friendly
+## fire rule, then applies the damage.
+
+@export var parent: Player
+@export var tool_component: ToolComponent
+@export var raycast: RayCast3D
+@export var rules: GameRules
+## How far from the camera a swing lands, in metres.
+@export var reach: float = 3.5
+## When in the swing it lands, as a part of the tool's cooldown.
+@export_range(0.0, 1.0, 0.05) var impact_moment: float = 0.45
+## Extra distance the server accepts, for lag and the camera offset.
+@export var reach_slack: float = 3.0
+
+# Server. The tool of the last accepted swing, null once it has hit something.
+var _swing_tool: ToolData = null
+
+func _ready() -> void:
+	if !parent or !tool_component or !raycast or !rules:
+		push_error("melee component is missing a reference")
+		return
+	tool_component.tool_used.connect(_on_tool_used)
+	if parent.is_local:
+		tool_component.swing_started.connect(_on_swing_started)
+
+static func find_in(node: Node) -> MeleeComponent:
+	if node == null:
+		return null
+	for child: Node in node.find_children("*", "", true, false):
+		if child is MeleeComponent:
+			return child as MeleeComponent
+	return null
+
+# Server and singleplayer.
+func _on_tool_used(tool: ToolData) -> void:
+	_swing_tool = tool
+
+# Owning peer. Shows nothing by itself: only the server knows if it hurts.
+func _on_swing_started(tool: ToolData) -> void:
+	await get_tree().create_timer(tool.use_cooldown * impact_moment, false).timeout
+	var body := raycast.get_collider() as CollisionObject3D
+	if !body or raycast.global_position.distance_to(raycast.get_collision_point()) > reach:
+		return
+	if !HealthComponent.find_in(body):
+		return
+	if NetworkHandler.using_multiplayer and !multiplayer.is_server():
+		_request_hit.rpc_id(1, body.get_path())
+	else:
+		_hit(body)
+
+# Server and singleplayer. Every accepted swing can hit once.
+func _hit(body: CollisionObject3D) -> void:
+	if !_swing_tool or !body or body == parent:
+		return
+	if body is Player and !rules.friendly_fire:
+		return
+	if parent.global_position.distance_to(body.global_position) > reach + reach_slack:
+		return
+	var health := HealthComponent.find_in(body)
+	if !health:
+		return
+	var tool := _swing_tool
+	_swing_tool = null
+	if health.apply_damage(tool.damage) > 0:
+		tool_component.wear_tool()
+
+# Server. Only the player's owner may report its hits.
+@rpc("any_peer", "call_remote", "reliable")
+func _request_hit(body_path: NodePath) -> void:
+	if !multiplayer.is_server():
+		return
+	if multiplayer.get_remote_sender_id() == parent.get_multiplayer_authority():
+		_hit(get_node_or_null(body_path) as CollisionObject3D)

@@ -1,0 +1,8 @@
+[gd_scene format=3 uid="uid://b51cqdsw5vj7s"]
+
+[ext_resource type="Script" uid="uid://d3iw3j7gweecd" path="res://common/components/scripts/hurt_effects_component.gd" id="1_scrpt"]
+[ext_resource type="Resource" uid="uid://jt26cb3q7kw6" path="res://src/resources/sounds/player_hurt.tres" id="2_sound"]
+
+[node name="HurtEffectsComponent" type="Node"]
+script = ExtResource("1_scrpt")
+hurt_sound = ExtResource("2_sound")

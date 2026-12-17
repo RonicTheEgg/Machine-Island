@@ -1,6 +1,7 @@
 [gd_scene format=3 uid="uid://d2dcveq3nopp5"]
 
 [ext_resource type="Script" uid="uid://0ntlf4830yhw" path="res://src/ui/main_menu.gd" id="1_qkuje"]
+[ext_resource type="Resource" uid="uid://211srnuphit4" path="res://src/resources/game_rules.tres" id="2_rules"]
 
 [sub_resource type="LabelSettings" id="LabelSettings_ojnr2"]
 font_size = 64
@@ -16,6 +17,7 @@ anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 script = ExtResource("1_qkuje")
+rules = ExtResource("2_rules")
 
 [node name="VBoxContainer" type="VBoxContainer" parent="." unique_id=136424170]
 layout_mode = 1
@@ -96,6 +98,18 @@ layout_mode = 2
 theme_override_font_sizes/font_size = 32
 text = "COPY"
 
+[node name="FriendlyFire" type="CheckButton" parent="VBoxContainer/RoomInfo"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_font_sizes/font_size = 24
+text = "FRIENDLY FIRE"
+
+[node name="KeepInventory" type="CheckButton" parent="VBoxContainer/RoomInfo"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_font_sizes/font_size = 24
+text = "KEEP INVENTORY"
+
 [node name="Play" type="Button" parent="VBoxContainer/RoomInfo" unique_id=961979385]
 layout_mode = 2
 theme_override_font_sizes/font_size = 32
@@ -104,4 +118,6 @@ text = "PLAY"
 [connection signal="pressed" from="VBoxContainer/Host" to="." method="_on_host_pressed"]
 [connection signal="pressed" from="VBoxContainer/Join" to="." method="_on_join_pressed"]
 [connection signal="pressed" from="VBoxContainer/RoomInfo/Copy" to="." method="_on_copy_pressed"]
+[connection signal="toggled" from="VBoxContainer/RoomInfo/FriendlyFire" to="." method="_on_friendly_fire_toggled"]
+[connection signal="toggled" from="VBoxContainer/RoomInfo/KeepInventory" to="." method="_on_keep_inventory_toggled"]
 [connection signal="pressed" from="VBoxContainer/RoomInfo/Play" to="." method="_on_play_pressed"]

@@ -5,6 +5,9 @@ extends Control
 ## after joining it hides once the room connects.
 ## After a session ends (host left, connection lost) it shows the reason.
 
+## The host sets these before pressing Play.
+@export var rules : GameRules
+
 @onready var host_button : Button = %Host
 @onready var join_button : Button = %Join
 @onready var line_edit : LineEdit = %LineEdit
@@ -12,11 +15,16 @@ extends Control
 @onready var warning : Label = %Warning
 @onready var room_info : VBoxContainer = %RoomInfo
 @onready var room_id_field : LineEdit = %RoomId
+@onready var friendly_fire : CheckButton = %FriendlyFire
+@onready var keep_inventory : CheckButton = %KeepInventory
 
 func _ready() -> void:
 	if !NetworkHandler.using_multiplayer:
 		visible = false
 		return
+	if rules:
+		friendly_fire.set_pressed_no_signal(rules.friendly_fire)
+		keep_inventory.set_pressed_no_signal(rules.keep_inventory)
 	Events.relay_authenticated.connect(_on_relay_authenticated)
 	Events.room_hosted.connect(_on_room_hosted)
 	Events.room_joined.connect(_on_room_joined)
@@ -44,6 +52,16 @@ func _on_join_pressed() -> void:
 
 func _on_copy_pressed() -> void:
 	DisplayServer.clipboard_set(room_id_field.text)
+
+# Host only.
+func _on_friendly_fire_toggled(is_on : bool) -> void:
+	if rules:
+		rules.friendly_fire = is_on
+
+# Host only.
+func _on_keep_inventory_toggled(is_on : bool) -> void:
+	if rules:
+		rules.keep_inventory = is_on
 
 # Host only. The room is already open; this asks for the host's own player.
 func _on_play_pressed() -> void:

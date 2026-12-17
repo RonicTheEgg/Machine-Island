@@ -17,11 +17,15 @@ class_name InventoryUI extends Control
 var _inventory: InventoryComponent
 var _slot_widgets: Array[InventorySlotUI] = []
 var _is_open: bool = false
+# The local player is dead, so the inventory stays closed.
+var _is_dead: bool = false
 # Slot under the mouse, -1 for none.
 var _hovered_index: int = -1
 
 func _ready() -> void:
 	Events.local_player_ready.connect(_on_local_player_ready)
+	Events.local_player_died.connect(_on_local_player_died)
+	Events.local_player_respawned.connect(_on_local_player_respawned)
 	inventory_panel.visible = false
 	hotbar_panel.visible = false
 	held_item_container.visible = false
@@ -35,7 +39,7 @@ func _process(_delta: float) -> void:
 		held_item_container.global_position = get_global_mouse_position() - (held_item_container.size * 0.5)
 
 func _unhandled_input(event: InputEvent) -> void:
-	if !_inventory:
+	if !_inventory or _is_dead:
 		return
 	if event.is_action_pressed("inventory"):
 		_set_inventory_open(!_is_open)
@@ -98,6 +102,16 @@ func bind_inventory(inv: InventoryComponent) -> void:
 
 func _on_local_player_ready(player : Player) -> void:
 	bind_inventory(InventoryComponent.find_in(player))
+
+func _on_local_player_died() -> void:
+	_is_dead = true
+	if _is_open:
+		_set_inventory_open(false)
+	hotbar_panel.visible = false
+
+func _on_local_player_respawned() -> void:
+	_is_dead = false
+	hotbar_panel.visible = _inventory != null
 
 func _unbind() -> void:
 	_inventory = null

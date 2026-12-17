@@ -5,6 +5,8 @@ class_name Player extends CharacterBody3D
 
 var is_local : bool = false
 var is_inventory_open : bool = false
+## Set on every peer by DeathComponent. Components ignore input while it is true.
+var is_dead : bool = false
 ## Set by whoever spawns the player (EntitySpawner in multiplayer, LevelManager
 ## in singleplayer) before it enters the tree.
 var level_manager : LevelManager = null

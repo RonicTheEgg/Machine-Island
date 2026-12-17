@@ -1,12 +1,12 @@
 # Machine Island design
 
-Version 0.21.0-dev (versioning rules in `architecture.md`).
+Version 0.23.0-dev (versioning rules in `architecture.md`).
 
 Co-op multiplayer survival game made with Godot 4.8. The core loop is not finalized; this file records what is decided and what is open.
 
 ## Decisions
 - First-person camera.
-- Co-op, no player limit per world. Friendly fire is an optional setting (off for now).
+- Co-op, no player limit per world. Friendly fire is a switch the host sets before pressing Play, off by default.
 - Flow: players join a lobby, the host starts the game, then an intro cutscene plays (story context, and it can mask loading).
 - Islands are procedurally generated.
 - Story-driven, with progression and an ending. World saving is undecided, so do not assume persistence.
@@ -33,8 +33,26 @@ Co-op multiplayer survival game made with Godot 4.8. The core loop is not finali
 - Zombie: enemy.
 - Adventurer: friendly trader.
 
+## Health
+- Players have 100 health. Your own is shown in a bar above the hotbar.
+- Falling hurts from about 6 m and kills from about 25 m. Normal jumps are free.
+- A hit takes 5 health with bare hands, 15 with the starter pickaxe and 20 with the starter axe. Hitting a player wears the tool.
+- After 8 seconds without damage, 1 health comes back every 3 seconds, but only up to half. The rest needs food or potions.
+
+## Knocked state (decided, not built)
+- Multiplayer only. At 0 health a player is knocked instead of dying. In singleplayer the player just dies.
+- Hostiles ignore knocked players. They can only crawl, and bleed out after 1 minute.
+- Being knocked switches to a third-person view of the player crawling on the ground.
+- Other players can revive them. It takes 10 seconds and gives 20 health. The bleeding pauses during a revive, but not while being carried.
+- Other players can carry them at normal speed. The carrier can't swing or use items. Left click throws the knocked player, which deals a tiny bit of damage; right click sets them down gently.
+- A knocked player can choose to bleed out, which kills them at once.
+- After bleeding out, a player dies and respawns. Their items drop, unless dropping is turned off.
+- There is no losing the run, also when every player is knocked.
+
 ## Death and respawn
-- Items drop on death by default. Dropping can be toggled off.
+- The body falls down and the camera pulls out into a drone shot that circles it. After 3 seconds a menu with a Respawn button fades in on top. The same in singleplayer and multiplayer.
+- All items scatter around the body by default, for anyone to pick up. The host can switch on keep inventory before pressing Play.
+- Respawning gives full health.
 - Sleeping on a bedroll sets the spawn point.
 - If the bedroll breaks, respawn at the default spawn point.
 

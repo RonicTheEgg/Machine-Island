@@ -45,7 +45,7 @@ func _process(_delta: float) -> void:
 
 	reticle.change_reticle("default")
 
-	if parent.is_inventory_open:
+	if parent.is_inventory_open or parent.is_dead:
 		current_object = null
 		interaction_component = null
 		return

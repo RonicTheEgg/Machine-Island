@@ -1,0 +1,8 @@
+[gd_scene format=3 uid="uid://6i1hvjrv1ymk"]
+
+[ext_resource type="Script" uid="uid://jmqnhj1rw6yy" path="res://common/components/scripts/death_component.gd" id="1_scrpt"]
+[ext_resource type="Resource" uid="uid://211srnuphit4" path="res://src/resources/game_rules.tres" id="2_rules"]
+
+[node name="DeathComponent" type="Node"]
+script = ExtResource("1_scrpt")
+rules = ExtResource("2_rules")

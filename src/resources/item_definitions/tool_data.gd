@@ -14,5 +14,7 @@ enum ToolType {
 @export var tier: int = 1
 ## Seconds from one swing to the next.
 @export_range(0.1, 5.0, 0.05, "suffix:s") var use_cooldown: float = 0.6
+## Health a hit takes from a player or an enemy.
+@export_range(0, 200) var damage: int = 5
 ## Hits before the tool breaks. 0 means it never breaks.
 @export var max_durability: int = 0

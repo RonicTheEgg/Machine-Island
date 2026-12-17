@@ -62,7 +62,7 @@ func _stop_holding() -> void:
 	progress = 0.0
 
 func _find_target() -> LootableComponent:
-	if parent.is_inventory_open or Input.mouse_mode != Input.MOUSE_MODE_CAPTURED:
+	if parent.is_inventory_open or parent.is_dead or Input.mouse_mode != Input.MOUSE_MODE_CAPTURED:
 		return null
 	var collider := raycast.get_collider()
 	if collider == null:

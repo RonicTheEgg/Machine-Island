@@ -26,6 +26,8 @@ func _ready() -> void:
 		visible = false
 		return
 	change_reticle("default")
+	Events.local_player_died.connect(hide)
+	Events.local_player_respawned.connect(show)
 
 ## prompt_text is shown next to the input icon. Empty hides the prompt. "blocked"
 ## shows only the text, for something the input does nothing to. progress (0 to 1)

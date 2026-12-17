@@ -2,6 +2,25 @@
 
 [ext_resource type="FontFile" uid="uid://bv2k7j31slif7" path="res://assets/models/ui/fonts/ui/Kenney Future.ttf" id="1_kfont"]
 
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_health_bg"]
+bg_color = Color(0.07, 0.08, 0.1, 0.78)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(1, 1, 1, 0.12)
+corner_radius_top_left = 8
+corner_radius_top_right = 8
+corner_radius_bottom_right = 8
+corner_radius_bottom_left = 8
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_health_fill"]
+bg_color = Color(0.82, 0.22, 0.22, 1)
+corner_radius_top_left = 8
+corner_radius_top_right = 8
+corner_radius_bottom_right = 8
+corner_radius_bottom_left = 8
+
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_panel"]
 content_margin_left = 14.0
 content_margin_top = 14.0
@@ -68,6 +87,9 @@ corner_radius_bottom_left = 8
 
 [resource]
 default_font = ExtResource("1_kfont")
+HealthBar/base_type = &"ProgressBar"
+HealthBar/styles/background = SubResource("StyleBoxFlat_health_bg")
+HealthBar/styles/fill = SubResource("StyleBoxFlat_health_fill")
 InventoryPanel/base_type = &"PanelContainer"
 InventoryPanel/styles/panel = SubResource("StyleBoxFlat_panel")
 InventorySlot/base_type = &"PanelContainer"
