@@ -1,0 +1,24 @@
+[gd_resource type="Resource" script_class="SoundData" format=3 uid="uid://cafbohonnjci8"]
+
+[ext_resource type="Script" uid="uid://cu8edqk8jvlj" path="res://common/scripts/sound_data.gd" id="1_ycbx5"]
+[ext_resource type="AudioStream" uid="uid://5d0b67kmubh4" path="res://assets/audio/sfx/impact/impactWood_light_000.ogg" id="2_wb2i4"]
+[ext_resource type="AudioStream" uid="uid://by5blmokvtwl5" path="res://assets/audio/sfx/impact/impactWood_light_001.ogg" id="3_l56cw"]
+[ext_resource type="AudioStream" uid="uid://y1v7560c8leq" path="res://assets/audio/sfx/impact/impactWood_light_002.ogg" id="4_kq8e3"]
+[ext_resource type="AudioStream" uid="uid://dp50t2ln6m8ho" path="res://assets/audio/sfx/impact/impactWood_light_003.ogg" id="5_sxj1c"]
+[ext_resource type="AudioStream" uid="uid://cgijw2e2t7tfb" path="res://assets/audio/sfx/impact/impactWood_light_004.ogg" id="6_vre2i"]
+
+[sub_resource type="AudioStreamRandomizer" id="AudioStreamRandomizer_x8h8e"]
+random_pitch = 1.08
+random_volume_offset_db = 1.5
+streams_count = 5
+stream_0/stream = ExtResource("2_wb2i4")
+stream_1/stream = ExtResource("3_l56cw")
+stream_2/stream = ExtResource("4_kq8e3")
+stream_3/stream = ExtResource("5_sxj1c")
+stream_4/stream = ExtResource("6_vre2i")
+
+[resource]
+script = ExtResource("1_ycbx5")
+stream = SubResource("AudioStreamRandomizer_x8h8e")
+volume_db = -4.0
+max_distance = 30.0

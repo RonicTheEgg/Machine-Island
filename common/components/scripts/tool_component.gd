@@ -7,6 +7,8 @@ class_name ToolComponent extends Node
 ## Server and singleplayer only. Emitted once for every accepted swing. Connect
 ## here to make swings hit things (trees, stone, enemies).
 signal tool_used(tool: ToolData)
+## Owning peer only. Emitted when a swing starts, before the server has seen it.
+signal swing_started(tool: ToolData)
 
 @export var parent: Player
 @export var inventory: InventoryComponent
@@ -74,6 +76,7 @@ func _use_tool() -> void:
 	_used_slot = inventory.selected_hotbar_index
 	_used_item = held_item.get_held_item()
 	_play_swing(tool)
+	swing_started.emit(tool)
 	if NetworkHandler.using_multiplayer and !multiplayer.is_server():
 		_request_use.rpc_id(1)
 	else:

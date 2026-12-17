@@ -1,0 +1,8 @@
+[gd_resource type="Resource" script_class="HarvestData" format=3 uid="uid://ck7v1gbjipnwx"]
+
+[ext_resource type="Script" uid="uid://c7rj5gc68ktc3" path="res://src/resources/harvest_definitions/harvest_data.gd" id="1_hdata"]
+[ext_resource type="Resource" uid="uid://bvfsns1qcpstf" path="res://src/resources/item_definitions/log.tres" id="2_log"]
+
+[resource]
+script = ExtResource("1_hdata")
+drop_item = ExtResource("2_log")

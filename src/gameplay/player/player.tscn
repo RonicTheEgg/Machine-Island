@@ -26,6 +26,8 @@
 [ext_resource type="PackedScene" uid="uid://bvm7t0n4qk2hx" path="res://common/components/scenes/view_motion_component.tscn" id="22_vmotn"]
 [ext_resource type="Script" uid="uid://dwblmnq0gaxw2" path="res://common/components/scripts/look_modifier.gd" id="23_lookm"]
 [ext_resource type="PackedScene" uid="uid://bkiig87ed52tx" path="res://common/components/scenes/body_turn_component.tscn" id="24_bturn"]
+[ext_resource type="PackedScene" uid="uid://dlxctbssuswxa" path="res://common/components/scenes/harvest_component.tscn" id="25_harvc"]
+[ext_resource type="PackedScene" uid="uid://ckuk7k5dbxkjx" path="res://common/components/scenes/footstep_component.tscn" id="26_steps"]
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_ce5xn"]
 resource_name = "skin"
@@ -723,11 +725,17 @@ camera_root = NodePath("../../CameraRoot")
 camera = NodePath("../../CameraRoot/Camera3D")
 item_sway = NodePath("../../CameraRoot/Camera3D/ItemSway")
 
-[node name="InteractionController" parent="Components" unique_id=1009747124 node_paths=PackedStringArray("parent", "interaction_raycast", "reticle", "inventory") instance=ExtResource("3_nor3r")]
+[node name="HarvestComponent" parent="Components" node_paths=PackedStringArray("parent", "tool_component", "raycast") instance=ExtResource("25_harvc")]
+parent = NodePath("../..")
+tool_component = NodePath("../ToolComponent")
+raycast = NodePath("../../CameraRoot/Camera3D/InteractionRaycast")
+
+[node name="InteractionController" parent="Components" unique_id=1009747124 node_paths=PackedStringArray("parent", "interaction_raycast", "reticle", "inventory", "harvest") instance=ExtResource("3_nor3r")]
 parent = NodePath("../..")
 interaction_raycast = NodePath("../../CameraRoot/Camera3D/InteractionRaycast")
 reticle = NodePath("../../GUI/Reticle")
 inventory = NodePath("../InventoryComponent")
+harvest = NodePath("../HarvestComponent")
 
 [node name="AnimationComponent" parent="Components" unique_id=473749187 node_paths=PackedStringArray("parent", "movement_component") instance=ExtResource("3_en18r")]
 parent = NodePath("../..")
@@ -751,6 +759,11 @@ look = NodePath("../../Root/Skeleton3D/LookModifier")
 [node name="VisualSmoothingComponent" parent="Components" unique_id=1873402219 node_paths=PackedStringArray("parent", "visual") instance=ExtResource("16_vsmth")]
 parent = NodePath("../..")
 visual = NodePath("../../Root")
+
+[node name="FootstepComponent" parent="Components" node_paths=PackedStringArray("parent", "visual", "animation_tree") instance=ExtResource("26_steps")]
+parent = NodePath("../..")
+visual = NodePath("../../Root")
+animation_tree = NodePath("../../AnimationTree")
 
 [node name="AnimationPlayer" type="AnimationPlayer" parent="." unique_id=851640121]
 libraries/attack = ExtResource("5_nor3r")

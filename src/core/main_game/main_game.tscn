@@ -8,6 +8,8 @@
 [ext_resource type="PackedScene" uid="uid://cw7p0bldyweu3" path="res://src/ui/inventory.tscn" id="5_0kore"]
 [ext_resource type="PackedScene" uid="uid://caowp2dboeup2" path="res://src/gameplay/player/player.tscn" id="5_l0hoa"]
 [ext_resource type="PackedScene" uid="uid://rmcyxk37conh" path="res://src/ui/pause_menu.tscn" id="7_0kore"]
+[ext_resource type="Theme" uid="uid://cn886nv13m5f8" path="res://src/ui/ui_theme.tres" id="8_theme"]
+[ext_resource type="PackedScene" uid="uid://dr7diyyl788yh" path="res://src/ui/ui_sound_player.tscn" id="9_uisnd"]
 
 [node name="MainGame" type="Node" unique_id=1306677945]
 process_mode = 3
@@ -25,6 +27,8 @@ script = ExtResource("4_n4iq1")
 network_player = ExtResource("5_l0hoa")
 main_game = NodePath("../..")
 level_manager = NodePath("../LevelManager")
+
+[node name="UiSoundPlayer" parent="Systems" instance=ExtResource("9_uisnd")]
 
 [node name="World" type="Node3D" parent="." unique_id=381811079]
 process_mode = 1
@@ -51,6 +55,7 @@ anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
+theme = ExtResource("8_theme")
 
 [node name="Inventory" parent="HudLayer/HudRoot" unique_id=966852284 instance=ExtResource("5_0kore")]
 layout_mode = 1
@@ -71,6 +76,7 @@ anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
+theme = ExtResource("8_theme")
 
 [node name="PauseMenu" parent="PauseLayer/PauseRoot" unique_id=1831346264 node_paths=PackedStringArray("main_game") instance=ExtResource("7_0kore")]
 visible = false
@@ -90,6 +96,7 @@ anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
+theme = ExtResource("8_theme")
 
 [node name="DebugLayer" type="CanvasLayer" parent="." unique_id=541056453]
 process_mode = 3
@@ -104,6 +111,7 @@ anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
+theme = ExtResource("8_theme")
 
 [node name="DebugTextOverlay" parent="DebugLayer/DebugRoot" unique_id=270848965 instance=ExtResource("2_6yl8a")]
 layout_mode = 1

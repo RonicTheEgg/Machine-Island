@@ -138,6 +138,9 @@ const TREE_CHUNKS_PER_UPDATE : int = 2
 		if is_node_ready():
 			clear_trees()
 
+## Left behind by a tree that was cut down. Scaled like the tree.
+@export var stump_scene : PackedScene
+
 @export var tree_seed : int = 0:
 	set(new_seed):
 		tree_seed = new_seed
@@ -230,6 +233,8 @@ const TREE_CHUNKS_PER_UPDATE : int = 2
 
 var _chunk_timer : float = 0.0
 var _grass_tuft_mesh : ArrayMesh
+# Ids of trees that were cut down. Filled at runtime by HarvestRegistryComponent.
+var _removed_trees : Dictionary[Vector3i, bool] = {}
 
 func _ready() -> void:
 	_apply_shader_height()
@@ -431,7 +436,77 @@ func stream_chunks(root_name : String, chunk_size : float, build_distance : floa
 
 # ---------------------------------------------------------------- trees ----
 
+# A tree's id is its chunk cell (x, y) and its index in that chunk (z). Every
+# peer generates the same trees, so the id means the same tree everywhere.
+
+## Works for every tree on the map, also where no chunk is built.
+func has_tree(id : Vector3i) -> bool:
+	var cells : int = int(MAP_SIZE / TREE_CHUNK_SIZE)
+	if id.x < 0 or id.y < 0 or id.z < 0 or id.x >= cells or id.y >= cells:
+		return false
+	return id.z < get_tree_transforms(Vector2i(id.x, id.y)).size()
+
+## Global transform of a tree, also where no chunk is built.
+func get_tree_transform(id : Vector3i) -> Transform3D:
+	var center : Vector2 = chunk_center(Vector2i(id.x, id.y), TREE_CHUNK_SIZE)
+	var chunk_transform := Transform3D(Basis.IDENTITY, Vector3(center.x, 0.0, center.y))
+	return global_transform * chunk_transform * get_tree_transforms(Vector2i(id.x, id.y))[id.z]
+
+## 0 for the smallest trees on this map, 1 for the largest.
+func get_tree_size(id : Vector3i) -> float:
+	if is_equal_approx(tree_scale_range.x, tree_scale_range.y):
+		return 0.5
+	var tree_scale : float = get_tree_transforms(Vector2i(id.x, id.y))[id.z].basis.get_scale().y
+	return clampf(inverse_lerp(tree_scale_range.x, tree_scale_range.y, tree_scale), 0.0, 1.0)
+
+## The standing tree, or null if it is gone or its chunk is not built here.
+func get_tree_node(id : Vector3i) -> Node3D:
+	return get_node_or_null("%s/chunk_%d_%d/tree_%d" % [TREE_ROOT, id.x, id.y, id.z]) as Node3D
+
+## Replaces a tree with a stump, now and whenever its chunk is built again.
+## Returns the standing tree if there is one; the caller has to free it.
+func remove_tree(id : Vector3i) -> Node3D:
+	_removed_trees[id] = true
+	var tree_node : Node3D = get_tree_node(id)
+	if tree_node:
+		tree_node.name = "fallen_tree_%d" % id.z
+		_add_stump(tree_node.get_parent(), tree_node.transform)
+	return tree_node
+
+## Height of the ground under a global position.
+func get_ground_height(at : Vector3) -> float:
+	var local : Vector3 = to_local(at)
+	return to_global(Vector3(local.x, get_height(local.x, local.z), local.z)).y
+
 func build_tree_chunk(root : Node3D, cell : Vector2i) -> void:
+	var center : Vector2 = chunk_center(cell, TREE_CHUNK_SIZE)
+	
+	# Even an empty chunk gets a node, so it isn't rebuilt every update.
+	var chunk := Node3D.new()
+	chunk.name = "chunk_%d_%d" % [cell.x, cell.y]
+	chunk.position = Vector3(center.x, 0.0, center.y)
+	
+	var transforms : Array[Transform3D] = get_tree_transforms(cell)
+	for i : int in transforms.size():
+		var id := Vector3i(cell.x, cell.y, i)
+		if _removed_trees.has(id):
+			_add_stump(chunk, transforms[i])
+			continue
+		var tree_node : Node3D = tree_scene.instantiate()
+		tree_node.name = "tree_%d" % i
+		tree_node.transform = transforms[i]
+		chunk.add_child(tree_node)
+		# Component scripts don't run in the editor.
+		if not Engine.is_editor_hint():
+			var harvestable := HarvestableComponent.find_in(tree_node)
+			if harvestable:
+				harvestable.id = id
+	
+	root.add_child(chunk)
+
+# Where a chunk's trees are, relative to the chunk node, which sits at the
+# chunk's center. Always the same for the same cell and settings.
+func get_tree_transforms(cell : Vector2i) -> Array[Transform3D]:
 	var center : Vector2 = chunk_center(cell, TREE_CHUNK_SIZE)
 	
 	# Seeded from the chunk's position, so a chunk always grows the same
@@ -446,14 +521,9 @@ func build_tree_chunk(root : Node3D, cell : Vector2i) -> void:
 	var half_chunk : float = TREE_CHUNK_SIZE / 2.0
 	var min_y : float = maxf(tree_min_height, get_land_floor())
 	
-	# Even an empty chunk gets a node, so it isn't rebuilt every update.
-	var chunk := Node3D.new()
-	chunk.name = "chunk_%d_%d" % [cell.x, cell.y]
-	chunk.position = Vector3(center.x, 0.0, center.y)
-	
-	var spawned : int = 0
+	var transforms : Array[Transform3D] = []
 	var attempts : int = 0
-	while spawned < target and attempts < target * 10:
+	while transforms.size() < target and attempts < target * 10:
 		attempts += 1
 		var x : float = center.x + rng.randf_range(-half_chunk, half_chunk)
 		var z : float = center.y + rng.randf_range(-half_chunk, half_chunk)
@@ -464,17 +534,18 @@ func build_tree_chunk(root : Node3D, cell : Vector2i) -> void:
 		if get_normal(x, z).y < tree_min_flatness:
 			continue
 		
-		var tree_node : Node3D = tree_scene.instantiate()
 		var s : float = rng.randf_range(tree_scale_range.x, tree_scale_range.y)
 		var tree_basis := Basis(Vector3.UP, rng.randf() * TAU)
 		tree_basis = tree_basis.scaled(Vector3(s, s, s))
-		# Positions are relative to the chunk node, which sits at the
-		# chunk's center.
-		tree_node.transform = Transform3D(tree_basis, Vector3(x - center.x, y, z - center.y))
-		chunk.add_child(tree_node)
-		spawned += 1
-	
-	root.add_child(chunk)
+		transforms.append(Transform3D(tree_basis, Vector3(x - center.x, y, z - center.y)))
+	return transforms
+
+func _add_stump(chunk : Node, stump_transform : Transform3D) -> void:
+	if not stump_scene:
+		return
+	var stump : Node3D = stump_scene.instantiate()
+	stump.transform = stump_transform
+	chunk.add_child(stump)
 
 # ---------------------------------------------------------------- grass ----
 

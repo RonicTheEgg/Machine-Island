@@ -2,6 +2,13 @@
 
 [ext_resource type="Script" uid="uid://cvhmoeyk0ucl5" path="res://src/levels/level_objects/tree.gd" id="2_2nykd"]
 [ext_resource type="Texture2D" uid="uid://brw1tf67gw1m4" path="res://assets/models/world/props/Textures/colormap.png" id="2_nlvci"]
+[ext_resource type="PackedScene" uid="uid://coninkq66ghq6" path="res://common/components/scenes/harvestable_component.tscn" id="3_harvb"]
+[ext_resource type="PackedScene" uid="uid://rtf73xfc7f5k" path="res://common/components/scenes/harvest_effects_component.tscn" id="4_hrvfx"]
+[ext_resource type="PackedScene" uid="uid://debqak3p1f8rh" path="res://src/gameplay/effects/wood_chips.tscn" id="5_chips"]
+[ext_resource type="Resource" uid="uid://c0citcj1l8mo8" path="res://src/resources/sounds/tree_chop.tres" id="6_chop"]
+[ext_resource type="Resource" uid="uid://q4sh0bibkmuo" path="res://src/resources/sounds/tree_punch.tres" id="7_punch"]
+[ext_resource type="Resource" uid="uid://ggoajeobfxs1" path="res://src/resources/sounds/tree_cut.tres" id="8_cut"]
+[ext_resource type="Resource" uid="uid://e6b5k66woim3" path="res://src/resources/sounds/tree_land.tres" id="9_land"]
 
 [sub_resource type="Shader" id="Shader_2nykd"]
 code = "// NOTE: Shader automatically converted from Godot Engine 4.7.2.stable's StandardMaterial3D.
@@ -140,3 +147,15 @@ mesh = SubResource("ArrayMesh_wxfvs")
 [node name="CollisionShape3D" type="CollisionShape3D" parent="StaticBody3D" unique_id=1466128946]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.6879883, 0)
 shape = SubResource("CylinderShape3D_ojnr2")
+
+[node name="HarvestableComponent" parent="StaticBody3D" unique_id=1299386390 instance=ExtResource("3_harvb")]
+
+[node name="HarvestEffectsComponent" parent="." unique_id=1645302608 node_paths=PackedStringArray("parent", "visual", "collision") instance=ExtResource("4_hrvfx")]
+parent = NodePath("..")
+visual = NodePath("../tree")
+collision = NodePath("../StaticBody3D/CollisionShape3D")
+chips_scene = ExtResource("5_chips")
+hit_sound = ExtResource("6_chop")
+weak_hit_sound = ExtResource("7_punch")
+cut_sound = ExtResource("8_cut")
+land_sound = ExtResource("9_land")

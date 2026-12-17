@@ -4,6 +4,8 @@
 [ext_resource type="PackedScene" uid="uid://dg5mlkh866qqi" path="res://common/components/scenes/interaction_component.tscn" id="2_inter"]
 [ext_resource type="Resource" uid="uid://dwv8oninlfiqt" path="res://src/resources/item_definitions/starter_axe.tres" id="3_axe"]
 [ext_resource type="PackedScene" uid="uid://btf04crwnem0l" path="res://common/components/scenes/fall_recovery_component.tscn" id="4_fallr"]
+[ext_resource type="PackedScene" uid="uid://bdxho3tfwceu0" path="res://common/components/scenes/impact_sound_component.tscn" id="20_impct"]
+[ext_resource type="Resource" uid="uid://cipy7f0tqt83j" path="res://src/resources/sounds/item_land_metal.tres" id="21_land"]
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_axe01"]
 size = Vector3(0.55, 1.23, 0.15)
@@ -82,3 +84,7 @@ replication_config = SubResource("SceneReplicationConfig_axe01")
 
 [node name="FallRecoveryComponent" parent="." unique_id=1720395184 node_paths=PackedStringArray("parent") instance=ExtResource("4_fallr")]
 parent = NodePath("..")
+
+[node name="ImpactSoundComponent" parent="." node_paths=PackedStringArray("parent") instance=ExtResource("20_impct")]
+parent = NodePath("..")
+sound = ExtResource("21_land")

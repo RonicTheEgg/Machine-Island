@@ -1,6 +1,6 @@
 # Machine Island design
 
-Version 0.14.0-dev (versioning rules in `architecture.md`).
+Version 0.16.0-dev (versioning rules in `architecture.md`).
 
 Co-op multiplayer survival game made with Godot 4.8. The core loop is not finalized; this file records what is decided and what is open.
 
@@ -13,6 +13,7 @@ Co-op multiplayer survival game made with Godot 4.8. The core loop is not finali
 - Art: Kenney asset packs only. No custom assets.
 - Guns are a possible future addition, not confirmed.
 - Items dropped in the sea sink.
+- A dropped stack shows its item count above it. Single items show nothing.
 - Tools have durability and eventually break. The starter axe is weak on purpose (50 hits). Only hits wear a tool, not swings at air.
 - Holding left click keeps swinging. Empty hands and non-tool items punch. Players can swing while sprinting or jumping.
 - First person should feel lively: the camera and held item bob, sway and react to landing, sprinting and swinging. Camera motion must be possible to turn off.
@@ -36,7 +37,9 @@ Co-op multiplayer survival game made with Godot 4.8. The core loop is not finali
 - If the bedroll breaks, respawn at the default spawn point.
 
 ## Gathering
-- Chop trees with an axe for wood.
+- Chop trees with an axe for wood. Small trees take 4 starter axe hits, large ones 7. Punching works too, at three times the hits.
+- A chopped tree falls away from the player and leaves a solid stump. 2 to 4 logs (by tree size) appear on the ground, for anyone to pick up.
+- Trees do not grow back during a session.
 - Mine stone deposits with a pickaxe.
 - Kill zombies for meat.
 - Potions give positive effects. For now they only heal.

@@ -4,6 +4,20 @@
 
 [sub_resource type="LabelSettings" id="LabelSettings_r38km"]
 
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_durbg"]
+bg_color = Color(0, 0, 0, 0.6)
+corner_radius_top_left = 3
+corner_radius_top_right = 3
+corner_radius_bottom_right = 3
+corner_radius_bottom_left = 3
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_durfl"]
+bg_color = Color(1, 1, 1, 1)
+corner_radius_top_left = 3
+corner_radius_top_right = 3
+corner_radius_bottom_right = 3
+corner_radius_bottom_left = 3
+
 [node name="InventorySlot" type="PanelContainer" unique_id=913433881]
 custom_minimum_size = Vector2(96, 96)
 offset_right = 64.0
@@ -25,3 +39,17 @@ text = "0"
 label_settings = SubResource("LabelSettings_r38km")
 horizontal_alignment = 2
 vertical_alignment = 2
+
+[node name="DurabilityBar" type="ProgressBar" parent="."]
+unique_name_in_owner = true
+visible = false
+custom_minimum_size = Vector2(0, 8)
+layout_mode = 2
+size_flags_vertical = 8
+mouse_filter = 2
+theme_override_styles/background = SubResource("StyleBoxFlat_durbg")
+theme_override_styles/fill = SubResource("StyleBoxFlat_durfl")
+max_value = 1.0
+step = 0.0
+value = 1.0
+show_percentage = false

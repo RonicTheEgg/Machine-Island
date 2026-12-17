@@ -1,0 +1,6 @@
+[gd_scene format=3 uid="uid://bdxho3tfwceu0"]
+
+[ext_resource type="Script" uid="uid://btj5i1g05a8ir" path="res://common/components/scripts/impact_sound_component.gd" id="1_impac"]
+
+[node name="ImpactSoundComponent" type="Node"]
+script = ExtResource("1_impac")

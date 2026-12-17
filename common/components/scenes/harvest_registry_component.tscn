@@ -1,0 +1,6 @@
+[gd_scene format=3 uid="uid://b4p4grh5wu7w"]
+
+[ext_resource type="Script" uid="uid://bsp1fibb0l02m" path="res://common/components/scripts/harvest_registry_component.gd" id="1_harve"]
+
+[node name="HarvestRegistryComponent" type="Node"]
+script = ExtResource("1_harve")
