@@ -24,6 +24,8 @@
 [ext_resource type="Resource" uid="uid://dwv8oninlfiqt" path="res://src/resources/item_definitions/starter_axe.tres" id="20_axe"]
 [ext_resource type="Script" uid="uid://bk7fu5qg14huq" path="res://common/components/scripts/hand_ik_modifier.gd" id="21_hndik"]
 [ext_resource type="PackedScene" uid="uid://bvm7t0n4qk2hx" path="res://common/components/scenes/view_motion_component.tscn" id="22_vmotn"]
+[ext_resource type="Script" uid="uid://dwblmnq0gaxw2" path="res://common/components/scripts/look_modifier.gd" id="23_lookm"]
+[ext_resource type="PackedScene" uid="uid://bkiig87ed52tx" path="res://common/components/scenes/body_turn_component.tscn" id="24_bturn"]
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_ce5xn"]
 resource_name = "skin"
@@ -210,6 +212,9 @@ properties/4/replication_mode = 1
 properties/5/path = NodePath("Components/HeldItemComponent:held_item_path")
 properties/5/spawn = true
 properties/5/replication_mode = 2
+properties/6/path = NodePath("CameraRoot:rotation")
+properties/6/spawn = true
+properties/6/replication_mode = 1
 
 [sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_atk01"]
 animation = &"attack/Attack"
@@ -679,6 +684,11 @@ influence = 1.0
 script = ExtResource("21_hndik")
 target = NodePath("../../../CameraRoot/Camera3D/ItemSway/ViewAnchor")
 
+[node name="LookModifier" type="SkeletonModifier3D" parent="Root/Skeleton3D" node_paths=PackedStringArray("look_source")]
+active = false
+script = ExtResource("23_lookm")
+look_source = NodePath("../../../CameraRoot")
+
 [node name="CollisionShape3D" type="CollisionShape3D" parent="." unique_id=1290593737]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.5494385, 0)
 shape = SubResource("CapsuleShape3D_ojnr2")
@@ -697,12 +707,13 @@ parent = NodePath("../..")
 drop_origin = NodePath("../../CameraRoot/Camera3D")
 starting_items = Array[ExtResource("19_idata")]([ExtResource("20_axe")])
 
-[node name="ToolComponent" parent="Components" unique_id=229413538 node_paths=PackedStringArray("parent", "inventory", "held_item", "animation", "view_motion") instance=ExtResource("17_toolc")]
+[node name="ToolComponent" parent="Components" unique_id=229413538 node_paths=PackedStringArray("parent", "inventory", "held_item", "animation", "view_motion", "body_turn") instance=ExtResource("17_toolc")]
 parent = NodePath("../..")
 inventory = NodePath("../InventoryComponent")
 held_item = NodePath("../HeldItemComponent")
 animation = NodePath("../AnimationComponent")
 view_motion = NodePath("../ViewMotionComponent")
+body_turn = NodePath("../BodyTurnComponent")
 unarmed = ExtResource("18_unarm")
 
 [node name="ViewMotionComponent" parent="Components" unique_id=771204518 node_paths=PackedStringArray("parent", "movement", "camera_root", "camera", "item_sway") instance=ExtResource("22_vmotn")]
@@ -731,6 +742,11 @@ parent = NodePath("../..")
 [node name="SkinComponent" parent="Components" unique_id=971720041 node_paths=PackedStringArray("mesh") instance=ExtResource("2_64h4j")]
 mesh = NodePath("../../Root/Skeleton3D/characterLargeMale")
 skin = ExtResource("2_sjr3t")
+
+[node name="BodyTurnComponent" parent="Components" node_paths=PackedStringArray("parent", "smoothing", "look") instance=ExtResource("24_bturn")]
+parent = NodePath("../..")
+smoothing = NodePath("../VisualSmoothingComponent")
+look = NodePath("../../Root/Skeleton3D/LookModifier")
 
 [node name="VisualSmoothingComponent" parent="Components" unique_id=1873402219 node_paths=PackedStringArray("parent", "visual") instance=ExtResource("16_vsmth")]
 parent = NodePath("../..")

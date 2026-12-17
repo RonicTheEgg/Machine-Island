@@ -14,6 +14,9 @@ class_name VisualSmoothingComponent extends Node
 ## Beyond this distance the visual snaps instead (spawns, teleports, respawns).
 @export var snap_distance : float = 4.0
 
+## Extra yaw of the visual around the parent, in radians (set by BodyTurnComponent).
+var yaw_offset : float = 0.0
+
 var _active : bool = false
 var _offset : Transform3D = Transform3D.IDENTITY
 
@@ -50,4 +53,4 @@ static func find_in(node : Node) -> VisualSmoothingComponent:
 	return null
 
 func _target_transform() -> Transform3D:
-	return parent.global_transform * _offset
+	return parent.global_transform * Transform3D(Basis(Vector3.UP, yaw_offset), Vector3.ZERO) * _offset

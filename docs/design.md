@@ -1,6 +1,6 @@
 # Machine Island design
 
-Version 0.13.4-dev (versioning rules in `architecture.md`).
+Version 0.14.0-dev (versioning rules in `architecture.md`).
 
 Co-op multiplayer survival game made with Godot 4.8. The core loop is not finalized; this file records what is decided and what is open.
 
@@ -17,6 +17,7 @@ Co-op multiplayer survival game made with Godot 4.8. The core loop is not finali
 - Holding left click keeps swinging. Empty hands and non-tool items punch. Players can swing while sprinting or jumping.
 - First person should feel lively: the camera and held item bob, sway and react to landing, sprinting and swinging. Camera motion must be possible to turn off.
 - Until the helicopter loot exists, every player starts with a starter axe in the hotbar.
+- Other players' heads show where they look: the head, neck and upper chest bend up and down (60 degrees at most), and when turning on the spot the head leads and the body catches up.
 
 ## Story (not final)
 - Players are on a helicopter tour. The Criminal shoots the helicopter down.

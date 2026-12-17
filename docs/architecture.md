@@ -1,6 +1,6 @@
 # Machine Island architecture
 
-Godot 4.8 (Forward+, D3D12), GDScript. Version 0.13.4-dev. Last updated: 2026-12-16.
+Godot 4.8 (Forward+, D3D12), GDScript. Version 0.14.0-dev. Last updated: 2026-12-17.
 
 When this file disagrees with the code, the code wins. Add a short section here after each finished system. Known issues live in `todo.md`, design decisions in `design.md`.
 
@@ -49,7 +49,7 @@ common
 
 | What                                                                                                                                                              | Location                                         |
 | ----------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------ |
-| Components (`AnimationComponent`, `CameraComponent`, `FallRecoveryComponent`, `HandIKModifier`, `HeldItemComponent`, `InteractionComponent`, `InteractionController`, `InventoryComponent`, `MovementComponent`, `SkinComponent`, `ToolComponent`, `ViewMotionComponent`, `VisualSmoothingComponent`) | `res://common/components/scenes/` and `scripts/` |
+| Components (`AnimationComponent`, `BodyTurnComponent`, `CameraComponent`, `FallRecoveryComponent`, `HandIKModifier`, `HeldItemComponent`, `InteractionComponent`, `InteractionController`, `InventoryComponent`, `LookModifier`, `MovementComponent`, `SkinComponent`, `ToolComponent`, `ViewMotionComponent`, `VisualSmoothingComponent`) | `res://common/components/scenes/` and `scripts/` |
 | Managers (`LevelManager`)                                                                                                                                         | `res://common/managers/scenes/` and `scripts/`   |
 | `NetworkHandler` (autoload)                                                                                                                                       | `res://common/multiplayer/core/autoload/`        |
 | `multiplayer_spawner.gd`                                                                                                                                          | `res://common/multiplayer/scripts/`              |
@@ -151,7 +151,7 @@ Player (CharacterBody3D, in EntityRoot)
 - Components             (AnimationComponent, CameraComponent, MovementComponent,
                           SkinComponent, InventoryComponent, InteractionController,
                           VisualSmoothingComponent, HeldItemComponent, ToolComponent,
-                          ViewMotionComponent)
+                          ViewMotionComponent, BodyTurnComponent)
 - AnimationPlayer
 - CameraRoot             (yaw/pitch pivot)
   - Camera3D
@@ -168,14 +168,25 @@ Player (CharacterBody3D, in EntityRoot)
 - `Player` sets `is_local` and authority, holds the injected `level_manager` and `entity_spawner`, tracks `is_inventory_open` from `Events.inventory_toggled`, and places itself at the level spawn. The local player emits `Events.local_player_ready(self)` (deferred, so HUD scenes later in the tree are ready); the HUD binds to it from there.
 - `CameraComponent`: mouse-look rotates the whole `Player` on yaw and `CameraRoot` on pitch. Ignores the mouse while the inventory is open or while paused (`Events.pause_toggled`).
 - `MovementComponent` (`_physics_process`, controlling peer only): gravity, jump, walk and sprint from input, then `move_and_slide()`. Position is synced by the `MultiplayerSynchronizer`.
-- Player `MultiplayerSynchronizer`: `replication_interval` and `delta_interval` 0.05 (20 Hz). Position, rotation and the three blend amounts are Always; `held_item_path` is On Change.
+- Player `MultiplayerSynchronizer`: `replication_interval` and `delta_interval` 0.05 (20 Hz). Position, rotation, `CameraRoot:rotation` (look pitch) and the three blend amounts are Always; `held_item_path` is On Change.
 - `ViewMotionComponent` (`_process`, local player only, visual, not synced): moves `Camera3D` and `ItemSway` around their rest pose. `CameraComponent` still owns the look direction (`CameraRoot` and the body's yaw), and `HeldItemComponent` moves `ViewAnchor` for swings, so the three never write to the same node.
   - Bob follows the distance walked on the ground, two dips per cycle. Sway, strafe tilt, landing and swing kicks go through springs that run in fixed small steps, so they feel the same at any frame rate. Sprinting widens the FOV by 6 degrees.
   - `ToolComponent` calls `play_swing()` for the kick when a swing lands. `camera_strength` and `item_strength` scale everything; 0 turns it off.
 - `AnimationComponent` (`_process`, controlling peer only): blends the Run, Walk and Jump amounts from the movement state. The blend amounts are synced. `play_swing(duration, punch)` fires the `Attack` or `Punch` one-shot in the AnimationTree, scaled to the duration and filtered to the upper body, so the legs keep walking or jumping.
-- `VisualSmoothingComponent`: on peers that don't control the player, makes `Root` (the visual model) `top_level` and eases it toward the synced body transform each frame (position lerp, rotation slerp, frame-rate independent; snaps past `snap_distance`). Removes the snapping of remote players between network updates. Visual only; collision uses the synced body. Does nothing for the local player or in singleplayer.
+- `VisualSmoothingComponent`: on peers that don't control the player, makes `Root` (the visual model) `top_level` and eases it toward the synced body transform each frame (position lerp, rotation slerp, frame-rate independent; snaps past `snap_distance`). Removes the snapping of remote players between network updates. Visual only; collision uses the synced body. Does nothing for the local player or in singleplayer. `yaw_offset` turns the model away from the synced yaw (set by `BodyTurnComponent`).
 - Every component has a typed `static func find_in(node) -> ComponentType` that searches the node's descendants (including instanced scenes) and returns the first match or null. Callers must null-check. Components are always looked up with `find_in()`, never by node path. `InteractionController` caches the result per collider, since `find_in()` is a recursive search.
 - `GUI` holds only the `Reticle`. Everything else on screen lives under `HudRoot`.
+
+### Remote head look
+
+Visual only, on peers that don't control the player. The local player and singleplayer are unchanged.
+
+- The only new synced property is `CameraRoot:rotation`, on Always: 16 bytes per update, so about 320 B/s per player to each peer (0.5% of the relay cap). It sits in the same packet as the position. On Change would send a separate reliable packet per update while looking around. Left and right need no extra sync, because the body's yaw already is the look yaw.
+- `LookModifier` (`SkeletonModifier3D` under `Root/Skeleton3D`, after `HandIKModifier`) bends `UpperChest`, `Neck` and `Head` towards `look_source` (`CameraRoot`), on top of the playing animation. `reached` is how much of the bend each bone has (0.25, 0.6, 1.0), so the arms and the held item tilt by a quarter. Looking 90 degrees up or down shows as `max_pitch` (60), smaller angles scale along.
+- `BodyTurnComponent` makes the body trail the look direction by at most `max_angle` (50 degrees). It catches up slowly while standing (`standing_speed`) and fast while moving or swinging (`moving_speed`). It passes the angle to `VisualSmoothingComponent.yaw_offset` and turns the `LookModifier` on for remote players.
+- `ToolComponent` calls `BodyTurnComponent.face_look()` on each swing, so a swing goes where the player looks.
+- The host can read a player's aim from `CameraRoot` (for tree chopping). It is up to one sync interval plus latency old, and not validated.
+- Known: there is no turn-on-the-spot animation, so the feet slide while the body catches up.
 
 ## Items and inventory
 

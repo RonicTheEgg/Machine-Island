@@ -1,6 +1,6 @@
 # Machine Island todo
 
-Version 0.13.4-dev (versioning rules in `architecture.md`). Each finished patch or feature bumps it.
+Version 0.14.0-dev (versioning rules in `architecture.md`). Each finished patch or feature bumps it.
 
 Work top to bottom, one item per branch. The same list is on the Miro design board under "Build order".
 
@@ -28,10 +28,10 @@ Work top to bottom, one item per branch. The same list is on the Miro design boa
 
 ## Multiplayer
 15. [x] patch: the host plays too (Play replaces Continue on the host's room screen and spawns the host's own player) (0.13.4)
-65. [ ] feature: multiplayer peer head follows where the camera is looking (camera pitch is not synced, so remote players' heads can't follow it yet; sync the pitch within the 20 Hz sync budget and turn the head bone on remote players, smoothed like `VisualSmoothingComponent`)
+65. [x] feature: multiplayer peer head follows where the camera is looking (camera pitch is synced; head, neck and upper chest bend towards it, and the body catches up when turning on the spot) (0.14.0)
 
 ## Gathering
-16. [ ] feature: tree chop logic (axe) (connect to `ToolComponent.tool_used` and call `wear_tool()` on a hit; trees only exist near each peer's own camera, so a chop needs a stable tree id and the host must keep the list of chopped trees, also for late joiners; camera pitch is not synced, so the client has to send its aim or target)
+16. [ ] feature: tree chop logic (axe) (connect to `ToolComponent.tool_used` and call `wear_tool()` on a hit; trees only exist near each peer's own camera, so a chop needs a stable tree id and the host must keep the list of chopped trees, also for late joiners; camera pitch is synced since 0.14.0, so the host knows roughly where a player aims, up to one sync interval plus latency behind)
 17. [ ] feature: all raw resources
 18. [ ] feature: stone spawning
 19. [ ] feature: stone break logic (pickaxe)
@@ -90,6 +90,7 @@ Work top to bottom, one item per branch. The same list is on the Miro design boa
 62. [x] patch: first-person axe leans further left, and the first-person chop follows the hand path of the third-person attack animation (0.13.3)
 63. [ ] patch: show the room id in the pause menu while hosting (after Play the host can't see or copy it anymore)
 64. [ ] patch: ignore the pause key while the main menu is open (closing the pause menu there captures the mouse)
+66. [ ] patch: use `screen_relative` instead of `relative` for mouse look in `camera_component.gd` (`relative` is scaled by the window stretch, so sensitivity changes with the window size)
 
 ## Later (not confirmed)
 - guns (only if there is time)

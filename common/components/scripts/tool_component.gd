@@ -13,6 +13,7 @@ signal tool_used(tool: ToolData)
 @export var held_item: HeldItemComponent
 @export var animation: AnimationComponent
 @export var view_motion: ViewMotionComponent
+@export var body_turn: BodyTurnComponent
 ## Used with empty hands or while holding something that is not a tool.
 @export var unarmed: ToolData
 ## Pause after switching items. Longer than the sync interval (0.05 s), so the
@@ -27,7 +28,7 @@ var _used_item: ItemData = null
 var _next_use_time: float = 0.0
 
 func _ready() -> void:
-	if !parent or !inventory or !held_item or !animation or !view_motion or !unarmed:
+	if !parent or !inventory or !held_item or !animation or !view_motion or !body_turn or !unarmed:
 		push_error("tool component is missing a reference")
 		set_process(false)
 		return
@@ -94,6 +95,7 @@ func _play_swing(tool: ToolData) -> void:
 		animation.play_swing(tool.use_cooldown, punch)
 	held_item.play_swing(tool.use_cooldown, punch)
 	view_motion.play_swing(tool.use_cooldown, punch)
+	body_turn.face_look(tool.use_cooldown)
 
 func _wear_used_item(amount: int) -> void:
 	if _used_slot < 0 or _used_slot >= inventory.slots.size():
