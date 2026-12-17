@@ -12,10 +12,13 @@ class_name InventoryUI extends Control
 @onready var held_item_container: Control = %HeldItem
 @onready var held_icon: TextureRect = %HeldItem/Icon
 @onready var held_count_label: Label = %HeldItem/CountLabel
+@onready var item_tooltip: ItemTooltip = %ItemTooltip
 
 var _inventory: InventoryComponent
 var _slot_widgets: Array[InventorySlotUI] = []
 var _is_open: bool = false
+# Slot under the mouse, -1 for none.
+var _hovered_index: int = -1
 
 func _ready() -> void:
 	Events.local_player_ready.connect(_on_local_player_ready)
@@ -38,12 +41,16 @@ func _unhandled_input(event: InputEvent) -> void:
 		_set_inventory_open(!_is_open)
 
 func _gui_input(event: InputEvent) -> void:
-	# Clicking LMB outside %InventoryPanel and %HotbarPanel while holding an item drops the stack
+	# Clicking outside %InventoryPanel and %HotbarPanel while holding an item
+	# drops it: the whole stack with the left button, one with the right.
 	if !_is_open or !_inventory:
 		return
-	if event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT:
-		if !_inventory.held_slot.is_empty():
+	if event is InputEventMouseButton and event.pressed and !_inventory.held_slot.is_empty():
+		if event.button_index == MOUSE_BUTTON_LEFT:
 			_inventory.drop_held_item()
+			accept_event()
+		elif event.button_index == MOUSE_BUTTON_RIGHT:
+			_inventory.drop_held_item(1)
 			accept_event()
 
 func _set_inventory_open(open: bool) -> void:
@@ -56,6 +63,7 @@ func _set_inventory_open(open: bool) -> void:
 	if !_is_open and _inventory:
 		_inventory.return_or_drop_held_item()
 
+	_update_hover()
 	Events.inventory_toggled.emit(_is_open)
 
 func bind_inventory(inv: InventoryComponent) -> void:
@@ -94,6 +102,8 @@ func _on_local_player_ready(player : Player) -> void:
 func _unbind() -> void:
 	_inventory = null
 	_is_open = false
+	_hovered_index = -1
+	_update_hover()
 	inventory_panel.visible = false
 	hotbar_panel.visible = false
 	held_item_container.visible = false
@@ -105,10 +115,14 @@ func _build_grids() -> void:
 	for child in slot_grid.get_children():
 		child.queue_free()
 	_slot_widgets.clear()
+	_hovered_index = -1
 
 	# Indices 0 .. hotbar_slot_count - 1 go into %HotbarGrid
 	for i in range(_inventory.hotbar_slot_count):
 		var widget := _create_slot_widget(i)
+		# Keys 1-9 select hotbar slots (InventoryComponent).
+		if i < 9:
+			widget.key_text = str(i + 1)
 		hotbar_grid.add_child(widget)
 		_slot_widgets.append(widget)
 
@@ -122,6 +136,7 @@ func _create_slot_widget(index: int) -> InventorySlotUI:
 	var widget := slot_scene.instantiate() as InventorySlotUI
 	widget.slot_index = index
 	widget.slot_clicked.connect(_on_slot_clicked)
+	widget.hover_changed.connect(_on_slot_hover_changed)
 	return widget
 
 func _refresh() -> void:
@@ -136,11 +151,33 @@ func _refresh() -> void:
 		held_item_container.visible = true
 		held_icon.texture = _inventory.held_slot.item_data.icon
 		held_count_label.text = str(_inventory.held_slot.quantity) if _inventory.held_slot.quantity > 1 else ""
+	_update_hover()
 
 func _update_hotbar_highlight(selected_index: int) -> void:
 	for i in range(_inventory.hotbar_slot_count):
 		if i < _slot_widgets.size():
 			_slot_widgets[i].set_selected(i == selected_index)
+
+# Highlights the hovered slot and shows its item's name. The name is hidden while
+# the cursor holds a stack.
+func _update_hover() -> void:
+	for i in range(_slot_widgets.size()):
+		_slot_widgets[i].set_hovered(_is_open and i == _hovered_index)
+	if !_is_open or !_inventory or _hovered_index < 0 or !_inventory.held_slot.is_empty():
+		item_tooltip.visible = false
+		return
+	var slot := _inventory.slots[_hovered_index]
+	if slot.is_empty():
+		item_tooltip.visible = false
+		return
+	item_tooltip.show_for(slot.item_data, _slot_widgets[_hovered_index])
+
+func _on_slot_hover_changed(index: int, is_hovered: bool) -> void:
+	if is_hovered:
+		_hovered_index = index
+	elif _hovered_index == index:
+		_hovered_index = -1
+	_update_hover()
 
 func _on_slot_clicked(index: int, button_index: MouseButton) -> void:
 	if !_inventory or !_is_open:

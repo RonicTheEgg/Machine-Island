@@ -1,0 +1,53 @@
+[gd_scene format=3 uid="uid://btlp6j2guixs"]
+
+[ext_resource type="PackedScene" uid="uid://dg5mlkh866qqi" path="res://common/components/scenes/interaction_component.tscn" id="1_inter"]
+[ext_resource type="Resource" uid="uid://dt14xu36i3sw" path="res://src/resources/item_definitions/raw_fish.tres" id="2_idata"]
+[ext_resource type="PackedScene" uid="uid://b2ck6yxv61c6a" path="res://assets/models/world/props/fish.glb" id="3_model"]
+[ext_resource type="PackedScene" uid="uid://btf04crwnem0l" path="res://common/components/scenes/fall_recovery_component.tscn" id="4_fallr"]
+[ext_resource type="PackedScene" uid="uid://bdxho3tfwceu0" path="res://common/components/scenes/impact_sound_component.tscn" id="5_impct"]
+[ext_resource type="Resource" uid="uid://dkx3mvdntaby" path="res://src/resources/sounds/item_land_soft.tres" id="6_land"]
+[ext_resource type="PackedScene" uid="uid://w4o46vjltk0x" path="res://common/components/scenes/stack_label_component.tscn" id="7_stack"]
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_body"]
+size = Vector3(0.614, 0.196, 0.319)
+
+[sub_resource type="SceneReplicationConfig" id="SceneReplicationConfig_sync"]
+properties/0/path = NodePath(".:position")
+properties/0/spawn = true
+properties/0/replication_mode = 2
+properties/1/path = NodePath(".:rotation")
+properties/1/spawn = true
+properties/1/replication_mode = 2
+properties/2/path = NodePath("InteractionComponent:quantity")
+properties/2/spawn = true
+properties/2/replication_mode = 2
+
+[node name="RawFish" type="RigidBody3D"]
+continuous_cd = true
+angular_damp = 8.0
+
+[node name="InteractionComponent" parent="." node_paths=PackedStringArray("parent") instance=ExtResource("1_inter")]
+parent = NodePath("..")
+item_data = ExtResource("2_idata")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="."]
+shape = SubResource("BoxShape3D_body")
+
+[node name="Model" parent="." instance=ExtResource("3_model")]
+transform = Transform3D(3, 0, 0, 0, 0, -3, 0, 3, 0, 0, 0, -0.15945)
+
+[node name="MultiplayerSynchronizer" type="MultiplayerSynchronizer" parent="."]
+replication_interval = 0.1
+delta_interval = 0.1
+replication_config = SubResource("SceneReplicationConfig_sync")
+
+[node name="FallRecoveryComponent" parent="." node_paths=PackedStringArray("parent") instance=ExtResource("4_fallr")]
+parent = NodePath("..")
+
+[node name="ImpactSoundComponent" parent="." node_paths=PackedStringArray("parent") instance=ExtResource("5_impct")]
+parent = NodePath("..")
+sound = ExtResource("6_land")
+
+[node name="StackLabelComponent" parent="." node_paths=PackedStringArray("parent", "interaction") instance=ExtResource("7_stack")]
+parent = NodePath("..")
+interaction = NodePath("../InteractionComponent")

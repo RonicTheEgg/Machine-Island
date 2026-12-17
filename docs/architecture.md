@@ -1,6 +1,6 @@
 # Machine Island architecture
 
-Godot 4.8 (Forward+, D3D12), GDScript. Version 0.16.0-dev. Last updated: 2026-12-17.
+Godot 4.8 (Forward+, D3D12), GDScript. Version 0.19.0-dev. Last updated: 2026-12-17.
 
 When this file disagrees with the code, the code wins. Add a short section here after each finished system. Known issues live in `todo.md`, design decisions in `design.md`.
 
@@ -55,7 +55,7 @@ common
 | `multiplayer_spawner.gd`                                                                                                                                          | `res://common/multiplayer/scripts/`              |
 | Terrain script                                                                                                                                                    | `res://common/scripts/terrain.gd`                |
 | Player script and scene                                                                                                                                           | `res://src/gameplay/player/`                     |
-| Interactables (`log.tscn`, `starter_axe.tscn`)                                                                                                                    | `res://src/gameplay/interactables/`              |
+| Interactables (one `.tscn` per item, named like its `.tres`)                                                                                                                    | `res://src/gameplay/interactables/`              |
 | Inventory UI, slot UI, reticle, main menu, pause menu                                                                                                             | `res://src/ui/`                                  |
 | Item and tool data scripts and resources (`item_data.gd`, `tool_data.gd`, `log.tres`, `starter_axe.tres`, `unarmed.tres`)                                                                                                  | `res://src/resources/item_definitions/`          |
 | Harvest data (`harvest_data.gd`, `tree.tres`)                                                                                                                      | `res://src/resources/harvest_definitions/`      |
@@ -198,7 +198,7 @@ Visual only, on peers that don't control the player. The local player and single
 
 - `ItemData` (`Resource`): `item_name`, `stack_size` (default 64), `item_type` (`RESOURCE`, `WEAPON`, `BUILD`, `CONSUMABLE`, `TOOL`), `icon`, `world_scene_path`, and an optional `tool_data`. An item cannot be dropped unless `world_scene_path` is set. Item resources sit next to `item_data.gd` in `src/resources/item_definitions/`; `log.tres` is the example.
 - `InventorySlot` (`RefCounted`): `item_data`, `quantity`, `durability`, `is_empty()`, `clear()`, `take_from()`, `swap_with()`. Also holds the cursor's stack.
-- `InventoryComponent`: 5 hotbar plus 20 main slots (both exported), created only for the local player. Hotbar selection by scroll wheel or keys 1-9 while the inventory is closed.
+- `InventoryComponent`: 9 hotbar plus 27 main slots (both exported), created only for the local player. Hotbar selection by scroll wheel or keys 1-9 while the inventory is closed.
   - `add_item()` fills partial stacks first, then empty slots (hotbar before main) and returns the leftover.
   - `add_or_drop()` adds and drops any overflow into the world.
   - `get_available_space_for()`, `handle_slot_left_click()`, `handle_slot_right_click()`, `return_or_drop_held_item()`, `remove_at()`, `drop_item()`, `drop_held_item()`.
@@ -208,6 +208,24 @@ Visual only, on peers that don't control the player. The local player and single
 - Inventories are client-side for now. The host does not know what clients carry.
 
 World item (`Log`, `RigidBody3D`): `InteractionComponent`, `FallRecoveryComponent`, `CollisionShape3D`, `MeshInstance3D`, `MultiplayerSynchronizer` (position, rotation and the component's quantity, all On Change; `replication_interval` and `delta_interval` 0.1).
+
+### Raw resources
+
+One `ItemData` in `src/resources/item_definitions/` and one world scene with the same name in `src/gameplay/interactables/`. Data and scenes only, no code of their own. All stack to 64.
+
+| Item | File | Model | Type | Comes from |
+| ---- | ---- | ----- | ---- | ---------- |
+| Log | `log` | `tree-log-small` | `RESOURCE` | trees |
+| Stone | `stone` | `resource-stone` | `RESOURCE` | stone deposits (todo 18, 19) |
+| Planks | `planks` | `resource-planks` | `RESOURCE` | processed from logs (todo 35) |
+| Scrap Metal | `scrap_metal` | `metal-panel-narrow` | `RESOURCE` | barrels and boxes (todo 20) |
+| Raw Fish, Large Raw Fish | `raw_fish`, `raw_fish_large` | `fish`, `fish-large` | `CONSUMABLE` | fishing (todo 40) |
+| Zombie Meat | `zombie_meat` | `meat-raw` | `CONSUMABLE` | zombies (todo 26) |
+
+- The world scenes use the `.glb` as a child node (`Model`) instead of an embedded mesh, with the body's origin in the middle of the model and a box shape at least 0.12 m thick. Copy `stone.tscn` for a new item.
+- Nothing uses `CONSUMABLE` yet; eating comes with todo 27.
+- `TestResources` in `map.tscn` holds a stack of 64 of each near the spawn, for testing. Delete the node to remove them (todo 75).
+- Items placed in a level are frozen on every peer in multiplayer, also on the host (todo 76), so place them exactly on the ground. Items spawned by `EntitySpawner` are not affected.
 
 ### World item physics
 
@@ -222,7 +240,7 @@ World item (`Log`, `RigidBody3D`): `InteractionComponent`, `FallRecoveryComponen
 ### Held item
 
 - `HeldItemComponent` shows the model of the selected hotbar item. Every peer sees it at `HandAnchor`, a `BoneAttachment3D` on `RightHand` under `Root/Skeleton3D`.
-- In first person, `HandIKModifier` (`SkeletonModifier3D` under `Root/Skeleton3D`) bends the local player's right arm so the hand follows `ViewAnchor` under the camera, also when looking up or down. It is only active for the local player while an item is shown. Swinging moves `ViewAnchor`, so hand and item move together. The axe chop is the hand path of the third-person `Attack` animation, sampled every 0.05 of its length into `_CHOP_OFFSETS` and `_CHOP_TURNS` (camera-space offsets and rotation vectors, scaled down to fit the view), so the owner sees the same swing other players see. If the attack animation changes, sample it again. Punches use `_add_swing_key()` poses. The rest grip is the `ViewAnchor` transform in `player.tscn` (rotation Y 76 degrees, tuned by eye in the editor); the chop is relative to it, so the grip can be adjusted in the editor without touching the code. Known: the local arm stretches to reach the wind-up pose (only the owner sees it). `ViewAnchor` uses the hand bone's axes.
+- In first person, `HandIKModifier` (`SkeletonModifier3D` under `Root/Skeleton3D`) bends the local player's right arm so the hand follows `ViewAnchor` under the camera, also when looking up or down. It is only active for the local player while an item is shown. Swinging moves `ViewAnchor`, so hand and item move together. The axe chop is the hand path of the third-person `Attack` animation, sampled every 0.05 of its length into `_CHOP_OFFSETS` and `_CHOP_TURNS` (camera-space offsets and rotation vectors, scaled down to fit the view), so the owner sees the same swing other players see. If the attack animation changes, sample it again. A punch fades `HandIKModifier.influence` to 0 and back, so the arm leaves the view and plays the same `Punch` animation as with empty hands, with the item in it. The rest grip is the `ViewAnchor` transform in `player.tscn` (rotation Y 76 degrees, tuned by eye in the editor); the chop is relative to it, so the grip can be adjusted in the editor without touching the code. Known: the local arm stretches to reach the wind-up pose (only the owner sees it). `ViewAnchor` uses the hand bone's axes.
 - The owning peer sets `held_item_path` (the `ItemData` resource path, empty for bare hands) and the `MultiplayerSynchronizer` replicates it (on spawn and on change). Visual only; the host does not validate it.
 - `ItemData.held_scene` is a visual-only scene (no physics, scripts or synchronizer). `held_position`, `held_rotation` and `held_scale` place it in the hand, the same for every player. `view_scale` shrinks it around the fist in first person only (the axe uses 0.85). Hand bone axes: +Y to the fingers, -X to the thumb, -Z out of the palm; the middle of the fist is about `(0, 0.16, -0.06)`. A tool handle runs along -X with the blade towards +Y. `log.tres` uses `tree-log-small.glb` directly.
 
@@ -266,9 +284,10 @@ Removal: all world-item removal goes through `MultiplayerSpawner.remove_world_it
 
 ## UI
 
-- `InventoryUI` (`Control`, `class_name InventoryUI`, root of `inventory.tscn`): toggles with the `inventory` action and switches the mouse mode, builds the hotbar and main grids from an exported `slot_scene`, refreshes on `inventory_changed`, draws the held item at the cursor, and drops the whole stack when you click outside the panels while holding one. Binds itself on `Events.local_player_ready` (`InventoryComponent.find_in(player)`) and emits `Events.inventory_toggled`.
-- `ui_theme.tres` (`src/ui/`) sets the Kenney Future font. It is assigned to every layer root (`HudRoot`, `PauseRoot`, `TransitionRoot`, `DebugRoot`) and to the `Reticle`, which lives outside them. Restyle the UI there.
-- `InventorySlotUI` (`PanelContainer`): emits `slot_clicked(index, button)`, draws icon, count and a durability bar on worn tools, `set_selected()` highlights the active hotbar slot.
+- `InventoryUI` (`Control`, `class_name InventoryUI`, root of `inventory.tscn`): toggles with the `inventory` action and switches the mouse mode, builds the hotbar and main grids from an exported `slot_scene`, refreshes on `inventory_changed`, draws the held item at the cursor, and drops the held stack when you click outside the panels (left click all of it, right click one). Binds itself on `Events.local_player_ready` (`InventoryComponent.find_in(player)`) and emits `Events.inventory_toggled`.
+- `ui_theme.tres` (`src/ui/`) sets the Kenney Future font. It is assigned to every layer root (`HudRoot`, `PauseRoot`, `TransitionRoot`, `DebugRoot`) and to the `Reticle`, which lives outside them. Restyle the UI there. The inventory looks are type variations of `PanelContainer`: `InventoryPanel`, `InventorySlot`, `InventorySlotHovered` and `InventorySlotSelected`.
+- `InventorySlotUI` (`PanelContainer`): emits `slot_clicked(index, button)`, draws icon, count and a durability bar on worn tools, `set_selected()` highlights the active hotbar slot and `set_hovered()` the one under the mouse. `key_text` is the key shown in the corner (hotbar only).
+- `ItemTooltip` (`item_tooltip.tscn`, under `Inventory`): the name of the hovered item, shown while the inventory is open and the cursor holds nothing. `InventorySlotUI` emits `hover_changed(index, is_hovered)` and `InventoryUI` decides what to show. It is placed above the slot, not at the mouse, so controller focus can use it too. Local only, nothing is synced.
 - Left click picks up, places, merges or swaps a stack. Right click takes half or places one.
 - `MainMenu` (`Control`, `src/ui/main_menu.gd`, under `HudRoot`): hides itself when `using_multiplayer` is false. Host and Join stay disabled, with a `Status` label, until `Events.relay_authenticated`. Host and Join disable both buttons while in progress. On `Events.room_hosted` it swaps to `RoomInfo`: the room id in a read-only `LineEdit`, Copy (clipboard) and Play (hides the menu and emits `Events.host_play_requested`, so the host joins its own game). Join warns if the room id is empty, and the menu hides on `Events.room_joined`. On `Events.network_error` it shows the message in `Warning` and re-enables the buttons if a retry is possible. After a session ends it shows `NetworkHandler.take_disconnect_reason()` in `Warning` while the relay reconnects.
 - `Reticle` (`Control`, `class_name Reticle`, `reticle.tscn`): lives under `Player/GUI`, hidden for players that are not local. `change_reticle()` swaps its texture.
@@ -280,6 +299,7 @@ Removal: all world-item removal goes through `MultiplayerSpawner.remove_world_it
 - `OneShotSound.play_at(sound, parent, position)` plays a 3D sound and frees itself. It is local: every peer that should hear a sound has to play it.
 - `UiSoundPlayer` (`src/ui/`, under `Systems`): all 2D sounds. It connects to every `BaseButton` and `InventorySlotUI` that enters the tree, to `Events`, and to the local player's `hotbar_selection_changed`, `item_broke` and `item_picked_up`. New buttons get sounds by themselves.
 - `FootstepComponent` (Player, every peer): one step per 2.6 m walked, matching the camera bob, and a louder one after a fall. It watches the smoothed model and the synced jump blend, so nothing extra is synced. Always grass for now.
+- Landing sounds: `item_land_wood` (logs, planks), `item_land_stone`, `item_land_metal` (axe, scrap metal) and `item_land_soft` (fish, meat).
 - `ImpactSoundComponent` (world items): the peer that simulates the body notices hits above 1.5 m/s and sends one unreliable RPC per hit, at most 4 per second.
 - `HarvestEffectsComponent` plays the hit, cut and landing sounds of trees with the effects it already shows.
 

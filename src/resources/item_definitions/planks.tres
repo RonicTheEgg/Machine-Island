@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="ItemData" format=3 uid="uid://c1gia3vxlaky"]
+
+[ext_resource type="Script" uid="uid://dqycjdmclb2kh" path="res://src/resources/item_definitions/item_data.gd" id="1_idata"]
+[ext_resource type="PackedScene" uid="uid://dcy0bjmrdonjk" path="res://assets/models/world/props/resource-planks.glb" id="2_model"]
+[ext_resource type="Texture2D" uid="uid://bb84mpicnsyej" path="res://assets/models/ui/icons/inventory/resource-planks.png" id="3_icon"]
+
+[resource]
+script = ExtResource("1_idata")
+item_name = "Planks"
+icon = ExtResource("3_icon")
+world_scene_path = "uid://betiao3k87xy"
+held_scene = ExtResource("2_model")
+held_position = Vector3(-0.12, 0.16, -0.034)
+held_rotation = Vector3(0, -90, 90)
+held_scale = 1.4
+view_scale = 0.85

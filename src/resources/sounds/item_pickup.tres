@@ -1,9 +1,14 @@
 [gd_resource type="Resource" script_class="SoundData" format=3 uid="uid://ejlmc5uxn6ui"]
 
 [ext_resource type="Script" uid="uid://cu8edqk8jvlj" path="res://common/scripts/sound_data.gd" id="1_w53mc"]
-[ext_resource type="AudioStream" uid="uid://dy1ru7xpwnv8k" path="res://assets/audio/sfx/interface/pluck_001.ogg" id="2_ul5qo"]
+[ext_resource type="AudioStream" uid="uid://cwiwbpb7oo8w5" path="res://assets/audio/sfx/interface/drop_002.ogg" id="2_drop2"]
+
+[sub_resource type="AudioStreamRandomizer" id="AudioStreamRandomizer_rand"]
+random_pitch = 1.06
+streams_count = 1
+stream_0/stream = ExtResource("2_drop2")
 
 [resource]
 script = ExtResource("1_w53mc")
-stream = ExtResource("2_ul5qo")
-volume_db = -8.0
+stream = SubResource("AudioStreamRandomizer_rand")
+volume_db = -10.0
