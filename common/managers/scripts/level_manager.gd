@@ -40,6 +40,10 @@ func load_level(level_scene : String) -> void:
 func has_level() -> bool:
 	return is_instance_valid(_current_level) and _current_level.is_inside_tree()
 
+## The loaded level, or null.
+func get_level() -> BaseLevel:
+	return _current_level if has_level() else null
+
 func place_player_at_level_spawn(player_instance : Player) -> void:
 	if player_instance == null:
 		push_error("Cannot place player cuz its null")

@@ -1,0 +1,24 @@
+[gd_resource type="Resource" script_class="SoundData" format=3 uid="uid://b1i15d4thr66s"]
+
+[ext_resource type="Script" uid="uid://cu8edqk8jvlj" path="res://common/scripts/sound_data.gd" id="1_hecnv"]
+[ext_resource type="AudioStream" uid="uid://dh2vxy5b7svca" path="res://assets/audio/sfx/impact/footstep_grass_000.ogg" id="2_flrmq"]
+[ext_resource type="AudioStream" uid="uid://7sj4ptvkkdg3" path="res://assets/audio/sfx/impact/footstep_grass_001.ogg" id="3_boong"]
+[ext_resource type="AudioStream" uid="uid://ddtx6faef1l8m" path="res://assets/audio/sfx/impact/footstep_grass_002.ogg" id="4_5vhv4"]
+[ext_resource type="AudioStream" uid="uid://boxpnxa0fty3g" path="res://assets/audio/sfx/impact/footstep_grass_003.ogg" id="5_rm4kk"]
+[ext_resource type="AudioStream" uid="uid://dxyyxdm3ss21r" path="res://assets/audio/sfx/impact/footstep_grass_004.ogg" id="6_ltxke"]
+
+[sub_resource type="AudioStreamRandomizer" id="AudioStreamRandomizer_jwepy"]
+random_pitch = 1.08
+random_volume_offset_db = 1.5
+streams_count = 5
+stream_0/stream = ExtResource("2_flrmq")
+stream_1/stream = ExtResource("3_boong")
+stream_2/stream = ExtResource("4_5vhv4")
+stream_3/stream = ExtResource("5_rm4kk")
+stream_4/stream = ExtResource("6_ltxke")
+
+[resource]
+script = ExtResource("1_hecnv")
+stream = SubResource("AudioStreamRandomizer_jwepy")
+volume_db = -4.0
+max_distance = 30.0

@@ -7,12 +7,15 @@ class_name ToolComponent extends Node
 ## Server and singleplayer only. Emitted once for every accepted swing. Connect
 ## here to make swings hit things (trees, stone, enemies).
 signal tool_used(tool: ToolData)
+## Owning peer only. Emitted when a swing starts, before the server has seen it.
+signal swing_started(tool: ToolData)
 
 @export var parent: Player
 @export var inventory: InventoryComponent
 @export var held_item: HeldItemComponent
 @export var animation: AnimationComponent
 @export var view_motion: ViewMotionComponent
+@export var body_turn: BodyTurnComponent
 ## Used with empty hands or while holding something that is not a tool.
 @export var unarmed: ToolData
 ## Pause after switching items. Longer than the sync interval (0.05 s), so the
@@ -27,7 +30,7 @@ var _used_item: ItemData = null
 var _next_use_time: float = 0.0
 
 func _ready() -> void:
-	if !parent or !inventory or !held_item or !animation or !view_motion or !unarmed:
+	if !parent or !inventory or !held_item or !animation or !view_motion or !body_turn or !unarmed:
 		push_error("tool component is missing a reference")
 		set_process(false)
 		return
@@ -73,6 +76,7 @@ func _use_tool() -> void:
 	_used_slot = inventory.selected_hotbar_index
 	_used_item = held_item.get_held_item()
 	_play_swing(tool)
+	swing_started.emit(tool)
 	if NetworkHandler.using_multiplayer and !multiplayer.is_server():
 		_request_use.rpc_id(1)
 	else:
@@ -94,6 +98,7 @@ func _play_swing(tool: ToolData) -> void:
 		animation.play_swing(tool.use_cooldown, punch)
 	held_item.play_swing(tool.use_cooldown, punch)
 	view_motion.play_swing(tool.use_cooldown, punch)
+	body_turn.face_look(tool.use_cooldown)
 
 func _wear_used_item(amount: int) -> void:
 	if _used_slot < 0 or _used_slot >= inventory.slots.size():

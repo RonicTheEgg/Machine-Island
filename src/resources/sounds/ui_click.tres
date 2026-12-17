@@ -1,0 +1,9 @@
+[gd_resource type="Resource" script_class="SoundData" format=3 uid="uid://rouykqygaivu"]
+
+[ext_resource type="Script" uid="uid://cu8edqk8jvlj" path="res://common/scripts/sound_data.gd" id="1_e4qgp"]
+[ext_resource type="AudioStream" uid="uid://ff2gb0q6i60e" path="res://assets/audio/sfx/ui/click-a.ogg" id="2_0e7ih"]
+
+[resource]
+script = ExtResource("1_e4qgp")
+stream = ExtResource("2_0e7ih")
+volume_db = -6.0

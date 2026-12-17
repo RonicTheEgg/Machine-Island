@@ -1,6 +1,6 @@
 # Machine Island architecture
 
-Godot 4.8 (Forward+, D3D12), GDScript. Version 0.13.4-dev. Last updated: 2026-12-16.
+Godot 4.8 (Forward+, D3D12), GDScript. Version 0.16.0-dev. Last updated: 2026-12-17.
 
 When this file disagrees with the code, the code wins. Add a short section here after each finished system. Known issues live in `todo.md`, design decisions in `design.md`.
 
@@ -44,12 +44,12 @@ common
   - core
     - autoload   (network_handler.gd, network_handler.tscn)
   - scripts      (multiplayer_spawner.gd)
-- scripts     (terrain.gd)
+- scripts     (terrain.gd, sound_data.gd, one_shot_sound.gd)
 ```
 
 | What                                                                                                                                                              | Location                                         |
 | ----------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------ |
-| Components (`AnimationComponent`, `CameraComponent`, `FallRecoveryComponent`, `HandIKModifier`, `HeldItemComponent`, `InteractionComponent`, `InteractionController`, `InventoryComponent`, `MovementComponent`, `SkinComponent`, `ToolComponent`, `ViewMotionComponent`, `VisualSmoothingComponent`) | `res://common/components/scenes/` and `scripts/` |
+| Components (`AnimationComponent`, `BodyTurnComponent`, `CameraComponent`, `FallRecoveryComponent`, `FootstepComponent`, `HandIKModifier`, `HarvestComponent`, `HarvestEffectsComponent`, `HarvestRegistryComponent`, `HarvestableComponent`, `HeldItemComponent`, `ImpactSoundComponent`, `InteractionComponent`, `InteractionController`, `InventoryComponent`, `LookModifier`, `MovementComponent`, `SkinComponent`, `StackLabelComponent`, `ToolComponent`, `ViewMotionComponent`, `VisualSmoothingComponent`) | `res://common/components/scenes/` and `scripts/` |
 | Managers (`LevelManager`)                                                                                                                                         | `res://common/managers/scenes/` and `scripts/`   |
 | `NetworkHandler` (autoload)                                                                                                                                       | `res://common/multiplayer/core/autoload/`        |
 | `multiplayer_spawner.gd`                                                                                                                                          | `res://common/multiplayer/scripts/`              |
@@ -58,6 +58,10 @@ common
 | Interactables (`log.tscn`, `starter_axe.tscn`)                                                                                                                    | `res://src/gameplay/interactables/`              |
 | Inventory UI, slot UI, reticle, main menu, pause menu                                                                                                             | `res://src/ui/`                                  |
 | Item and tool data scripts and resources (`item_data.gd`, `tool_data.gd`, `log.tres`, `starter_axe.tres`, `unarmed.tres`)                                                                                                  | `res://src/resources/item_definitions/`          |
+| Harvest data (`harvest_data.gd`, `tree.tres`)                                                                                                                      | `res://src/resources/harvest_definitions/`      |
+| Trees and stumps (`tree.tscn`, `tree_stump.tscn`)                                                                                                                  | `res://src/levels/level_objects/`               |
+| Effects (`wood_chips.tscn`)                                                                                                                                        | `res://src/gameplay/effects/`                   |
+| Sounds (one `SoundData` `.tres` per sound)                                                                                                                         | `res://src/resources/sounds/`                   |
 | Sky material (`sky_clouds_material.tres`: cloud shader, panorama, noise textures)                                                                                  | `res://src/resources/environment/`              |
 
 ## Networking
@@ -108,6 +112,7 @@ MainGame
 - Systems
   - LevelManager
   - MultiplayerSpawner
+  - UiSoundPlayer
 - World
   - LevelRoot
   - EntityRoot
@@ -136,6 +141,7 @@ Map
 - Terrain               (MeshInstance3D, terrain.gd, @tool)
   - StaticBody3D
     - CollisionShape3D  (shape assigned by the script)
+  - HarvestRegistryComponent
 - WorldEnvironment
 - DirectionalLight3D
 ```
@@ -151,7 +157,7 @@ Player (CharacterBody3D, in EntityRoot)
 - Components             (AnimationComponent, CameraComponent, MovementComponent,
                           SkinComponent, InventoryComponent, InteractionController,
                           VisualSmoothingComponent, HeldItemComponent, ToolComponent,
-                          ViewMotionComponent)
+                          ViewMotionComponent, BodyTurnComponent, HarvestComponent, FootstepComponent)
 - AnimationPlayer
 - CameraRoot             (yaw/pitch pivot)
   - Camera3D
@@ -168,14 +174,25 @@ Player (CharacterBody3D, in EntityRoot)
 - `Player` sets `is_local` and authority, holds the injected `level_manager` and `entity_spawner`, tracks `is_inventory_open` from `Events.inventory_toggled`, and places itself at the level spawn. The local player emits `Events.local_player_ready(self)` (deferred, so HUD scenes later in the tree are ready); the HUD binds to it from there.
 - `CameraComponent`: mouse-look rotates the whole `Player` on yaw and `CameraRoot` on pitch. Ignores the mouse while the inventory is open or while paused (`Events.pause_toggled`).
 - `MovementComponent` (`_physics_process`, controlling peer only): gravity, jump, walk and sprint from input, then `move_and_slide()`. Position is synced by the `MultiplayerSynchronizer`.
-- Player `MultiplayerSynchronizer`: `replication_interval` and `delta_interval` 0.05 (20 Hz). Position, rotation and the three blend amounts are Always; `held_item_path` is On Change.
+- Player `MultiplayerSynchronizer`: `replication_interval` and `delta_interval` 0.05 (20 Hz). Position, rotation, `CameraRoot:rotation` (look pitch) and the three blend amounts are Always; `held_item_path` is On Change.
 - `ViewMotionComponent` (`_process`, local player only, visual, not synced): moves `Camera3D` and `ItemSway` around their rest pose. `CameraComponent` still owns the look direction (`CameraRoot` and the body's yaw), and `HeldItemComponent` moves `ViewAnchor` for swings, so the three never write to the same node.
   - Bob follows the distance walked on the ground, two dips per cycle. Sway, strafe tilt, landing and swing kicks go through springs that run in fixed small steps, so they feel the same at any frame rate. Sprinting widens the FOV by 6 degrees.
   - `ToolComponent` calls `play_swing()` for the kick when a swing lands. `camera_strength` and `item_strength` scale everything; 0 turns it off.
 - `AnimationComponent` (`_process`, controlling peer only): blends the Run, Walk and Jump amounts from the movement state. The blend amounts are synced. `play_swing(duration, punch)` fires the `Attack` or `Punch` one-shot in the AnimationTree, scaled to the duration and filtered to the upper body, so the legs keep walking or jumping.
-- `VisualSmoothingComponent`: on peers that don't control the player, makes `Root` (the visual model) `top_level` and eases it toward the synced body transform each frame (position lerp, rotation slerp, frame-rate independent; snaps past `snap_distance`). Removes the snapping of remote players between network updates. Visual only; collision uses the synced body. Does nothing for the local player or in singleplayer.
+- `VisualSmoothingComponent`: on peers that don't control the player, makes `Root` (the visual model) `top_level` and eases it toward the synced body transform each frame (position lerp, rotation slerp, frame-rate independent; snaps past `snap_distance`). Removes the snapping of remote players between network updates. Visual only; collision uses the synced body. Does nothing for the local player or in singleplayer. `yaw_offset` turns the model away from the synced yaw (set by `BodyTurnComponent`).
 - Every component has a typed `static func find_in(node) -> ComponentType` that searches the node's descendants (including instanced scenes) and returns the first match or null. Callers must null-check. Components are always looked up with `find_in()`, never by node path. `InteractionController` caches the result per collider, since `find_in()` is a recursive search.
 - `GUI` holds only the `Reticle`. Everything else on screen lives under `HudRoot`.
+
+### Remote head look
+
+Visual only, on peers that don't control the player. The local player and singleplayer are unchanged.
+
+- The only new synced property is `CameraRoot:rotation`, on Always: 16 bytes per update, so about 320 B/s per player to each peer (0.5% of the relay cap). It sits in the same packet as the position. On Change would send a separate reliable packet per update while looking around. Left and right need no extra sync, because the body's yaw already is the look yaw.
+- `LookModifier` (`SkeletonModifier3D` under `Root/Skeleton3D`, after `HandIKModifier`) bends `UpperChest`, `Neck` and `Head` towards `look_source` (`CameraRoot`), on top of the playing animation. `reached` is how much of the bend each bone has (0.25, 0.6, 1.0), so the arms and the held item tilt by a quarter. Looking 90 degrees up or down shows as `max_pitch` (60), smaller angles scale along.
+- `BodyTurnComponent` makes the body trail the look direction by at most `max_angle` (50 degrees). It catches up slowly while standing (`standing_speed`) and fast while moving or swinging (`moving_speed`). It passes the angle to `VisualSmoothingComponent.yaw_offset` and turns the `LookModifier` on for remote players.
+- `ToolComponent` calls `BodyTurnComponent.face_look()` on each swing, so a swing goes where the player looks.
+- The host can read a player's aim from `CameraRoot` (for tree chopping). It is up to one sync interval plus latency old, and not validated.
+- Known: there is no turn-on-the-spot animation, so the feet slide while the body catches up.
 
 ## Items and inventory
 
@@ -198,7 +215,8 @@ World item (`Log`, `RigidBody3D`): `InteractionComponent`, `FallRecoveryComponen
 - Dropped items used to disappear in singleplayer for two reasons (tested with 600 simulated drops on the map terrain under Jolt): about 7% tunneled through the terrain trimesh while falling, half rolled 8 m or more downhill, and about a quarter ended up in the sea. The log is a thin cylinder, so it rolls.
 - Every world item `RigidBody3D` sets `continuous_cd = true` (stops tunneling) and `angular_damp = 8.0` (stops long rolls; median travel went from 8 m to under 4 m).
 - `FallRecoveryComponent` is a safety net for gaps in the collision. It has an exported `parent` (`RigidBody3D`) and `min_y` (default -50, below the sea floor). If the parent falls below `min_y`, it is put back where it started, with no velocity. Runs on the server and in singleplayer only; clients follow the synchronized position.
-- New world item scenes should use the same body settings and add a `FallRecoveryComponent`.
+- New world item scenes should use the same body settings and add a `FallRecoveryComponent`, an `ImpactSoundComponent`, and for stackable items a `StackLabelComponent`.
+- `StackLabelComponent` shows the stack size above the item when it is more than 1. It follows `InteractionComponent.quantity_changed`, so it also updates when the synced quantity arrives.
 - Items that land in the sea sink (design decision).
 
 ### Held item
@@ -215,14 +233,29 @@ World item (`Log`, `RigidBody3D`): `InteractionComponent`, `FallRecoveryComponen
   - Owning peer: swings only while the mouse is captured and the inventory is closed. Plays its own swing at once, then sends `_request_use` to the host.
   - Server: checks that the sender owns the player and limits the swing rate (one swing may come early, because lag can bunch requests), plays the swing, emits `tool_used(tool)` and sends one unreliable `_show_use` to every other peer. Nothing is synced per frame.
   - The tool comes from the replicated `held_item_path`. After switching items there is a 0.2 s `equip_delay`, so the host knows the new item before its first swing.
-- To make a swing do something, connect to `tool_used` on the server. On a hit, call `wear_tool()`, which wears the tool in the owner's inventory. Nothing calls it yet, so tools don't wear until tree chopping.
+- To make a swing do something, connect to `tool_used` on the server. On a hit, call `wear_tool()`, which wears the tool in the owner's inventory. `swing_started` is for the owning peer only and fires when its swing begins.
 - The local player doesn't play the body attack animation with a tool, because it bends the head into the camera; `HeldItemComponent.play_swing()` swings the hand through `ViewAnchor` instead. Punching shows the own arm.
 - New tool: an `ItemData` resource with `tool_data`, and a world scene copied from `starter_axe.tscn` (mesh embedded in the scene, not inherited from the `.glb`).
+
+### Harvesting (trees)
+
+Trees only exist near each peer's own camera, so everything goes by id. An id is `Vector3i(chunk x, chunk y, index in chunk)` and means the same tree on every peer, because every peer generates the same trees. `Terrain.get_tree_transform(id)` works without the tree being built, so the host can check trees far from its own camera.
+
+1. Owning peer: `ToolComponent.swing_started` starts a timer in `HarvestComponent`. When the swing lands (0.45 of the cooldown) it checks the `InteractionRaycast` (`reach` 3.5 m), shows the hit at once and sends `_request_hit(id, point)` to the host.
+2. Server: accepts one hit per accepted swing (`tool_used`), only from the player's owner, and only within `reach + reach_slack` of the player. It adds the damage in `HarvestRegistryComponent`, wears the tool, and tells the other peers with an unreliable `_show_hit`.
+3. When the tree breaks, the server sends a reliable `_show_harvested(id, angle)`. Every peer marks the id, `Terrain.remove_tree()` puts a stump there, and `HarvestEffectsComponent` topples the tree. After `fall_time` the server spawns the logs along the trunk.
+
+- `HarvestRegistryComponent` (under `Terrain` in the map): server-side damage, and the list of cut trees on every peer. It belongs to the level, so it resets on a level change. Late joiners call `request_state()` and get the ids packed in 4 bytes each. If the relay dropped `_show_harvested`, the client's next hit on that tree makes the host send it again.
+- `HarvestableComponent` (under a tree's `StaticBody3D`) only holds the id. `HarvestEffectsComponent` (under the tree) shakes, throws chips and falls; visual only.
+- `HarvestData` (`tree.tres`): best tool, hits (4 to 7 by size), `wrong_tool_factor` (3, also used for punching) and drops (2 to 4 logs).
+- Nothing is synced per frame. Cost per hit is one small RPC to each peer; a fallen tree adds up to 4 synced logs.
+- `EntitySpawner.spawn_dropped_item()` now also works in singleplayer, so everything that drops items uses it.
+- Changing `tree_count`, `tree_seed`, the noise or the placement rules changes which tree an id means, so all players need the same build.
 
 ## Interaction
 
 - `InteractionController` (in `Components`) uses the `InteractionRaycast` under `CameraRoot/Camera3D`, which reaches 4 m forward from the camera. Only the local player runs it. Each frame it resets the reticle to default, then checks what the ray hits (nothing is checked while the inventory is open). If the target has an `InteractionComponent`, the reticle changes, and on `interact` the controller calls the component and runs the pickup flow.
-- Reticle: currently swaps between a default and a grab texture. Planned: when something can be interacted with, it becomes an input prompt, `E` until keybinding is implemented.
+- Reticle: `change_reticle(name, prompt_text)` with `default`, `grab` (item), `chop` (right tool) and `punch` (anything else that can be hit). Under it a prompt shows the input icon and what it does, for example the item's name. The icons are fixed to keyboard and mouse until keybinding or controllers exist. The controller asks `HarvestComponent.get_target()` when the ray does not hit an item.
 - `InteractionComponent` (on interactables): exports `parent`, `interaction_type` (only `ITEM` so far), `item_data`, `quantity`; emits `item_collected(parent)`.
 
 Pickup, singleplayer or host: `add_item()` runs locally; if nothing is left, `remove_world_item()` removes the item, otherwise its quantity becomes the leftover.
@@ -234,11 +267,21 @@ Removal: all world-item removal goes through `MultiplayerSpawner.remove_world_it
 ## UI
 
 - `InventoryUI` (`Control`, `class_name InventoryUI`, root of `inventory.tscn`): toggles with the `inventory` action and switches the mouse mode, builds the hotbar and main grids from an exported `slot_scene`, refreshes on `inventory_changed`, draws the held item at the cursor, and drops the whole stack when you click outside the panels while holding one. Binds itself on `Events.local_player_ready` (`InventoryComponent.find_in(player)`) and emits `Events.inventory_toggled`.
-- `InventorySlotUI` (`PanelContainer`): emits `slot_clicked(index, button)`, draws icon and count, `set_selected()` highlights the active hotbar slot.
+- `ui_theme.tres` (`src/ui/`) sets the Kenney Future font. It is assigned to every layer root (`HudRoot`, `PauseRoot`, `TransitionRoot`, `DebugRoot`) and to the `Reticle`, which lives outside them. Restyle the UI there.
+- `InventorySlotUI` (`PanelContainer`): emits `slot_clicked(index, button)`, draws icon, count and a durability bar on worn tools, `set_selected()` highlights the active hotbar slot.
 - Left click picks up, places, merges or swaps a stack. Right click takes half or places one.
 - `MainMenu` (`Control`, `src/ui/main_menu.gd`, under `HudRoot`): hides itself when `using_multiplayer` is false. Host and Join stay disabled, with a `Status` label, until `Events.relay_authenticated`. Host and Join disable both buttons while in progress. On `Events.room_hosted` it swaps to `RoomInfo`: the room id in a read-only `LineEdit`, Copy (clipboard) and Play (hides the menu and emits `Events.host_play_requested`, so the host joins its own game). Join warns if the room id is empty, and the menu hides on `Events.room_joined`. On `Events.network_error` it shows the message in `Warning` and re-enables the buttons if a retry is possible. After a session ends it shows `NetworkHandler.take_disconnect_reason()` in `Warning` while the relay reconnects.
 - `Reticle` (`Control`, `class_name Reticle`, `reticle.tscn`): lives under `Player/GUI`, hidden for players that are not local. `change_reticle()` swaps its texture.
 - `PauseMenu` (`Control`, `src/ui/pause_menu.gd`, under `PauseRoot`): toggles with the `pause` action, frees or captures the mouse, pauses the tree in singleplayer only, and emits `Events.pause_toggled`. Quit closes the game.
+
+## Sound
+
+- `SoundData` (`Resource`): stream, volume, pitch and hearing distance. One file per sound in `src/resources/sounds/`; change volumes there. World sounds use an `AudioStreamRandomizer` with the pack's variants. Everything plays on the `SFX` bus.
+- `OneShotSound.play_at(sound, parent, position)` plays a 3D sound and frees itself. It is local: every peer that should hear a sound has to play it.
+- `UiSoundPlayer` (`src/ui/`, under `Systems`): all 2D sounds. It connects to every `BaseButton` and `InventorySlotUI` that enters the tree, to `Events`, and to the local player's `hotbar_selection_changed`, `item_broke` and `item_picked_up`. New buttons get sounds by themselves.
+- `FootstepComponent` (Player, every peer): one step per 2.6 m walked, matching the camera bob, and a louder one after a fall. It watches the smoothed model and the synced jump blend, so nothing extra is synced. Always grass for now.
+- `ImpactSoundComponent` (world items): the peer that simulates the body notices hits above 1.5 m/s and sends one unreliable RPC per hit, at most 4 per second.
+- `HarvestEffectsComponent` plays the hit, cut and landing sounds of trees with the effects it already shows.
 
 ## Terrain and world (`terrain.gd`)
 
@@ -264,6 +307,16 @@ Removal: all world-item removal goes through `MultiplayerSpawner.remove_world_it
 - Cost: clouds are marched in the quarter resolution pass (`use_quarter_res_pass`) and blended into the full resolution sky. The radiance cubemap pass uses `cubemap_steps` (16), 2 light steps and no detail. Quality knobs are in the `quality` group.
 - The sun direction comes from `sun_panorama_uv` (where the sun is in the image) so cloud lighting matches the painted sunset. `use_scene_light` switches to the first `DirectionalLight3D`.
 - Clouds are not drawn below the horizon; the ocean covers that part of the sky, and water reflections pick up the clouds through the sky radiance and SSR.
+
+## Testing without the editor
+
+Used to check systems before they are committed. Not part of the game.
+
+- Run the Godot 4.8 binary headless (or under `xvfb` when frames are needed) on a copy of the project. Run a scene, not a `-s` script: `-s` scripts get no autoloads (`Events`, `NetworkHandler`).
+- Multiplayer: start two processes on direct ENet (one host, one client) and drive both with an autoload test script that logs what each peer sees (hits, sounds, bone angles, spawned nodes). This does not use the NodeTunnel relay, so relay bandwidth limits are not covered (todo 73).
+- Software rendering is slow: in the test copy only, remove the sky shader, grass and effects.
+- After changing resources from outside the editor, run an import (`--headless --import`). A stale import cache gives false "invalid UID" warnings.
+- Movement runs in the physics step, so code that detects motion (footsteps, bob) must look at a short time window, not a single frame; at high fps most frames show no movement. `FootstepComponent` uses `STILL_TIME` for this.
 
 ## Decisions
 

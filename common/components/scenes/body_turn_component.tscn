@@ -1,0 +1,6 @@
+[gd_scene format=3 uid="uid://bkiig87ed52tx"]
+
+[ext_resource type="Script" uid="uid://kadiamg0mees" path="res://common/components/scripts/body_turn_component.gd" id="1_bturn"]
+
+[node name="BodyTurnComponent" type="Node"]
+script = ExtResource("1_bturn")

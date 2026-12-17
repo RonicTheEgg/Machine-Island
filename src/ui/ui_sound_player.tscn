@@ -1,0 +1,30 @@
+[gd_scene format=3 uid="uid://dr7diyyl788yh"]
+
+[ext_resource type="Script" uid="uid://bepscn0txldnq" path="res://src/ui/ui_sound_player.gd" id="1_uisnd"]
+[ext_resource type="Resource" uid="uid://rouykqygaivu" path="res://src/resources/sounds/ui_click.tres" id="2_click"]
+[ext_resource type="Resource" uid="uid://blrorxrgylxgt" path="res://src/resources/sounds/ui_hover.tres" id="3_hover"]
+[ext_resource type="Resource" uid="uid://bqx53ta6qwd78" path="res://src/resources/sounds/ui_open.tres" id="4_open"]
+[ext_resource type="Resource" uid="uid://ba3xb53k0vacy" path="res://src/resources/sounds/ui_close.tres" id="5_close"]
+[ext_resource type="Resource" uid="uid://40m4sevqb2f8" path="res://src/resources/sounds/ui_confirm.tres" id="6_confi"]
+[ext_resource type="Resource" uid="uid://bj5g4g6y8gm2d" path="res://src/resources/sounds/ui_error.tres" id="7_error"]
+[ext_resource type="Resource" uid="uid://dc1vtfg5tp4yg" path="res://src/resources/sounds/ui_slot.tres" id="8_slot_"]
+[ext_resource type="Resource" uid="uid://dw8q07ok7hvp" path="res://src/resources/sounds/ui_hotbar.tres" id="9_hotba"]
+[ext_resource type="Resource" uid="uid://ejlmc5uxn6ui" path="res://src/resources/sounds/item_pickup.tres" id="10_picku"]
+[ext_resource type="Resource" uid="uid://dxdxky5oqqa5x" path="res://src/resources/sounds/tool_break.tres" id="11_tool_"]
+
+[node name="UiSoundPlayer" type="Node"]
+script = ExtResource("1_uisnd")
+click = ExtResource("2_click")
+hover = ExtResource("3_hover")
+open = ExtResource("4_open")
+close = ExtResource("5_close")
+confirm = ExtResource("6_confi")
+error = ExtResource("7_error")
+slot_click = ExtResource("8_slot_")
+hotbar_select = ExtResource("9_hotba")
+pickup = ExtResource("10_picku")
+tool_break = ExtResource("11_tool_")
+
+[node name="AudioStreamPlayer" type="AudioStreamPlayer" parent="."]
+unique_name_in_owner = true
+bus = &"SFX"

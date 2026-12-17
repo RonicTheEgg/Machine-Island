@@ -8,6 +8,9 @@
 [ext_resource type="Shader" uid="uid://jane053o2xuc" path="res://src/shaders/grass.gdshader" id="5_v0abh"]
 [ext_resource type="Material" uid="uid://j3pkn32cdyv6" path="res://src/resources/environment/sky_clouds_material.tres" id="6_skycl"]
 [ext_resource type="PackedScene" uid="uid://bckw4ta01braf" path="res://src/gameplay/interactables/log.tscn" id="8_j5xct"]
+[ext_resource type="PackedScene" uid="uid://d22y5c6gl8f57" path="res://src/levels/level_objects/tree_stump.tscn" id="9_stump"]
+[ext_resource type="PackedScene" uid="uid://b4p4grh5wu7w" path="res://common/components/scenes/harvest_registry_component.tscn" id="10_hvreg"]
+[ext_resource type="Resource" uid="uid://ck7v1gbjipnwx" path="res://src/resources/harvest_definitions/tree.tres" id="11_treeh"]
 
 [sub_resource type="Gradient" id="Gradient_yjaey"]
 offsets = PackedFloat32Array(0.25247526, 0.35148516, 0.7079208)
@@ -103,6 +106,7 @@ island_irregularity = 0.5
 sea_level = -1.0
 water_material = SubResource("ShaderMaterial_ky0q4")
 tree_scene = ExtResource("5_rjsl7")
+stump_scene = ExtResource("9_stump")
 tree_count = 2000
 tree_scale_range = Vector2(7, 9)
 grass_material = SubResource("ShaderMaterial_rjsl7")
@@ -112,6 +116,10 @@ grass_scale_range = Vector2(1, 3)
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="Terrain/StaticBody3D" unique_id=24009833]
 shape = SubResource("ConcavePolygonShape3D_j5xct")
+
+[node name="HarvestRegistryComponent" parent="Terrain" node_paths=PackedStringArray("terrain") instance=ExtResource("10_hvreg")]
+terrain = NodePath("..")
+tree_data = ExtResource("11_treeh")
 
 [node name="WorldEnvironment" type="WorldEnvironment" parent="." unique_id=1776590061]
 environment = SubResource("Environment_ojnr2")

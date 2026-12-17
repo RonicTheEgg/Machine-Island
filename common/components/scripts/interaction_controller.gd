@@ -1,9 +1,15 @@
 class_name InteractionController extends Node
+## Local player: checks what the player looks at, shows it on the reticle and
+## picks items up. The pickup RPCs run on the server and the owning client.
+
+## Emitted for the local player when something went into its inventory.
+signal item_picked_up(item: ItemData)
 
 @export var parent: Player
 @export var interaction_raycast: RayCast3D
 @export var reticle: Reticle
 @export var inventory: InventoryComponent
+@export var harvest: HarvestComponent
 
 var current_object: Object
 var interaction_component: InteractionComponent
@@ -25,6 +31,8 @@ func _ready() -> void:
 		push_error("No reticle found in interaction controller")
 	if !inventory:
 		push_error("No inventory component found in interaction controller")
+	if !harvest:
+		push_error("No harvest component found in interaction controller")
 	if !parent.entity_spawner:
 		push_error("No entity spawner on the player for interaction controller")
 
@@ -45,7 +53,7 @@ func _process(_delta: float) -> void:
 		var target_comp := _get_interaction_component(potential_object)
 		if target_comp:
 			interaction_component = target_comp
-			reticle.change_reticle("grab")
+			reticle.change_reticle("grab", _get_item_prompt(target_comp))
 
 			if Input.is_action_just_pressed("interact"):
 				current_object = potential_object
@@ -58,6 +66,11 @@ func _process(_delta: float) -> void:
 	current_object = null
 	interaction_component = null
 
+	var harvest_target := harvest.get_target() if harvest else null
+	if harvest_target:
+		var reticle_name := "chop" if harvest.has_best_tool(harvest_target) else "punch"
+		reticle.change_reticle(reticle_name, harvest.get_verb(harvest_target))
+
 static func find_in(node : Node) -> InteractionController:
 	if node == null:
 		return null
@@ -65,6 +78,13 @@ static func find_in(node : Node) -> InteractionController:
 		if child is InteractionController:
 			return child as InteractionController
 	return null
+
+func _get_item_prompt(component : InteractionComponent) -> String:
+	if !component.item_data:
+		return ""
+	if component.quantity > 1:
+		return "%s (%d)" % [component.item_data.item_name, component.quantity]
+	return component.item_data.item_name
 
 func _get_interaction_component(node : Node) -> InteractionComponent:
 	if node != _cached_collider or !is_instance_valid(_cached_component):
@@ -84,6 +104,8 @@ func _on_item_collected(item: Node) -> void:
 	# Singleplayer or host
 	if !NetworkHandler.using_multiplayer or multiplayer.is_server():
 		var leftover := inventory.add_item(item_comp.item_data, item_comp.quantity, item_comp.durability)
+		if leftover < item_comp.quantity:
+			item_picked_up.emit(item_comp.item_data)
 		if leftover == 0:
 			parent.entity_spawner.remove_world_item(item)
 		else:
@@ -125,3 +147,4 @@ func _confirm_pickup_item(item_path: String, amount: int, durability: int) -> vo
 	var data := load(item_path) as ItemData
 	if data and inventory:
 		inventory.add_or_drop(data, amount, durability)
+		item_picked_up.emit(data)

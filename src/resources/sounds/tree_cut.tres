@@ -1,0 +1,25 @@
+[gd_resource type="Resource" script_class="SoundData" format=3 uid="uid://ggoajeobfxs1"]
+
+[ext_resource type="Script" uid="uid://cu8edqk8jvlj" path="res://common/scripts/sound_data.gd" id="1_8ath2"]
+[ext_resource type="AudioStream" uid="uid://bglkpy4oeanwv" path="res://assets/audio/sfx/impact/impactPlank_medium_000.ogg" id="2_678nl"]
+[ext_resource type="AudioStream" uid="uid://1vgwlr1clfgb" path="res://assets/audio/sfx/impact/impactPlank_medium_001.ogg" id="3_5bs85"]
+[ext_resource type="AudioStream" uid="uid://2bilyi01ok5o" path="res://assets/audio/sfx/impact/impactPlank_medium_002.ogg" id="4_c1u4q"]
+[ext_resource type="AudioStream" uid="uid://7nljrxly3ioo" path="res://assets/audio/sfx/impact/impactPlank_medium_003.ogg" id="5_bu5p6"]
+[ext_resource type="AudioStream" uid="uid://d5begrcnuptt" path="res://assets/audio/sfx/impact/impactPlank_medium_004.ogg" id="6_e85s2"]
+
+[sub_resource type="AudioStreamRandomizer" id="AudioStreamRandomizer_nox3j"]
+random_pitch = 1.08
+random_volume_offset_db = 1.5
+streams_count = 5
+stream_0/stream = ExtResource("2_678nl")
+stream_1/stream = ExtResource("3_5bs85")
+stream_2/stream = ExtResource("4_c1u4q")
+stream_3/stream = ExtResource("5_bu5p6")
+stream_4/stream = ExtResource("6_e85s2")
+
+[resource]
+script = ExtResource("1_8ath2")
+stream = SubResource("AudioStreamRandomizer_nox3j")
+volume_db = 2.0
+pitch_scale = 0.75
+max_distance = 80.0

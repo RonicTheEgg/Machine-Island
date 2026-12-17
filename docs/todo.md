@@ -1,6 +1,6 @@
 # Machine Island todo
 
-Version 0.13.4-dev (versioning rules in `architecture.md`). Each finished patch or feature bumps it.
+Version 0.16.0-dev (versioning rules in `architecture.md`). Each finished patch or feature bumps it.
 
 Work top to bottom, one item per branch. The same list is on the Miro design board under "Build order".
 
@@ -28,10 +28,10 @@ Work top to bottom, one item per branch. The same list is on the Miro design boa
 
 ## Multiplayer
 15. [x] patch: the host plays too (Play replaces Continue on the host's room screen and spawns the host's own player) (0.13.4)
-65. [ ] feature: multiplayer peer head follows where the camera is looking (camera pitch is not synced, so remote players' heads can't follow it yet; sync the pitch within the 20 Hz sync budget and turn the head bone on remote players, smoothed like `VisualSmoothingComponent`)
+65. [x] feature: multiplayer peer head follows where the camera is looking (camera pitch is synced; head, neck and upper chest bend towards it, and the body catches up when turning on the spot) (0.14.0)
 
 ## Gathering
-16. [ ] feature: tree chop logic (axe) (connect to `ToolComponent.tool_used` and call `wear_tool()` on a hit; trees only exist near each peer's own camera, so a chop needs a stable tree id and the host must keep the list of chopped trees, also for late joiners; camera pitch is not synced, so the client has to send its aim or target)
+16. [x] feature: tree chop logic (axe or slow punching, 4 to 7 axe hits by tree size, falling trees with solid stumps, 2 to 4 logs, shake, wood chips, reticle prompts, late joiners see chopped trees) (0.15.0)
 17. [ ] feature: all raw resources
 18. [ ] feature: stone spawning
 19. [ ] feature: stone break logic (pickaxe)
@@ -70,7 +70,7 @@ Work top to bottom, one item per branch. The same list is on the Miro design boa
 44. [ ] feature: lobby flow and the intro cutscene (helicopter tour shot down by the Criminal, starting loot in the helicopter; can mask loading)
 
 ## Polish
-45. [ ] patch: sand color near the shoreline in the terrain shader
+45. [ ] patch: sand color near the shoreline in the terrain shader (then also use different footsteps on sand, see `FootstepComponent`)
 46. [ ] patch: pause menu "Leave game" button that calls `MainGame.return_to_menu()` and closes the room (Quit closes the whole game; the host leaving should also be handled cleanly for clients)
 47. [ ] patch: raise the arm while holding an item, as other players see it (the grip is right since 0.12.1, but the arm hangs down in idle; the local arm is already raised into view)
 48. [ ] patch: stop the first-person held item clipping into walls
@@ -81,7 +81,7 @@ Work top to bottom, one item per branch. The same list is on the Miro design boa
 53. [ ] patch: client drop and pickup requests wait for the host's confirmation and retry if none comes (the relay can drop acknowledged reliable packets when a peer is over its bandwidth cap)
 54. [ ] patch: report to NodeTunnel `relay-server` that reliable packets are acknowledged and then dropped under its rate limit
 55. [ ] patch: `InteractionController._request_pickup_item` should check that the sender owns that player, like the drop RPC does, and that the item is in reach
-56. [ ] patch: durability bar on inventory slots (do it with 16, when tools start to wear)
+56. [x] patch: durability bar on inventory slots (done with 16, 0.15.0)
 57. [ ] patch: remove the starter axe from `starting_items` on the Player's InventoryComponent once the helicopter has starting loot (with 44)
 58. [x] feature: first-person camera and held item motion (bob, sway, strafe tilt, landing, sprint, swing kick) and a more natural hand position (0.13.0)
 59. [ ] feature: settings menu with a camera motion slider (`ViewMotionComponent.camera_strength`, 0 turns it off; for players who get motion sick)
@@ -90,6 +90,17 @@ Work top to bottom, one item per branch. The same list is on the Miro design boa
 62. [x] patch: first-person axe leans further left, and the first-person chop follows the hand path of the third-person attack animation (0.13.3)
 63. [ ] patch: show the room id in the pause menu while hosting (after Play the host can't see or copy it anymore)
 64. [ ] patch: ignore the pause key while the main menu is open (closing the pause menu there captures the mouse)
+66. [ ] patch: use `screen_relative` instead of `relative` for mouse look in `camera_component.gd` (`relative` is scaled by the window stretch, so sensitivity changes with the window size)
+67. [ ] feature: remaster the UI elements (menus, inventory, hotbar, pause menu) with the Kenney UI pack in `assets/models/ui/general`; build on `src/ui/ui_theme.tres`, which already sets the Kenney font
+68. [x] feature: sounds (chopping, punching, falling trees, footsteps, landing, dropped items, pickup, tool break, hotbar, inventory, menus) (0.16.0)
+71. [x] feature: dropped stacks show how many items they hold, above the item (0.16.0)
+72. [ ] patch: swing sound for tools and punches that miss (the Kenney impact and interface packs have no whoosh)
+73. [ ] patch: test tree chopping, dropped item sync, sounds and the stack label over the real NodeTunnel relay (so far only tested with direct ENet host and client processes)
+74. [ ] patch: tune the `SoundData` volumes by ear in `src/resources/sounds/` (set by measured loudness only)
+
+## Platforms and local play
+69. [ ] feature: controller and console support (gamepad input map, menus without a mouse, prompt icons that follow the device using the Xbox, PlayStation and generic icons in `assets/models/ui/icons`; console builds also need a developer account and a Godot console port)
+70. [ ] feature: local co-op (split screen; needs 69. `Player.is_local`, the HUD, the mouse and tree streaming all assume one local player and one camera per peer)
 
 ## Later (not confirmed)
 - guns (only if there is time)

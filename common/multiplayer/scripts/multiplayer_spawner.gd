@@ -46,11 +46,12 @@ func _on_host_play_requested() -> void:
 func get_entity_root() -> Node:
 	return get_node_or_null(spawn_path)
 
+## Server and singleplayer. Puts an item into the world. Returns null on failure.
 func spawn_dropped_item(scene_path: String, pos: Vector3, vel: Vector3, qty: int, durability: int = -1) -> Node:
 	if NetworkHandler.using_multiplayer and !multiplayer.is_server():
 		return null
 	_next_item_id += 1
-	return spawn({
+	var data := {
 		"type": "item",
 		"name": "Item_%d" % _next_item_id,
 		"scene": scene_path,
@@ -58,7 +59,13 @@ func spawn_dropped_item(scene_path: String, pos: Vector3, vel: Vector3, qty: int
 		"vel": vel,
 		"qty": qty,
 		"durability": durability,
-	})
+	}
+	if NetworkHandler.using_multiplayer:
+		return spawn(data)
+	var dropped := _spawn_entity(data)
+	if dropped:
+		get_entity_root().add_child(dropped)
+	return dropped
 
 func _spawn_entity(data: Dictionary) -> Node:
 	match data.get("type", ""):

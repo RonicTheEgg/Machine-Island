@@ -2,7 +2,17 @@
 
 [ext_resource type="Texture2D" uid="uid://dnaglb1ty3380" path="res://assets/models/ui/icons/reticle/crosshair.png" id="1_kt5fk"]
 [ext_resource type="Script" uid="uid://dyamvmgolh8pp" path="res://src/ui/reticle.gd" id="1_wqksd"]
-[ext_resource type="Texture2D" uid="uid://bni8nwpartxhy" path="res://assets/models/ui/icons/reticle/key_e.png" id="3_j1mkm"]
+[ext_resource type="Texture2D" uid="uid://bb7ssb8k48tqu" path="res://assets/models/ui/icons/hand/touch_hand_open.png" id="3_grab"]
+[ext_resource type="Texture2D" uid="uid://4yijxsypguj4" path="res://assets/models/ui/icons/reticle/crosshair-121.png" id="4_chop"]
+[ext_resource type="Texture2D" uid="uid://d1ceue27j66as" path="res://assets/models/ui/icons/hand/touch_hand_closed.png" id="5_punch"]
+[ext_resource type="Texture2D" uid="uid://d4ccxavqx30a7" path="res://assets/models/ui/icons/kbm/keyboard_e.png" id="6_keye"]
+[ext_resource type="Texture2D" uid="uid://yfr3n2cirdru" path="res://assets/models/ui/icons/kbm/mouse_left.png" id="7_mouse"]
+[ext_resource type="Theme" uid="uid://cn886nv13m5f8" path="res://src/ui/ui_theme.tres" id="8_theme"]
+
+[sub_resource type="LabelSettings" id="LabelSettings_prompt"]
+font_size = 22
+outline_size = 8
+outline_color = Color(0, 0, 0, 0.6)
 
 [node name="Reticle" type="Control" unique_id=1550409000]
 layout_mode = 3
@@ -12,9 +22,14 @@ anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
+theme = ExtResource("8_theme")
 script = ExtResource("1_wqksd")
 default = ExtResource("1_kt5fk")
-grab = ExtResource("3_j1mkm")
+grab = ExtResource("3_grab")
+chop = ExtResource("4_chop")
+punch = ExtResource("5_punch")
+interact_icon = ExtResource("6_keye")
+attack_icon = ExtResource("7_mouse")
 
 [node name="TextureRect" type="TextureRect" parent="." unique_id=1022384422]
 unique_name_in_owner = true
@@ -32,3 +47,32 @@ grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
 texture = ExtResource("1_kt5fk")
+
+[node name="Prompt" type="HBoxContainer" parent="."]
+unique_name_in_owner = true
+visible = false
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_top = 56.0
+offset_bottom = 104.0
+grow_horizontal = 2
+mouse_filter = 2
+theme_override_constants/separation = 10
+alignment = 1
+
+[node name="PromptIcon" type="TextureRect" parent="Prompt"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(48, 48)
+layout_mode = 2
+mouse_filter = 2
+expand_mode = 1
+stretch_mode = 5
+
+[node name="PromptLabel" type="Label" parent="Prompt"]
+unique_name_in_owner = true
+layout_mode = 2
+label_settings = SubResource("LabelSettings_prompt")

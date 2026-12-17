@@ -2,6 +2,8 @@ class_name InventoryComponent extends Node
 
 signal inventory_changed
 signal hotbar_selection_changed(selected_index: int)
+## Emitted for the local player when a tool runs out of durability.
+signal item_broke(item: ItemData)
 
 @export var parent: Player
 @export var hotbar_slot_count: int = 5
@@ -207,7 +209,9 @@ func wear_item(index: int, amount: int = 1) -> void:
 		return
 	slot.durability -= amount
 	if slot.durability <= 0:
+		var broken := slot.item_data
 		slot.clear()
+		item_broke.emit(broken)
 	inventory_changed.emit()
 
 # --- Dropping ---
@@ -304,35 +308,7 @@ func _spawn_world_item(item_path: String, amount: int, durability: int, spawn_po
 	if !data or data.world_scene_path.is_empty():
 		return false
 
-	# Multiplayer: spawn via MultiplayerSpawner with a unique deterministic name
-	if NetworkHandler.using_multiplayer:
-		if !parent.entity_spawner:
-			push_error("No entity spawner on the player; cannot drop item")
-			return false
-		var spawned : Node = parent.entity_spawner.spawn_dropped_item(data.world_scene_path, spawn_pos, throw_vel, amount, durability)
-		return spawned != null
-
-	# Singleplayer fallback
-	var scene := load(data.world_scene_path) as PackedScene
-	if !scene:
-		push_error("Failed to load world scene at path: ", data.world_scene_path)
+	if !parent.entity_spawner:
+		push_error("No entity spawner on the player; cannot drop item")
 		return false
-
-	var entity_root : Node = parent.entity_spawner.get_entity_root() if parent.entity_spawner else null
-	if !entity_root:
-		push_error("No entity root to drop the item into")
-		return false
-
-	var dropped := scene.instantiate() as Node3D
-	var interaction_comp := InteractionComponent.find_in(dropped)
-	if interaction_comp:
-		interaction_comp.quantity = amount
-		interaction_comp.durability = durability
-
-	dropped.position = spawn_pos
-	entity_root.add_child(dropped, true)
-
-	if dropped is RigidBody3D:
-		dropped.linear_velocity = throw_vel
-
-	return true
+	return parent.entity_spawner.spawn_dropped_item(data.world_scene_path, spawn_pos, throw_vel, amount, durability) != null

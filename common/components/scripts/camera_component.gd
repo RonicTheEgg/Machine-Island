@@ -1,4 +1,7 @@
 class_name CameraComponent extends Node
+## Turns the player with the mouse: yaw on the body, pitch on CameraRoot. Input
+## runs for the local player only. Both rotations are synced by the player's
+## MultiplayerSynchronizer, so other peers know where the player looks.
 
 @export var sensitivity : float = 0.1
 @export var parent : Player
