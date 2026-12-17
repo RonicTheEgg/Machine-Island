@@ -1,0 +1,45 @@
+# tools
+
+Test scripts for Machine Island. Not part of the game: `tools/.gdignore` hides this folder from Godot, so nothing here is imported or exported.
+
+## Requirements
+
+- Python 3.9 or newer (standard library only; Pillow is optional, for contact sheets).
+- A Godot 4.8 binary. Pass it with `--godot PATH` or set `GODOT`. On Windows use the console exe (`..._console.exe`) so output reaches the logs.
+- Rendered runs (`shots`, `death-shots`, `preview`) need a display. On Linux without one the runner uses `xvfb-run`.
+
+## Run
+
+```
+python tools/test/run.py knock          # knocked state, bleed, crawl, revive, carry, struggle, give up, respawn, late joiner
+python tools/test/run.py death          # death, drops, respawn, keep inventory, packet budget, lost death packet
+python tools/test/run.py shots          # knocked-state screenshots (host + client)
+python tools/test/run.py death-shots    # death screen screenshots
+python tools/test/run.py preview --anims fall/lying,crawling/crawl --view side
+python tools/test/run.py sync           # only refresh the scratch copy
+```
+
+Options: `-v` prints every PASS line, `--dest` sets the scratch copy (default: temp folder), `--out` sets logs and screenshots, `--no-scan` skips the editor re-scan, `--exclude assets` leaves a folder out of the copy. The exit code is 1 if any check fails or a script error appears.
+
+`preview` renders every animation in `assets/animations/entities/player/` on the player model when `--anims` is empty. It writes frames at 0, 33, 66 and 100 % and, with Pillow, `sheet_*.png`. Use it after importing new Mixamo clips.
+
+## How it works
+
+1. The runner copies the project to a scratch folder. Only changed files are copied on later runs. The first run imports everything, which can take minutes.
+2. In the copy only, it adds a test autoload (`res://_test/suite.gd`), makes `NetworkHandler` skip the relay when `T_ROLE` is set, and switches off the `Input.mouse_mode` checks in the revive, carry and give-up components (headless Godot can't capture the mouse).
+3. It starts one Godot process per role (`T_ROLE`): `sp`, `host`, `client` and `late`. Host and client talk over direct ENet on port 7799. The late joiner starts when the host log reaches a trigger line.
+4. Suites print `[role] PASS name` and `[role] FAIL name`. The runner also reports `ERROR` and `SCRIPT ERROR` lines, ignoring relay and shutdown noise.
+
+The real project is never modified.
+
+## Adding a check
+
+Edit `tools/test/knock.gd` or `death.gd`. `ok(name, condition)` prints PASS or FAIL, `w(seconds)` waits, `hold(action, pressed)` and `press(action)` send input (always through `parse_input_event`). The host drives the other peers through `@rpc("any_peer")` helpers at the bottom of the file. A new suite is a new `.gd` file plus an entry in `SUITES` in `run.py`.
+
+The test scripts are quick scratch code and are not held to the game's typed-GDScript and component rules.
+
+## Not covered
+
+- The real NodeTunnel relay: bandwidth cap, latency, packet loss (todo 73). Only direct ENet is tested.
+- How anything feels in hand: camera, animation timing, sound. Rendered runs reach about 1 fps in software.
+- The runner was written and tested on Linux. It has not been run on Windows yet.

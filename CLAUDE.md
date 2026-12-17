@@ -28,7 +28,7 @@ Co-op multiplayer survival game. Godot 4.8, GDScript. Read docs/architecture.md,
 
 - Never commit to main. Branch prefixes: feature/, patch/, asset/. One task per branch, small commits, pull request to main.
 - Binary assets (Kenney packs) are in Git LFS. Never commit large binaries as normal files. Commit .uid files.
-- Version is X.Y.Z-S in project settings (currently 0.24.1-dev). Full rules are in docs/architecture.md.
+- Version is X.Y.Z-S in project settings (currently 0.24.2-dev). Full rules are in docs/architecture.md.
   - X major (big updates, releases), Y minor (added features), Z patch (fixes), S stage tag.
   - Tags: -dev prototype with core movements and grayboxes, -alpha core gameplay done and major mechanics being added, -beta filling out assets, levels and balancing, -rc release candidates for 1.0.0, -demo builds with less content, -ptr post launch multiplayer testing.
   - Every patch, feature or release increments the version: patch Z+1, feature Y+1 (Z resets to 0), release or big update X+1 (Y and Z reset to 0). Example: 0.5.12-alpha.
@@ -36,5 +36,6 @@ Co-op multiplayer survival game. Godot 4.8, GDScript. Read docs/architecture.md,
 
 ## Working style
 
+- Tests: `tools/README.md`. Run `python tools/test/run.py knock` and `death` after changing player, health, death, knock or networking code, and say what was and wasn't covered (never the real relay).
 - Propose a plan before editing. Make one system at a time. Show git diff before committing.
 - When a system is finished, add a short summary to docs/architecture.md, tick docs/todo.md, and bump the version (update the version line at the top of each doc; I set it in project settings and commit).

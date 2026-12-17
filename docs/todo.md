@@ -1,6 +1,6 @@
 # Machine Island todo
 
-Version 0.24.1-dev (versioning rules in `architecture.md`). Each finished patch or feature bumps it.
+Version 0.24.2-dev (versioning rules in `architecture.md`). Each finished patch or feature bumps it.
 
 Work top to bottom, one item per branch. The same list is on the Miro design board under "Build order".
 
@@ -111,6 +111,7 @@ Work top to bottom, one item per branch. The same list is on the Miro design boa
 87. [ ] patch: sounds for the knocked state (falling, crawling, kneeling, picking up and putting down)
 88. [ ] patch: a carried player has no collision, so it passes through trees and walls in its carrier's arms (it is put down in front of the carrier, never inside a wall)
 89. [x] patch: knocked players get a big hitbox along the body, so the revive and carry prompt shows up easily and stays on the target while kneeling (0.24.1)
+90. [x] patch: `tools/` folder with the headless test runner, the knock and death suites, screenshots and an animation preview (0.24.2)
 81. [ ] patch: add potions and currency to the box and barrel loot tables in `src/resources/loot_definitions/` (with 29 and 30)
 
 ## Platforms and local play

@@ -1,6 +1,6 @@
 # Machine Island architecture
 
-Godot 4.8 (Forward+, D3D12), GDScript. Version 0.24.1-dev. Last updated: 2026-12-17.
+Godot 4.8 (Forward+, D3D12), GDScript. Version 0.24.2-dev. Last updated: 2026-12-17.
 
 When this file disagrees with the code, the code wins. Add a short section here after each finished system. Known issues live in `todo.md`, design decisions in `design.md`.
 
@@ -28,7 +28,7 @@ Example: `0.5.12-alpha`. Tag releases `vX.Y.Z-stage`.
 
 ## Project folders
 
-Project root: `addons`, `assets` (Kenney files, Git LFS), `common`, `src`, `project.godot`, `export_presets.cfg`, `default_bus_layout.tres`.
+Project root: `addons`, `assets` (Kenney files, Git LFS), `common`, `src`, `tools` (test scripts, hidden from Godot by `.gdignore`), `project.godot`, `export_presets.cfg`, `default_bus_layout.tres`.
 
 Reusable code lives in `res://common`. Game-specific code lives in `res://src`. There is no `res://src/common`. In `common`, components and managers are each split into a `scenes` and a `scripts` folder.
 
@@ -50,7 +50,7 @@ common
 
 | What                                                                                                                                                              | Location                                         |
 | ----------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------ |
-| Components (`AnimationComponent`, `BodyTurnComponent`, `CameraComponent`, `CarriedFollowComponent`, `CarryComponent`, `CarryPoseComponent`, `CrawlComponent`, `DamageShrinkComponent`, `DeathCameraComponent`, `DeathComponent`, `DeathDropComponent`, `DeathPoseComponent`, `FallDamageComponent`, `FallRecoveryComponent`, `FootstepComponent`, `HandIKModifier`, `HarvestComponent`, `HarvestEffectsComponent`, `HarvestRegistryComponent`, `HarvestableComponent`, `HealthComponent`, `HealthRegenComponent`, `HeldItemComponent`, `HurtEffectsComponent`, `ImpactSoundComponent`, `InteractionComponent`, `InteractionController`, `InventoryComponent`, `KnockCameraComponent`, `KnockComponent`, `KnockControlsComponent`, `KnockPoseComponent`, `KnockShapeComponent`, `LookModifier`, `LootableComponent`, `LootComponent`, `LootFieldComponent`, `LootRegistryComponent`, `MeleeComponent`, `MovementComponent`, `RespawnComponent`, `ReviveComponent`, `RevivePoseComponent`, `RockFieldComponent`, `SettleComponent`, `SkinComponent`, `StackLabelComponent`, `ToolComponent`, `ViewMotionComponent`, `VisualSmoothingComponent`) | `res://common/components/scenes/` and `scripts/` |
+| Components (`AnimationComponent`, `BodyTurnComponent`, `CameraComponent`, `CarriedFollowComponent`, `CarryComponent`, `CarryPoseComponent`, `CrawlComponent`, `DamageShrinkComponent`, `DeathCameraComponent`, `DeathComponent`, `DeathDropComponent`, `DeathPoseComponent`, `FallDamageComponent`, `FallRecoveryComponent`, `FootstepComponent`, `HandIKModifier`, `HarvestComponent`, `HarvestEffectsComponent`, `HarvestRegistryComponent`, `HarvestableComponent`, `HealthComponent`, `HealthRegenComponent`, `HeldItemComponent`, `HurtEffectsComponent`, `ImpactSoundComponent`, `InteractionComponent`, `InteractionController`, `InventoryComponent`, `KnockCameraComponent`, `KnockComponent`, `KnockControlsComponent`, `KnockHitboxComponent`, `KnockPoseComponent`, `KnockShapeComponent`, `LookModifier`, `LootableComponent`, `LootComponent`, `LootFieldComponent`, `LootRegistryComponent`, `MeleeComponent`, `MovementComponent`, `RespawnComponent`, `ReviveComponent`, `RevivePoseComponent`, `RockFieldComponent`, `SettleComponent`, `SkinComponent`, `StackLabelComponent`, `ToolComponent`, `ViewMotionComponent`, `VisualSmoothingComponent`) | `res://common/components/scenes/` and `scripts/` |
 | Managers (`LevelManager`)                                                                                                                                         | `res://common/managers/scenes/` and `scripts/`   |
 | `NetworkHandler` (autoload)                                                                                                                                       | `res://common/multiplayer/core/autoload/`        |
 | `multiplayer_spawner.gd`                                                                                                                                          | `res://common/multiplayer/scripts/`              |
@@ -429,13 +429,13 @@ Removal: all world-item removal goes through `MultiplayerSpawner.remove_world_it
 
 ## Testing without the editor
 
-Used to check systems before they are committed. Not part of the game.
+Used to check systems before they are committed. Not part of the game. The scripts live in `tools/` (see `tools/README.md`): `python tools/test/run.py knock` (knocked state, revive, carry, late join), `death` (death, drops, respawn, packet budget), `shots` (knocked screenshots) and `preview` (animation contact sheets). Needs Python 3.9+ and a Godot 4.8 binary (`--godot` or `GODOT`).
 
-- Run the Godot 4.8 binary headless (or under `xvfb` when frames are needed) on a copy of the project. Run a scene, not a `-s` script: `-s` scripts get no autoloads (`Events`, `NetworkHandler`).
-- Multiplayer: start two processes on direct ENet (one host, one client) and drive both with an autoload test script that logs what each peer sees (hits, sounds, bone angles, spawned nodes). This does not use the NodeTunnel relay, so relay bandwidth limits are not covered (todo 73).
-- Software rendering is slow: in the test copy only, remove the sky shader, grass and effects.
-- Headless Godot can't capture the mouse, so in the test copy only, the `Input.mouse_mode` checks of the revive, carry and give-up components are switched off. Send key presses with `Input.parse_input_event()`, not `Input.action_press()`, or `is_action_just_pressed()` can miss them.
-- After changing resources from outside the editor, run an import (`--headless --import`). A stale import cache gives false "invalid UID" warnings.
+- The runner copies the project to a scratch folder and adds a test-only overlay there, never in the real project: a test autoload (`res://_test/suite.gd`), `NetworkHandler` skipping the relay, and the mouse-captured checks of the revive, carry and give-up components switched off. A suite runs as several Godot processes (singleplayer, host, client, late joiner) on direct ENet and prints PASS and FAIL lines. This does not use the NodeTunnel relay, so relay bandwidth limits are not covered (todo 73).
+- To test a new system, add checks to a suite (or a new suite file and an entry in `SUITES` in `run.py`). Run a scene with an autoload, not a `-s` script: `-s` scripts get no autoloads (`Events`, `NetworkHandler`). Only `preview` uses `--script`, because it needs none.
+- Send key presses with `Input.parse_input_event()`, not `Input.action_press()`, or `is_action_just_pressed()` can miss them.
+- Software rendering is slow: for `shots` on Linux without a display the runner uses `xvfb-run` and a flat sky in the scratch copy.
+- After changing resources from outside the editor, the runner re-scans the scratch copy (`--headless --editor --quit`) when files changed. A stale import cache gives false "invalid UID" warnings.
 - Movement runs in the physics step, so code that detects motion (footsteps, bob) must look at a short time window, not a single frame; at high fps most frames show no movement. `FootstepComponent` uses `STILL_TIME` for this.
 
 ## Decisions
