@@ -6,8 +6,8 @@ signal hotbar_selection_changed(selected_index: int)
 signal item_broke(item: ItemData)
 
 @export var parent: Player
-@export var hotbar_slot_count: int = 5
-@export var inventory_slot_count: int = 20
+@export var hotbar_slot_count: int = 9
+@export var inventory_slot_count: int = 27
 @export var drop_origin: Node3D
 @export var drop_distance: float = 1.2
 @export var throw_force: float = 4.5

@@ -20,14 +20,10 @@ script = ExtResource("1_n6s3j")
 
 [node name="MarginContainer" type="MarginContainer" parent="." unique_id=1588058539]
 layout_mode = 1
-anchors_preset = 2
-anchor_top = 1.0
-anchor_bottom = 1.0
 offset_left = 21.0
-offset_top = -169.0
+offset_top = 21.0
 offset_right = 392.0
-offset_bottom = -21.0
-grow_vertical = 0
+offset_bottom = 169.0
 
 [node name="VBoxContainer" type="VBoxContainer" parent="MarginContainer" unique_id=1637862813]
 layout_mode = 2

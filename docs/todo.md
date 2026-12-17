@@ -1,6 +1,6 @@
 # Machine Island todo
 
-Version 0.16.0-dev (versioning rules in `architecture.md`). Each finished patch or feature bumps it.
+Version 0.19.0-dev (versioning rules in `architecture.md`). Each finished patch or feature bumps it.
 
 Work top to bottom, one item per branch. The same list is on the Miro design board under "Build order".
 
@@ -32,7 +32,7 @@ Work top to bottom, one item per branch. The same list is on the Miro design boa
 
 ## Gathering
 16. [x] feature: tree chop logic (axe or slow punching, 4 to 7 axe hits by tree size, falling trees with solid stumps, 2 to 4 logs, shake, wood chips, reticle prompts, late joiners see chopped trees) (0.15.0)
-17. [ ] feature: all raw resources
+17. [x] feature: all raw resources (stone, planks, scrap metal, raw fish, large raw fish and zombie meat as items: hold, drop, stack, pick up; a test stack of each lies near the spawn) (0.17.0)
 18. [ ] feature: stone spawning
 19. [ ] feature: stone break logic (pickaxe)
 20. [ ] feature: lootable cardboard boxes (modest loot) and barrels (good loot)
@@ -58,7 +58,7 @@ Work top to bottom, one item per branch. The same list is on the Miro design boa
 ## Crafting and building
 35. [ ] feature: processing stations: construction bench (general crafting and buildings), grinder (refining), anvil (make tools)
 36. [ ] feature: upgrade tools at the anvil
-37. [ ] feature: building system with the hammer (fence perimeter, wood frames, plank walls, walls, beds, tents, chests)
+37. [ ] feature: building system with the hammer (fence perimeter, wood frames, plank walls, walls, beds, tents, chests, canvas roof (`structure-canvas`))
 38. [ ] feature: bedroll respawn point (sleeping sets the spawn point; respawn at the default spawn if the bedroll breaks)
 39. [ ] feature: metal tier and fortifying (metal frames, metal panels over planks, metal doorway, roof and wall)
 40. [ ] feature: fishing with a bucket (minigame not designed)
@@ -97,9 +97,14 @@ Work top to bottom, one item per branch. The same list is on the Miro design boa
 72. [ ] patch: swing sound for tools and punches that miss (the Kenney impact and interface packs have no whoosh)
 73. [ ] patch: test tree chopping, dropped item sync, sounds and the stack label over the real NodeTunnel relay (so far only tested with direct ENet host and client processes)
 74. [ ] patch: tune the `SoundData` volumes by ear in `src/resources/sounds/` (set by measured loudness only)
+75. [ ] patch: remove the `TestResources` node from `map.tscn` once the resources can be gathered (stone with 19, scrap metal with 20, zombie meat with 26, fish with 40; planks with 35)
+76. [ ] patch: items placed in a level stay frozen on the host in multiplayer, so they never fall or roll (the level loads in the main menu, before the host has a peer id, and `InteractionComponent`, `FallRecoveryComponent` and `ImpactSoundComponent` check `is_server()` in `_ready()`); until then place them exactly on the ground
+77. [x] feature: hovering an item in the open inventory shows its name (0.18.0)
+78. [ ] feature: show the item name for controller focus too (`ItemTooltip` is already placed by the slot; needs slot focus, with 69)
+79. [x] feature: inventory upgrade (9 hotbar slots with their keys, raised from the screen edge, 27 main slots, larger restyled slots, right click outside drops one item, softer pickup sound, punching with an item uses the bare hand punch) (0.19.0)
 
 ## Platforms and local play
-69. [ ] feature: controller and console support (gamepad input map, menus without a mouse, prompt icons that follow the device using the Xbox, PlayStation and generic icons in `assets/models/ui/icons`; console builds also need a developer account and a Godot console port)
+69. [ ] feature: controller and console support (gamepad input map, menus without a mouse, prompt icons and hotbar key numbers that follow the device using the Xbox, PlayStation and generic icons in `assets/models/ui/icons`; console builds also need a developer account and a Godot console port)
 70. [ ] feature: local co-op (split screen; needs 69. `Player.is_local`, the HUD, the mouse and tree streaming all assume one local player and one camera per peer)
 
 ## Later (not confirmed)

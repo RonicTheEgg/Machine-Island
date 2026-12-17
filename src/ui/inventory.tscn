@@ -2,6 +2,7 @@
 
 [ext_resource type="Script" uid="uid://7uikd4bl4nhh" path="res://src/ui/inventory.gd" id="1_nn0ug"]
 [ext_resource type="PackedScene" uid="uid://cahdrhy6reprk" path="res://src/ui/inventory_slot.tscn" id="2_dagsi"]
+[ext_resource type="PackedScene" uid="uid://ddtpld13gal6" path="res://src/ui/item_tooltip.tscn" id="3_itemt"]
 
 [node name="Inventory" type="Control" unique_id=966852284]
 layout_mode = 3
@@ -27,13 +28,14 @@ offset_right = 20.0
 offset_bottom = 20.0
 grow_horizontal = 2
 grow_vertical = 2
+theme_type_variation = &"InventoryPanel"
 
 [node name="SlotGrid" type="GridContainer" parent="InventoryPanel" unique_id=530388357]
 unique_name_in_owner = true
 layout_mode = 2
-theme_override_constants/h_separation = 6
-theme_override_constants/v_separation = 6
-columns = 5
+theme_override_constants/h_separation = 8
+theme_override_constants/v_separation = 8
+columns = 9
 
 [node name="HotbarPanel" type="PanelContainer" parent="." unique_id=692137614]
 unique_name_in_owner = true
@@ -44,20 +46,24 @@ anchor_top = 1.0
 anchor_right = 0.5
 anchor_bottom = 1.0
 offset_left = -20.0
-offset_top = -40.0
+offset_top = -72.0
 offset_right = 20.0
+offset_bottom = -32.0
 grow_horizontal = 2
 grow_vertical = 0
+theme_type_variation = &"InventoryPanel"
 
 [node name="HotbarGrid" type="GridContainer" parent="HotbarPanel" unique_id=1450253782]
 unique_name_in_owner = true
 layout_mode = 2
-columns = 5
+theme_override_constants/h_separation = 8
+theme_override_constants/v_separation = 8
+columns = 9
 
 [node name="HeldItem" type="Control" parent="." unique_id=1261089274]
 unique_name_in_owner = true
 z_index = 10
-custom_minimum_size = Vector2(88, 88)
+custom_minimum_size = Vector2(100, 100)
 anchors_preset = 0
 offset_right = 40.0
 offset_bottom = 40.0
@@ -83,3 +89,8 @@ grow_horizontal = 2
 grow_vertical = 2
 horizontal_alignment = 2
 vertical_alignment = 2
+
+[node name="ItemTooltip" parent="." instance=ExtResource("3_itemt")]
+unique_name_in_owner = true
+visible = false
+layout_mode = 0

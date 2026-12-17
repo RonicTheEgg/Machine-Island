@@ -59,6 +59,12 @@ const _CHOP_TURNS: Array[Vector3] = [
 	Vector3(1.7, -0.2, 0.5),
 ]
 
+# Parts of a punch: the arm leaves the view, plays the punch animation, and comes
+# back. Together 1.
+const _PUNCH_RELEASE: float = 0.15
+const _PUNCH_HOLD: float = 0.5
+const _PUNCH_RETURN: float = 0.35
+
 @export var parent: Player
 @export var inventory: InventoryComponent
 ## BoneAttachment3D on RightHand. Holds the item on every peer.
@@ -107,8 +113,9 @@ static func find_in(node: Node) -> HeldItemComponent:
 func get_held_item() -> ItemData:
 	return _held_item
 
-## Local player only: swings the first-person item. punch pushes it forward
-## instead of chopping. Remote players swing through the AnimationComponent.
+## Local player only: swings the first-person item. A punch lets go of the view,
+## so the arm plays the same punch animation as with empty hands. Remote players
+## swing through the AnimationComponent.
 func play_swing(duration: float, punch: bool) -> void:
 	if !parent.is_local:
 		return
@@ -117,18 +124,17 @@ func play_swing(duration: float, punch: bool) -> void:
 	view_anchor.transform = _view_rest
 	_swing_tween = create_tween()
 	if punch:
-		_add_swing_key(Vector3(0.0, 0.0, 0.1), Vector3.ZERO, duration * 0.25, Tween.TRANS_SINE, Tween.EASE_OUT)
-		_add_swing_key(Vector3(-0.15, 0.05, -0.35), Vector3.ZERO, duration * 0.15, Tween.TRANS_QUAD, Tween.EASE_IN)
-	else:
-		for i in _CHOP_OFFSETS.size() - 1:
-			_add_swing_pose(_CHOP_OFFSETS[i], _chop_turn(_CHOP_TURNS[i]), duration * _CHOP_STEP, Tween.TRANS_LINEAR, Tween.EASE_IN_OUT)
-	_add_swing_pose(Vector3.ZERO, Basis.IDENTITY, duration * (_CHOP_STEP if !punch else 0.34), Tween.TRANS_SINE, Tween.EASE_IN_OUT)
+		_swing_tween.tween_property(hand_ik, "influence", 0.0, duration * _PUNCH_RELEASE)
+		_swing_tween.tween_interval(duration * _PUNCH_HOLD)
+		_swing_tween.tween_property(hand_ik, "influence", 1.0, duration * _PUNCH_RETURN).set_trans(Tween.TRANS_SINE)
+		return
+	hand_ik.influence = 1.0
+	for i in _CHOP_OFFSETS.size() - 1:
+		_add_swing_pose(_CHOP_OFFSETS[i], _chop_turn(_CHOP_TURNS[i]), duration * _CHOP_STEP, Tween.TRANS_LINEAR, Tween.EASE_IN_OUT)
+	_add_swing_pose(Vector3.ZERO, Basis.IDENTITY, duration * _CHOP_STEP, Tween.TRANS_SINE, Tween.EASE_IN_OUT)
 
-# Moves the hand to its rest pose plus an offset in metres and a rotation in
-# degrees, both along the camera's axes (right, up, backwards).
-func _add_swing_key(offset: Vector3, degrees: Vector3, duration: float, transition: Tween.TransitionType, ease_type: Tween.EaseType) -> void:
-	_add_swing_pose(offset, Basis.from_euler(degrees * (PI / 180.0)), duration, transition, ease_type)
-
+# Moves the hand to its rest pose plus an offset in metres and a turn, both along
+# the camera's axes (right, up, backwards).
 func _add_swing_pose(offset: Vector3, turn: Basis, duration: float, transition: Tween.TransitionType, ease_type: Tween.EaseType) -> void:
 	var pose := Transform3D(turn * _view_rest.basis, _view_rest.origin + offset)
 	_swing_tween.tween_property(view_anchor, "transform", pose, duration).set_trans(transition).set_ease(ease_type)
