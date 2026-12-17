@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="ItemData" format=3 uid="uid://dt14xu36i3sw"]
+
+[ext_resource type="Script" uid="uid://dqycjdmclb2kh" path="res://src/resources/item_definitions/item_data.gd" id="1_idata"]
+[ext_resource type="PackedScene" uid="uid://b2ck6yxv61c6a" path="res://assets/models/world/props/fish.glb" id="2_model"]
+[ext_resource type="Texture2D" uid="uid://lyqr342rlri8" path="res://assets/models/ui/icons/inventory/fish.png" id="3_icon"]
+
+[resource]
+script = ExtResource("1_idata")
+item_name = "Raw Fish"
+item_type = 3
+icon = ExtResource("3_icon")
+world_scene_path = "uid://btlp6j2guixs"
+held_scene = ExtResource("2_model")
+held_position = Vector3(-0.2, 0.16, 0.08)
+held_rotation = Vector3(-90, 0, 0)
+held_scale = 3.2
+view_scale = 0.85

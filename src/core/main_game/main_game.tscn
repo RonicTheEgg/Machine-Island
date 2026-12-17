@@ -28,7 +28,7 @@ network_player = ExtResource("5_l0hoa")
 main_game = NodePath("../..")
 level_manager = NodePath("../LevelManager")
 
-[node name="UiSoundPlayer" parent="Systems" instance=ExtResource("9_uisnd")]
+[node name="UiSoundPlayer" parent="Systems" unique_id=1321976569 instance=ExtResource("9_uisnd")]
 
 [node name="World" type="Node3D" parent="." unique_id=381811079]
 process_mode = 1

@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="ItemData" format=3 uid="uid://c7vw73tepmei"]
+
+[ext_resource type="Script" uid="uid://dqycjdmclb2kh" path="res://src/resources/item_definitions/item_data.gd" id="1_idata"]
+[ext_resource type="PackedScene" uid="uid://be3h624jyebqt" path="res://assets/models/world/props/metal-panel-narrow.glb" id="2_model"]
+[ext_resource type="Texture2D" uid="uid://cmcrq5dehx8fu" path="res://assets/models/ui/icons/inventory/metal-panel-narrow.png" id="3_icon"]
+
+[resource]
+script = ExtResource("1_idata")
+item_name = "Scrap Metal"
+icon = ExtResource("3_icon")
+world_scene_path = "uid://deu0iq7f4t6a"
+held_scene = ExtResource("2_model")
+held_position = Vector3(0.19, 0.16, -0.12)
+held_rotation = Vector3(-90, 90, 0)
+held_scale = 1.4
+view_scale = 0.85

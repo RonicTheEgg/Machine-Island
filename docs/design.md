@@ -1,6 +1,6 @@
 # Machine Island design
 
-Version 0.16.0-dev (versioning rules in `architecture.md`).
+Version 0.19.0-dev (versioning rules in `architecture.md`).
 
 Co-op multiplayer survival game made with Godot 4.8. The core loop is not finalized; this file records what is decided and what is open.
 
@@ -12,6 +12,8 @@ Co-op multiplayer survival game made with Godot 4.8. The core loop is not finali
 - Story-driven, with progression and an ending. World saving is undecided, so do not assume persistence.
 - Art: Kenney asset packs only. No custom assets.
 - Guns are a possible future addition, not confirmed.
+- Inventory: 9 hotbar slots (keys 1-9) and 27 main slots.
+- With a stack on the cursor, clicking outside the inventory drops it: left click the whole stack, right click one item.
 - Items dropped in the sea sink.
 - A dropped stack shows its item count above it. Single items show nothing.
 - Tools have durability and eventually break. The starter axe is weak on purpose (50 hits). Only hits wear a tool, not swings at air.
@@ -41,9 +43,11 @@ Co-op multiplayer survival game made with Godot 4.8. The core loop is not finali
 - A chopped tree falls away from the player and leaves a solid stump. 2 to 4 logs (by tree size) appear on the ground, for anyone to pick up.
 - Trees do not grow back during a session.
 - Mine stone deposits with a pickaxe.
+- Metal comes from scrap metal, found in barrels and cardboard boxes. There is no ore.
 - Kill zombies for meat.
 - Potions give positive effects. For now they only heal.
 - Loot cardboard boxes (meh loot) and barrels (good loot).
+- Fish come in two sizes, raw fish and large raw fish.
 - Catch fish in water with a bucket (minigame idea, not designed).
 
 ## Processing
@@ -58,6 +62,7 @@ Co-op multiplayer survival game made with Godot 4.8. The core loop is not finali
 - Building system:
   - The outside of a base is fences.
   - Frames are wood or metal.
+  - A canvas roof (`structure-canvas`) is a building piece, not a resource.
   - Planks for walls.
   - Metal panels go over planks.
   - Other metal components replace the doorway, roof, and wall.

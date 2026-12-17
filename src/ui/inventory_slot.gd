@@ -1,13 +1,27 @@
 class_name InventorySlotUI extends PanelContainer
-## One inventory or hotbar slot: icon, count, and a durability bar on worn tools.
+## One inventory or hotbar slot: icon, count, a durability bar on worn tools, and
+## the key that selects it. Looks come from ui_theme.tres (InventorySlot...).
 
 signal slot_clicked(slot_index: int, button_index: MouseButton)
+signal hover_changed(slot_index: int, is_hovered: bool)
+
+var slot_index: int = -1
+## Shown in the corner, set before the slot enters the tree. Empty for no key.
+var key_text: String = ""
+
+var _is_selected: bool = false
+var _is_hovered: bool = false
 
 @onready var icon: TextureRect = $Icon
 @onready var count_label: Label = $CountLabel
 @onready var durability_bar: ProgressBar = %DurabilityBar
+@onready var key_label: Label = %KeyLabel
 
-var slot_index: int = -1
+func _ready() -> void:
+	key_label.text = key_text
+	key_label.visible = !key_text.is_empty()
+	mouse_entered.connect(_on_hover_changed.bind(true))
+	mouse_exited.connect(_on_hover_changed.bind(false))
 
 func _gui_input(event: InputEvent) -> void:
 	if event is InputEventMouseButton and event.pressed:
@@ -25,7 +39,23 @@ func update_slot(slot: InventorySlot) -> void:
 	_update_durability(slot)
 
 func set_selected(is_selected: bool) -> void:
-	self_modulate = Color(1.4, 1.4, 1.4, 1.0) if is_selected else Color(1.0, 1.0, 1.0, 1.0)
+	_is_selected = is_selected
+	_update_style()
+
+func set_hovered(is_hovered: bool) -> void:
+	_is_hovered = is_hovered
+	_update_style()
+
+func _update_style() -> void:
+	if _is_selected:
+		theme_type_variation = &"InventorySlotSelected"
+	elif _is_hovered:
+		theme_type_variation = &"InventorySlotHovered"
+	else:
+		theme_type_variation = &"InventorySlot"
+
+func _on_hover_changed(is_hovered: bool) -> void:
+	hover_changed.emit(slot_index, is_hovered)
 
 # Only worn tools show the bar: green when nearly new, red when about to break.
 func _update_durability(slot: InventorySlot) -> void:

@@ -3,6 +3,15 @@
 [ext_resource type="Script" uid="uid://bepg8qqmkpo1a" path="res://src/ui/inventory_slot.gd" id="1_r38km"]
 
 [sub_resource type="LabelSettings" id="LabelSettings_r38km"]
+font_size = 20
+outline_size = 6
+outline_color = Color(0, 0, 0, 0.8)
+
+[sub_resource type="LabelSettings" id="LabelSettings_key"]
+font_size = 16
+font_color = Color(1, 1, 1, 0.75)
+outline_size = 5
+outline_color = Color(0, 0, 0, 0.8)
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_durbg"]
 bg_color = Color(0, 0, 0, 0.6)
@@ -19,9 +28,10 @@ corner_radius_bottom_right = 3
 corner_radius_bottom_left = 3
 
 [node name="InventorySlot" type="PanelContainer" unique_id=913433881]
-custom_minimum_size = Vector2(96, 96)
+custom_minimum_size = Vector2(108, 108)
 offset_right = 64.0
 offset_bottom = 64.0
+theme_type_variation = &"InventorySlot"
 script = ExtResource("1_r38km")
 
 [node name="Icon" type="TextureRect" parent="." unique_id=395506554]
@@ -53,3 +63,12 @@ max_value = 1.0
 step = 0.0
 value = 1.0
 show_percentage = false
+
+[node name="KeyLabel" type="Label" parent="."]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+size_flags_horizontal = 0
+size_flags_vertical = 0
+text = "1"
+label_settings = SubResource("LabelSettings_key")
