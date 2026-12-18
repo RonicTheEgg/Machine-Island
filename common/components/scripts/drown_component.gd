@@ -51,9 +51,9 @@ func _can_drown() -> bool:
 # Server and singleplayer.
 func _hit() -> void:
 	if health.health <= damage:
-		death.kill()
+		death.kill(HealthComponent.DamageKind.DROWN)
 	else:
-		health.apply_damage(damage)
+		health.apply_damage(damage, HealthComponent.DamageKind.DROWN)
 
 # Server. Only the player's owner may report it. One hit may come early, because
 # lag can bunch two together. A lost packet only skips one hit.

@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="VoiceData" format=3 uid="uid://gx084kmllw32"]
+
+[ext_resource type="Script" uid="uid://ctsqhccn6ost" path="res://src/resources/voices/voice_data.gd" id="1_voice"]
+[ext_resource type="Resource" uid="uid://f22en67kkdxe" path="res://src/resources/sounds/hurt_male.tres" id="2_hurt"]
+[ext_resource type="Resource" uid="uid://mxkiv87emq1" path="res://src/resources/sounds/death_male.tres" id="3_death"]
+[ext_resource type="Resource" uid="uid://l2q6hw4vx7x4" path="res://src/resources/sounds/knock_groan_male.tres" id="4_groan"]
+[ext_resource type="Resource" uid="uid://o4l8bx88m0jj" path="res://src/resources/sounds/revived_gasp_male.tres" id="5_gasp"]
+[ext_resource type="Resource" uid="uid://gfn6n0psg8k5" path="res://src/resources/sounds/out_of_breath_male.tres" id="6_breath"]
+
+[resource]
+script = ExtResource("1_voice")
+hurt = ExtResource("2_hurt")
+death = ExtResource("3_death")
+knock_groan = ExtResource("4_groan")
+revived_gasp = ExtResource("5_gasp")
+out_of_breath = ExtResource("6_breath")

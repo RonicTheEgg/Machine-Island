@@ -1,0 +1,8 @@
+[gd_scene format=3 uid="uid://eo538ttsvh2i"]
+
+[ext_resource type="Script" uid="uid://jou6ul8appkn" path="res://common/components/scripts/underwater_sound_component.gd" id="1_scrpt"]
+[ext_resource type="Resource" uid="uid://otxc5rjw0ok5" path="res://src/resources/sounds/underwater.tres" id="2_snd"]
+
+[node name="UnderwaterSoundComponent" type="Node"]
+script = ExtResource("1_scrpt")
+underwater_sound = ExtResource("2_snd")

@@ -54,9 +54,9 @@ func revive() -> void:
 		_receive_respawn.rpc()
 
 ## Server and singleplayer. Kills at once, without a knock first.
-func kill() -> void:
+func kill(kind: HealthComponent.DamageKind = HealthComponent.DamageKind.HIT) -> void:
 	_skips_knock = true
-	health.apply_damage(health.health)
+	health.apply_damage(health.health, kind)
 	_skips_knock = false
 
 # Server and singleplayer.

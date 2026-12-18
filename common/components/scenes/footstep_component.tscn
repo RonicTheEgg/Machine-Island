@@ -2,7 +2,9 @@
 
 [ext_resource type="Script" uid="uid://bki72cvndqy2n" path="res://common/components/scripts/footstep_component.gd" id="1_foots"]
 [ext_resource type="Resource" uid="uid://b1i15d4thr66s" path="res://src/resources/sounds/footstep_grass.tres" id="2_step"]
+[ext_resource type="Resource" uid="uid://hhevmo1j0pgo" path="res://src/resources/sounds/jump.tres" id="3_jump"]
 
 [node name="FootstepComponent" type="Node"]
 script = ExtResource("1_foots")
 step_sound = ExtResource("2_step")
+jump_sound = ExtResource("3_jump")

@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="SoundData" format=3 uid="uid://f22en67kkdxe"]
+
+[ext_resource type="Script" uid="uid://cu8edqk8jvlj" path="res://common/scripts/sound_data.gd" id="1_sdata"]
+[ext_resource type="AudioStream" uid="uid://h0rgdxl1i8xq" path="res://assets/audio/sfx/player/hurt_male_1.ogg" id="2_s0"]
+[ext_resource type="AudioStream" uid="uid://iprpg1e5lwqq" path="res://assets/audio/sfx/player/hurt_male_2.ogg" id="3_s1"]
+[ext_resource type="AudioStream" uid="uid://llxvc7mkki6i" path="res://assets/audio/sfx/player/hurt_male_3.ogg" id="4_s2"]
+
+[sub_resource type="AudioStreamRandomizer" id="AudioStreamRandomizer_rand"]
+random_pitch = 1.04
+random_volume_offset_db = 1.0
+streams_count = 3
+stream_0/stream = ExtResource("2_s0")
+stream_1/stream = ExtResource("3_s1")
+stream_2/stream = ExtResource("4_s2")
+
+[resource]
+script = ExtResource("1_sdata")
+stream = SubResource("AudioStreamRandomizer_rand")
+volume_db = -6.0

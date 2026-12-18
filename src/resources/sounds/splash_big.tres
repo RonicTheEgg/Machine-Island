@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="SoundData" format=3 uid="uid://ekonrlhpgxm4"]
+
+[ext_resource type="Script" uid="uid://cu8edqk8jvlj" path="res://common/scripts/sound_data.gd" id="1_sdata"]
+[ext_resource type="AudioStream" uid="uid://pma706wolcsm" path="res://assets/audio/sfx/water/splash_big_1.ogg" id="2_s0"]
+[ext_resource type="AudioStream" uid="uid://i0nsit02kod2" path="res://assets/audio/sfx/water/splash_big_2.ogg" id="3_s1"]
+
+[sub_resource type="AudioStreamRandomizer" id="AudioStreamRandomizer_rand"]
+random_pitch = 1.06
+random_volume_offset_db = 1.0
+streams_count = 2
+stream_0/stream = ExtResource("2_s0")
+stream_1/stream = ExtResource("3_s1")
+
+[resource]
+script = ExtResource("1_sdata")
+stream = SubResource("AudioStreamRandomizer_rand")
+volume_db = -2.0
+max_distance = 60.0

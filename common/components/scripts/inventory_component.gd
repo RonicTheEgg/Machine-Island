@@ -4,6 +4,8 @@ signal inventory_changed
 signal hotbar_selection_changed(selected_index: int)
 ## Emitted for the local player when a tool runs out of durability.
 signal item_broke(item: ItemData)
+## Emitted for the local player when it throws items out of the inventory.
+signal item_dropped(item: ItemData)
 
 @export var parent: Player
 @export var hotbar_slot_count: int = 9
@@ -292,6 +294,7 @@ func _spawn_or_request_drop(data: ItemData, amount: int, durability: int) -> voi
 	var spawn_pos := (origin.global_position if origin else Vector3.ZERO) + forward * drop_distance
 	var throw_vel := forward * throw_force + Vector3.UP * 2.0
 	drop_at(data, amount, durability, spawn_pos, throw_vel)
+	item_dropped.emit(data)
 
 # Server. A client has already taken the item out of its inventory, so if the
 # spawn fails the host tells it to put the item back instead of losing it.

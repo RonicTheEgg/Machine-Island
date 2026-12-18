@@ -1,0 +1,8 @@
+[gd_scene format=3 uid="uid://dderftpmbmnb"]
+
+[ext_resource type="Script" uid="uid://jr53lbxiv4oj" path="res://common/components/scripts/fall_wind_component.gd" id="1_scrpt"]
+[ext_resource type="Resource" uid="uid://24cyv5x6rt0" path="res://src/resources/sounds/fall_wind.tres" id="2_snd"]
+
+[node name="FallWindComponent" type="Node"]
+script = ExtResource("1_scrpt")
+wind_sound = ExtResource("2_snd")

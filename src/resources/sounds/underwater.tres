@@ -1,0 +1,9 @@
+[gd_resource type="Resource" script_class="SoundData" format=3 uid="uid://otxc5rjw0ok5"]
+
+[ext_resource type="Script" uid="uid://cu8edqk8jvlj" path="res://common/scripts/sound_data.gd" id="1_sdata"]
+[ext_resource type="AudioStream" uid="uid://e3a1pnin6glr" path="res://assets/audio/sfx/water/underwater.ogg" id="2_s0"]
+
+[resource]
+script = ExtResource("1_sdata")
+stream = ExtResource("2_s0")
+volume_db = -8.0

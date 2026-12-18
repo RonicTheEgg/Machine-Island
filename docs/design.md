@@ -1,6 +1,6 @@
 # Machine Island design
 
-Version 0.26.0-dev (versioning rules in `architecture.md`).
+Version 0.27.0-dev (versioning rules in `architecture.md`).
 
 Co-op multiplayer survival game made with Godot 4.8. The core loop is not finalized; this file records what is decided and what is open.
 
@@ -55,7 +55,7 @@ Co-op multiplayer survival game made with Godot 4.8. The core loop is not finali
 - At 0 the player can only walk until 20% is back (about 2 seconds).
 - Carrying a knocked player changes nothing.
 - It keeps refilling while knocked, and respawning fills it up.
-- Blocking (planned): a successful block takes stamina, a parry takes none.
+- Blocking (planned): hold right click to block, tap it to parry. A successful block takes stamina, and so does a failed parry. A successful parry's cost is not decided yet.
 
 ## Swimming
 - In deep water players float at the surface. There is no diving.
@@ -139,6 +139,6 @@ Co-op multiplayer survival game made with Godot 4.8. The core loop is not finali
 - Fishing minigame design.
 - Whether guns are added.
 - Other potion effects beyond healing.
-- Blocking and parrying: key, parry timing, stamina per block, and what can block what.
+- Blocking and parrying: parry timing, stamina per block and per failed parry, what happens at 0 stamina, and what can block what. (Decided: right click, hold to block, tap to parry.)
 - What the Cyborg does in the story, and when the Criminal spawns it.
 - Practical player limit: "no player limit" is bounded by the relay, which caps traffic to each peer at 64 KiB/s, and the host receives every client's sync. Not measured yet; see `architecture.md`, NodeTunnel transport and relay limits.

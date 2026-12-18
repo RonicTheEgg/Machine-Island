@@ -1,6 +1,6 @@
 # Machine Island todo
 
-Version 0.26.0-dev (versioning rules in `architecture.md`). Each finished patch or feature bumps it.
+Version 0.27.0-dev (versioning rules in `architecture.md`). Each finished patch or feature bumps it.
 
 Work top to bottom, one item per branch.
 
@@ -44,8 +44,9 @@ Work top to bottom, one item per branch.
 24. [x] patch: player bounds (a current pushes swimmers back towards the island, from 200 m out, stronger the further they go) (0.26.0)
 25. [x] feature: death and respawn (death animation, a drone shot that circles the body, a menu with a Respawn button, all items scatter around the body, host switch to keep inventories, respawn at the default spawn) (0.23.0)
 82. [x] feature: knocked state, multiplayer only (at 0 health a player is knocked: third-person view, crawling at 1 m/s, a bleed bar that drains in 1 minute and takes the hits, hold E 3 s to give up; others revive them by holding E 10 s for 20 health, which pauses the bleeding; others pick them up and put them down with right click and carry them at normal speed with their hands full; the carried player can break free with Space; bleeding out leads to the normal death, see 25; singleplayer skips it; Mixamo animations through an import script) (0.24.0)
-91. [ ] feature: blocking and parrying (a successful block takes stamina, a parry takes none; use `StaminaComponent`; not designed yet: key, parry timing, stamina per block, what can block and which hits)
-26. [ ] feature: zombie logic (zombies drop zombie meat, and ignore knocked players: `Player.is_knocked`)
+91. [ ] feature: blocking and parrying (right click: hold to block, tap to parry; a successful block takes stamina, and so does a failed parry; a successful parry's cost is not decided; use `StaminaComponent`, which today only sprinting and deep water drain, so `can_spend()` and `drain()` get their first combat use; stamina is local to the owner, so the owner decides what a block costs and the server decides whether a hit was blocked or parried, which needs a decision on how the server learns the block state; not designed yet: parry window, stamina per block and per failed parry, what happens at 0 stamina, what can block (tools, bare hands, a shield) and which hits (players, zombies); the right click is also the `carry` action, so blocking and carrying must not clash: carrying makes the hands full, a knocked player can't block; add the prompt from 100)
+100. [ ] patch: right click prompt icon for every right click in the game (the reticle only has `interact_icon` and `attack_icon`, so the carry prompts show the interact icon next to "Right click to carry"; add a right click mouse icon to `Reticle` and use it for: carry a knocked player, put the carried player down (`InteractionController`), block and parry (with 91), and the right click in the inventory (take half, place one, drop one outside the panels); show the hold or tap difference for block and parry; right click drops one item from the cursor also deserves a hint; the icons follow keyboard and mouse until controllers exist, see 69; the knocked HUD text "Space to break free   Hold E to give up" stays text)
+26. [ ] feature: zombie logic (zombies drop zombie meat, and ignore knocked players: `Player.is_knocked`; sounds are ready: `zombie_alert`, `zombie_groan` now and then, `zombie_death`, player footsteps, punch sounds for attacks and hits, the plain impact when hit)
 27. [ ] feature: hunger, and cooking meat and fish at a campfire (raw food gives less hunger and deals a little damage)
 28. [ ] patch: move inventory authority to the host (before currency, chests and trading)
 29. [ ] feature: currency (earned from zombie kills and box/barrel loot; details undecided)
@@ -95,10 +96,16 @@ Work top to bottom, one item per branch.
 66. [ ] patch: use `screen_relative` instead of `relative` for mouse look in `camera_component.gd` (`relative` is scaled by the window stretch, so sensitivity changes with the window size)
 67. [ ] feature: remaster the UI elements (menus, inventory, hotbar, pause menu) with the Kenney UI pack in `assets/models/ui/general`; build on `src/ui/ui_theme.tres`, which already sets the Kenney font
 68. [x] feature: sounds (chopping, punching, falling trees, footsteps, landing, dropped items, pickup, tool break, hotbar, inventory, menus) (0.16.0)
+94. [x] feature: new sound effects from `assets/audio/sfx/new_sfx` (trimmed to start on the sound; male and female voices for hurt, death, knocked, revived and out of breath; fall hurt; jump; equip; swings and flesh hits by tool; new tree chop, punch, leaves and fall; item drop; loot pops; respawn; fall wind; low health heartbeat; knocked, revive and carry sounds; water) (0.27.0)
 71. [x] feature: dropped stacks show how many items they hold, above the item (0.16.0)
-72. [ ] patch: swing sound for tools and punches that miss (the Kenney impact and interface packs have no whoosh)
+72. [x] patch: swing sound for tools and punches that miss (0.27.0)
 73. [ ] patch: test tree chopping, rock mining, opening boxes and barrels, health, stamina, friendly fire, dying and respawning, swimming, drowning and towing, the knocked state, reviving, carrying, dropped item sync, sounds and the stack label over the real NodeTunnel relay (so far only tested with direct ENet host and client processes)
-74. [ ] patch: tune the `SoundData` volumes by ear in `src/resources/sounds/` (set by measured loudness only)
+74. [ ] patch: tune the `SoundData` volumes by ear in `src/resources/sounds/` (set by measured loudness only; the 0.27.0 sounds too, and `HarvestEffectsComponent.fall_impact_time` on the tree)
+95. [ ] patch: pick the voice with the skin (male or female `VoiceData` on `VoiceComponent`, synced; needs the skin choice)
+96. [ ] patch: find a use for `cloth_rustle`, `slow_breathing` and `metal_clink`, or delete them
+97. [ ] patch: delete `src/resources/sounds/player_hurt.tres`, `tree_cut.tres` and `tree_land.tres` (no longer used), and move `assets/audio/sfx/new_sfx` out of the project or give it a `.gdignore` (the mp3 sources are imported and exported with the game)
+98. [ ] patch: a pickaxe or any other wrong tool on a tree plays the punch sound (`tree_punch` is the weak hit sound)
+99. [ ] patch: out of breath only plays for the player itself, because stamina isn't synced
 75. [ ] patch: remove the `TestResources` node from `map.tscn` once the resources can be gathered (the stone and scrap metal are already gone, zombie meat with 26, fish with 40; planks with 35)
 76. [ ] patch: items placed in a level stay frozen on the host in multiplayer, so they never fall or roll (the level loads in the main menu, before the host has a peer id, and `InteractionComponent`, `FallRecoveryComponent` and `ImpactSoundComponent` check `is_server()` in `_ready()`); until then place them exactly on the ground
 77. [x] feature: hovering an item in the open inventory shows its name (0.18.0)
@@ -109,11 +116,11 @@ Work top to bottom, one item per branch.
 84. [x] patch: items in a pile never came to rest and were synced forever, about 15 KiB/s for a full inventory (they now freeze once settled, `SettleComponent`) (0.23.0)
 85. [ ] patch: items lying on a rock or tree that gets harvested may hang in the air (only a removed item wakes the items around it, `SettleComponent.wake()`)
 86. [ ] patch: late joiners don't see a revive that is already running (the reviver stands until the revive ends); `ReviveComponent` has no `request_state()` yet
-87. [ ] patch: sounds for the knocked state (falling, crawling, kneeling, picking up and putting down)
+87. [x] patch: sounds for the knocked state (falling, groan, crawling steps, heartbeat, kneeling, gasp when revived, picking up, putting down, breaking free) (0.27.0)
 88. [ ] patch: a carried player has no collision, so it passes through trees and walls in its carrier's arms (it is put down in front of the carrier, never inside a wall)
 89. [x] patch: knocked players get a big hitbox along the body, so the revive and carry prompt shows up easily and stays on the target while kneeling (0.24.1)
 90. [x] patch: `tools/` folder with the headless test runner, the knock and death suites, screenshots and an animation preview (0.24.2)
-92. [ ] patch: sounds for the water (splash, swimming strokes, drowning; the Kenney packs have no water sounds)
+92. [x] patch: sounds for the water (splashes for players and items, swimming strokes, treading water, underwater ambience; drowning stays silent) (0.27.0)
 93. [ ] patch: underwater look while the camera is below the surface (after a high fall into the sea; now you see through the water)
 81. [ ] patch: add potions and currency to the box and barrel loot tables in `src/resources/loot_definitions/` (with 29 and 30)
 
@@ -128,7 +135,7 @@ Work top to bottom, one item per branch.
 - Core loop is not finalized.
 - Story: is the helicopter tour idea final?
 - Currency: name and look, earn rates and prices, what the Adventurer sells (likely earned from zombie kills and barrel/box loot).
-- Blocking and parrying: key, parry timing, stamina per block, what can block (tools, bare hands, a shield) and which hits (players, zombies).
+- Blocking and parrying: right click, hold to block and tap to parry (decided). Open: parry timing, stamina per block and per failed parry, what happens at 0 stamina, what can block (tools, bare hands, a shield) and which hits (players, zombies).
 - World saving: undecided.
 - Fishing minigame: not designed yet.
 - Potion effects beyond healing.

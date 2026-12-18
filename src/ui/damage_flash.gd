@@ -18,7 +18,7 @@ func _on_local_player_ready(player: Player) -> void:
 	if _health:
 		_health.damaged.connect(_on_damaged)
 
-func _on_damaged(amount: int) -> void:
+func _on_damaged(amount: int, _kind: HealthComponent.DamageKind) -> void:
 	modulate.a = lerpf(min_strength, 1.0, minf(2.0 * amount / _health.max_health, 1.0))
 	if _tween:
 		_tween.kill()

@@ -1,0 +1,18 @@
+[gd_scene format=3 uid="uid://dmuv4hmf4ijd"]
+
+[ext_resource type="Script" uid="uid://coaiatc6ptxn" path="res://common/components/scripts/state_sound_component.gd" id="1_scrpt"]
+[ext_resource type="Resource" uid="uid://b3avq2t38dhh" path="res://src/resources/sounds/knock_fall.tres" id="2_snd"]
+[ext_resource type="Resource" uid="uid://e8c2uffgf8pf" path="res://src/resources/sounds/death_body.tres" id="3_snd"]
+[ext_resource type="Resource" uid="uid://ktwx1v2ovrhe" path="res://src/resources/sounds/revive_kneel.tres" id="4_snd"]
+[ext_resource type="Resource" uid="uid://p7yv57w2y42s" path="res://src/resources/sounds/carry_pickup.tres" id="5_snd"]
+[ext_resource type="Resource" uid="uid://oaf8cn0gav7j" path="res://src/resources/sounds/carry_putdown.tres" id="6_snd"]
+[ext_resource type="Resource" uid="uid://dpylk0wrm34m" path="res://src/resources/sounds/carry_breakfree.tres" id="7_snd"]
+
+[node name="StateSoundComponent" type="Node"]
+script = ExtResource("1_scrpt")
+knock_fall_sound = ExtResource("2_snd")
+death_body_sound = ExtResource("3_snd")
+revive_kneel_sound = ExtResource("4_snd")
+carry_pickup_sound = ExtResource("5_snd")
+carry_putdown_sound = ExtResource("6_snd")
+carry_breakfree_sound = ExtResource("7_snd")

@@ -5,13 +5,21 @@ class_name HealthComponent extends Node
 
 ## Every peer. Emitted after every change.
 signal health_changed(current: int, maximum: int)
-## Every peer. Emitted after damage, with the health that was lost.
-signal damaged(amount: int)
+## Every peer. Emitted after damage, with the health that was lost and where it
+## came from.
+signal damaged(amount: int, kind: DamageKind)
 ## Server and singleplayer only. Emitted once, until restore() is called.
 signal died
 ## Server and singleplayer only. Damage that arrived at 0 health, for a knocked
 ## player's bleed.
 signal hit_at_zero(amount: int)
+
+## Where damage comes from. Only effects use it, like which hurt sound plays.
+enum DamageKind {
+	HIT,
+	FALL,
+	DROWN,
+}
 
 @export_range(1, 1000) var max_health: int = 100
 
@@ -36,7 +44,7 @@ static func find_in(node: Node) -> HealthComponent:
 	return null
 
 ## Server and singleplayer. Returns the health that was lost.
-func apply_damage(amount: int) -> int:
+func apply_damage(amount: int, kind: DamageKind = DamageKind.HIT) -> int:
 	if !_is_in_charge() or amount <= 0:
 		return 0
 	if _is_dead:
@@ -44,7 +52,7 @@ func apply_damage(amount: int) -> int:
 		return 0
 	var lost := mini(amount, health)
 	_is_dead = lost == health
-	_change(health - lost, lost)
+	_change(health - lost, lost, kind)
 	if _is_dead:
 		died.emit()
 	return lost
@@ -67,26 +75,26 @@ func _is_in_charge() -> bool:
 	return !NetworkHandler.using_multiplayer or multiplayer.is_server()
 
 # Server and singleplayer.
-func _change(new_health: int, lost: int) -> void:
-	_show_change(new_health, lost)
+func _change(new_health: int, lost: int, kind: DamageKind = DamageKind.HIT) -> void:
+	_show_change(new_health, lost, kind)
 	if NetworkHandler.using_multiplayer:
-		_receive_change.rpc(new_health, lost)
+		_receive_change.rpc(new_health, lost, kind)
 
-func _show_change(new_health: int, lost: int) -> void:
+func _show_change(new_health: int, lost: int, kind: DamageKind) -> void:
 	health = new_health
 	health_changed.emit(health, max_health)
 	if lost > 0:
-		damaged.emit(lost)
+		damaged.emit(lost, kind)
 
 # Other peers. Sends the health itself, so the next change fixes a lost packet.
 # any_peer, because a player's nodes belong to its owner and not to the server.
 @rpc("any_peer", "call_remote", "reliable")
-func _receive_change(new_health: int, lost: int) -> void:
+func _receive_change(new_health: int, lost: int, kind: DamageKind) -> void:
 	if multiplayer.get_remote_sender_id() == 1:
-		_show_change(new_health, lost)
+		_show_change(new_health, lost, kind)
 
 # Server. For a peer that just got this node, because the health may not be full.
 @rpc("any_peer", "call_remote", "reliable")
 func _request_state() -> void:
 	if multiplayer.is_server() and health != max_health:
-		_receive_change.rpc_id(multiplayer.get_remote_sender_id(), health, 0)
+		_receive_change.rpc_id(multiplayer.get_remote_sender_id(), health, 0, DamageKind.HIT)
