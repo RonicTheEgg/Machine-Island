@@ -13,6 +13,8 @@ signal item_picked_up(item: ItemData)
 @export var loot: LootComponent
 @export var revive: ReviveComponent
 @export var carry: CarryComponent
+## Distance to an item the server accepts, from the player's feet, in metres.
+@export var server_reach: float = 8.0
 
 var current_object: Object
 var interaction_component: InteractionComponent
@@ -162,9 +164,12 @@ func _request_pickup_item(item_path: NodePath, max_amount: int) -> void:
 	if !NetworkHandler.using_multiplayer or !multiplayer.is_server():
 		return
 	var sender_id := multiplayer.get_remote_sender_id()
+	# Only the player's owner may pick up with it, and only what is in reach.
+	if sender_id != parent.get_multiplayer_authority() or !parent.has_free_hands():
+		return
 
-	var item := get_node_or_null(item_path)
-	if !item:
+	var item := get_node_or_null(item_path) as Node3D
+	if !item or item.global_position.distance_to(parent.global_position) > server_reach:
 		return
 	var item_comp := InteractionComponent.find_in(item)
 	if !item_comp or !item_comp.item_data:

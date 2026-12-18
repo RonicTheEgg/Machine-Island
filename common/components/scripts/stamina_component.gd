@@ -64,6 +64,11 @@ func drain(amount: float) -> void:
 	_wait_left = refill_delay
 	_change(stamina - amount)
 
+## Owning peer only. Gives some back at once. The refill delay keeps running.
+func recover(amount: float) -> void:
+	if parent and parent.is_local and amount > 0.0:
+		_change(stamina + amount)
+
 ## Owning peer only. Fills it up at once.
 func restore() -> void:
 	_wait_left = 0.0

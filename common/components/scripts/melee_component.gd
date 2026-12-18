@@ -2,11 +2,14 @@ class_name MeleeComponent extends Node
 ## Turns the player's swings into damage on anything with a HealthComponent.
 ## Owning peer: checks what the swing lands on and reports it.
 ## Server: checks the report against the swing, the distance and the friendly
-## fire rule, then applies the damage and tells every peer to play the hit sound.
+## fire rule, lets the target block or parry it, then applies the damage and tells
+## every peer to play the hit sound.
 
 @export var parent: Player
 @export var tool_component: ToolComponent
 @export var raycast: RayCast3D
+## The attacker's own, for the stronger hit after a parry.
+@export var block: BlockComponent
 @export var rules: GameRules
 ## How far from the camera a swing lands, in metres.
 @export var reach: float = 3.5
@@ -21,7 +24,7 @@ class_name MeleeComponent extends Node
 var _swing_tool: ToolData = null
 
 func _ready() -> void:
-	if !parent or !tool_component or !raycast or !rules:
+	if !parent or !tool_component or !raycast or !block or !rules:
 		push_error("melee component is missing a reference")
 		return
 	tool_component.tool_used.connect(_on_tool_used)
@@ -70,9 +73,16 @@ func _hit(body: CollisionObject3D) -> void:
 		return
 	var tool := _swing_tool
 	_swing_tool = null
+	var damage := roundi(tool.damage * block.take_counter())
+	var target_block := BlockComponent.find_in(body)
+	var passed := target_block.receive_hit(damage, parent) if target_block else damage
+	var was_stopped := passed < damage
 	# A knocked or dead body loses no health, but the hit still lands.
-	if health.apply_damage(tool.damage) > 0:
+	if health.apply_damage(passed) > 0 or was_stopped:
 		tool_component.wear_tool()
+	# BlockComponent plays the sound of a stopped hit.
+	if was_stopped:
+		return
 	var at := body.global_position + Vector3.UP * hit_height
 	_show_hit(at)
 	if NetworkHandler.using_multiplayer:

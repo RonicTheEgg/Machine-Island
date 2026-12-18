@@ -33,16 +33,16 @@
 [ext_resource type="PackedScene" uid="uid://dqvkkgo3u78cc" path="res://common/components/scenes/fall_damage_component.tscn" id="28_falld"]
 [ext_resource type="PackedScene" uid="uid://dk5bjtkpcxeit" path="res://common/components/scenes/health_component.tscn" id="29_healt"]
 [ext_resource type="PackedScene" uid="uid://bvrg3ralbnxeu" path="res://common/components/scenes/health_regen_component.tscn" id="30_regen"]
-[ext_resource type="PackedScene" uid="uid://bc6dbtt1jeun0" path="res://common/components/scenes/stamina_component.tscn" id="33_stam"]
-[ext_resource type="PackedScene" uid="uid://dt7sphf0hvbcv" path="res://common/components/scenes/swim_component.tscn" id="34_swim"]
-[ext_resource type="PackedScene" uid="uid://ch4f5khiitmq8" path="res://common/components/scenes/swim_pose_component.tscn" id="35_swimp"]
-[ext_resource type="PackedScene" uid="uid://csw4mm5o7nu0i" path="res://common/components/scenes/drown_component.tscn" id="36_drown"]
 [ext_resource type="PackedScene" uid="uid://b51cqdsw5vj7s" path="res://common/components/scenes/hurt_effects_component.tscn" id="31_hurte"]
 [ext_resource type="PackedScene" uid="uid://bva6xv210tn3l" path="res://common/components/scenes/melee_component.tscn" id="32_melee"]
 [ext_resource type="PackedScene" uid="uid://b1myfnr10vna2" path="res://common/components/scenes/respawn_component.tscn" id="33_respn"]
+[ext_resource type="PackedScene" uid="uid://bc6dbtt1jeun0" path="res://common/components/scenes/stamina_component.tscn" id="33_stam"]
 [ext_resource type="PackedScene" uid="uid://6i1hvjrv1ymk" path="res://common/components/scenes/death_component.tscn" id="34_death"]
+[ext_resource type="PackedScene" uid="uid://dt7sphf0hvbcv" path="res://common/components/scenes/swim_component.tscn" id="34_swim"]
 [ext_resource type="PackedScene" uid="uid://b24bsgvw0v770" path="res://common/components/scenes/death_pose_component.tscn" id="35_dpose"]
+[ext_resource type="PackedScene" uid="uid://ch4f5khiitmq8" path="res://common/components/scenes/swim_pose_component.tscn" id="35_swimp"]
 [ext_resource type="PackedScene" uid="uid://d2xpp3reemuuw" path="res://common/components/scenes/death_camera_component.tscn" id="36_dcam"]
+[ext_resource type="PackedScene" uid="uid://csw4mm5o7nu0i" path="res://common/components/scenes/drown_component.tscn" id="36_drown"]
 [ext_resource type="PackedScene" uid="uid://dg7pu4xmq1moo" path="res://common/components/scenes/death_drop_component.tscn" id="37_ddrop"]
 [ext_resource type="AnimationLibrary" uid="uid://bdsg4l0vloesp" path="res://assets/animations/entities/player/being_carried.fbx" id="a_being_carried"]
 [ext_resource type="AnimationLibrary" uid="uid://cb668g3pedrin" path="res://assets/animations/entities/player/carrying.fbx" id="a_carrying"]
@@ -51,9 +51,17 @@
 [ext_resource type="AnimationLibrary" uid="uid://bdpysnwfp5coi" path="res://assets/animations/entities/player/crawling.fbx" id="a_crawling"]
 [ext_resource type="AnimationLibrary" uid="uid://bdxxh1g2txfl8" path="res://assets/animations/entities/player/fall.fbx" id="a_fall"]
 [ext_resource type="AnimationLibrary" uid="uid://bs68qq0gdho3l" path="res://assets/animations/entities/player/float.fbx" id="a_float"]
-[ext_resource type="AnimationLibrary" uid="uid://hd83d0cm2f08" path="res://assets/animations/entities/player/swimming.fbx" id="a_swimming"]
+[ext_resource type="AnimationLibrary" uid="uid://caf0mktwapqlp" path="res://src/resources/animation_definitions/player_limp.tres" id="a_limp"]
+[ext_resource type="AnimationLibrary" uid="uid://cbne5ufpfmfil" path="res://assets/animations/entities/player/parry.fbx" id="a_parry"]
 [ext_resource type="AnimationLibrary" uid="uid://djce22k2cw7pb" path="res://assets/animations/entities/player/revive.fbx" id="a_revive"]
 [ext_resource type="AnimationLibrary" uid="uid://dbfl6jlosa2l5" path="res://assets/animations/entities/player/stand_up.fbx" id="a_stand_up"]
+[ext_resource type="AnimationLibrary" uid="uid://hd83d0cm2f08" path="res://assets/animations/entities/player/swimming.fbx" id="a_swimming"]
+[ext_resource type="AnimationLibrary" uid="uid://d1g2803pey2kb" path="res://assets/animations/entities/player/tool_block.fbx" id="a_tool_block"]
+[ext_resource type="AnimationLibrary" uid="uid://cb7s2vru4ycyk" path="res://assets/animations/entities/player/unarmed_block.fbx" id="a_unarmed_block"]
+[ext_resource type="PackedScene" uid="uid://cnqeflcd2n55d" path="res://common/components/scenes/block_component.tscn" id="b_block"]
+[ext_resource type="PackedScene" uid="uid://cvbohn1flnyb4" path="res://common/components/scenes/block_pose_component.tscn" id="b_pose"]
+[ext_resource type="PackedScene" uid="uid://bic7xiefbljc8" path="res://common/components/scenes/block_sound_component.tscn" id="b_sound"]
+[ext_resource type="PackedScene" uid="uid://b0lncya0vcaju" path="res://common/components/scenes/block_view_component.tscn" id="b_view"]
 [ext_resource type="PackedScene" uid="uid://csn0q04jx0kib" path="res://common/components/scenes/carried_follow_component.tscn" id="k_carried_follow_component"]
 [ext_resource type="PackedScene" uid="uid://bwv423a1r00r6" path="res://common/components/scenes/carry_component.tscn" id="k_carry_component"]
 [ext_resource type="PackedScene" uid="uid://cjlm8cesbain8" path="res://common/components/scenes/carry_pose_component.tscn" id="k_carry_pose_component"]
@@ -61,17 +69,17 @@
 [ext_resource type="PackedScene" uid="uid://bmardiqx8pbyf" path="res://common/components/scenes/knock_camera_component.tscn" id="k_knock_camera_component"]
 [ext_resource type="PackedScene" uid="uid://cdjts75hxogwr" path="res://common/components/scenes/knock_component.tscn" id="k_knock_component"]
 [ext_resource type="PackedScene" uid="uid://bov2f3y6qun8i" path="res://common/components/scenes/knock_controls_component.tscn" id="k_knock_controls_component"]
+[ext_resource type="PackedScene" uid="uid://dlqhqugtqwfrb" path="res://common/components/scenes/knock_hitbox_component.tscn" id="k_knock_hitbox_component"]
 [ext_resource type="PackedScene" uid="uid://dpgbbgj43ayor" path="res://common/components/scenes/knock_pose_component.tscn" id="k_knock_pose_component"]
 [ext_resource type="PackedScene" uid="uid://v6nqa7fodrgs" path="res://common/components/scenes/knock_shape_component.tscn" id="k_knock_shape_component"]
 [ext_resource type="PackedScene" uid="uid://b0uwr77cnavtn" path="res://common/components/scenes/revive_component.tscn" id="k_revive_component"]
 [ext_resource type="PackedScene" uid="uid://3qtw5ex52xxo" path="res://common/components/scenes/revive_pose_component.tscn" id="k_revive_pose_component"]
-[ext_resource type="PackedScene" uid="uid://dlqhqugtqwfrb" path="res://common/components/scenes/knock_hitbox_component.tscn" id="k_knock_hitbox_component"]
-[ext_resource type="PackedScene" uid="uid://jfy6q3jh1njg" path="res://common/components/scenes/voice_component.tscn" id="s_voice"]
+[ext_resource type="PackedScene" uid="uid://dderftpmbmnb" path="res://common/components/scenes/fall_wind_component.tscn" id="s_fall_wind"]
+[ext_resource type="PackedScene" uid="uid://gsmkxih0j2qm" path="res://common/components/scenes/heartbeat_component.tscn" id="s_heartbeat"]
 [ext_resource type="PackedScene" uid="uid://dmuv4hmf4ijd" path="res://common/components/scenes/state_sound_component.tscn" id="s_state_sound"]
 [ext_resource type="PackedScene" uid="uid://gh3wmuya2v8l" path="res://common/components/scenes/swim_sound_component.tscn" id="s_swim_sound"]
-[ext_resource type="PackedScene" uid="uid://gsmkxih0j2qm" path="res://common/components/scenes/heartbeat_component.tscn" id="s_heartbeat"]
-[ext_resource type="PackedScene" uid="uid://dderftpmbmnb" path="res://common/components/scenes/fall_wind_component.tscn" id="s_fall_wind"]
 [ext_resource type="PackedScene" uid="uid://eo538ttsvh2i" path="res://common/components/scenes/underwater_sound_component.tscn" id="s_underwater"]
+[ext_resource type="PackedScene" uid="uid://jfy6q3jh1njg" path="res://common/components/scenes/voice_component.tscn" id="s_voice"]
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_ce5xn"]
 resource_name = "skin"
@@ -278,11 +286,17 @@ animation = &"carry_run/carry_run"
 [sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_cwalk"]
 animation = &"carry_walk/carry_walk"
 
+[sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_float"]
+animation = &"float/float"
+
 [sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_en18r"]
 animation = &"idle/Idle"
 
 [sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_nor3r"]
 animation = &"jump/Jump"
+
+[sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_parry"]
+animation = &"parry/parry"
 
 [sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_pch01"]
 animation = &"punch/Punch"
@@ -290,20 +304,17 @@ animation = &"punch/Punch"
 [sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_6eivh"]
 animation = &"run/Run"
 
-[sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_xptrr"]
-animation = &"walk/Walk"
-
-[sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_float"]
-animation = &"float/float"
-
 [sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_swim"]
 animation = &"swimming/swim"
 
-[sub_resource type="AnimationNodeBlend2" id="AnimationNodeBlend2_swim"]
+[sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_tblock"]
+animation = &"tool_block/tool_block"
 
-[sub_resource type="AnimationNodeBlend2" id="AnimationNodeBlend2_swimmove"]
+[sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_ublock"]
+animation = &"unarmed_block/unarmed_block"
 
-[sub_resource type="AnimationNodeTimeScale" id="AnimationNodeTimeScale_swim"]
+[sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_xptrr"]
+animation = &"walk/Walk"
 
 [sub_resource type="AnimationNodeOneShot" id="AnimationNodeOneShot_atk01"]
 filter_enabled = true
@@ -313,6 +324,12 @@ fadeout_time = 0.15
 
 [sub_resource type="AnimationNodeTimeScale" id="AnimationNodeTimeScale_atk01"]
 
+[sub_resource type="AnimationNodeBlend2" id="AnimationNodeBlend2_block"]
+filter_enabled = true
+filters = ["Root/Skeleton3D:Chest", "Root/Skeleton3D:Head", "Root/Skeleton3D:LeftArm", "Root/Skeleton3D:LeftForeArm", "Root/Skeleton3D:LeftHand", "Root/Skeleton3D:LeftHandIndex1", "Root/Skeleton3D:LeftHandIndex2", "Root/Skeleton3D:LeftHandIndex3", "Root/Skeleton3D:LeftHandThumb1", "Root/Skeleton3D:LeftHandThumb2", "Root/Skeleton3D:LeftShoulder", "Root/Skeleton3D:Neck", "Root/Skeleton3D:RightArm", "Root/Skeleton3D:RightForeArm", "Root/Skeleton3D:RightHand", "Root/Skeleton3D:RightHandIndex1", "Root/Skeleton3D:RightHandIndex2", "Root/Skeleton3D:RightHandIndex3", "Root/Skeleton3D:RightHandThumb1", "Root/Skeleton3D:RightHandThumb2", "Root/Skeleton3D:RightShoulder", "Root/Skeleton3D:Spine", "Root/Skeleton3D:UpperChest"]
+
+[sub_resource type="AnimationNodeBlend2" id="AnimationNodeBlend2_btool"]
+
 [sub_resource type="AnimationNodeBlend2" id="AnimationNodeBlend2_carry"]
 
 [sub_resource type="AnimationNodeBlend2" id="AnimationNodeBlend2_crun"]
@@ -320,6 +337,14 @@ fadeout_time = 0.15
 [sub_resource type="AnimationNodeBlend2" id="AnimationNodeBlend2_cwalk"]
 
 [sub_resource type="AnimationNodeBlend2" id="AnimationNodeBlend2_nor3r"]
+
+[sub_resource type="AnimationNodeOneShot" id="AnimationNodeOneShot_parry"]
+filter_enabled = true
+filters = ["Root/Skeleton3D:Chest", "Root/Skeleton3D:Head", "Root/Skeleton3D:LeftArm", "Root/Skeleton3D:LeftForeArm", "Root/Skeleton3D:LeftHand", "Root/Skeleton3D:LeftHandIndex1", "Root/Skeleton3D:LeftHandIndex2", "Root/Skeleton3D:LeftHandIndex3", "Root/Skeleton3D:LeftHandThumb1", "Root/Skeleton3D:LeftHandThumb2", "Root/Skeleton3D:LeftShoulder", "Root/Skeleton3D:Neck", "Root/Skeleton3D:RightArm", "Root/Skeleton3D:RightForeArm", "Root/Skeleton3D:RightHand", "Root/Skeleton3D:RightHandIndex1", "Root/Skeleton3D:RightHandIndex2", "Root/Skeleton3D:RightHandIndex3", "Root/Skeleton3D:RightHandThumb1", "Root/Skeleton3D:RightHandThumb2", "Root/Skeleton3D:RightShoulder", "Root/Skeleton3D:Spine", "Root/Skeleton3D:UpperChest"]
+fadein_time = 0.08
+fadeout_time = 0.15
+
+[sub_resource type="AnimationNodeTimeScale" id="AnimationNodeTimeScale_parry"]
 
 [sub_resource type="AnimationNodeOneShot" id="AnimationNodeOneShot_pch01"]
 filter_enabled = true
@@ -331,11 +356,17 @@ fadeout_time = 0.15
 
 [sub_resource type="AnimationNodeBlend2" id="AnimationNodeBlend2_6eivh"]
 
+[sub_resource type="AnimationNodeBlend2" id="AnimationNodeBlend2_swim"]
+
+[sub_resource type="AnimationNodeBlend2" id="AnimationNodeBlend2_swimmove"]
+
+[sub_resource type="AnimationNodeTimeScale" id="AnimationNodeTimeScale_swim"]
+
 [sub_resource type="AnimationNodeBlend2" id="AnimationNodeBlend2_en18r"]
 
 [sub_resource type="AnimationNodeBlendTree" id="AnimationNodeBlendTree_ojnr2"]
 graph_offset = Vector2(-357.2452, -67.66392)
-nodes/output/position = Vector2(1000, -53.333332)
+nodes/output/position = Vector2(1460, -53.333332)
 "nodes/Anim Idle/node" = SubResource("AnimationNodeAnimation_en18r")
 "nodes/Anim Idle/position" = Vector2(-266.66666, -66.666664)
 "nodes/Anim Jump/node" = SubResource("AnimationNodeAnimation_nor3r")
@@ -384,7 +415,21 @@ nodes/SwimMove/node = SubResource("AnimationNodeBlend2_swimmove")
 nodes/SwimMove/position = Vector2(200, 840)
 nodes/Swim/node = SubResource("AnimationNodeBlend2_swim")
 nodes/Swim/position = Vector2(460, 480)
-node_connections = [&"output", 0, &"Punch", &"Run", 0, &"Anim Idle", &"Run", 1, &"Anim Run", &"Walk", 0, &"Run", &"Walk", 1, &"Anim Walk", &"Jump", 0, &"Walk", &"Jump", 1, &"Anim Jump", &"AttackSpeed", 0, &"Anim Attack", &"Attack", 0, &"Swim", &"Attack", 1, &"AttackSpeed", &"PunchSpeed", 0, &"Anim Punch", &"Punch", 0, &"Attack", &"Punch", 1, &"PunchSpeed", &"CarryRun", 0, &"Anim CarryIdle", &"CarryRun", 1, &"Anim CarryRun", &"CarryWalk", 0, &"CarryRun", &"CarryWalk", 1, &"Anim CarryWalk", &"Carry", 0, &"Jump", &"Carry", 1, &"CarryWalk", &"SwimSpeed", 0, &"Anim Swim", &"SwimMove", 0, &"Anim Float", &"SwimMove", 1, &"SwimSpeed", &"Swim", 0, &"Carry", &"Swim", 1, &"SwimMove"]
+"nodes/Anim UnarmedBlock/node" = SubResource("AnimationNodeAnimation_ublock")
+"nodes/Anim UnarmedBlock/position" = Vector2(960, 280)
+"nodes/Anim ToolBlock/node" = SubResource("AnimationNodeAnimation_tblock")
+"nodes/Anim ToolBlock/position" = Vector2(960, 420)
+nodes/BlockTool/node = SubResource("AnimationNodeBlend2_btool")
+nodes/BlockTool/position = Vector2(1000, 120)
+nodes/Block/node = SubResource("AnimationNodeBlend2_block")
+nodes/Block/position = Vector2(1010, -53.333332)
+"nodes/Anim Parry/node" = SubResource("AnimationNodeAnimation_parry")
+"nodes/Anim Parry/position" = Vector2(1230, 280)
+nodes/ParrySpeed/node = SubResource("AnimationNodeTimeScale_parry")
+nodes/ParrySpeed/position = Vector2(1230, 120)
+nodes/Parry/node = SubResource("AnimationNodeOneShot_parry")
+nodes/Parry/position = Vector2(1240, -53.333332)
+node_connections = [&"output", 0, &"Parry", &"Run", 0, &"Anim Idle", &"Run", 1, &"Anim Run", &"Walk", 0, &"Run", &"Walk", 1, &"Anim Walk", &"Jump", 0, &"Walk", &"Jump", 1, &"Anim Jump", &"AttackSpeed", 0, &"Anim Attack", &"Attack", 0, &"Swim", &"Attack", 1, &"AttackSpeed", &"PunchSpeed", 0, &"Anim Punch", &"Punch", 0, &"Attack", &"Punch", 1, &"PunchSpeed", &"CarryRun", 0, &"Anim CarryIdle", &"CarryRun", 1, &"Anim CarryRun", &"CarryWalk", 0, &"CarryRun", &"CarryWalk", 1, &"Anim CarryWalk", &"Carry", 0, &"Jump", &"Carry", 1, &"CarryWalk", &"SwimSpeed", 0, &"Anim Swim", &"SwimMove", 0, &"Anim Float", &"SwimMove", 1, &"SwimSpeed", &"Swim", 0, &"Carry", &"Swim", 1, &"SwimMove", &"BlockTool", 0, &"Anim UnarmedBlock", &"BlockTool", 1, &"Anim ToolBlock", &"Block", 0, &"Punch", &"Block", 1, &"BlockTool", &"ParrySpeed", 0, &"Anim Parry", &"Parry", 0, &"Block", &"Parry", 1, &"ParrySpeed"]
 
 [node name="Player" type="CharacterBody3D" unique_id=1457034368]
 script = ExtResource("1_kh5p4")
@@ -396,7 +441,7 @@ bones/0/name = "HipsCtrl"
 bones/0/parent = -1
 bones/0/rest = Transform3D(-0.99999577, 0.0028861396, 0.00018603067, -0.0028861393, -0.9999957, 2.4699207e-07, 0.0001860306, -2.8991943e-07, 1, 0.00055431825, 1.7208878, 0.06887968)
 bones/0/enabled = true
-bones/0/position = Vector3(-4.9915747e-05, 1.4516667, 0.103999816)
+bones/0/position = Vector3(-4.9915805e-05, 1.4817604, 0.10399981)
 bones/0/rotation = Quaternion(9.301512e-05, -3.619723e-08, 0.99999905, -0.001443072)
 bones/0/scale = Vector3(0.99999994, 0.9999999, 1)
 bones/0/skin_scale = Vector3(1, 1, 1)
@@ -413,7 +458,7 @@ bones/2/parent = 1
 bones/2/rest = Transform3D(0.9769106, 0.20774244, -0.049994934, 0.21125664, -0.9741408, 0.08013489, -0.032054823, -0.08884583, -0.99553055, 0.13438334, 0.084251925, 8.201156e-08)
 bones/2/enabled = true
 bones/2/position = Vector3(0.13438334, 0.084251925, 8.201156e-08)
-bones/2/rotation = Quaternion(0.9938706, 0.08118747, -0.0021703239, 0.07500204)
+bones/2/rotation = Quaternion(0.9965678, 0.06926262, -0.0027292194, 0.045254234)
 bones/2/scale = Vector3(1.0000511, 1.0000012, 1.0000038)
 bones/2/skin_scale = Vector3(1, 1, 1)
 bones/3/name = "LeftLeg"
@@ -421,7 +466,7 @@ bones/3/parent = 2
 bones/3/rest = Transform3D(0.9828646, -0.13556795, 0.124894224, 0.14584252, 0.9862965, -0.0771313, -0.11272619, 0.0940245, 0.9891676, -1.8102583e-08, 0.57142353, -3.7252903e-09)
 bones/3/enabled = true
 bones/3/position = Vector3(-1.8102583e-08, 0.57142353, -3.7252903e-09)
-bones/3/rotation = Quaternion(0.40209913, 0.029642347, 0.15011826, 0.9027193)
+bones/3/rotation = Quaternion(0.3462082, 0.030496657, 0.12925223, 0.9287108)
 bones/3/scale = Vector3(1, 1, 1.0000001)
 bones/3/skin_scale = Vector3(1, 1, 1)
 bones/4/name = "LeftFoot"
@@ -429,7 +474,7 @@ bones/4/parent = 3
 bones/4/rest = Transform3D(0.98066926, 0.18820013, -0.053557713, -0.039774973, 0.45972776, 0.88716877, 0.19158722, -0.86788887, 0.45832658, 2.0023435e-08, 0.7308667, -7.450581e-09)
 bones/4/enabled = true
 bones/4/position = Vector3(2.0023435e-08, 0.7308667, -7.450581e-09)
-bones/4/rotation = Quaternion(-0.68456477, -0.15454368, -0.15983357, 0.6942194)
+bones/4/rotation = Quaternion(-0.66069037, -0.1591897, -0.15749326, 0.7164794)
 bones/4/scale = Vector3(1.000015, 0.9999837, 1.0000005)
 bones/4/skin_scale = Vector3(1, 1, 1)
 bones/5/name = "LeftToes"
@@ -445,7 +490,7 @@ bones/6/parent = 1
 bones/6/rest = Transform3D(0.96036917, -0.2077423, -0.18586245, -0.18585789, -0.97414076, 0.1284822, -0.20774822, -0.08884573, -0.9741406, -0.13438335, 0.08425193, 8.1902044e-08)
 bones/6/enabled = true
 bones/6/position = Vector3(-0.13438335, 0.08425193, 8.1902044e-08)
-bones/6/rotation = Quaternion(0.9668117, -0.062443994, -0.15157843, 0.19595881)
+bones/6/rotation = Quaternion(0.9727082, -0.054353133, -0.15230255, 0.16639842)
 bones/6/scale = Vector3(1.0000057, 1.0000004, 1.0000012)
 bones/6/skin_scale = Vector3(1, 1, 1)
 bones/7/name = "RightLeg"
@@ -453,7 +498,7 @@ bones/7/parent = 6
 bones/7/rest = Transform3D(0.98120046, 0.15416782, 0.11609404, -0.14584246, 0.98629636, -0.07713125, -0.1263943, 0.058749773, 0.9902388, 2.0721927e-08, 0.5714235, -1.4901161e-08)
 bones/7/enabled = true
 bones/7/position = Vector3(2.0721927e-08, 0.5714235, -1.4901161e-08)
-bones/7/rotation = Quaternion(0.44017208, 0.010224282, -0.18745455, 0.87806875)
+bones/7/rotation = Quaternion(0.3917008, 0.010535473, -0.16681226, 0.9047835)
 bones/7/scale = Vector3(0.99999994, 0.9999999, 0.99999994)
 bones/7/skin_scale = Vector3(1, 1, 1)
 bones/8/name = "RightFoot"
@@ -461,7 +506,7 @@ bones/8/parent = 7
 bones/8/rest = Transform3D(0.9749644, -0.18819872, 0.11842974, -0.019106274, 0.4597288, 0.8878537, -0.2215385, -0.8678886, 0.4446234, -5.5879354e-09, 0.73086655, -5.5879354e-09)
 bones/8/enabled = true
 bones/8/position = Vector3(-5.5879354e-09, 0.73086655, -5.5879354e-09)
-bones/8/rotation = Quaternion(-0.638813, 0.21624644, 0.17386155, 0.71758455)
+bones/8/rotation = Quaternion(-0.61784506, 0.2185703, 0.17200193, 0.7354658)
 bones/8/scale = Vector3(0.99999994, 1, 0.9999999)
 bones/8/skin_scale = Vector3(1, 1, 1)
 bones/9/name = "RightToes"
@@ -477,7 +522,7 @@ bones/10/parent = 1
 bones/10/rest = Transform3D(1, 3.0011567e-08, -2.668148e-07, -1.2816014e-08, 0.997936, 0.06421538, 2.6819131e-07, -0.06421537, 0.99793607, -1.5990044e-11, 0.3219518, 4.1515402e-13)
 bones/10/enabled = true
 bones/10/position = Vector3(-1.5990044e-11, 0.3219518, 4.1515402e-13)
-bones/10/rotation = Quaternion(0.0126907965, -1.0403634e-08, -1.0815045e-08, 0.99991953)
+bones/10/rotation = Quaternion(-0.004116862, -1.0230678e-08, -1.0996377e-08, 0.99999154)
 bones/10/scale = Vector3(1, 0.99999994, 1)
 bones/10/skin_scale = Vector3(1, 1, 1)
 bones/11/name = "Chest"
@@ -509,7 +554,7 @@ bones/14/parent = 13
 bones/14/rest = Transform3D(-0.009611845, 0.064354345, 0.9978807, 0.34434792, 0.93710285, -0.057117887, -0.93879294, 0.3430691, -0.031167576, -7.450581e-09, 0.17930952, -3.5541598e-07)
 bones/14/enabled = true
 bones/14/position = Vector3(-7.450581e-09, 0.17930952, -3.5541598e-07)
-bones/14/rotation = Quaternion(-0.3361293, 0.65283334, -0.24314012, 0.6338049)
+bones/14/rotation = Quaternion(-0.35950103, 0.67293626, -0.24035363, 0.6001216)
 bones/14/scale = Vector3(1, 0.9999998, 0.9999999)
 bones/14/skin_scale = Vector3(1, 1, 1)
 bones/15/name = "LeftForeArm"
@@ -517,7 +562,7 @@ bones/15/parent = 14
 bones/15/rest = Transform3D(0.9991521, 0.033120207, 0.024452038, -0.029898422, 0.9920725, -0.12205815, -0.028300783, 0.12122359, 0.9922217, 1.1573138e-07, 0.514359, -5.5879354e-09)
 bones/15/enabled = true
 bones/15/position = Vector3(1.1573138e-07, 0.514359, -5.5879354e-09)
-bones/15/rotation = Quaternion(0.35433194, -0.046301626, -0.10061939, 0.9285369)
+bones/15/rotation = Quaternion(0.3512313, -0.07293, -0.07091486, 0.9307464)
 bones/15/scale = Vector3(0.9999999, 1, 1)
 bones/15/skin_scale = Vector3(1, 1, 1)
 bones/16/name = "LeftHand"
@@ -525,7 +570,7 @@ bones/16/parent = 15
 bones/16/rest = Transform3D(-0.04852044, -0.035804335, 0.99818015, -0.0997486, 0.9945351, 0.030824913, -0.99382883, -0.098071456, -0.05182671, 6.752089e-08, 0.36507076, 3.7252903e-09)
 bones/16/enabled = true
 bones/16/position = Vector3(6.752089e-08, 0.36507076, 3.7252903e-09)
-bones/16/rotation = Quaternion(0.0020354076, 0.7220966, -0.04077969, 0.6905863)
+bones/16/rotation = Quaternion(-0.014918625, 0.7243387, -0.031669766, 0.6885549)
 bones/16/scale = Vector3(0.9999999, 1, 0.9999999)
 bones/16/skin_scale = Vector3(1, 1, 1)
 bones/17/name = "LeftHandIndex1"
@@ -573,7 +618,7 @@ bones/22/parent = 12
 bones/22/rest = Transform3D(1, -8.8283194e-08, 1.6947428e-08, 8.8283194e-08, 0.928917, -0.37028804, 1.694746e-08, 0.37028804, 0.928917, -8.638934e-11, 0.28752822, 2.105472e-09)
 bones/22/enabled = true
 bones/22/position = Vector3(-8.638934e-11, 0.28752822, 2.105472e-09)
-bones/22/rotation = Quaternion(0.09259873, -0.00037896403, -0.0013955417, 0.99570245)
+bones/22/rotation = Quaternion(0.07684977, -5.5438013e-06, -2.0421503e-05, 0.9970428)
 bones/22/scale = Vector3(1, 1, 1)
 bones/22/skin_scale = Vector3(1, 1, 1)
 bones/23/name = "Head"
@@ -581,7 +626,7 @@ bones/23/parent = 22
 bones/23/rest = Transform3D(1, 5.6502078e-08, 6.7918995e-09, -5.6502078e-08, 0.9715126, 0.23698792, 6.7918933e-09, -0.23698792, 0.9715126, -7.382184e-11, 0.098756574, 4.4951275e-08)
 bones/23/enabled = true
 bones/23/position = Vector3(-7.382184e-11, 0.098756574, 4.4951275e-08)
-bones/23/rotation = Quaternion(-0.16913877, 0.044279516, -0.007679279, 0.9845672)
+bones/23/rotation = Quaternion(-0.109123826, 0.043732356, -0.010350228, 0.9930118)
 bones/23/scale = Vector3(1, 1, 1)
 bones/23/skin_scale = Vector3(1, 1, 1)
 bones/24/name = "RightShoulder"
@@ -597,7 +642,7 @@ bones/25/parent = 24
 bones/25/rest = Transform3D(-0.8890962, -0.080817394, -0.45052892, 0.08621361, 0.9371031, -0.33823875, 0.44952756, -0.33956867, -0.8262069, -6.519258e-08, 0.17930946, 1.3411045e-07)
 bones/25/enabled = true
 bones/25/position = Vector3(-6.519258e-08, 0.17930946, 1.3411045e-07)
-bones/25/rotation = Quaternion(0.06793616, 0.908373, 0.38539633, -0.14735316)
+bones/25/rotation = Quaternion(0.0474059, 0.90626466, 0.40114254, -0.124586284)
 bones/25/scale = Vector3(0.99999994, 1.0000002, 0.9999998)
 bones/25/skin_scale = Vector3(1, 1, 1)
 bones/26/name = "RightForeArm"
@@ -605,7 +650,7 @@ bones/26/parent = 25
 bones/26/rest = Transform3D(0.9683058, -0.1179654, -0.22015412, 0.12459123, 0.9920724, 0.016407615, 0.2164733, -0.043316867, 0.9753271, -7.450581e-09, 0.514359, 1.5832484e-08)
 bones/26/enabled = true
 bones/26/position = Vector3(-7.450581e-09, 0.514359, 1.5832484e-08)
-bones/26/rotation = Quaternion(-0.09984151, -0.033149622, 0.350864, 0.9304984)
+bones/26/rotation = Quaternion(-0.06798083, -0.021138584, 0.35179186, 0.93336713)
 bones/26/scale = Vector3(0.9999999, 0.9999999, 0.99999994)
 bones/26/skin_scale = Vector3(1, 1, 1)
 bones/27/name = "RightHand"
@@ -613,7 +658,7 @@ bones/27/parent = 26
 bones/27/rest = Transform3D(0.97124475, 0.101391874, 0.21541409, -0.09353714, 0.9945352, -0.046377137, -0.21893908, 0.024894342, 0.975421, 1.4901161e-08, 0.36507055, -1.3690442e-07)
 bones/27/enabled = true
 bones/27/position = Vector3(1.4901161e-08, 0.36507055, -1.3690442e-07)
-bones/27/rotation = Quaternion(-0.009096786, 0.15996207, -0.03379513, 0.9865025)
+bones/27/rotation = Quaternion(-0.010805215, 0.10954051, -0.03328829, 0.993366)
 bones/27/scale = Vector3(0.9999999, 1.0000001, 1.0000001)
 bones/27/skin_scale = Vector3(1, 1, 1)
 bones/28/name = "RightHandIndex1"
@@ -783,6 +828,50 @@ influence = 1.0
 script = ExtResource("21_hndik")
 target = NodePath("../../../CameraRoot/Camera3D/ItemSway/ViewAnchor")
 
+[node name="GuardRightIK" type="SkeletonModifier3D" parent="Root/Skeleton3D" unique_id=2121679344 node_paths=PackedStringArray("target")]
+unique_name_in_owner = false
+process_mode = 0
+process_priority = 0
+process_physics_priority = 0
+process_thread_group = 0
+physics_interpolation_mode = 0
+auto_translate_mode = 0
+editor_description = ""
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
+rotation_edit_mode = 0
+rotation_order = 2
+top_level = false
+visible = true
+visibility_parent = NodePath("")
+active = false
+influence = 1.0
+script = ExtResource("21_hndik")
+target = NodePath("../../../CameraRoot/Camera3D/ItemSway/GuardRight")
+
+[node name="GuardLeftIK" type="SkeletonModifier3D" parent="Root/Skeleton3D" unique_id=1658198074 node_paths=PackedStringArray("target")]
+unique_name_in_owner = false
+process_mode = 0
+process_priority = 0
+process_physics_priority = 0
+process_thread_group = 0
+physics_interpolation_mode = 0
+auto_translate_mode = 0
+editor_description = ""
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
+rotation_edit_mode = 0
+rotation_order = 2
+top_level = false
+visible = true
+visibility_parent = NodePath("")
+active = false
+influence = 1.0
+script = ExtResource("21_hndik")
+target = NodePath("../../../CameraRoot/Camera3D/ItemSway/GuardLeft")
+upper_arm_bone = &"LeftArm"
+forearm_bone = &"LeftForeArm"
+hand_bone = &"LeftHand"
+elbow_direction = Vector3(0.6, -1, -0.2)
+
 [node name="LookModifier" type="SkeletonModifier3D" parent="Root/Skeleton3D" unique_id=858122535 node_paths=PackedStringArray("look_source", "animation_tree")]
 unique_name_in_owner = false
 process_mode = 0
@@ -808,11 +897,11 @@ animation_tree = NodePath("../../../AnimationTree")
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.5494385, 0)
 shape = SubResource("CapsuleShape3D_ojnr2")
 
-[node name="KnockHitbox" type="StaticBody3D" parent="."]
+[node name="KnockHitbox" type="StaticBody3D" parent="." unique_id=1974901657]
 collision_layer = 2
 collision_mask = 0
 
-[node name="Shape" type="CollisionShape3D" parent="KnockHitbox"]
+[node name="Shape" type="CollisionShape3D" parent="KnockHitbox" unique_id=394163481]
 transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, 0, 0.6, 0)
 shape = SubResource("CapsuleShape3D_khit")
 disabled = true
@@ -927,10 +1016,11 @@ parent = NodePath("../..")
 movement = NodePath("../MovementComponent")
 health = NodePath("../HealthComponent")
 
-[node name="MeleeComponent" parent="Components" unique_id=1361323801 node_paths=PackedStringArray("parent", "tool_component", "raycast") instance=ExtResource("32_melee")]
+[node name="MeleeComponent" parent="Components" unique_id=1361323801 node_paths=PackedStringArray("parent", "tool_component", "raycast", "block") instance=ExtResource("32_melee")]
 parent = NodePath("../..")
 tool_component = NodePath("../ToolComponent")
 raycast = NodePath("../../CameraRoot/Camera3D/InteractionRaycast")
+block = NodePath("../BlockComponent")
 
 [node name="DeathComponent" parent="Components" unique_id=1311943987 node_paths=PackedStringArray("parent", "health", "knock") instance=ExtResource("34_death")]
 parent = NodePath("../..")
@@ -1023,15 +1113,15 @@ raycast = NodePath("../../CameraRoot/Camera3D/InteractionRaycast")
 parent = NodePath("../..")
 animation_tree = NodePath("../../AnimationTree")
 
-[node name="KnockHitboxComponent" parent="Components" node_paths=PackedStringArray("parent", "knock", "hitbox_shape") instance=ExtResource("k_knock_hitbox_component")]
+[node name="KnockHitboxComponent" parent="Components" unique_id=989628074 node_paths=PackedStringArray("parent", "knock", "hitbox_shape") instance=ExtResource("k_knock_hitbox_component")]
 parent = NodePath("../..")
 knock = NodePath("../KnockComponent")
 hitbox_shape = NodePath("../../KnockHitbox/Shape")
 
-[node name="VoiceComponent" parent="Components" node_paths=PackedStringArray("parent") instance=ExtResource("s_voice")]
+[node name="VoiceComponent" parent="Components" unique_id=1277227147 node_paths=PackedStringArray("parent") instance=ExtResource("s_voice")]
 parent = NodePath("../..")
 
-[node name="StateSoundComponent" parent="Components" node_paths=PackedStringArray("parent", "voice", "knock", "revive", "death", "stamina") instance=ExtResource("s_state_sound")]
+[node name="StateSoundComponent" parent="Components" unique_id=740659599 node_paths=PackedStringArray("parent", "voice", "knock", "revive", "death", "stamina") instance=ExtResource("s_state_sound")]
 parent = NodePath("../..")
 voice = NodePath("../VoiceComponent")
 knock = NodePath("../KnockComponent")
@@ -1039,21 +1129,49 @@ revive = NodePath("../ReviveComponent")
 death = NodePath("../DeathComponent")
 stamina = NodePath("../StaminaComponent")
 
-[node name="SwimSoundComponent" parent="Components" node_paths=PackedStringArray("parent", "visual") instance=ExtResource("s_swim_sound")]
+[node name="SwimSoundComponent" parent="Components" unique_id=1002023559 node_paths=PackedStringArray("parent", "visual") instance=ExtResource("s_swim_sound")]
 parent = NodePath("../..")
 visual = NodePath("../../Root")
 
-[node name="HeartbeatComponent" parent="Components" node_paths=PackedStringArray("parent", "health", "knock") instance=ExtResource("s_heartbeat")]
+[node name="HeartbeatComponent" parent="Components" unique_id=347696501 node_paths=PackedStringArray("parent", "health", "knock") instance=ExtResource("s_heartbeat")]
 parent = NodePath("../..")
 health = NodePath("../HealthComponent")
 knock = NodePath("../KnockComponent")
 
-[node name="FallWindComponent" parent="Components" node_paths=PackedStringArray("parent") instance=ExtResource("s_fall_wind")]
+[node name="FallWindComponent" parent="Components" unique_id=1634889263 node_paths=PackedStringArray("parent") instance=ExtResource("s_fall_wind")]
 parent = NodePath("../..")
 
-[node name="UnderwaterSoundComponent" parent="Components" node_paths=PackedStringArray("parent", "camera") instance=ExtResource("s_underwater")]
+[node name="UnderwaterSoundComponent" parent="Components" unique_id=993890253 node_paths=PackedStringArray("parent", "camera") instance=ExtResource("s_underwater")]
 parent = NodePath("../..")
 camera = NodePath("../../CameraRoot/Camera3D")
+
+[node name="BlockComponent" parent="Components" unique_id=224077251 node_paths=PackedStringArray("parent", "stamina", "tool_component", "carry") instance=ExtResource("b_block")]
+parent = NodePath("../..")
+stamina = NodePath("../StaminaComponent")
+tool_component = NodePath("../ToolComponent")
+carry = NodePath("../CarryComponent")
+
+[node name="BlockPoseComponent" parent="Components" unique_id=957310168 node_paths=PackedStringArray("parent", "block", "tool_component", "body_turn", "animation_tree") instance=ExtResource("b_pose")]
+parent = NodePath("../..")
+block = NodePath("../BlockComponent")
+tool_component = NodePath("../ToolComponent")
+body_turn = NodePath("../BodyTurnComponent")
+animation_tree = NodePath("../../AnimationTree")
+
+[node name="BlockSoundComponent" parent="Components" unique_id=902480513 node_paths=PackedStringArray("parent", "block", "tool_component") instance=ExtResource("b_sound")]
+parent = NodePath("../..")
+block = NodePath("../BlockComponent")
+tool_component = NodePath("../ToolComponent")
+
+[node name="BlockViewComponent" parent="Components" unique_id=1820553407 node_paths=PackedStringArray("parent", "block", "tool_component", "view_motion", "right_anchor", "left_anchor", "right_ik", "left_ik") instance=ExtResource("b_view")]
+parent = NodePath("../..")
+block = NodePath("../BlockComponent")
+tool_component = NodePath("../ToolComponent")
+view_motion = NodePath("../ViewMotionComponent")
+right_anchor = NodePath("../../CameraRoot/Camera3D/ItemSway/GuardRight")
+left_anchor = NodePath("../../CameraRoot/Camera3D/ItemSway/GuardLeft")
+right_ik = NodePath("../../Root/Skeleton3D/GuardRightIK")
+left_ik = NodePath("../../Root/Skeleton3D/GuardLeftIK")
 
 [node name="AnimationPlayer" type="AnimationPlayer" parent="." unique_id=851640121]
 libraries/attack = ExtResource("5_nor3r")
@@ -1067,11 +1185,15 @@ libraries/fall = ExtResource("a_fall")
 libraries/float = ExtResource("a_float")
 libraries/idle = ExtResource("8_wdigr")
 libraries/jump = ExtResource("9_ymqj1")
+libraries/limp = ExtResource("a_limp")
+libraries/parry = ExtResource("a_parry")
 libraries/punch = ExtResource("11_trpe4")
 libraries/revive = ExtResource("a_revive")
 libraries/run = ExtResource("12_mdkad")
 libraries/stand_up = ExtResource("a_stand_up")
 libraries/swimming = ExtResource("a_swimming")
+libraries/tool_block = ExtResource("a_tool_block")
+libraries/unarmed_block = ExtResource("a_unarmed_block")
 libraries/walk = ExtResource("14_wm8do")
 
 [node name="CameraRoot" type="Node3D" parent="." unique_id=639262468]
@@ -1091,6 +1213,10 @@ collision_mask = 3
 
 [node name="ViewAnchor" type="Node3D" parent="CameraRoot/Camera3D/ItemSway" unique_id=997534899]
 transform = Transform3D(0.303734, 0.167826, 0.937859, -0.932419, 0.254664, 0.256401, -0.195808, -0.952355, 0.233835, 0.7887, -0.688, -0.6483)
+
+[node name="GuardRight" type="Node3D" parent="CameraRoot/Camera3D/ItemSway" unique_id=712957124]
+
+[node name="GuardLeft" type="Node3D" parent="CameraRoot/Camera3D/ItemSway" unique_id=366033882]
 
 [node name="MultiplayerSynchronizer" type="MultiplayerSynchronizer" parent="." unique_id=385205749]
 replication_interval = 0.05
@@ -1121,6 +1247,13 @@ parameters/Carry/blend_amount = 0.0
 parameters/SwimSpeed/scale = 1.0
 parameters/SwimMove/blend_amount = 0.0
 parameters/Swim/blend_amount = 0.0
+parameters/BlockTool/blend_amount = 0.0
+parameters/Block/blend_amount = 0.0
+parameters/ParrySpeed/scale = 1.0
+parameters/Parry/active = false
+parameters/Parry/internal_active = false
+parameters/Parry/request = 0
+parameters/Parry/observer = null
 
 [node name="GUI" type="Node" parent="." unique_id=147459368]
 

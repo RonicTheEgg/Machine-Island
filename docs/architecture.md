@@ -1,6 +1,6 @@
 # Machine Island architecture
 
-Godot 4.8 (Forward+, D3D12), GDScript. Version 0.27.0-dev. Last updated: 2026-12-18.
+Godot 4.8 (Forward+, D3D12), GDScript. Version 0.28.4-dev. Last updated: 2026-12-18.
 
 When this file disagrees with the code, the code wins. Add a short section here after each finished system. Known issues live in `todo.md`, design decisions in `design.md`.
 
@@ -50,7 +50,7 @@ common
 
 | What                                                                                                                                                              | Location                                         |
 | ----------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------ |
-| Components (`AnimationComponent`, `BodyTurnComponent`, `CameraComponent`, `CarriedFollowComponent`, `CarryComponent`, `CarryPoseComponent`, `CrawlComponent`, `DamageShrinkComponent`, `DeathCameraComponent`, `DeathComponent`, `DeathDropComponent`, `DeathPoseComponent`, `DrownComponent`, `FallDamageComponent`, `FallRecoveryComponent`, `FallWindComponent`, `FloatComponent`, `FootstepComponent`, `HandIKModifier`, `HarvestComponent`, `HarvestEffectsComponent`, `HarvestRegistryComponent`, `HarvestableComponent`, `HealthComponent`, `HealthRegenComponent`, `HeartbeatComponent`, `HeldItemComponent`, `HurtEffectsComponent`, `ImpactSoundComponent`, `InteractionComponent`, `InteractionController`, `InventoryComponent`, `KnockCameraComponent`, `KnockComponent`, `KnockControlsComponent`, `KnockHitboxComponent`, `KnockPoseComponent`, `KnockShapeComponent`, `LookModifier`, `LootComponent`, `LootFieldComponent`, `LootRegistryComponent`, `LootableComponent`, `MeleeComponent`, `MovementComponent`, `RespawnComponent`, `ReviveComponent`, `RevivePoseComponent`, `RockFieldComponent`, `SettleComponent`, `SkinComponent`, `StackLabelComponent`, `StaminaComponent`, `StateSoundComponent`, `SwimComponent`, `SwimPoseComponent`, `SwimSoundComponent`, `ToolComponent`, `UnderwaterSoundComponent`, `ViewMotionComponent`, `VisualSmoothingComponent`, `VoiceComponent`, `WaterComponent`) | `res://common/components/scenes/` and `scripts/` |
+| Components (`AnimationComponent`, `BlockComponent`, `BlockPoseComponent`, `BlockSoundComponent`, `BlockViewComponent`, `BodyTurnComponent`, `CameraComponent`, `CarriedFollowComponent`, `CarryComponent`, `CarryPoseComponent`, `CrawlComponent`, `DamageShrinkComponent`, `DeathCameraComponent`, `DeathComponent`, `DeathDropComponent`, `DeathPoseComponent`, `DrownComponent`, `FallDamageComponent`, `FallRecoveryComponent`, `FallWindComponent`, `FloatComponent`, `FootstepComponent`, `HandIKModifier`, `HarvestComponent`, `HarvestEffectsComponent`, `HarvestRegistryComponent`, `HarvestableComponent`, `HealthComponent`, `HealthRegenComponent`, `HeartbeatComponent`, `HeldItemComponent`, `HurtEffectsComponent`, `ImpactSoundComponent`, `InteractionComponent`, `InteractionController`, `InventoryComponent`, `KnockCameraComponent`, `KnockComponent`, `KnockControlsComponent`, `KnockHitboxComponent`, `KnockPoseComponent`, `KnockShapeComponent`, `LookModifier`, `LootComponent`, `LootFieldComponent`, `LootRegistryComponent`, `LootableComponent`, `MeleeComponent`, `MovementComponent`, `RespawnComponent`, `ReviveComponent`, `RevivePoseComponent`, `RockFieldComponent`, `SettleComponent`, `SkinComponent`, `StackLabelComponent`, `StaminaComponent`, `StateSoundComponent`, `SwimComponent`, `SwimPoseComponent`, `SwimSoundComponent`, `ToolComponent`, `UnderwaterSoundComponent`, `ViewMotionComponent`, `VisualSmoothingComponent`, `VoiceComponent`, `WaterComponent`) | `res://common/components/scenes/` and `scripts/` |
 | Managers (`LevelManager`)                                                                                                                                         | `res://common/managers/scenes/` and `scripts/`   |
 | `NetworkHandler` (autoload)                                                                                                                                       | `res://common/multiplayer/core/autoload/`        |
 | `multiplayer_spawner.gd`                                                                                                                                          | `res://common/multiplayer/scripts/`              |
@@ -75,12 +75,12 @@ common
 ## Networking
 
 - Multiplayer runs over the NodeTunnel relay (`NodeTunnelPeer`, addon `1.2.0_beta`). One code path serves singleplayer and multiplayer; scripts check `NetworkHandler.using_multiplayer` before using multiplayer APIs.
-- `MultiplayerSpawner` (`multiplayer_spawner.gd`, `class_name EntitySpawner`, in `Systems`) uses a custom `spawn_function` (`_spawn_entity`) for two entity types, `"player"` and `"item"`. Spawn Path is `EntityRoot`, Spawn Limit 0. Its one Auto Spawn List entry is the player scene. `get_entity_root()` returns the spawn path node (`EntityRoot`).
+- `MultiplayerSpawner` (`multiplayer_spawner.gd`, `class_name EntitySpawner`, in `Systems`) uses a custom `spawn_function` (`_spawn_entity`) for players. Items go through `ItemSync`. Spawn Path is `EntityRoot`, Spawn Limit 0. Its one Auto Spawn List entry is the player scene. `get_entity_root()` returns the spawn path node (`EntityRoot`).
 - The host spawns a player for each client on `peer_connected` and frees it on disconnect. `peer_connected` only fires for remote peers, so the host gets its own player (id 1) when it presses Play in the main menu: `Events.host_play_requested` makes `EntitySpawner` spawn it, once. Clients can join before or after that.
-- Dropped items get deterministic names (`Item_N`) with quantity in the spawn data. Clients freeze the physics of spawned rigid bodies and follow the synchronizer; the host simulates them.
+- World items are kept the same by `ItemSync`, see World item sync. `EntitySpawner.spawn_dropped_item()` and `remove_world_item()` pass on to it.
 - Player authority comes from the node name (the peer id). `Player` sets `is_local` from it.
 - No script looks up `MainGame/...` by absolute path. A spawned player can't have exported references to scene nodes, so whoever spawns it injects them before it enters the tree: `EntitySpawner._spawn_entity` (multiplayer, every peer) and `LevelManager._init_player` (singleplayer, using its exported `entity_spawner`) set `Player.level_manager` and `Player.entity_spawner`. Components reach the spawner through `parent.entity_spawner`.
-- Late joiners call `request_removed_items` on the host after the level loads (`LevelManager.has_level()`, or awaiting `LevelManager.level_loaded`). Level-placed items that were picked up are tracked in `removed_level_items`, which is cleared on `LevelManager.level_unloading` (level change or reload).
+- Late joiners call `ItemSync.request_state()` after the level loads (`LevelManager.has_level()`, or awaiting `LevelManager.level_loaded`) and get every item, also moved and removed level items.
 - TODO: lobby flow and the start-game cutscene.
 
 ### NodeTunnel transport and relay limits
@@ -90,11 +90,11 @@ Read from the NodeTunnel plugin and `relay-server` source (Dec 2026). The hosted
 - Every packet goes client → relay → host (or host → relay → client). With the high-level API's server relay (`is_server_relay_supported()` is true), traffic between two clients also passes through the host, so the host receives the sync traffic of every client.
 - `NodeTunnelPeer` has one channel (0). `set_transfer_channel()` with anything else only warns. Transfer modes are `RELIABLE` (reliable and ordered) or unreliable; `UNRELIABLE_ORDERED` is sent as plain unreliable. Don't rely on channels or on unreliable ordering.
 - Reliability is per hop: the relay acknowledges a reliable packet as soon as it receives it, then sends it on to the target.
-- The relay caps what it sends to each peer at 64 KiB/s, counted in 250 ms windows (16 KiB per window), plus about 32 bytes of overhead per packet. Over the cap it silently drops packets to that peer, **reliable ones included**, and the sender never resends them because they were already acknowledged. After about 20 dropped reliable packets in a burst the relay disconnects that peer. There is also a 2 MB/s cap across the whole relay and daily caps.
+- The relay caps what it sends to each peer at 64 KiB/s, counted in 250 ms windows (16 KiB per window), plus about 32 bytes of overhead per packet. Over the cap it silently drops packets to that peer, **reliable ones included**, and the sender never resends them because they were already acknowledged. After more than 20 dropped reliable packets (one is forgiven per second) the relay ends that peer's session with error 401, "Session limit reached". It ignores the peer from then on, and the peer may never hear about it. There is also a 2 MB/s cap across the whole relay and daily caps.
 - So keep sync traffic small. This is what made dropped items vanish in multiplayer (todo #13): the player synchronizer sent every property every rendered frame, the host's budget filled up, and the relay dropped client drop RPCs.
 - Sync budget rules:
-  - `MultiplayerSynchronizer`s use a `replication_interval` of at most 20 Hz (`0.05`); the player uses `0.05`, world items `0.1`.
-  - Properties that rarely change (`held_item_path`, quantities) and bodies that come to rest (world item position and rotation) use replication mode On Change (`2`) with a `delta_interval`, so they cost nothing while still. Only continuously changing properties use Always.
+  - `MultiplayerSynchronizer`s use a `replication_interval` of at most 20 Hz (`0.05`); the player uses `0.05`. World items have none.
+  - On Change (`2`) with a `delta_interval` is only for properties that rarely change (`held_item_path`). It is sent reliably, so every lost update counts towards the 20 that end a session. Never use it for something that moves.
   - Remote players look smooth at 20 Hz because `VisualSmoothingComponent` eases between updates.
   - Every new synced entity adds to every peer's budget. Check the rates before adding one, and prefer one RPC per event over syncing state every frame.
 - `disconnect_peer()` (used by `NetworkHandler.kick_peer()`) asks the relay to kick the peer and only works on the host.
@@ -110,6 +110,7 @@ Read from the NodeTunnel plugin and `relay-server` source (Dec 2026). The hosted
 - On a NodeTunnel `error` it emits `Events.network_error(message)`. A failed host or join goes back to `READY`; a failed authentication goes to `OFFLINE`.
 - Mid-game disconnects end the session: NodeTunnel `forced_disconnect` (the relay kicks everyone when the host leaves), `multiplayer.server_disconnected` (clients), or the peer status reading `CONNECTION_DISCONNECTED` while `IN_ROOM` (checked in `_process`, since NodeTunnel has no signal for a dropped relay connection; covers the host too). Each goes through `_request_end_session(reason)`, which is guarded by `_ending` so it runs once and is deferred so the peer is never closed inside its own callback. `_end_session()` closes the peer, emits `Events.session_ended(reason)` (or `network_error` if no room was open yet), and reconnects to the relay with a fresh peer. The reason is kept for `take_disconnect_reason()`.
 - `MainGame` listens for `Events.session_ended` and calls `return_to_menu()`: unpauses, frees the mouse and reloads the game scene, so the world and every player are rebuilt from scratch and the main menu shows again.
+- The host and its clients send each other one small unreliable beat per second. After 10 s of silence the session ends, because the relay can drop a peer without telling it. An error while in a room ends the session too: the relay only sends one right before it drops the peer.
 - `kick_peer(id)` asks the relay to kick a peer (host only, NodeTunnel 1.2.0). Nothing calls it yet.
 - `peer` stays null in singleplayer, so `start_server()` and `start_client()` must only be called when `using_multiplayer` is true. The main menu hides itself otherwise.
 
@@ -120,6 +121,8 @@ MainGame
 - Systems
   - LevelManager
   - MultiplayerSpawner
+  - ItemSync
+  - ItemMerger
   - UiSoundPlayer
 - World
   - LevelRoot
@@ -182,13 +185,15 @@ Player (CharacterBody3D, in EntityRoot)
                           CrawlComponent, KnockPoseComponent, KnockShapeComponent, CarriedFollowComponent,
                           ReviveComponent, RevivePoseComponent, CarryComponent, CarryPoseComponent,
                           KnockHitboxComponent, VoiceComponent, StateSoundComponent, SwimSoundComponent,
-                          HeartbeatComponent, FallWindComponent, UnderwaterSoundComponent)
+                          HeartbeatComponent, FallWindComponent, UnderwaterSoundComponent,
+                          BlockComponent, BlockPoseComponent, BlockSoundComponent, BlockViewComponent)
 - AnimationPlayer
 - CameraRoot             (yaw/pitch pivot)
   - Camera3D
     - InteractionRaycast (RayCast3D, 4 m forward from the camera)
     - ItemSway         (moved by ViewMotionComponent)
       - ViewAnchor     (where the local player's hand is held)
+      - GuardRight, GuardLeft  (where both hands go while blocking)
 - MultiplayerSynchronizer
 - AnimationTree
 - GUI                    (Node)
@@ -240,6 +245,21 @@ Runs only on the peer that controls the player, like movement. Nothing is sent o
 - Something that tires the player by choice asks `can_spend()` first. Something that tires them regardless (deep water, `SwimComponent`) just calls `drain()` every step and checks for `stamina` 0.
 - `StaminaBar` (`src/ui/`, under `HudRoot`): binds on `Events.local_player_ready`, hidden while knocked or dead, darker while exhausted. Its looks are the `StaminaBar` type variation in `ui_theme.tres`.
 
+### Blocking and parrying
+
+Only events are sent: one reliable RPC per guard change and one per stopped hit. The owner pays the stamina, the server decides what a hit does.
+
+- `BlockComponent` (Player): `state` is `DOWN`, `RAISED`, `TAPPED` (let go inside the parry window, which stays open) or `STAGGERED`, the same on every peer, with `Player.is_blocking` and `is_staggered`. The owner reads the `block` action and changes its own state at once. The server runs its own parry window from the moment the request arrives, so lag moves the window but doesn't shorten it.
+- `receive_hit(damage, attacker)` (server) returns the damage that gets through. `MeleeComponent` calls it before `apply_damage()`; every other melee attacker (zombies) has to do the same. Falls and drowning don't. `attacker_parried(attacker)` is for staggering enemies; nothing connects to it yet.
+- The owner gets the result by reliable RPC and drains or gives back its stamina. If a block empties it, the owner reports the broken guard. Each peer ends the stagger by itself.
+- `take_counter()` (server): the multiplier of the next hit after a parry, used up by the next hit on anything with health.
+- `parry_rest` keeps repeated key presses from being a free permanent parry. A parry that the server reports just after the owner paid for a miss is paid back.
+- `Player.can_swing()` is `can_use_tools()` without a raised or broken guard. A swing that reaches the server lowers the guard there, in case that packet got lost.
+- `block` and `carry` are both on the right mouse button, as two actions. A press that picks up or puts down a knocked player never raises the guard.
+- `BlockPoseComponent` (every peer): the `Block` blend (tool or unarmed, `BlockTool`) and the `Parry` one-shot at the end of the AnimationTree, filtered to the upper body. The local player gets a copy of the tree that only moves the fingers, because the clips bend the head into the camera.
+- `BlockViewComponent` (local player): moves `GuardRight` and `GuardLeft` under `ItemSway`; `GuardRightIK` and `GuardLeftIK` (`HandIKModifier`, after the held item's one) bend both arms to them. The poses and the parry path are exported on `block_view_component.tscn`. With a tool both hands hold the handle, high on the left with the head pointing down to the right. The parry is the right hand's path from the `parry` clip, sampled at 13 points and moved in front of the camera, so the owner sees the sweep that others see; the left hand lets go and drops. If the clip changes, sample it again.
+- `BlockSoundComponent` (every peer): raise, parry, break, and `ToolData.block_sound` for a blocked hit.
+
 ### Swimming and drowning
 
 Every peer works out who swims from the synced position, so there is no new synced property. Only drowning sends something: one small RPC per second from the swimmer.
@@ -256,7 +276,7 @@ Every peer works out who swims from the synced position, so there is no new sync
 `HealthComponent.died` (server) starts it. `DeathComponent` tells every peer with one reliable RPC and sets `Player.is_dead`, which the input components check (movement, camera, tools, interaction, loot, inventory). The local player also emits `Events.local_player_died` and `local_player_respawned`, which the HUD follows.
 
 - `DeathComponent` (every peer, server decides): `died(drops_items)` and `respawned`. Late joiners ask with `request_state()`. So does an owner whose health is 0 without a death and without a knock, in case the relay lost the packet. In multiplayer it asks `KnockComponent.try_knock()` first and only dies on `KnockComponent.bled_out`.
-- `DeathPoseComponent` (every peer): turns the AnimationTree off and plays `death/Death` on the AnimationPlayer. A knocked body keeps lying as it is instead. A body has no collision layer, so it doesn't block players or their aim.
+- `DeathPoseComponent` (every peer): turns the AnimationTree off and plays `death/Death` on the AnimationPlayer. A knocked body blends from lying or crawling into `limp/limp` instead: the end of the death clip, moved to where the knocked body lies (`src/resources/animation_definitions/player_limp.tres`, made once from `death.glb`). A body has no collision layer, so it doesn't block players or their aim.
 - `DeathCameraComponent` (owning peer): its own camera pulls out of the current view (the eyes, or the knocked camera) and circles the body; a ray keeps it out of trees and rocks.
 - `DeathDropComponent` (owning peer, because inventories are client-side): takes everything out at once, then drops one stack every 0.1 s through `InventoryComponent.drop_at()`. A full inventory of 36 stacks peaked at about 6 KiB per 250 ms to one client (the relay allows 16).
 - `DeathScreen` (`src/ui/`): the menu, 3 s after dying. The button calls `RespawnComponent.request_respawn()`, the server checks that the player is dead, and the owner moves itself to the level spawn.
@@ -291,6 +311,8 @@ Mixamo clips are downloaded as FBX Binary, Without Skin, 30 fps, no keyframe red
 - Centering slides the hips so a body lying down ends up above the player's position (fall, lying) or starts there (stand-up).
 - A new clip: add a `RetargetClip` to the profile, set the file's import like the others, and add the library to the Player's AnimationPlayer. If the player's skeleton changes, copy the rest pose again.
 - `RetargetClip.height` moves a clip up or down, which puts the waterline of the swimming clips at `SwimComponent.float_depth`. `Centering.IN_PLACE` takes the forward movement out of a loop that was not downloaded In Place (`swimming.fbx`).
+- `RetargetClip.upper_body` is for clips that only play over the upper body (`tool_block`, `unarmed_block`, `parry`). The hips stay at rest and the spine takes over their turn; otherwise the guard points 45 degrees to the side.
+- After changing `RetargetClip`, the profile or the import script, restart the editor before it imports. An open editor still runs the old script, and Godot keeps the bad result as up to date. A library of about 170 bytes in `.godot/imported/` is empty ("Animation not found"): select the `.fbx` and reimport it.
 - `laying.fbx` is unused (a frozen pose 1 m above the ground; the lying pose is the fall's last frame).
 
 ## Items and inventory
@@ -306,7 +328,7 @@ Mixamo clips are downloaded as FBX Binary, Without Skin, 30 fps, no keyframe red
 - Durability belongs to the slot, not the resource. It travels with every move, drop RPC, spawn (`InteractionComponent.durability`) and pickup confirmation, so a worn tool stays worn. `-1` means a new item. `wear_item()` lowers it and removes the item at 0.
 - Inventories are client-side for now. The host does not know what clients carry.
 
-World item (`Log`, `RigidBody3D`): `InteractionComponent`, `FallRecoveryComponent`, `CollisionShape3D`, `MeshInstance3D`, `MultiplayerSynchronizer` (position, rotation and the component's quantity, all On Change; `replication_interval` and `delta_interval` 0.1).
+World item (`Log`, `RigidBody3D`): `InteractionComponent`, `FallRecoveryComponent`, `SettleComponent`, `FloatComponent`, `ImpactSoundComponent`, `CollisionShape3D`, `MeshInstance3D`. No `MultiplayerSynchronizer`.
 
 ### Raw resources
 
@@ -324,18 +346,27 @@ One `ItemData` in `src/resources/item_definitions/` and one world scene with the
 - The world scenes use the `.glb` as a child node (`Model`) instead of an embedded mesh, with the body's origin in the middle of the model and a box shape at least 0.12 m thick. Copy `stone.tscn` for a new item.
 - Nothing uses `CONSUMABLE` yet; eating comes with todo 27.
 - `TestResources` in `map.tscn` holds a stack of 64 of each near the spawn, except logs, stone and scrap metal, for testing. Delete the node to remove them (todo 75).
-- Items placed in a level are frozen on every peer in multiplayer, also on the host (todo 76), so place them exactly on the ground. Items spawned by `EntitySpawner` are not affected.
+- Items placed in a level simulate on every peer until they rest, like dropped ones.
+
+### World item sync
+
+- `ItemSync` (`Systems`, `item_sync.gd`): every peer simulates an item's fall by itself, with its own impact sounds and splashes. The server sends events only: spawn, place (at rest), rest, quantity, remove, merge. 5 to 40 bytes each.
+- Events go into one queue per peer and are sent as one reliable batch every 0.1 s, at most 1000 bytes, so items can never use more than about 10 KiB/s per peer. The rest waits its turn.
+- Batches are numbered. A client that misses one, or hears from the unreliable check every 2 s that it did, asks for the whole state again.
+- When an item settles, the server sends where; the client's copy glides there. An item a client woke that settles without news goes back to its last known place.
+- Ids: dropped items count up from 1 (`Item_N`), level items start at 2^30 in tree order.
+- `ItemMerger` (server): every 0.25 s it looks for `min_stacks` (3) stacks of one kind with room left within `radius` (2 m) and calls `ItemSync.merge_items()`. Emptied items glide into the target and count as gone at once; `StackLabelComponent.hold()` changes the number when they arrive.
+- Two players dropping 64 stones each in 3 s: 1.5 KiB in the worst 250 ms window, of 16 KiB allowed. It was 16 KiB with drops before.
 
 ### World item physics
 
-- In multiplayer, dropped items also vanished because the relay dropped the client's drop RPC when the host's bandwidth budget was full (see NodeTunnel transport and relay limits). Fixed by lowering the sync rates.
 - Dropped items used to disappear in singleplayer for two reasons (tested with 600 simulated drops on the map terrain under Jolt): about 7% tunneled through the terrain trimesh while falling, half rolled 8 m or more downhill, and about a quarter ended up in the sea. The log is a thin cylinder, so it rolls.
 - Every world item `RigidBody3D` sets `continuous_cd = true` (stops tunneling) and `angular_damp = 8.0` (stops long rolls; median travel went from 8 m to under 4 m).
-- `FallRecoveryComponent` is a safety net for gaps in the collision. It has an exported `parent` (`RigidBody3D`) and `min_y` (default -50, below the sea floor). If the parent falls below `min_y`, it is put back where it started, with no velocity. Runs on the server and in singleplayer only; clients follow the synchronized position.
+- `FallRecoveryComponent` is a safety net for gaps in the collision. It has an exported `parent` (`RigidBody3D`) and `min_y` (default -50, below the sea floor). If the parent falls below `min_y`, it is put back where it started, with no velocity. Runs on every peer.
 - New world item scenes should use the same body settings and add a `FallRecoveryComponent`, a `SettleComponent`, an `ImpactSoundComponent`, a `FloatComponent`, and for stackable items a `StackLabelComponent`.
-- `SettleComponent` (server and singleplayer) freezes an item once it has come to rest. Items in a pile shake by a few millimetres and keep each other awake, so they were synced forever (about 15 KiB/s for 36 items). An item that leaves wakes the ones within 2 m, so they fall.
+- `SettleComponent` (every peer) freezes an item once it has come to rest. Items in a pile shake by a few millimetres and keep each other awake, so they were synced forever (about 15 KiB/s for 36 items). An item that leaves wakes the ones within 2 m, so they fall.
 - `StackLabelComponent` shows the stack size above the item when it is more than 1. It follows `InteractionComponent.quantity_changed`, so it also updates when the synced quantity arrives.
-- Items in the sea float (design decision). `FloatComponent` (server and singleplayer) lifts the body to the surface by setting its velocity, without forces, so it comes to rest there and `SettleComponent` freezes it. The current does not move items, because they would be synced forever.
+- Items in the sea float (design decision). `FloatComponent` (every peer) lifts the body to the surface by setting its velocity, without forces, so it comes to rest there and `SettleComponent` freezes it. The current does not move items, because they would be synced forever.
 
 ### Held item
 
@@ -404,7 +435,9 @@ Pickup, singleplayer or host: `add_item()` runs locally; if nothing is left, `re
 
 Pickup, client: the client checks `get_available_space_for()` and sends `_request_pickup_item` to the host. The host takes `min(space, quantity)`, lowers the item's quantity, and sends `_confirm_pickup_item` back. The host removes the item when its quantity hits 0. The client calls `add_or_drop()`.
 
-Removal: all world-item removal goes through `MultiplayerSpawner.remove_world_item()`. Spawner-created items despawn on clients automatically; level-placed items send `_remove_level_item` and are recorded in `removed_level_items`.
+The host also checks that the sender owns the player, has free hands and is within `server_reach` (8 m).
+
+Removal: all world-item removal goes through `EntitySpawner.remove_world_item()`, which tells `ItemSync`.
 
 ## UI
 
@@ -431,12 +464,12 @@ Removal: all world-item removal goes through `MultiplayerSpawner.remove_world_it
 - `FootstepComponent` (Player, every peer): one step per 2.6 m walked, matching the camera bob, a louder one after a fall, and `jump` when the model rises 0.15 m within 0.3 s of leaving the ground (a jump, not a step off a ledge). Crawling uses the same steps every 0.9 m, 6 dB quieter; a carried body makes none. It watches the smoothed model and the synced jump blend, so nothing extra is synced. Always grass for now.
 - Local player only, 2D loops: `HeartbeatComponent` (knocked, faster as the bleed runs out, or below 25 health), `FallWindComponent` (from 10 m/s falling speed, full at 22 m/s) and `UnderwaterSoundComponent` (while the camera is below the surface).
 - `SwimSoundComponent` (Player, every peer): `swim_strokes` while swimming faster than 0.8 m/s, `swim_tread` while floating, both at the water line, and a splash when the player starts swimming: none below 3 m/s falling speed, `splash` below 9 m/s, `splash_big` above. A knocked or dead body splashes but makes no strokes. It works from the smoothed model, so nothing is synced.
-- `FloatComponent` (world items): the server sends one unreliable RPC with `splash` when an item falls into the water faster than 2 m/s.
+- `FloatComponent` (world items): `splash` when an item falls into the water faster than 2 m/s, on every peer by itself.
 - Landing sounds: `item_land_wood` (logs, planks), `item_land_stone`, `item_land_metal` (axe, scrap metal) and `item_land_soft` (fish, meat).
-- `ImpactSoundComponent` (world items): the peer that simulates the body notices hits above 1.5 m/s and sends one unreliable RPC per hit, at most 4 per second.
+- `ImpactSoundComponent` (world items): hits above 1.5 m/s, at most 4 per second, on every peer by itself.
 - `HarvestEffectsComponent` plays the hit sounds and the fall of trees, and the hit and break sounds of rocks (`rock_mine`, `rock_dull` for the wrong tool, `rock_break`), with the effects it already shows. Trees: `tree_chop` with the axe, `tree_punch` (the punch hits) otherwise, `tree_leaves` with every hit (`extra_hit_sound`), and one `tree_fall` sound for the whole fall instead of a cut and a landing sound. `fall_sound` starts `fall_time - fall_impact_time` after the cut (0.68 s), so its crash at 0.82 s lines up with the landing.
 - `LootableComponent` plays `box_open` or `barrel_open` when a container opens, on every peer that has it built, then `loot_pop` once per item that comes out. The server rolls the items first and sends their count with the open.
-- Made but not used yet: `cloth_rustle`, `slow_breathing`, `metal_clink` (no place decided), the zombie sounds (`zombie_alert`, `zombie_groan`, played now and then, not looped; `zombie_death`; zombies use the player's footsteps and the punch sounds, and play the plain impact when hit), blocking (`block_raise`, `block_hit_wood`, `block_hit_metal`, `block_parry`, `block_break`), building (`build_place`, `build_invalid`; no finish sound, building is instant) and `chest_open`, `chest_close`, `door_open`, `door_close`. Plank and metal building pieces use the existing material sounds.
+- Made but not used yet: `cloth_rustle`, `slow_breathing`, `metal_clink` (no place decided), the zombie sounds (`zombie_alert`, `zombie_groan`, played now and then, not looped; `zombie_death`; zombies use the player's footsteps and the punch sounds, and play the plain impact when hit), `block_hit_metal` (for metal tools), building (`build_place`, `build_invalid`; no finish sound, building is instant) and `chest_open`, `chest_close`, `door_open`, `door_close`. Plank and metal building pieces use the existing material sounds.
 
 ## Terrain and world (`terrain.gd`)
 
@@ -467,7 +500,7 @@ Removal: all world-item removal goes through `MultiplayerSpawner.remove_world_it
 
 ## Testing without the editor
 
-Used to check systems before they are committed. Not part of the game. The scripts live in `tools/` (see `tools/README.md`): `python tools/test/run.py knock` (knocked state, revive, carry, late join), `death` (death, drops, respawn, packet budget), `stamina` (sprint drain, refill, exhaustion), `swim` (swimming, drowning, the current, floating items, towing), `shots` (knocked screenshots) and `preview` (animation contact sheets). Needs Python 3.9+ and a Godot 4.8 binary (`--godot` or `GODOT`).
+Used to check systems before they are committed. Not part of the game. The scripts live in `tools/` (see `tools/README.md`): `python tools/test/run.py knock` (knocked state, revive, carry, late join), `death` (death, drops, respawn, packet budget), `stamina` (sprint drain, refill, exhaustion), `swim` (swimming, drowning, the current, floating items, towing), `block` (blocking, parrying, guard break, counter hit, the shared right click), `items` (merging, item sync, lost batches, late joiners, against a simulation of the relay's limits in `relay_sim.gd`), `shots` (knocked screenshots) and `preview` (animation contact sheets). Needs Python 3.9+ and a Godot 4.8 binary (`--godot` or `GODOT`).
 
 - The runner copies the project to a scratch folder and adds a test-only overlay there, never in the real project: a test autoload (`res://_test/suite.gd`), `NetworkHandler` skipping the relay, and the mouse-captured checks of the revive, carry and give-up components switched off. A suite runs as several Godot processes (singleplayer, host, client, late joiner) on direct ENet and prints PASS and FAIL lines. This does not use the NodeTunnel relay, so relay bandwidth limits are not covered (todo 73).
 - To test a new system, add checks to a suite (or a new suite file and an entry in `SUITES` in `run.py`). Run a scene with an autoload, not a `-s` script: `-s` scripts get no autoloads (`Events`, `NetworkHandler`). Only `preview` uses `--script`, because it needs none.

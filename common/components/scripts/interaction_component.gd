@@ -1,14 +1,16 @@
 class_name InteractionComponent extends Node
 ## Marks something the player can interact with. For items it holds what is picked
-## up. Every peer; the server owns quantity and syncs it.
+## up. Every peer; the server owns the quantity and ItemSync sends it.
 
 signal item_collected(item: Node)
-## Emitted on every peer, also when the synced quantity arrives.
+## Emitted on every peer, also when the server sends a new quantity.
 signal quantity_changed(quantity: int)
 
 enum InteractionType {
 	ITEM,
 }
+
+const GROUP: StringName = &"interactions"
 
 @export var parent: Node3D
 @export var interaction_type: InteractionType = InteractionType.ITEM
@@ -24,10 +26,7 @@ enum InteractionType {
 @export var durability: int = -1
 
 func _ready() -> void:
-	var body := parent as RigidBody3D
-	if body and NetworkHandler.using_multiplayer and !multiplayer.is_server():
-		body.freeze_mode = RigidBody3D.FREEZE_MODE_KINEMATIC
-		body.freeze = true
+	add_to_group(GROUP)
 
 static func find_in(node : Node) -> InteractionComponent:
 	if node == null:

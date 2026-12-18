@@ -144,7 +144,7 @@ func host() -> void:
 	H(them)._change(5, 0); cdrain.rpc_id(c); await w(3.0)
 	ok("drowning kills without a knock", them.is_dead and k.state == KnockComponent.State.UP)
 	# floating items reach the client
-	for i in 10: me.entity_spawner.spawn_dropped_item(STONE, o + Vector3(i, 1, 6), Vector3.ZERO, 1)
+	for i in 10: me.entity_spawner.spawn_dropped_item(STONE, o + Vector3(i * 2.5 - 10.0, 1, 6), Vector3.ZERO, 1)
 	await w(6.0)
 	var con: ENetConnection = multiplayer.multiplayer_peer.host; con.pop_statistic(ENetConnection.HOST_TOTAL_SENT_DATA); await w(2.0)
 	say("host sends %.2f KiB/s with floating items at rest" % (con.pop_statistic(ENetConnection.HOST_TOTAL_SENT_DATA) / 2048.0))

@@ -10,3 +10,4 @@ tool_type = 0
 use_cooldown = 0.5
 swing_sound = ExtResource("2_swing")
 hit_sound = ExtResource("3_hit")
+block_sound = ExtResource("3_hit")

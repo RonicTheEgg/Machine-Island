@@ -1,6 +1,6 @@
 # Machine Island design
 
-Version 0.27.0-dev (versioning rules in `architecture.md`).
+Version 0.28.4-dev (versioning rules in `architecture.md`).
 
 Co-op multiplayer survival game made with Godot 4.8. The core loop is not finalized; this file records what is decided and what is open.
 
@@ -14,8 +14,10 @@ Co-op multiplayer survival game made with Godot 4.8. The core loop is not finali
 - Guns are a possible future addition, not confirmed.
 - Inventory: 9 hotbar slots (keys 1-9) and 27 main slots.
 - With a stack on the cursor, clicking outside the inventory drops it: left click the whole stack, right click one item.
+- Planned (todo 107): Q over a hovered slot drops one item, holding Q keeps dropping after a short wait, and holding right click with a stack on the cursor puts one item in each slot the mouse passes over.
 - Items dropped in the sea float.
 - A dropped stack shows its item count above it. Single items show nothing.
+- Three or more stacks of the same item that lie close together (2 m) slide into one, up to the normal stack size. Two stay separate. Tools never merge.
 - Tools have durability and eventually break. The starter axe is weak on purpose (50 hits). Only hits wear a tool, not swings at air.
 - Holding left click keeps swinging. Empty hands and non-tool items punch. Players can swing while sprinting or jumping.
 - First person should feel lively: the camera and held item bob, sway and react to landing, sprinting and swinging. Camera motion must be possible to turn off.
@@ -39,8 +41,11 @@ Co-op multiplayer survival game made with Godot 4.8. The core loop is not finali
 ## Characters
 - Criminal: main villain and final boss.
 - Cyborg (feminine): the Criminal's spawn. A tougher enemy than zombies.
-- Zombie: enemy.
+- Zombie: enemy. Spawns during the night.
 - Adventurer: friendly trader.
+
+## Day and night (planned)
+- The island has a day and night cycle. Zombies spawn during the night.
 
 ## Health
 - Players have 100 health. Your own is shown in a bar above the hotbar.
@@ -55,7 +60,18 @@ Co-op multiplayer survival game made with Godot 4.8. The core loop is not finali
 - At 0 the player can only walk until 20% is back (about 2 seconds).
 - Carrying a knocked player changes nothing.
 - It keeps refilling while knocked, and respawning fills it up.
-- Blocking (planned): hold right click to block, tap it to parry. A successful block takes stamina, and so does a failed parry. A successful parry's cost is not decided yet.
+- Blocking and parrying use it too, see below.
+
+## Blocking and parrying
+- Right click. The first 0.4 seconds parry, holding on blocks. A quick tap only tries to parry.
+- The guard covers the front (70 degrees to each side). Hits from behind go through.
+- Block with a tool: no damage, and it takes as much stamina as the hit would have done damage. The tool wears by one hit.
+- Block with bare hands or a resource: 1.5 times the stamina, and 30% of the damage gets through.
+- Parry, the same with anything in hand: no damage, gives 15 stamina, and the next hit within 2 seconds does 1.5 times the damage. It staggers enemies, not players.
+- A tap that parries nothing costs 10 stamina. After a try it takes half a second until the next one can parry; blocking works meanwhile.
+- When a block takes the last stamina, the guard breaks: no blocking or swinging for 1 second.
+- Walking works normally with the guard up. Holding sprint walks faster (6.2 m/s instead of 5) and drains 4 stamina per second instead of 10.
+- No blocking while swimming, carrying, reviving or knocked. On a knocked player the right click carries.
 
 ## Swimming
 - In deep water players float at the surface. There is no diving.
@@ -76,7 +92,7 @@ Co-op multiplayer survival game made with Godot 4.8. The core loop is not finali
 - Other players revive by holding E on the knocked player. It takes 10 seconds, the reviver kneels, and it gives 20 health. Letting go, moving or looking away stops it, and the progress resets. The bleeding pauses during a revive only.
 - Right click on a knocked player picks them up; right click again puts them down in front. The carrier moves at normal speed but can't swing, use items, loot or pick things up. The carrier's own view leaves out the carried body, so it doesn't block the view.
 - A carried player can look around, hold E to give up, or press Space to break free.
-- After bleeding out, a player dies (the body stays lying) and respawns. Their items drop, unless dropping is turned off.
+- After bleeding out, a player dies (the body rolls onto its back and goes limp) and respawns. Their items drop, unless dropping is turned off.
 - There is no losing the run, also when every player is knocked. The last player standing who gets knocked waits the minute like everyone else.
 
 ## Death and respawn
@@ -133,12 +149,12 @@ Co-op multiplayer survival game made with Godot 4.8. The core loop is not finali
 - Currency could be earned from killing zombies or from barrel and box loot.
 
 ## Open questions
+- Day and night: length of each, how dark the night is, light sources, whether sleeping skips the night, what happens to zombies in the morning.
 - Core loop and progression structure.
 - World saving.
 - Currency details.
 - Fishing minigame design.
 - Whether guns are added.
 - Other potion effects beyond healing.
-- Blocking and parrying: parry timing, stamina per block and per failed parry, what happens at 0 stamina, and what can block what. (Decided: right click, hold to block, tap to parry.)
 - What the Cyborg does in the story, and when the Criminal spawns it.
 - Practical player limit: "no player limit" is bounded by the relay, which caps traffic to each peer at 64 KiB/s, and the host receives every client's sync. Not measured yet; see `architecture.md`, NodeTunnel transport and relay limits.

@@ -55,17 +55,6 @@ _surfaces = [{
 blend_shape_mode = 0
 shadow_mesh = SubResource("ArrayMesh_j76xq")
 
-[sub_resource type="SceneReplicationConfig" id="SceneReplicationConfig_kd8lm"]
-properties/0/path = NodePath(".:position")
-properties/0/spawn = true
-properties/0/replication_mode = 2
-properties/1/path = NodePath(".:rotation")
-properties/1/spawn = true
-properties/1/replication_mode = 2
-properties/2/path = NodePath("InteractionComponent:quantity")
-properties/2/spawn = true
-properties/2/replication_mode = 2
-
 [node name="Log" type="RigidBody3D" unique_id=1844764764]
 continuous_cd = true
 angular_damp = 8.0
@@ -82,11 +71,6 @@ shape = SubResource("CylinderShape3D_whssh")
 [node name="MeshInstance3D" type="MeshInstance3D" parent="." unique_id=1459717577]
 transform = Transform3D(2, 0, 0, 0, 2, 0, 0, 0, 2, 0, -0.21994513, 0)
 mesh = SubResource("ArrayMesh_56315")
-
-[node name="MultiplayerSynchronizer" type="MultiplayerSynchronizer" parent="." unique_id=1543724195]
-replication_interval = 0.1
-delta_interval = 0.1
-replication_config = SubResource("SceneReplicationConfig_kd8lm")
 
 [node name="FallRecoveryComponent" parent="." unique_id=1720395184 node_paths=PackedStringArray("parent") instance=ExtResource("3_fallr")]
 parent = NodePath("..")

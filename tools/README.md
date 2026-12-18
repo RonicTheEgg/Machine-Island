@@ -15,10 +15,13 @@ python tools/test/run.py knock          # knocked state, bleed, crawl, revive, c
 python tools/test/run.py death          # death, drops, respawn, keep inventory, packet budget, lost death packet
 python tools/test/run.py stamina        # sprint drain, refill, exhaustion, bar, respawn, knock, nothing spent on other peers
 python tools/test/run.py swim           # floating, swimming, drowning, the current, floating items, knocked and towed players
+python tools/test/run.py block          # blocking, parrying, guard break, counter hit, right click shared with carrying
+python tools/test/run.py items          # merging, item sync, lost batches, late joiner, traffic under simulated relay limits
 python tools/test/run.py shots          # knocked-state screenshots (host + client)
 python tools/test/run.py death-shots    # death screen screenshots
 python tools/test/run.py stamina-shots  # stamina bar screenshots (full, half, exhausted)
 python tools/test/run.py swim-shots     # swimming screenshots, first and third person
+python tools/test/run.py block-shots    # first-person guard and parry screenshots
 python tools/test/run.py preview --anims fall/lying,crawling/crawl --view side
 python tools/test/run.py sync           # only refresh the scratch copy
 ```
@@ -30,7 +33,7 @@ Options: `-v` prints every PASS line, `--dest` sets the scratch copy (default: t
 ## How it works
 
 1. The runner copies the project to a scratch folder. Only changed files are copied on later runs. The first run imports everything, which can take minutes.
-2. In the copy only, it adds a test autoload (`res://_test/suite.gd`), makes `NetworkHandler` skip the relay when `T_ROLE` is set, and switches off the `Input.mouse_mode` checks in the revive, carry and give-up components (headless Godot can't capture the mouse).
+2. In the copy only, it adds a test autoload (`res://_test/suite.gd`), makes `NetworkHandler` skip the relay when `T_ROLE` is set, and switches off the `Input.mouse_mode` checks in the revive, carry, give-up and block components (headless Godot can't capture the mouse).
 3. It starts one Godot process per role (`T_ROLE`): `sp`, `host`, `client` and `late`. Host and client talk over direct ENet on port 7799. The late joiner starts when the host log reaches a trigger line.
 4. Suites print `[role] PASS name` and `[role] FAIL name`. The runner also reports `ERROR` and `SCRIPT ERROR` lines, ignoring relay and shutdown noise.
 
@@ -38,12 +41,12 @@ The real project is never modified.
 
 ## Adding a check
 
-Edit `tools/test/knock.gd`, `death.gd`, `stamina.gd` or `swim.gd`. `ok(name, condition)` prints PASS or FAIL, `w(seconds)` waits, `hold(action, pressed)` and `press(action)` send input (always through `parse_input_event`). The host drives the other peers through `@rpc("any_peer")` helpers at the bottom of the file. A new suite is a new `.gd` file plus an entry in `SUITES` in `run.py`.
+Edit `tools/test/knock.gd`, `death.gd`, `stamina.gd`, `swim.gd` or `block.gd`. `ok(name, condition)` prints PASS or FAIL, `w(seconds)` waits, `hold(action, pressed)` and `press(action)` send input (always through `parse_input_event`). The host drives the other peers through `@rpc("any_peer")` helpers at the bottom of the file. A new suite is a new `.gd` file plus an entry in `SUITES` in `run.py`.
 
 The test scripts are quick scratch code and are not held to the game's typed-GDScript and component rules.
 
 ## Not covered
 
-- The real NodeTunnel relay: bandwidth cap, latency, packet loss (todo 73). Only direct ENet is tested.
+- The real NodeTunnel relay: latency and packet loss (todo 73, 106). Only direct ENet is tested; `items` adds the relay's bandwidth limits (`relay_sim.gd`).
 - How anything feels in hand: camera, animation timing, sound. Rendered runs reach about 1 fps in software.
 - The runner was written and tested on Linux. It has not been run on Windows yet.

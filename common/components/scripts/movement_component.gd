@@ -17,6 +17,10 @@ const GRAVITY : float = 9.8
 @export var stamina : StaminaComponent
 ## Stamina per second of sprinting.
 @export var sprint_stamina_cost : float = 10.0
+## Speed with the guard up while holding sprint: a fast walk, not a sprint.
+@export var guard_fast_speed : float = 6.2
+## Stamina per second of that fast walk.
+@export var guard_stamina_cost : float = 4.0
 ## Moves the body in deep water. Leave empty for a body that never swims.
 @export var swim : SwimComponent
 
@@ -55,10 +59,18 @@ func _physics_process(delta : float) -> void:
 	
 	# Holding sprint while standing still costs nothing.
 	sprinting = direction != Vector3.ZERO and Input.is_action_pressed("sprint") and (!stamina or stamina.can_spend())
+	# A raised guard turns sprinting into a faster walk.
+	var fast_guard : bool = sprinting and parent.is_blocking and !is_swimming
+	if fast_guard:
+		sprinting = false
 	if is_swimming:
 		speed = swim.sprint_speed if sprinting else swim.swim_speed
 		if !parent.is_dead:
 			swim.tire(sprinting, delta)
+	elif fast_guard:
+		speed = guard_fast_speed
+		if stamina:
+			stamina.drain(guard_stamina_cost * delta)
 	elif sprinting:
 		speed = sprint_speed
 		if stamina:

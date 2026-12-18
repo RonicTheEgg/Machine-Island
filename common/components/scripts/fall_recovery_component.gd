@@ -1,7 +1,7 @@
 class_name FallRecoveryComponent extends Node
 ## Puts its RigidBody3D parent back where it started, at rest, if it falls below
-## min_y (for example through a gap in the terrain collision). Runs on the server
-## and in singleplayer only; clients follow the synchronized position.
+## min_y (for example through a gap in the terrain collision). Every peer, because
+## every peer simulates items by itself.
 
 ## The body to watch and put back.
 @export var parent : RigidBody3D
@@ -13,9 +13,6 @@ var _start_transform : Transform3D
 func _ready() -> void:
 	if !parent:
 		push_error("No parent assigned to fall recovery component")
-		set_physics_process(false)
-		return
-	if NetworkHandler.using_multiplayer and !multiplayer.is_server():
 		set_physics_process(false)
 		return
 	_start_transform = parent.global_transform

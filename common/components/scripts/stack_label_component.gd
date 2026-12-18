@@ -7,6 +7,8 @@ class_name StackLabelComponent extends Node
 ## Height above the item's middle, in metres.
 @export var height: float = 0.65
 
+var _hold_left: float = 0.0
+
 @onready var label: Label3D = %Label3D
 
 func _ready() -> void:
@@ -18,8 +20,19 @@ func _ready() -> void:
 	_update_text(interaction.quantity)
 
 # The item rolls, so the label can't just be its child.
-func _process(_delta: float) -> void:
+func _process(delta: float) -> void:
+	if _hold_left > 0.0:
+		_hold_left -= delta
+		if _hold_left <= 0.0:
+			_update_text(interaction.quantity)
+			return
 	label.global_position = parent.global_position + Vector3.UP * height
+
+## Every peer. Keeps showing the old number for a moment, until merging items
+## have arrived.
+func hold(seconds: float) -> void:
+	_hold_left = seconds
+	set_process(true)
 
 static func find_in(node: Node) -> StackLabelComponent:
 	if node == null:
@@ -30,6 +43,8 @@ static func find_in(node: Node) -> StackLabelComponent:
 	return null
 
 func _update_text(quantity: int) -> void:
+	if _hold_left > 0.0:
+		return
 	label.text = str(quantity)
 	label.visible = quantity > 1
 	set_process(label.visible)

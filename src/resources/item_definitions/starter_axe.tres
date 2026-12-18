@@ -6,6 +6,7 @@
 [ext_resource type="Texture2D" uid="uid://c6ymurbm78y" path="res://assets/models/ui/icons/inventory/tool-axe.png" id="4_icon"]
 [ext_resource type="Resource" uid="uid://mictriawkqr6" path="res://src/resources/sounds/swing_tool.tres" id="5_swing"]
 [ext_resource type="Resource" uid="uid://hoyhtwi65kis" path="res://src/resources/sounds/hit_flesh_sharp.tres" id="6_hit"]
+[ext_resource type="Resource" uid="uid://ge2kr856prs0" path="res://src/resources/sounds/block_hit_wood.tres" id="7_block"]
 
 [sub_resource type="Resource" id="Resource_axetl"]
 script = ExtResource("2_tdata")
@@ -13,6 +14,7 @@ damage = 20
 max_durability = 50
 swing_sound = ExtResource("5_swing")
 hit_sound = ExtResource("6_hit")
+block_sound = ExtResource("7_block")
 
 [resource]
 script = ExtResource("1_idata")

@@ -90,6 +90,28 @@ name = &"float"
 loop_mode = 1
 height = -0.44
 
+[sub_resource type="Resource" id="Resource_parry"]
+script = ExtResource("1_usvqi")
+source_file = "parry.fbx"
+name = &"parry"
+start_frame = 8
+end_frame = 26
+upper_body = true
+
+[sub_resource type="Resource" id="Resource_tool_block"]
+script = ExtResource("1_usvqi")
+source_file = "tool_block.fbx"
+name = &"tool_block"
+loop_mode = 1
+upper_body = true
+
+[sub_resource type="Resource" id="Resource_unarmed_block"]
+script = ExtResource("1_usvqi")
+source_file = "unarmed_block.fbx"
+name = &"unarmed_block"
+loop_mode = 1
+upper_body = true
+
 [resource]
 script = ExtResource("2_lkgmr")
 bone_names = PackedStringArray("HipsCtrl", "Hips", "LeftUpLeg", "LeftLeg", "LeftFoot", "LeftToes", "RightUpLeg", "RightLeg", "RightFoot", "RightToes", "Spine", "Chest", "UpperChest", "LeftShoulder", "LeftArm", "LeftForeArm", "LeftHand", "LeftHandIndex1", "LeftHandIndex2", "LeftHandIndex3", "LeftHandThumb1", "LeftHandThumb2", "Neck", "Head", "RightShoulder", "RightArm", "RightForeArm", "RightHand", "RightHandIndex1", "RightHandIndex2", "RightHandIndex3", "RightHandThumb1", "RightHandThumb2", "LeftFootCtrl", "LeftFootRollCtrl", "LeftHeelRoll", "LeftToeRoll", "LeftFootIK", "LeftKneeCtrl", "RightFootCtrl", "RightFootRollCtrl", "RightHeelRoll", "RightToeRoll", "RightFootIK", "RightKneeCtrl")
@@ -129,4 +151,4 @@ bone_map = Dictionary[StringName, StringName]({
 &"Spine": &"Spine",
 &"UpperChest": &"Spine2"
 })
-clips = Array[ExtResource("1_usvqi")]([SubResource("Resource_063ms"), SubResource("Resource_byxwh"), SubResource("Resource_w8ojb"), SubResource("Resource_h3o3e"), SubResource("Resource_fjx0p"), SubResource("Resource_m5tqb"), SubResource("Resource_xlifk"), SubResource("Resource_8fppp"), SubResource("Resource_tfv1w"), SubResource("Resource_ap0u4"), SubResource("Resource_st7rf"), SubResource("Resource_swim1"), SubResource("Resource_float")])
+clips = Array[ExtResource("1_usvqi")]([SubResource("Resource_063ms"), SubResource("Resource_byxwh"), SubResource("Resource_w8ojb"), SubResource("Resource_h3o3e"), SubResource("Resource_fjx0p"), SubResource("Resource_m5tqb"), SubResource("Resource_xlifk"), SubResource("Resource_8fppp"), SubResource("Resource_tfv1w"), SubResource("Resource_ap0u4"), SubResource("Resource_st7rf"), SubResource("Resource_swim1"), SubResource("Resource_float"), SubResource("Resource_parry"), SubResource("Resource_tool_block"), SubResource("Resource_unarmed_block")])

@@ -17,6 +17,10 @@ var is_reviving : bool = false
 ## Set on every peer by SwimComponent while the water carries this player, also
 ## while it is knocked or dead.
 var is_swimming : bool = false
+## Set on every peer by BlockComponent while the guard is up.
+var is_blocking : bool = false
+## Set on every peer by BlockComponent for a moment after the guard broke.
+var is_staggered : bool = false
 ## Set by whoever spawns the player (EntitySpawner in multiplayer, LevelManager
 ## in singleplayer) before it enters the tree.
 var level_manager : LevelManager = null
@@ -52,6 +56,11 @@ func has_free_hands() -> bool:
 func can_use_tools() -> bool:
 	return has_free_hands() and !is_swimming
 
+## Every peer. The hands can use tools and aren't busy blocking or shaken from a
+## broken guard.
+func can_swing() -> bool:
+	return can_use_tools() and !is_blocking and !is_staggered
+
 func _place_at_spawn_when_ready() -> void:
 	if level_manager == null:
 		return
@@ -59,7 +68,7 @@ func _place_at_spawn_when_ready() -> void:
 		await level_manager.level_loaded
 	level_manager.place_player_at_level_spawn(self)
 	if !multiplayer.is_server() and entity_spawner != null:
-		entity_spawner.request_removed_items.rpc_id(1)
+		entity_spawner.item_sync.request_state()
 
 func _on_inventory_toggled(is_open : bool) -> void:
 	is_inventory_open = is_open
