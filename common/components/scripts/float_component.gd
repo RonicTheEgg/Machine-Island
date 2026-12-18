@@ -1,8 +1,7 @@
 class_name FloatComponent extends Node
 ## Lets a body float up to the water's surface and stay there, with a splash when
-## it falls in. Server and singleplayer move it; clients follow the sync and get
-## one RPC per splash. Once it lies still, SettleComponent freezes it, so a
-## floating item costs no traffic.
+## it falls in. Every peer, because every peer simulates items by itself. Once it
+## lies still, SettleComponent freezes it.
 
 @export var parent: RigidBody3D
 ## How far the middle of the body stays below the surface, in metres.
@@ -25,7 +24,6 @@ func _ready() -> void:
 		set_physics_process(false)
 		return
 	_gravity_scale = parent.gravity_scale
-	set_physics_process(!NetworkHandler.using_multiplayer or multiplayer.is_server())
 
 func _physics_process(delta: float) -> void:
 	if parent.freeze:
@@ -37,9 +35,7 @@ func _physics_process(delta: float) -> void:
 	var too_deep := _water.get_depth(parent.global_position) - depth
 	var in_water := too_deep > 0.0
 	if in_water and !_was_in_water and -parent.linear_velocity.y > splash_speed:
-		_show_splash()
-		if NetworkHandler.using_multiplayer:
-			_receive_splash.rpc()
+		OneShotSound.play_at(splash_sound, parent.get_parent(), parent.global_position)
 	_was_in_water = in_water
 	parent.gravity_scale = 0.0 if in_water else _gravity_scale
 	if in_water:
@@ -53,12 +49,3 @@ static func find_in(node: Node) -> FloatComponent:
 		if child is FloatComponent:
 			return child as FloatComponent
 	return null
-
-# Every peer.
-func _show_splash() -> void:
-	OneShotSound.play_at(splash_sound, parent.get_parent(), parent.global_position)
-
-# Clients. Only a sound, so a lost packet skips one.
-@rpc("authority", "call_remote", "unreliable")
-func _receive_splash() -> void:
-	_show_splash()

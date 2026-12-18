@@ -11,6 +11,7 @@ prints PASS / FAIL lines.
     python tools/test/run.py stamina
     python tools/test/run.py swim
     python tools/test/run.py block
+    python tools/test/run.py items
     python tools/test/run.py shots          # knocked screenshots, needs a renderer
     python tools/test/run.py preview --anims fall/lying,crawling/crawl
     python tools/test/run.py sync           # only refresh the scratch copy
@@ -37,7 +38,7 @@ TEST_FOLDER = "_test"          # inside the scratch copy
 SKIP_DIRS = {".git", ".godot", "tools", TEST_FOLDER, "__pycache__"}
 RESCAN_EXT = {".gd", ".tscn", ".tres", ".res", ".import", ".gdshader", ".shader",
               ".glb", ".gltf", ".fbx", ".png", ".jpg", ".wav", ".ogg", ".mp3"}
-NOISE = ("relay", "NodeTunnel", "Supplied", "leaked", "still in use",
+NOISE = ("relay", "NodeTunnel", "nodetunnel error", "Supplied", "leaked", "still in use",
          "Pages in use", "ObjectDB", "status < 0", "multiplayer instance isn't")
 CHECK = re.compile(r"^\[(\w+)\]\s+(?:[\d.]+\s+)?(PASS|FAIL) (.*)")
 ERROR = re.compile(r"^(ERROR|SCRIPT ERROR|USER ERROR)")
@@ -75,6 +76,11 @@ SUITES = {
         script="swim.gd", headless=False,
         roles=[("shot", 0, 280)],
         late=None, report_only={"shot"},
+    ),
+    "items": dict(
+        script="items.gd", headless=True, extra=["relay_sim.gd"],
+        roles=[("sp", 0, 60), ("host", 0, 110), ("client", 6, 100)],
+        late=("late", "late joiner window", 30),
     ),
     "block": dict(
         script="block.gd", headless=True,
@@ -178,6 +184,8 @@ def patch_overlay(dest: Path, copied: set[str]) -> None:
         text, n = re.subn(r"(func _ready\(\) -> void:\n)", r"\1" + hook.replace("\\", "\\\\"), text, count=1)
         if n == 0:
             sys.exit("overlay: NetworkHandler._ready() not found, update tools/test/run.py")
+        # and never connect to the real relay when a test ends a session
+        text = text.replace("func _connect_to_relay() -> void:\n", "func _connect_to_relay() -> void:\n\tif OS.get_environment(\"T_ROLE\") != \"\":\n\t\treturn\n")
         nh.write_text(text)
     # 3. headless has no captured mouse: the mouse-captured gate is off in the copy only
     for name in ("revive_component.gd", "carry_component.gd", "knock_controls_component.gd", "block_component.gd"):
@@ -228,6 +236,8 @@ def fast_sky(dest: Path) -> None:
 def run_suite(name: str, godot: str, dest: Path, out: Path, verbose: bool) -> int:
     suite = SUITES[name]
     install_suite(dest, suite["script"])
+    for name in suite.get("extra", []):
+        shutil.copy2(HERE / name, dest / TEST_FOLDER / name)
     out.mkdir(parents=True, exist_ok=True)
     prefix, extra = render_prefix(suite["headless"])
     if not suite["headless"] and prefix:

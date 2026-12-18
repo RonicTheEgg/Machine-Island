@@ -16,6 +16,7 @@ python tools/test/run.py death          # death, drops, respawn, keep inventory,
 python tools/test/run.py stamina        # sprint drain, refill, exhaustion, bar, respawn, knock, nothing spent on other peers
 python tools/test/run.py swim           # floating, swimming, drowning, the current, floating items, knocked and towed players
 python tools/test/run.py block          # blocking, parrying, guard break, counter hit, right click shared with carrying
+python tools/test/run.py items          # merging, item sync, lost batches, late joiner, traffic under simulated relay limits
 python tools/test/run.py shots          # knocked-state screenshots (host + client)
 python tools/test/run.py death-shots    # death screen screenshots
 python tools/test/run.py stamina-shots  # stamina bar screenshots (full, half, exhausted)
@@ -46,6 +47,6 @@ The test scripts are quick scratch code and are not held to the game's typed-GDS
 
 ## Not covered
 
-- The real NodeTunnel relay: bandwidth cap, latency, packet loss (todo 73). Only direct ENet is tested.
+- The real NodeTunnel relay: latency and packet loss (todo 73, 106). Only direct ENet is tested; `items` adds the relay's bandwidth limits (`relay_sim.gd`).
 - How anything feels in hand: camera, animation timing, sound. Rendered runs reach about 1 fps in software.
 - The runner was written and tested on Linux. It has not been run on Windows yet.

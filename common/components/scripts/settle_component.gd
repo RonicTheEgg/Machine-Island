@@ -1,7 +1,10 @@
 class_name SettleComponent extends Node
 ## Freezes a body once it has come to rest. Bodies in a pile keep shaking by a
-## few millimetres and keep each other awake, so the server would sync them
-## forever. Server and singleplayer only; clients follow the sync.
+## few millimetres and keep each other awake. Every peer, because every peer
+## simulates items by itself; ItemSync sends where they came to rest.
+
+## Every peer.
+signal settled
 
 const GROUP: StringName = &"settling_bodies"
 # Bodies this close may be resting on one that is gone, in metres.
@@ -25,8 +28,6 @@ func _ready() -> void:
 	if !parent:
 		push_error("settle component is missing its parent")
 		return
-	if NetworkHandler.using_multiplayer and !multiplayer.is_server():
-		return
 	add_to_group(GROUP)
 	tree_exiting.connect(_wake_neighbours)
 	set_physics_process(true)
@@ -39,8 +40,8 @@ func _physics_process(delta: float) -> void:
 	var now := parent.global_transform
 	var turn := _last.basis.get_rotation_quaternion().angle_to(now.basis.get_rotation_quaternion())
 	if now.origin.distance_to(_last.origin) < max_distance and turn < deg_to_rad(max_turn) and parent.linear_velocity.length() < max_speed:
-		parent.freeze = true
-		set_physics_process(false)
+		stop()
+		settled.emit()
 	_last = now
 
 static func find_in(node: Node) -> SettleComponent:
@@ -51,7 +52,14 @@ static func find_in(node: Node) -> SettleComponent:
 			return child as SettleComponent
 	return null
 
-## Server and singleplayer. Lets the body move again until it has settled.
+## Every peer. Freezes the body where it is, without the signal.
+func stop() -> void:
+	parent.linear_velocity = Vector3.ZERO
+	parent.angular_velocity = Vector3.ZERO
+	parent.freeze = true
+	set_physics_process(false)
+
+## Every peer. Lets the body move again until it has settled.
 func wake() -> void:
 	parent.freeze = false
 	parent.sleeping = false
@@ -62,5 +70,5 @@ func wake() -> void:
 func _wake_neighbours() -> void:
 	for node: Node in get_tree().get_nodes_in_group(GROUP):
 		var other := node as SettleComponent
-		if other != self and other.parent.is_inside_tree() and other.parent.global_position.distance_to(parent.global_position) < WAKE_DISTANCE:
+		if other != self and !other.parent.is_queued_for_deletion() and other.parent.collision_layer != 0 and other.parent.is_inside_tree() and other.parent.global_position.distance_to(parent.global_position) < WAKE_DISTANCE:
 			other.wake()

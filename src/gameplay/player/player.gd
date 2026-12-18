@@ -68,7 +68,7 @@ func _place_at_spawn_when_ready() -> void:
 		await level_manager.level_loaded
 	level_manager.place_player_at_level_spawn(self)
 	if !multiplayer.is_server() and entity_spawner != null:
-		entity_spawner.request_removed_items.rpc_id(1)
+		entity_spawner.item_sync.request_state()
 
 func _on_inventory_toggled(is_open : bool) -> void:
 	is_inventory_open = is_open

@@ -11,6 +11,16 @@ const APP_ID : String = "1bwa9ny41dqzpim"
 const ROOM_METADATA : String = "My Room"
 const HOST_LEFT_MESSAGE : String = "The host left the game."
 const CONNECTION_LOST_MESSAGE : String = "Lost connection to the server."
+const TOO_MUCH_TRAFFIC_MESSAGE : String = "The relay ended the connection (too much traffic or too long a session)."
+# What the relay says before it drops a peer that went over its limits.
+const _RELAY_LIMIT_ERROR : String = "Session limit reached"
+# The host and its clients send each other a sign of life this often, in seconds.
+const _BEAT_INTERVAL : float = 1.0
+# Without one for this long the connection is dead, in seconds. The relay can drop
+# a peer without it ever hearing about it.
+const _BEAT_TIMEOUT : float = 10.0
+# Longest frame that counts, so loading or a hitch isn't taken for silence.
+const _MAX_BEAT_DELTA : float = 0.25
 
 @export var using_multiplayer : bool
 
@@ -21,6 +31,9 @@ var state : State = State.OFFLINE
 var _disconnect_reason : String = ""
 # Guards _end_session so several disconnect signals only end the session once.
 var _ending : bool = false
+var _beat_left : float = 0.0
+# Time since the last sign of life. Negative until the first one came.
+var _silence : float = -1.0
 
 func _ready() -> void:
 	if !using_multiplayer:
@@ -28,13 +41,15 @@ func _ready() -> void:
 	multiplayer.server_disconnected.connect(_on_server_disconnected)
 	_connect_to_relay()
 
-func _process(_delta : float) -> void:
+func _process(delta : float) -> void:
 	# NodeTunnel has no signal for the relay connection itself dropping, so
 	# watch the peer status while in a room (host and clients).
 	if state != State.IN_ROOM or _ending or peer == null:
 		return
 	if peer.get_connection_status() == MultiplayerPeer.CONNECTION_DISCONNECTED:
 		_request_end_session(CONNECTION_LOST_MESSAGE)
+		return
+	_exchange_beats(delta)
 
 ## True once the relay has authenticated and no host or join is in progress.
 func can_start_room() -> bool:
@@ -84,6 +99,24 @@ func _request_end_session(reason : String) -> void:
 	_ending = true
 	_end_session.call_deferred(reason)
 
+# Host and clients. Ends the session when the other side went silent.
+func _exchange_beats(delta : float) -> void:
+	if multiplayer.get_peers().is_empty():
+		_silence = -1.0
+		return
+	_beat_left -= delta
+	if _beat_left <= 0.0:
+		_beat_left = _BEAT_INTERVAL
+		if multiplayer.is_server():
+			_receive_beat.rpc()
+		else:
+			_receive_beat.rpc_id(1)
+	if _silence < 0.0:
+		return
+	_silence += minf(delta, _MAX_BEAT_DELTA)
+	if _silence > _BEAT_TIMEOUT:
+		_request_end_session(CONNECTION_LOST_MESSAGE)
+
 func _end_session(reason : String) -> void:
 	var was_in_room : bool = state == State.IN_ROOM
 	print("session ended: ", reason)
@@ -92,6 +125,7 @@ func _end_session(reason : String) -> void:
 	peer = null
 	state = State.OFFLINE
 	_ending = false
+	_silence = -1.0
 	if was_in_room:
 		_disconnect_reason = reason
 		Events.session_ended.emit(reason)
@@ -118,6 +152,11 @@ func _on_room_connected() -> void:
 
 func _on_peer_error(error_msg : String) -> void:
 	push_error("nodetunnel error: ", error_msg)
+	# In a room the relay only sends an error right before it drops this peer, and
+	# the disconnect that should follow can get lost. Without this the game froze.
+	if state == State.IN_ROOM:
+		_request_end_session(TOO_MUCH_TRAFFIC_MESSAGE if error_msg == _RELAY_LIMIT_ERROR else error_msg)
+		return
 	# A failed host or join drops back to READY so the player can retry.
 	# A failed authentication stays OFFLINE.
 	match state:
@@ -138,3 +177,8 @@ func _on_server_disconnected() -> void:
 	if state != State.IN_ROOM:
 		return
 	_request_end_session(HOST_LEFT_MESSAGE)
+
+# Host and clients.
+@rpc("any_peer", "call_remote", "unreliable")
+func _receive_beat() -> void:
+	_silence = 0.0

@@ -1,14 +1,12 @@
 class_name EntitySpawner extends MultiplayerSpawner
-## Spawns players and dropped items into EntityRoot. The server decides every
-## spawn and despawn; spawn_function runs on all peers. Gives each player its
-## level_manager and entity_spawner references before it enters the tree.
+## Spawns players into EntityRoot. The server decides every spawn and despawn;
+## spawn_function runs on all peers. Gives each player its level_manager and
+## entity_spawner references before it enters the tree. Items go through ItemSync.
 
 @export var network_player : PackedScene
 @export var main_game : MainGame
 @export var level_manager : LevelManager
-
-var _next_item_id: int = 0
-var removed_level_items: Array[NodePath] = []
+@export var item_sync : ItemSync
 
 func _ready() -> void:
 	if !main_game:
@@ -17,10 +15,8 @@ func _ready() -> void:
 	multiplayer.peer_connected.connect(spawn_player)
 	Events.host_play_requested.connect(_on_host_play_requested)
 	multiplayer.peer_disconnected.connect(_on_peer_disconnected)
-	if level_manager:
-		level_manager.level_unloading.connect(_on_level_unloading)
-	else:
-		push_error("level manager not found in multiplayer spawner")
+	if !level_manager or !item_sync:
+		push_error("level manager or item sync not found in multiplayer spawner")
 
 func _on_peer_disconnected(id: int) -> void:
 	if !multiplayer.is_server():
@@ -48,24 +44,11 @@ func get_entity_root() -> Node:
 
 ## Server and singleplayer. Puts an item into the world. Returns null on failure.
 func spawn_dropped_item(scene_path: String, pos: Vector3, vel: Vector3, qty: int, durability: int = -1) -> Node:
-	if NetworkHandler.using_multiplayer and !multiplayer.is_server():
-		return null
-	_next_item_id += 1
-	var data := {
-		"type": "item",
-		"name": "Item_%d" % _next_item_id,
-		"scene": scene_path,
-		"pos": pos,
-		"vel": vel,
-		"qty": qty,
-		"durability": durability,
-	}
-	if NetworkHandler.using_multiplayer:
-		return spawn(data)
-	var dropped := _spawn_entity(data)
-	if dropped:
-		get_entity_root().add_child(dropped)
-	return dropped
+	return item_sync.spawn_item(scene_path, pos, vel, qty, durability)
+
+## Server and singleplayer. Takes an item out of the world.
+func remove_world_item(item: Node) -> void:
+	item_sync.remove_item(item)
 
 func _spawn_entity(data: Dictionary) -> Node:
 	match data.get("type", ""):
@@ -75,55 +58,4 @@ func _spawn_entity(data: Dictionary) -> Node:
 			player.level_manager = level_manager
 			player.entity_spawner = self
 			return player
-		"item":
-			var scene := load(data["scene"]) as PackedScene
-			if !scene:
-				push_error("MultiplayerSpawner failed to load item scene: ", data["scene"])
-				return null
-
-			var dropped := scene.instantiate() as Node3D
-			dropped.name = data["name"]
-
-			var interaction_comp := InteractionComponent.find_in(dropped)
-			if interaction_comp:
-				interaction_comp.quantity = data["qty"]
-				interaction_comp.durability = data["durability"]
-
-			dropped.position = data["pos"]
-			if dropped is RigidBody3D:
-				if NetworkHandler.using_multiplayer and !multiplayer.is_server():
-					# Let the server simulate physics; clients follow MultiplayerSynchronizer
-					dropped.freeze_mode = RigidBody3D.FREEZE_MODE_KINEMATIC
-					dropped.freeze = true
-				else:
-					dropped.linear_velocity = data["vel"]
-			return dropped
 	return null
-
-func remove_world_item(item: Node) -> void:
-	# Spawned items (in EntityRoot) despawn on clients automatically.
-	# Level-placed items don't, so tell clients and remember for late joiners.
-	if NetworkHandler.using_multiplayer and item.get_parent() != get_node(spawn_path):
-		var path := item.get_path()
-		removed_level_items.append(path)
-		_remove_level_item.rpc(path)
-	item.queue_free()
-
-@rpc("any_peer", "call_remote", "reliable")
-func request_removed_items() -> void:
-	if !multiplayer.is_server():
-		return
-	var sender_id := multiplayer.get_remote_sender_id()
-	for path in removed_level_items:
-		_remove_level_item.rpc_id(sender_id, path)
-
-@rpc("authority", "call_remote", "reliable")
-func _remove_level_item(path: NodePath) -> void:
-	var item := get_node_or_null(path)
-	if item:
-		item.queue_free()
-
-# Removed paths belong to the level that is being freed. A reloaded level reuses
-# the same node paths, so stale entries would delete fresh items for late joiners.
-func _on_level_unloading() -> void:
-	removed_level_items.clear()
