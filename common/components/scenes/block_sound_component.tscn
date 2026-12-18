@@ -1,0 +1,12 @@
+[gd_scene format=3 uid="uid://bic7xiefbljc8"]
+
+[ext_resource type="Script" path="res://common/components/scripts/block_sound_component.gd" id="1_scrpt"]
+[ext_resource type="Resource" uid="uid://7obwbnwi6nd" path="res://src/resources/sounds/block_raise.tres" id="2_snd"]
+[ext_resource type="Resource" uid="uid://c384smtexlyi" path="res://src/resources/sounds/block_parry.tres" id="3_snd"]
+[ext_resource type="Resource" uid="uid://pwsinorc6lhl" path="res://src/resources/sounds/block_break.tres" id="4_snd"]
+
+[node name="BlockSoundComponent" type="Node"]
+script = ExtResource("1_scrpt")
+raise_sound = ExtResource("2_snd")
+parry_sound = ExtResource("3_snd")
+break_sound = ExtResource("4_snd")

@@ -24,3 +24,5 @@ enum ToolType {
 @export var swing_sound: SoundData
 ## A hit on a player or an enemy.
 @export var hit_sound: SoundData
+## Another hit landing on this tool while it blocks.
+@export var block_sound: SoundData

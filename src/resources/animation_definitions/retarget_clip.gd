@@ -29,5 +29,9 @@ enum Centering {
 ## Moves the hips sideways over the clip, so a body lying down ends up above the
 ## player's position instead of where the animation dropped it.
 @export var centering: Centering = Centering.NONE
+## For a clip that only plays over the upper body, with the legs of another clip.
+## The hips stay at rest and the spine takes over their turn, so the chest and
+## arms keep the direction they have in the clip.
+@export var upper_body: bool = false
 ## Moves the whole body up or down, in metres.
 @export var height: float = 0.0

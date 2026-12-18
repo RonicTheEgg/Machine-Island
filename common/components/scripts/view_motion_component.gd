@@ -142,6 +142,13 @@ func play_hurt(strength: float) -> void:
 	var jolt := lerpf(0.5, 1.5, clampf(strength * 2.0, 0.0, 1.0))
 	_camera_rotation.velocity += Vector3(20.0, 0.0, 45.0 * (1.0 if randf() < 0.5 else -1.0)) * jolt
 
+## Local player only. Shakes the camera when a hit lands on the guard.
+func play_guard_hit(strength: float) -> void:
+	if !parent.is_local:
+		return
+	_camera_rotation.velocity += Vector3(14.0, 0.0, 10.0 * (1.0 if randf() < 0.5 else -1.0)) * strength
+	_camera_position.velocity += Vector3(0.0, -0.1, 0.35) * strength
+
 func _get_look() -> Vector2:
 	# Positive x looks right, positive y looks up.
 	return Vector2(-parent.global_rotation.y, -camera_root.rotation.x)

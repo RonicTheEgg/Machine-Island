@@ -1,0 +1,6 @@
+[gd_scene format=3 uid="uid://cnqeflcd2n55d"]
+
+[ext_resource type="Script" path="res://common/components/scripts/block_component.gd" id="1_scrpt"]
+
+[node name="BlockComponent" type="Node"]
+script = ExtResource("1_scrpt")

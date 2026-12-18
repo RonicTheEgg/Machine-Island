@@ -44,7 +44,7 @@ func _ready() -> void:
 
 func _process(delta: float) -> void:
 	if parent.is_dead:
-		# The death keeps the body as it lies.
+		# DeathPoseComponent takes over.
 		set_process(false)
 		return
 	_measure_speed(delta)

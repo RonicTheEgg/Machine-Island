@@ -17,6 +17,10 @@ var is_reviving : bool = false
 ## Set on every peer by SwimComponent while the water carries this player, also
 ## while it is knocked or dead.
 var is_swimming : bool = false
+## Set on every peer by BlockComponent while the guard is up.
+var is_blocking : bool = false
+## Set on every peer by BlockComponent for a moment after the guard broke.
+var is_staggered : bool = false
 ## Set by whoever spawns the player (EntitySpawner in multiplayer, LevelManager
 ## in singleplayer) before it enters the tree.
 var level_manager : LevelManager = null
@@ -51,6 +55,11 @@ func has_free_hands() -> bool:
 ## swing or hold the selected item.
 func can_use_tools() -> bool:
 	return has_free_hands() and !is_swimming
+
+## Every peer. The hands can use tools and aren't busy blocking or shaken from a
+## broken guard.
+func can_swing() -> bool:
+	return can_use_tools() and !is_blocking and !is_staggered
 
 func _place_at_spawn_when_ready() -> void:
 	if level_manager == null:

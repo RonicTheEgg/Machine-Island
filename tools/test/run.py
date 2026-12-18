@@ -10,6 +10,7 @@ prints PASS / FAIL lines.
     python tools/test/run.py death
     python tools/test/run.py stamina
     python tools/test/run.py swim
+    python tools/test/run.py block
     python tools/test/run.py shots          # knocked screenshots, needs a renderer
     python tools/test/run.py preview --anims fall/lying,crawling/crawl
     python tools/test/run.py sync           # only refresh the scratch copy
@@ -72,6 +73,16 @@ SUITES = {
     ),
     "swim-shots": dict(
         script="swim.gd", headless=False,
+        roles=[("shot", 0, 280)],
+        late=None, report_only={"shot"},
+    ),
+    "block": dict(
+        script="block.gd", headless=True,
+        roles=[("sp", 0, 90), ("host", 0, 90), ("client", 6, 80)],
+        late=None,
+    ),
+    "block-shots": dict(
+        script="block.gd", headless=False,
         roles=[("shot", 0, 280)],
         late=None, report_only={"shot"},
     ),
@@ -169,7 +180,7 @@ def patch_overlay(dest: Path, copied: set[str]) -> None:
             sys.exit("overlay: NetworkHandler._ready() not found, update tools/test/run.py")
         nh.write_text(text)
     # 3. headless has no captured mouse: the mouse-captured gate is off in the copy only
-    for name in ("revive_component.gd", "carry_component.gd", "knock_controls_component.gd"):
+    for name in ("revive_component.gd", "carry_component.gd", "knock_controls_component.gd", "block_component.gd"):
         for f in dest.rglob(name):
             t = f.read_text()
             if "Input.mouse_mode != Input.MOUSE_MODE_CAPTURED" in t:

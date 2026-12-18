@@ -144,9 +144,11 @@ func host() -> void:
 	aim(me, them); await w(0.2); await press("carry"); await w(0.5)
 	k.bleed = 0.5; await w(1.0)
 	ok("bled out once while carried: dead, carrier free", them.is_dead and deaths[0] == 2 and bled[0] == 1 and !me.is_carrying)
-	ok("dead knocked body keeps lying (%s)" % anim(them), anim(them) == "fall/lying")
+	ok("dead knocked body goes limp (%s)" % them.get_node("AnimationPlayer").assigned_animation, them.get_node("AnimationPlayer").assigned_animation == "limp/limp")
 	respawn.rpc_id(c); await w(1.5)
 	ok("respawned up and normal", !them.is_dead and !them.is_knocked and k.state == KnockComponent.State.UP and H(them).health == 100 and them.get_node("AnimationTree").active)
+	ok("can be hit and blocks the way again (layer %d)" % them.collision_layer, them.collision_layer == me.collision_layer and them.collision_mask == me.collision_mask)
+	ccoll.rpc_id(c, me.collision_layer); await w(0.3)
 	# --- give up
 	H(them).apply_damage(1000); await w(1.0)
 	give_up.rpc_id(c); await w(3.8)
@@ -175,6 +177,7 @@ func client() -> void:
 @rpc("any_peer") func crawl(t):
 	Input.action_press("move_backward"); await w(t); Input.action_release("move_backward")
 @rpc("any_peer") func struggle(): hold("jump", true); await w(0.2); hold("jump", false)
+@rpc("any_peer") func ccoll(layer: int): var p := P(multiplayer.get_unique_id()); ok("same on its own peer (layer %d, mask %d)" % [p.collision_layer, p.collision_mask], p.collision_layer == layer and p.collision_mask == P(1).collision_mask)
 @rpc("any_peer") func give_up():
 	hold("interact", true); await w(3.3); hold("interact", false)
 @rpc("any_peer") func respawn(): RespawnComponent.find_in(P(multiplayer.get_unique_id())).request_respawn()

@@ -70,9 +70,22 @@ func wear_tool(amount: int = 1) -> void:
 	elif NetworkHandler.using_multiplayer and multiplayer.is_server():
 		_apply_wear.rpc_id(parent.get_multiplayer_authority(), amount)
 
+## Every peer. False with empty hands or an item that is not a tool.
+func has_tool() -> bool:
+	return get_tool().tool_type != ToolData.ToolType.HAND
+
+## Owning peer only. A swing is still playing, or the item was just switched.
+func is_busy() -> bool:
+	return _cooldown_left > 0.0
+
+## Owning peer only. Wears the tool in hand, for a hit it blocked.
+func wear_held_tool(amount: int = 1) -> void:
+	if parent.is_local and has_tool():
+		inventory.wear_item(inventory.selected_hotbar_index, amount)
+
 # The mouse is only captured during play, so menus and the inventory block swings.
 func _can_use() -> bool:
-	return !parent.is_inventory_open and parent.can_use_tools() and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED
+	return !parent.is_inventory_open and parent.can_swing() and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED
 
 func _use_tool() -> void:
 	var tool := get_tool()
@@ -124,7 +137,8 @@ func _request_use() -> void:
 		return
 	if multiplayer.get_remote_sender_id() != parent.get_multiplayer_authority():
 		return
-	if !parent.can_use_tools():
+	# A guard is no reason to refuse: BlockComponent lowers it for the swing.
+	if !parent.can_use_tools() or parent.is_staggered:
 		return
 	var tool := get_tool()
 	var now := Time.get_ticks_msec() / 1000.0

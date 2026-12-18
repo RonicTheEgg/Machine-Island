@@ -1,6 +1,6 @@
 # Machine Island architecture
 
-Godot 4.8 (Forward+, D3D12), GDScript. Version 0.27.0-dev. Last updated: 2026-12-18.
+Godot 4.8 (Forward+, D3D12), GDScript. Version 0.28.0-dev. Last updated: 2026-12-18.
 
 When this file disagrees with the code, the code wins. Add a short section here after each finished system. Known issues live in `todo.md`, design decisions in `design.md`.
 
@@ -50,7 +50,7 @@ common
 
 | What                                                                                                                                                              | Location                                         |
 | ----------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------ |
-| Components (`AnimationComponent`, `BodyTurnComponent`, `CameraComponent`, `CarriedFollowComponent`, `CarryComponent`, `CarryPoseComponent`, `CrawlComponent`, `DamageShrinkComponent`, `DeathCameraComponent`, `DeathComponent`, `DeathDropComponent`, `DeathPoseComponent`, `DrownComponent`, `FallDamageComponent`, `FallRecoveryComponent`, `FallWindComponent`, `FloatComponent`, `FootstepComponent`, `HandIKModifier`, `HarvestComponent`, `HarvestEffectsComponent`, `HarvestRegistryComponent`, `HarvestableComponent`, `HealthComponent`, `HealthRegenComponent`, `HeartbeatComponent`, `HeldItemComponent`, `HurtEffectsComponent`, `ImpactSoundComponent`, `InteractionComponent`, `InteractionController`, `InventoryComponent`, `KnockCameraComponent`, `KnockComponent`, `KnockControlsComponent`, `KnockHitboxComponent`, `KnockPoseComponent`, `KnockShapeComponent`, `LookModifier`, `LootComponent`, `LootFieldComponent`, `LootRegistryComponent`, `LootableComponent`, `MeleeComponent`, `MovementComponent`, `RespawnComponent`, `ReviveComponent`, `RevivePoseComponent`, `RockFieldComponent`, `SettleComponent`, `SkinComponent`, `StackLabelComponent`, `StaminaComponent`, `StateSoundComponent`, `SwimComponent`, `SwimPoseComponent`, `SwimSoundComponent`, `ToolComponent`, `UnderwaterSoundComponent`, `ViewMotionComponent`, `VisualSmoothingComponent`, `VoiceComponent`, `WaterComponent`) | `res://common/components/scenes/` and `scripts/` |
+| Components (`AnimationComponent`, `BlockComponent`, `BlockPoseComponent`, `BlockSoundComponent`, `BlockViewComponent`, `BodyTurnComponent`, `CameraComponent`, `CarriedFollowComponent`, `CarryComponent`, `CarryPoseComponent`, `CrawlComponent`, `DamageShrinkComponent`, `DeathCameraComponent`, `DeathComponent`, `DeathDropComponent`, `DeathPoseComponent`, `DrownComponent`, `FallDamageComponent`, `FallRecoveryComponent`, `FallWindComponent`, `FloatComponent`, `FootstepComponent`, `HandIKModifier`, `HarvestComponent`, `HarvestEffectsComponent`, `HarvestRegistryComponent`, `HarvestableComponent`, `HealthComponent`, `HealthRegenComponent`, `HeartbeatComponent`, `HeldItemComponent`, `HurtEffectsComponent`, `ImpactSoundComponent`, `InteractionComponent`, `InteractionController`, `InventoryComponent`, `KnockCameraComponent`, `KnockComponent`, `KnockControlsComponent`, `KnockHitboxComponent`, `KnockPoseComponent`, `KnockShapeComponent`, `LookModifier`, `LootComponent`, `LootFieldComponent`, `LootRegistryComponent`, `LootableComponent`, `MeleeComponent`, `MovementComponent`, `RespawnComponent`, `ReviveComponent`, `RevivePoseComponent`, `RockFieldComponent`, `SettleComponent`, `SkinComponent`, `StackLabelComponent`, `StaminaComponent`, `StateSoundComponent`, `SwimComponent`, `SwimPoseComponent`, `SwimSoundComponent`, `ToolComponent`, `UnderwaterSoundComponent`, `ViewMotionComponent`, `VisualSmoothingComponent`, `VoiceComponent`, `WaterComponent`) | `res://common/components/scenes/` and `scripts/` |
 | Managers (`LevelManager`)                                                                                                                                         | `res://common/managers/scenes/` and `scripts/`   |
 | `NetworkHandler` (autoload)                                                                                                                                       | `res://common/multiplayer/core/autoload/`        |
 | `multiplayer_spawner.gd`                                                                                                                                          | `res://common/multiplayer/scripts/`              |
@@ -182,13 +182,15 @@ Player (CharacterBody3D, in EntityRoot)
                           CrawlComponent, KnockPoseComponent, KnockShapeComponent, CarriedFollowComponent,
                           ReviveComponent, RevivePoseComponent, CarryComponent, CarryPoseComponent,
                           KnockHitboxComponent, VoiceComponent, StateSoundComponent, SwimSoundComponent,
-                          HeartbeatComponent, FallWindComponent, UnderwaterSoundComponent)
+                          HeartbeatComponent, FallWindComponent, UnderwaterSoundComponent,
+                          BlockComponent, BlockPoseComponent, BlockSoundComponent, BlockViewComponent)
 - AnimationPlayer
 - CameraRoot             (yaw/pitch pivot)
   - Camera3D
     - InteractionRaycast (RayCast3D, 4 m forward from the camera)
     - ItemSway         (moved by ViewMotionComponent)
       - ViewAnchor     (where the local player's hand is held)
+      - GuardRight, GuardLeft  (where both hands go while blocking)
 - MultiplayerSynchronizer
 - AnimationTree
 - GUI                    (Node)
@@ -240,6 +242,21 @@ Runs only on the peer that controls the player, like movement. Nothing is sent o
 - Something that tires the player by choice asks `can_spend()` first. Something that tires them regardless (deep water, `SwimComponent`) just calls `drain()` every step and checks for `stamina` 0.
 - `StaminaBar` (`src/ui/`, under `HudRoot`): binds on `Events.local_player_ready`, hidden while knocked or dead, darker while exhausted. Its looks are the `StaminaBar` type variation in `ui_theme.tres`.
 
+### Blocking and parrying
+
+Only events are sent: one reliable RPC per guard change and one per stopped hit. The owner pays the stamina, the server decides what a hit does.
+
+- `BlockComponent` (Player): `state` is `DOWN`, `RAISED`, `TAPPED` (let go inside the parry window, which stays open) or `STAGGERED`, the same on every peer, with `Player.is_blocking` and `is_staggered`. The owner reads the `block` action and changes its own state at once. The server runs its own parry window from the moment the request arrives, so lag moves the window but doesn't shorten it.
+- `receive_hit(damage, attacker)` (server) returns the damage that gets through. `MeleeComponent` calls it before `apply_damage()`; every other melee attacker (zombies) has to do the same. Falls and drowning don't. `attacker_parried(attacker)` is for staggering enemies; nothing connects to it yet.
+- The owner gets the result by reliable RPC and drains or gives back its stamina. If a block empties it, the owner reports the broken guard. Each peer ends the stagger by itself.
+- `take_counter()` (server): the multiplier of the next hit after a parry, used up by the next hit on anything with health.
+- `parry_rest` keeps repeated key presses from being a free permanent parry. A parry that the server reports just after the owner paid for a miss is paid back.
+- `Player.can_swing()` is `can_use_tools()` without a raised or broken guard. A swing that reaches the server lowers the guard there, in case that packet got lost.
+- `block` and `carry` are both on the right mouse button, as two actions. A press that picks up or puts down a knocked player never raises the guard.
+- `BlockPoseComponent` (every peer): the `Block` blend (tool or unarmed, `BlockTool`) and the `Parry` one-shot at the end of the AnimationTree, filtered to the upper body. The local player gets a copy of the tree that only moves the fingers, because the clips bend the head into the camera.
+- `BlockViewComponent` (local player): moves `GuardRight` and `GuardLeft` under `ItemSway`; `GuardRightIK` and `GuardLeftIK` (`HandIKModifier`, after the held item's one) bend both arms to them. The poses and the parry path are exported on `block_view_component.tscn`. With a tool both hands hold the handle, high on the left with the head pointing down to the right. The parry is the right hand's path from the `parry` clip, sampled at 13 points and moved in front of the camera, so the owner sees the sweep that others see; the left hand lets go and drops. If the clip changes, sample it again.
+- `BlockSoundComponent` (every peer): raise, parry, break, and `ToolData.block_sound` for a blocked hit.
+
 ### Swimming and drowning
 
 Every peer works out who swims from the synced position, so there is no new synced property. Only drowning sends something: one small RPC per second from the swimmer.
@@ -256,7 +273,7 @@ Every peer works out who swims from the synced position, so there is no new sync
 `HealthComponent.died` (server) starts it. `DeathComponent` tells every peer with one reliable RPC and sets `Player.is_dead`, which the input components check (movement, camera, tools, interaction, loot, inventory). The local player also emits `Events.local_player_died` and `local_player_respawned`, which the HUD follows.
 
 - `DeathComponent` (every peer, server decides): `died(drops_items)` and `respawned`. Late joiners ask with `request_state()`. So does an owner whose health is 0 without a death and without a knock, in case the relay lost the packet. In multiplayer it asks `KnockComponent.try_knock()` first and only dies on `KnockComponent.bled_out`.
-- `DeathPoseComponent` (every peer): turns the AnimationTree off and plays `death/Death` on the AnimationPlayer. A knocked body keeps lying as it is instead. A body has no collision layer, so it doesn't block players or their aim.
+- `DeathPoseComponent` (every peer): turns the AnimationTree off and plays `death/Death` on the AnimationPlayer. A knocked body blends from lying or crawling into `limp/limp` instead: the end of the death clip, moved to where the knocked body lies (`src/resources/animation_definitions/player_limp.tres`, made once from `death.glb`). A body has no collision layer, so it doesn't block players or their aim.
 - `DeathCameraComponent` (owning peer): its own camera pulls out of the current view (the eyes, or the knocked camera) and circles the body; a ray keeps it out of trees and rocks.
 - `DeathDropComponent` (owning peer, because inventories are client-side): takes everything out at once, then drops one stack every 0.1 s through `InventoryComponent.drop_at()`. A full inventory of 36 stacks peaked at about 6 KiB per 250 ms to one client (the relay allows 16).
 - `DeathScreen` (`src/ui/`): the menu, 3 s after dying. The button calls `RespawnComponent.request_respawn()`, the server checks that the player is dead, and the owner moves itself to the level spawn.
@@ -291,6 +308,8 @@ Mixamo clips are downloaded as FBX Binary, Without Skin, 30 fps, no keyframe red
 - Centering slides the hips so a body lying down ends up above the player's position (fall, lying) or starts there (stand-up).
 - A new clip: add a `RetargetClip` to the profile, set the file's import like the others, and add the library to the Player's AnimationPlayer. If the player's skeleton changes, copy the rest pose again.
 - `RetargetClip.height` moves a clip up or down, which puts the waterline of the swimming clips at `SwimComponent.float_depth`. `Centering.IN_PLACE` takes the forward movement out of a loop that was not downloaded In Place (`swimming.fbx`).
+- `RetargetClip.upper_body` is for clips that only play over the upper body (`tool_block`, `unarmed_block`, `parry`). The hips stay at rest and the spine takes over their turn; otherwise the guard points 45 degrees to the side.
+- After changing `RetargetClip`, the profile or the import script, restart the editor before it imports. An open editor still runs the old script, and Godot keeps the bad result as up to date. A library of about 170 bytes in `.godot/imported/` is empty ("Animation not found"): select the `.fbx` and reimport it.
 - `laying.fbx` is unused (a frozen pose 1 m above the ground; the lying pose is the fall's last frame).
 
 ## Items and inventory
@@ -436,7 +455,7 @@ Removal: all world-item removal goes through `MultiplayerSpawner.remove_world_it
 - `ImpactSoundComponent` (world items): the peer that simulates the body notices hits above 1.5 m/s and sends one unreliable RPC per hit, at most 4 per second.
 - `HarvestEffectsComponent` plays the hit sounds and the fall of trees, and the hit and break sounds of rocks (`rock_mine`, `rock_dull` for the wrong tool, `rock_break`), with the effects it already shows. Trees: `tree_chop` with the axe, `tree_punch` (the punch hits) otherwise, `tree_leaves` with every hit (`extra_hit_sound`), and one `tree_fall` sound for the whole fall instead of a cut and a landing sound. `fall_sound` starts `fall_time - fall_impact_time` after the cut (0.68 s), so its crash at 0.82 s lines up with the landing.
 - `LootableComponent` plays `box_open` or `barrel_open` when a container opens, on every peer that has it built, then `loot_pop` once per item that comes out. The server rolls the items first and sends their count with the open.
-- Made but not used yet: `cloth_rustle`, `slow_breathing`, `metal_clink` (no place decided), the zombie sounds (`zombie_alert`, `zombie_groan`, played now and then, not looped; `zombie_death`; zombies use the player's footsteps and the punch sounds, and play the plain impact when hit), blocking (`block_raise`, `block_hit_wood`, `block_hit_metal`, `block_parry`, `block_break`), building (`build_place`, `build_invalid`; no finish sound, building is instant) and `chest_open`, `chest_close`, `door_open`, `door_close`. Plank and metal building pieces use the existing material sounds.
+- Made but not used yet: `cloth_rustle`, `slow_breathing`, `metal_clink` (no place decided), the zombie sounds (`zombie_alert`, `zombie_groan`, played now and then, not looped; `zombie_death`; zombies use the player's footsteps and the punch sounds, and play the plain impact when hit), `block_hit_metal` (for metal tools), building (`build_place`, `build_invalid`; no finish sound, building is instant) and `chest_open`, `chest_close`, `door_open`, `door_close`. Plank and metal building pieces use the existing material sounds.
 
 ## Terrain and world (`terrain.gd`)
 
@@ -467,7 +486,7 @@ Removal: all world-item removal goes through `MultiplayerSpawner.remove_world_it
 
 ## Testing without the editor
 
-Used to check systems before they are committed. Not part of the game. The scripts live in `tools/` (see `tools/README.md`): `python tools/test/run.py knock` (knocked state, revive, carry, late join), `death` (death, drops, respawn, packet budget), `stamina` (sprint drain, refill, exhaustion), `swim` (swimming, drowning, the current, floating items, towing), `shots` (knocked screenshots) and `preview` (animation contact sheets). Needs Python 3.9+ and a Godot 4.8 binary (`--godot` or `GODOT`).
+Used to check systems before they are committed. Not part of the game. The scripts live in `tools/` (see `tools/README.md`): `python tools/test/run.py knock` (knocked state, revive, carry, late join), `death` (death, drops, respawn, packet budget), `stamina` (sprint drain, refill, exhaustion), `swim` (swimming, drowning, the current, floating items, towing), `block` (blocking, parrying, guard break, counter hit, the shared right click), `shots` (knocked screenshots) and `preview` (animation contact sheets). Needs Python 3.9+ and a Godot 4.8 binary (`--godot` or `GODOT`).
 
 - The runner copies the project to a scratch folder and adds a test-only overlay there, never in the real project: a test autoload (`res://_test/suite.gd`), `NetworkHandler` skipping the relay, and the mouse-captured checks of the revive, carry and give-up components switched off. A suite runs as several Godot processes (singleplayer, host, client, late joiner) on direct ENet and prints PASS and FAIL lines. This does not use the NodeTunnel relay, so relay bandwidth limits are not covered (todo 73).
 - To test a new system, add checks to a suite (or a new suite file and an entry in `SUITES` in `run.py`). Run a scene with an autoload, not a `-s` script: `-s` scripts get no autoloads (`Events`, `NetworkHandler`). Only `preview` uses `--script`, because it needs none.

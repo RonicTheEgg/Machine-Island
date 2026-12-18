@@ -9,6 +9,10 @@ class_name DeathPoseComponent extends Node
 @export var animation_player: AnimationPlayer
 @export var look: LookModifier
 @export var death_animation: StringName = &"death/Death"
+## For a knocked body, which already lies or crawls: it rolls over and goes limp.
+@export var limp_animation: StringName = &"limp/limp"
+## Blend from the knocked pose into that, in seconds.
+@export var limp_blend_time: float = 0.45
 
 var _alive_layer: int = 0
 var _alive_look: bool = false
@@ -33,9 +37,11 @@ func _on_died(_drops_items: bool) -> void:
 	_alive_layer = parent.collision_layer
 	parent.collision_layer = 0
 	held_item.update_hand()
-	# A knocked body already lies down (KnockPoseComponent) and stays as it is.
 	_played_death = !parent.is_knocked
 	if !_played_death:
+		# KnockPoseComponent already turned the tree off, and stops on a death.
+		animation_player.speed_scale = 1.0
+		animation_player.play(limp_animation, limp_blend_time)
 		return
 	_alive_look = look.active
 	look.active = false

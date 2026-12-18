@@ -13,7 +13,9 @@ const PROFILE: String = "res://src/resources/animation_definitions/player_retarg
 const SOURCE_PREFIX: String = "mixamorig_"
 
 func _post_import(scene: Node) -> Object:
-	var profile := load(PROFILE) as RetargetProfile
+	# Not from the cache: a profile loaded before its scripts or clips changed
+	# would make an empty library.
+	var profile := ResourceLoader.load(PROFILE, "", ResourceLoader.CACHE_MODE_IGNORE_DEEP) as RetargetProfile
 	if profile == null:
 		push_error("mixamo import: no retarget profile at %s" % PROFILE)
 		return scene
@@ -33,7 +35,11 @@ func _post_import(scene: Node) -> Object:
 	var source := player.get_animation(player.get_animation_list()[0])
 	var library := AnimationLibrary.new()
 	for clip: RetargetClip in clips:
-		library.add_animation(clip.name, retarget(source, skeleton, scene.get_path_to(skeleton), profile, clip))
+		var animation := retarget(source, skeleton, scene.get_path_to(skeleton), profile, clip)
+		if animation == null:
+			push_error("mixamo import: %s failed for clip %s, reimport the file" % [file, clip.name])
+			return null
+		library.add_animation(clip.name, animation)
 	for library_name: StringName in player.get_animation_library_list():
 		player.remove_animation_library(library_name)
 	player.add_animation_library(&"", library)
@@ -92,7 +98,9 @@ static func retarget(source: Animation, skeleton: Skeleton3D, skeleton_path: Nod
 		for t in target_bones.order:
 			var parent := target_bones.parents[t]
 			var parent_rotation := Quaternion.IDENTITY if parent < 0 else rotations[parent]
-			if t == root:
+			if clip.upper_body and (t == root or t == hips_target):
+				rotations[t] = target_rest.rotations[t]
+			elif t == root:
 				rotations[t] = turn * _turn_from_rest(pose, source_rest, hips_source) * target_rest.rotations[t]
 			elif mapping.has(t):
 				rotations[t] = turn * _turn_from_rest(pose, source_rest, mapping[t]) * reference[t]

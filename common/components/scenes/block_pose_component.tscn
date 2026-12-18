@@ -1,0 +1,6 @@
+[gd_scene format=3 uid="uid://cvbohn1flnyb4"]
+
+[ext_resource type="Script" path="res://common/components/scripts/block_pose_component.gd" id="1_scrpt"]
+
+[node name="BlockPoseComponent" type="Node"]
+script = ExtResource("1_scrpt")
