@@ -14,7 +14,7 @@ Test scripts for Machine Island. Not part of the game: `tools/.gdignore` hides t
 python tools/test/run.py knock          # knocked state, bleed, crawl, revive, carry, struggle, give up, respawn, late joiner
 python tools/test/run.py death          # death, drops, respawn, keep inventory, packet budget, lost death packet
 python tools/test/run.py stamina        # sprint drain, refill, exhaustion, bar, respawn, knock, nothing spent on other peers
-python tools/test/run.py swim           # floating, swimming, drowning, the current, floating items, knocked and towed players
+python tools/test/run.py swim           # floating, swimming, the underwater filter, drowning, the current, floating items, knocked and towed players
 python tools/test/run.py block          # blocking, parrying, guard break, counter hit, right click shared with carrying
 python tools/test/run.py items          # merging, item sync, lost batches, late joiner, traffic under simulated relay limits
 python tools/test/run.py daynight       # clock, sun and moon light, night glow, day label, same time on every peer, late joiner

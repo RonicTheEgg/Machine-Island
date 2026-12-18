@@ -1,6 +1,6 @@
 # Machine Island architecture
 
-Godot 4.8 (Forward+, D3D12), GDScript. Version 0.29.0-dev. Last updated: 2026-12-18.
+Godot 4.8 (Forward+, D3D12), GDScript. Version 0.29.1-dev. Last updated: 2026-12-18.
 
 When this file disagrees with the code, the code wins. Add a short section here after each finished system. Known issues live in `todo.md`, design decisions in `design.md`.
 
@@ -57,7 +57,7 @@ common
 | Terrain script                                                                                                                                                    | `res://common/scripts/terrain.gd`                |
 | Player script and scene                                                                                                                                           | `res://src/gameplay/player/`                     |
 | Interactables (one `.tscn` per item, named like its `.tres`)                                                                                                                    | `res://src/gameplay/interactables/`              |
-| Inventory UI, slot UI, reticle, health bar, stamina bar, day label, damage flash, death screen, knocked HUD, main menu, pause menu                                                                                                             | `res://src/ui/`                                  |
+| Inventory UI, slot UI, reticle, health bar, stamina bar, day label, underwater filter, damage flash, death screen, knocked HUD, main menu, pause menu                                                                                                             | `res://src/ui/`                                  |
 | Item and tool data scripts and resources (`item_data.gd`, `tool_data.gd`, `log.tres`, `starter_axe.tres`, `starter_pickaxe.tres`, `unarmed.tres`)                                                                                                  | `res://src/resources/item_definitions/`          |
 | Harvest data (`harvest_data.gd`, `tree.tres`, `rock.tres`)                                                                                                                      | `res://src/resources/harvest_definitions/`      |
 | Loot data (`loot_data.gd`, `loot_entry.gd`, `cardboard_box.tres`, `barrel.tres`) | `res://src/resources/loot_definitions/` |
@@ -130,6 +130,7 @@ MainGame
   - EffectRoot
 - HudLayer
   - HudRoot
+    - UnderwaterFilter
     - DamageFlash
     - HealthBar
     - StaminaBar
@@ -237,7 +238,7 @@ Server-authoritative. Only events are sent, nothing is synced per frame.
 - `GameRules` (`game_rules.tres`): rules the host picks. The main menu's switch and `MeleeComponent` use the same loaded resource, so nothing has to be passed around. Only the host's copy counts; it is not synced or saved. Holds `friendly_fire` and `keep_inventory`.
 - `HealthRegenComponent` (server): `delay` 8 s without damage, then 1 health every `seconds_per_health` (3) up to `limit` (half). One packet per point, only while healing.
 - `HurtEffectsComponent`: the hurt voice (or `hurt_fall` for fall damage, nothing for drowning) on every peer and `ViewMotionComponent.play_hurt()` for the local player. A hit that brings the health to 0 plays no hurt sound, because the knock or the death plays its own.
-- `HealthBar` and `DamageFlash` (`src/ui/`, under `HudRoot`) bind on `Events.local_player_ready`. The bar covers the left half above the hotbar; the stamina bar covers the right half, and hunger can go above it. Its looks are the `HealthBar` type variation in `ui_theme.tres`.
+- `HealthBar` and `DamageFlash` (`src/ui/`, under `HudRoot`) bind on `Events.local_player_ready`. The bar covers the left half above the hotbar; the right half is free (hunger can go there). Its looks are the `HealthBar` type variation in `ui_theme.tres`.
 
 ### Stamina
 
@@ -246,7 +247,7 @@ Runs only on the peer that controls the player, like movement. Nothing is sent o
 - `StaminaComponent` (owner, physics step): `stamina`, `drain()`, `restore()` and `can_spend()`. It refills at `refill_rate` (20 per second) after `refill_delay` (1 s) without a drain, also while knocked. At 0 it is `is_exhausted` until `recover_share` (20%) is back. `DeathComponent.respawned` fills it up. Signals: `stamina_changed`, `exhausted_changed`.
 - `MovementComponent` spends `sprint_stamina_cost` (10 per second) while sprinting. `sprinting` is now only true while the player also moves and `can_spend()` allows it. Other players see an exhausted player walk through the synced blend amounts.
 - Something that tires the player by choice asks `can_spend()` first. Something that tires them regardless (deep water, `SwimComponent`) just calls `drain()` every step and checks for `stamina` 0.
-- `StaminaBar` (`src/ui/`, under `HudRoot`): binds on `Events.local_player_ready`, hidden while knocked or dead, darker while exhausted. Its looks are the `StaminaBar` type variation in `ui_theme.tres`.
+- `StaminaBar` (`src/ui/`, under `HudRoot`): a small bar between the reticle and its prompt. Binds on `Events.local_player_ready`, fades out while the stamina is full (the root's alpha), hidden while knocked or dead, darker while exhausted. Its looks are the `StaminaBar` type variation in `ui_theme.tres`.
 
 ### Blocking and parrying
 
@@ -270,6 +271,7 @@ Every peer works out who swims from the synced position, so there is no new sync
 - `WaterComponent` (under `Terrain`, every peer): `get_depth()` and `get_current()`. Players and items find it with `WaterComponent.find_for(self)`, a group lookup, because they are not part of the level. It is null in a level without water.
 - `SwimComponent` (Player). Every peer: sets `Player.is_swimming` once the feet are `float_depth` (2.1 m) under water, or `lying_depth` (0.3 m) for a knocked or dead body. Runs before the other physics components (`process_physics_priority` -1). Owner: `get_velocity()` gives `MovementComponent` and `CrawlComponent` the velocity in the water (buoyancy, drag, current), and `tire()` spends the stamina (`swim_time`, `sprint_cost_factor`).
 - `MovementComponent` doesn't emit `landed` in deep water, so falling into it is free.
+- `UnderwaterFilter` (`src/ui/`, first under `HudRoot`): tints the screen blue while the active camera is below the surface. It multiplies the picture, so it stays dark at night. Its `color` sets the look. `UnderwaterSoundComponent` checks the same thing for the sound.
 - `DrownComponent`: the owner asks for a hit every `interval` (1 s) while its stamina is 0. The server checks that the player swims and limits the rate. The last hit goes through `DeathComponent.kill()`, which skips the knock.
 - `SwimPoseComponent` (every peer): blends `Swim` over the locomotion and carry animations, and `SwimMove` (treading to swimming) from the synced Run and Walk amounts. The owner's own model moves back while swimming, so the head stays out of the first-person camera.
 - `CarriedFollowComponent` tows the carried body next to a swimming carrier (`swim_offset`). `ReviveComponent` refuses while the helper swims.

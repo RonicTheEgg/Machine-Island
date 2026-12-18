@@ -1,12 +1,13 @@
 # Machine Island todo
 
-Version 0.29.0-dev (versioning rules in `architecture.md`). Each finished patch or feature bumps it.
+Version 0.29.1-dev (versioning rules in `architecture.md`). Each finished patch or feature bumps it.
 
-Work top to bottom, one item per branch. Finished items are deleted (how they work is in `architecture.md`, what was decided in `design.md`). Numbers are never reused; the next free one is 110.
+Work top to bottom, one item per branch. Finished items are deleted (how they work is in `architecture.md`, what was decided in `design.md`). Numbers are never reused; the next free one is 115.
 
 ## Survival and combat
 100. [ ] patch: right click prompt icon for every right click in the game (the reticle only has `interact_icon` and `attack_icon`, so the carry prompts show the interact icon next to "Right click to carry"; add a right click mouse icon to `Reticle` and use it for: carry a knocked player, put the carried player down (`InteractionController`), block and parry (works without a prompt since 0.28.0), and the right click in the inventory (take half, place one, drop one outside the panels); show the hold or tap difference for block and parry; right click drops one item from the cursor also deserves a hint; the icons follow keyboard and mouse until controllers exist, see 69; the knocked HUD text "Space to break free   Hold E to give up" stays text)
-26. [ ] feature: zombie logic (zombies spawn during the night and burrow into the ground in the morning: the server listens to `DayNightComponent.phase_changed`; give them a `NightGlowComponent`, players have one; zombies drop zombie meat, and ignore knocked players: `Player.is_knocked`; sounds are ready: `zombie_alert`, `zombie_groan` now and then, `zombie_death`, player footsteps, punch sounds for attacks and hits, the plain impact when hit; their attacks have to go through `BlockComponent.receive_hit()` before `apply_damage()`, and `BlockComponent.attacker_parried` tells them to stagger)
+26. [ ] feature: zombie logic (spawning and burrowing are 110; give them a `NightGlowComponent`, players have one; zombies drop zombie meat, and ignore knocked players: `Player.is_knocked`; sounds are ready: `zombie_alert`, `zombie_groan` now and then, `zombie_death`, player footsteps, punch sounds for attacks and hits, the plain impact when hit; their attacks have to go through `BlockComponent.receive_hit()` before `apply_damage()`, and `BlockComponent.attacker_parried` tells them to stagger)
+110. [ ] feature: zombies come out of the ground at night and burrow back into it by day (not all at once: dynamic spawning through the night; the server listens to `DayNightComponent.phase_changed`; with 26)
 27. [ ] feature: hunger, and cooking meat and fish at a campfire (raw food gives less hunger and deals a little damage)
 28. [ ] patch: move inventory authority to the host (before currency, chests and trading)
 29. [ ] feature: currency (earned from zombie kills and box/barrel loot; details undecided)
@@ -25,6 +26,12 @@ Work top to bottom, one item per branch. Finished items are deleted (how they wo
 38. [ ] feature: bedroll respawn point (sleeping sets the spawn point; respawn at the default spawn if the bedroll breaks)
 39. [ ] feature: metal tier and fortifying (metal frames, metal panels over planks, metal doorway, roof and wall)
 40. [ ] feature: fishing with a bucket (minigame not designed)
+113. [ ] feature: gun blueprints (each weapon has its own, all rare; super rare in barrels, a bit more common in the rare chests of 112)
+114. [ ] feature: guns (fabricated at the anvil from their blueprint, never found as loot; details when it is their turn; needs 35 and 113)
+
+## World
+111. [ ] feature: beaches (with 45)
+112. [ ] feature: isolated islands with chests that hold rare loot (how players get there is open, see the questions below; `chest_open` and `chest_close` sounds are ready)
 
 ## Story and enemies
 41. [ ] feature: Adventurer trader (spends currency)
@@ -62,7 +69,6 @@ Work top to bottom, one item per branch. Finished items are deleted (how they wo
 85. [ ] patch: items lying on a rock or tree that gets harvested may hang in the air (only a removed item wakes the items around it, `SettleComponent.wake()`)
 86. [ ] patch: late joiners don't see a revive that is already running (the reviver stands until the revive ends); `ReviveComponent` has no `request_state()` yet
 88. [ ] patch: a carried player has no collision, so it passes through trees and walls in its carrier's arms (it is put down in front of the carrier, never inside a wall)
-93. [ ] patch: underwater look while the camera is below the surface (after a high fall into the sea; now you see through the water)
 106. [ ] patch: test dropping, merging and joining late over the real relay (so far only against a simulation of its limits), and what happens when the host itself gets dropped by the relay
 103. [ ] patch: nothing on screen shows that the stronger hit after a parry is ready, or how long it lasts
 104. [ ] patch: give metal tools and weapons `block_hit_metal` as their `ToolData.block_sound` (with 36; the starter tools use the wood sound)
@@ -74,12 +80,10 @@ Work top to bottom, one item per branch. Finished items are deleted (how they wo
 69. [ ] feature: controller and console support (gamepad input map, menus without a mouse, prompt icons and hotbar key numbers that follow the device using the Xbox, PlayStation and generic icons in `assets/models/ui/icons`; console builds also need a developer account and a Godot console port)
 70. [ ] feature: local co-op (split screen; needs 69. `Player.is_local`, the HUD, the mouse and tree streaming all assume one local player and one camera per peer)
 
-## Later (not confirmed)
-- guns (only if there is time)
-
 ## Open design questions
 - Does sleeping in a bedroll skip the night (decide with 38)?
 - Core loop is not finalized.
+- Isolated islands: how do players get there? The current pushes swimmers back from 200 m out, and the map ends at 256 m.
 - Story: is the helicopter tour idea final?
 - Currency: name and look, earn rates and prices, what the Adventurer sells (likely earned from zombie kills and barrel/box loot).
 - World saving: undecided.

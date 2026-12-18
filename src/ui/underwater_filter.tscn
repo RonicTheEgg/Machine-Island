@@ -1,0 +1,17 @@
+[gd_scene format=3 uid="uid://c2bcv5o74ey1"]
+
+[ext_resource type="Script" uid="uid://ctmnt4270hl5" path="res://src/ui/underwater_filter.gd" id="1_uwflt"]
+
+[sub_resource type="CanvasItemMaterial" id="CanvasItemMaterial_mul"]
+blend_mode = 3
+
+[node name="UnderwaterFilter" type="ColorRect"]
+material = SubResource("CanvasItemMaterial_mul")
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+color = Color(0.3, 0.62, 0.95, 1)
+script = ExtResource("1_uwflt")
