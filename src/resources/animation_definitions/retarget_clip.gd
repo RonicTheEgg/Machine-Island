@@ -11,6 +11,9 @@ enum Centering {
 	FROM_START,
 	## Moves the whole clip so the hips of its last frame are above the origin.
 	ALL,
+	## Takes out the steady movement of a looping clip that was not downloaded
+	## In Place, so the hips start and end above the origin.
+	IN_PLACE,
 }
 
 ## File name of the Mixamo file, for example "revive.fbx".
@@ -26,3 +29,5 @@ enum Centering {
 ## Moves the hips sideways over the clip, so a body lying down ends up above the
 ## player's position instead of where the animation dropped it.
 @export var centering: Centering = Centering.NONE
+## Moves the whole body up or down, in metres.
+@export var height: float = 0.0

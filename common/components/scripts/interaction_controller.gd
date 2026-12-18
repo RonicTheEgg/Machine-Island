@@ -67,6 +67,12 @@ func _process(_delta: float) -> void:
 		reticle.change_reticle("grab", "Hold to revive   Right click to carry", revive.progress)
 		return
 
+	# Swimmers can't revive, only bring the other one ashore.
+	if parent.is_swimming and carry and carry.get_target():
+		current_object = null
+		interaction_component = null
+		reticle.change_reticle("grab", "Right click to carry")
+		return
 	if !parent.has_free_hands():
 		current_object = null
 		interaction_component = null

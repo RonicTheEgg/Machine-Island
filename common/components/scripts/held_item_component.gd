@@ -104,9 +104,9 @@ func _ready() -> void:
 	_update_visual()
 
 # Every peer. Hides the item while the hands are busy (knocked, carrying,
-# reviving). A dead body keeps it until its items drop.
+# reviving, swimming). A dead body keeps it until its items drop.
 func _process(_delta: float) -> void:
-	var shown := parent.is_dead or parent.has_free_hands()
+	var shown := parent.is_dead or parent.can_use_tools()
 	if shown == _is_shown:
 		return
 	_is_shown = shown
@@ -149,7 +149,7 @@ func play_swing(duration: float, punch: bool) -> void:
 ## Every peer. Brings the local player's hand into view while it holds an item.
 ## Call it after the player died or respawned, because a body's arm hangs free.
 func update_hand() -> void:
-	hand_ik.active = parent.is_local and _visual != null and parent.has_free_hands()
+	hand_ik.active = parent.is_local and _visual != null and parent.can_use_tools()
 
 # Moves the hand to its rest pose plus an offset in metres and a turn, both along
 # the camera's axes (right, up, backwards).

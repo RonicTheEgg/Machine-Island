@@ -12,12 +12,19 @@ class_name CarriedFollowComponent extends Node
 ## of the chest. Matches the carry and being-carried animations.
 @export var offset: Vector3 = Vector3(0.4, 0.35, 0.6)
 @export_range(-180.0, 180.0, 1.0, "suffix:°") var turn: float = 75.0
+## The same while the carrier swims: on the surface, towed along next to it.
+@export var swim_offset: Vector3 = Vector3(1.1, 1.8, 0.2)
+@export_range(-180.0, 180.0, 1.0, "suffix:°") var swim_turn: float = 0.0
+## How fast the body moves between the two. Higher is faster.
+@export var change_speed: float = 5.0
 ## Render layer (1 to 20) the body moves to while the local player carries it.
 ## No camera but the carrier's own leaves it out.
 @export_range(1, 20) var hidden_layer: int = 20
 
 var _carrier_smoothing: VisualSmoothingComponent = null
 var _hidden_camera: Camera3D = null
+# 0 in the arms, 1 towed through the water.
+var _swim_amount: float = 0.0
 var _layers: Dictionary[VisualInstance3D, int] = {}
 
 func _ready() -> void:
@@ -29,7 +36,7 @@ func _ready() -> void:
 		return
 	knock.carrier_changed.connect(_on_carrier_changed)
 
-func _process(_delta: float) -> void:
+func _process(delta: float) -> void:
 	var carrier := knock.carrier
 	if carrier == null or !is_instance_valid(carrier) or parent.is_dead:
 		return
@@ -39,7 +46,9 @@ func _process(_delta: float) -> void:
 	var carrier_transform := carrier.global_transform
 	if _carrier_smoothing and _carrier_smoothing.visual:
 		carrier_transform = _carrier_smoothing.visual.global_transform
-	parent.global_transform = carrier_transform * Transform3D(Basis(Vector3.UP, deg_to_rad(turn)), offset)
+	_swim_amount = lerpf(_swim_amount, 1.0 if carrier.is_swimming else 0.0, 1.0 - exp(-change_speed * delta))
+	var yaw := lerpf(deg_to_rad(turn), deg_to_rad(swim_turn), _swim_amount)
+	parent.global_transform = carrier_transform * Transform3D(Basis(Vector3.UP, yaw), offset.lerp(swim_offset, _swim_amount))
 	parent.velocity = Vector3.ZERO
 	smoothing.snap()
 
@@ -53,6 +62,7 @@ static func find_in(node: Node) -> CarriedFollowComponent:
 
 func _on_carrier_changed(carrier: Player) -> void:
 	_show_to_carrier()
+	_swim_amount = 1.0 if carrier != null and carrier.is_swimming else 0.0
 	if carrier == null or !carrier.is_local:
 		return
 	_hidden_camera = parent.get_viewport().get_camera_3d()

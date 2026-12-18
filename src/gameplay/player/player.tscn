@@ -33,6 +33,10 @@
 [ext_resource type="PackedScene" uid="uid://dqvkkgo3u78cc" path="res://common/components/scenes/fall_damage_component.tscn" id="28_falld"]
 [ext_resource type="PackedScene" uid="uid://dk5bjtkpcxeit" path="res://common/components/scenes/health_component.tscn" id="29_healt"]
 [ext_resource type="PackedScene" uid="uid://bvrg3ralbnxeu" path="res://common/components/scenes/health_regen_component.tscn" id="30_regen"]
+[ext_resource type="PackedScene" uid="uid://bc6dbtt1jeun0" path="res://common/components/scenes/stamina_component.tscn" id="33_stam"]
+[ext_resource type="PackedScene" uid="uid://dt7sphf0hvbcv" path="res://common/components/scenes/swim_component.tscn" id="34_swim"]
+[ext_resource type="PackedScene" uid="uid://ch4f5khiitmq8" path="res://common/components/scenes/swim_pose_component.tscn" id="35_swimp"]
+[ext_resource type="PackedScene" uid="uid://csw4mm5o7nu0i" path="res://common/components/scenes/drown_component.tscn" id="36_drown"]
 [ext_resource type="PackedScene" uid="uid://b51cqdsw5vj7s" path="res://common/components/scenes/hurt_effects_component.tscn" id="31_hurte"]
 [ext_resource type="PackedScene" uid="uid://bva6xv210tn3l" path="res://common/components/scenes/melee_component.tscn" id="32_melee"]
 [ext_resource type="PackedScene" uid="uid://b1myfnr10vna2" path="res://common/components/scenes/respawn_component.tscn" id="33_respn"]
@@ -46,6 +50,8 @@
 [ext_resource type="AnimationLibrary" uid="uid://ctcesly7v0qc4" path="res://assets/animations/entities/player/carry_walk.fbx" id="a_carry_walk"]
 [ext_resource type="AnimationLibrary" uid="uid://bdpysnwfp5coi" path="res://assets/animations/entities/player/crawling.fbx" id="a_crawling"]
 [ext_resource type="AnimationLibrary" uid="uid://bdxxh1g2txfl8" path="res://assets/animations/entities/player/fall.fbx" id="a_fall"]
+[ext_resource type="AnimationLibrary" uid="uid://bs68qq0gdho3l" path="res://assets/animations/entities/player/float.fbx" id="a_float"]
+[ext_resource type="AnimationLibrary" uid="uid://hd83d0cm2f08" path="res://assets/animations/entities/player/swimming.fbx" id="a_swimming"]
 [ext_resource type="AnimationLibrary" uid="uid://djce22k2cw7pb" path="res://assets/animations/entities/player/revive.fbx" id="a_revive"]
 [ext_resource type="AnimationLibrary" uid="uid://dbfl6jlosa2l5" path="res://assets/animations/entities/player/stand_up.fbx" id="a_stand_up"]
 [ext_resource type="PackedScene" uid="uid://csn0q04jx0kib" path="res://common/components/scenes/carried_follow_component.tscn" id="k_carried_follow_component"]
@@ -281,6 +287,18 @@ animation = &"run/Run"
 [sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_xptrr"]
 animation = &"walk/Walk"
 
+[sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_float"]
+animation = &"float/float"
+
+[sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_swim"]
+animation = &"swimming/swim"
+
+[sub_resource type="AnimationNodeBlend2" id="AnimationNodeBlend2_swim"]
+
+[sub_resource type="AnimationNodeBlend2" id="AnimationNodeBlend2_swimmove"]
+
+[sub_resource type="AnimationNodeTimeScale" id="AnimationNodeTimeScale_swim"]
+
 [sub_resource type="AnimationNodeOneShot" id="AnimationNodeOneShot_atk01"]
 filter_enabled = true
 filters = ["Root/Skeleton3D:Chest", "Root/Skeleton3D:Head", "Root/Skeleton3D:LeftArm", "Root/Skeleton3D:LeftForeArm", "Root/Skeleton3D:LeftHand", "Root/Skeleton3D:LeftHandIndex1", "Root/Skeleton3D:LeftHandIndex2", "Root/Skeleton3D:LeftHandIndex3", "Root/Skeleton3D:LeftHandThumb1", "Root/Skeleton3D:LeftHandThumb2", "Root/Skeleton3D:LeftShoulder", "Root/Skeleton3D:Neck", "Root/Skeleton3D:RightArm", "Root/Skeleton3D:RightForeArm", "Root/Skeleton3D:RightHand", "Root/Skeleton3D:RightHandIndex1", "Root/Skeleton3D:RightHandIndex2", "Root/Skeleton3D:RightHandIndex3", "Root/Skeleton3D:RightHandThumb1", "Root/Skeleton3D:RightHandThumb2", "Root/Skeleton3D:RightShoulder", "Root/Skeleton3D:Spine", "Root/Skeleton3D:UpperChest"]
@@ -350,7 +368,17 @@ nodes/CarryWalk/node = SubResource("AnimationNodeBlend2_cwalk")
 nodes/CarryWalk/position = Vector2(146.66667, 480)
 nodes/Carry/node = SubResource("AnimationNodeBlend2_carry")
 nodes/Carry/position = Vector2(440, 160)
-node_connections = [&"output", 0, &"Punch", &"Run", 0, &"Anim Idle", &"Run", 1, &"Anim Run", &"Walk", 0, &"Run", &"Walk", 1, &"Anim Walk", &"Jump", 0, &"Walk", &"Jump", 1, &"Anim Jump", &"AttackSpeed", 0, &"Anim Attack", &"Attack", 0, &"Carry", &"Attack", 1, &"AttackSpeed", &"PunchSpeed", 0, &"Anim Punch", &"Punch", 0, &"Attack", &"Punch", 1, &"PunchSpeed", &"CarryRun", 0, &"Anim CarryIdle", &"CarryRun", 1, &"Anim CarryRun", &"CarryWalk", 0, &"CarryRun", &"CarryWalk", 1, &"Anim CarryWalk", &"Carry", 0, &"Jump", &"Carry", 1, &"CarryWalk"]
+"nodes/Anim Float/node" = SubResource("AnimationNodeAnimation_float")
+"nodes/Anim Float/position" = Vector2(-53.333332, 840)
+"nodes/Anim Swim/node" = SubResource("AnimationNodeAnimation_swim")
+"nodes/Anim Swim/position" = Vector2(-266.66666, 960)
+nodes/SwimSpeed/node = SubResource("AnimationNodeTimeScale_swim")
+nodes/SwimSpeed/position = Vector2(-53.333332, 960)
+nodes/SwimMove/node = SubResource("AnimationNodeBlend2_swimmove")
+nodes/SwimMove/position = Vector2(200, 840)
+nodes/Swim/node = SubResource("AnimationNodeBlend2_swim")
+nodes/Swim/position = Vector2(460, 480)
+node_connections = [&"output", 0, &"Punch", &"Run", 0, &"Anim Idle", &"Run", 1, &"Anim Run", &"Walk", 0, &"Run", &"Walk", 1, &"Anim Walk", &"Jump", 0, &"Walk", &"Jump", 1, &"Anim Jump", &"AttackSpeed", 0, &"Anim Attack", &"Attack", 0, &"Swim", &"Attack", 1, &"AttackSpeed", &"PunchSpeed", 0, &"Anim Punch", &"Punch", 0, &"Attack", &"Punch", 1, &"PunchSpeed", &"CarryRun", 0, &"Anim CarryIdle", &"CarryRun", 1, &"Anim CarryRun", &"CarryWalk", 0, &"CarryRun", &"CarryWalk", 1, &"Anim CarryWalk", &"Carry", 0, &"Jump", &"Carry", 1, &"CarryWalk", &"SwimSpeed", 0, &"Anim Swim", &"SwimMove", 0, &"Anim Float", &"SwimMove", 1, &"SwimSpeed", &"Swim", 0, &"Carry", &"Swim", 1, &"SwimMove"]
 
 [node name="Player" type="CharacterBody3D" unique_id=1457034368]
 script = ExtResource("1_kh5p4")
@@ -839,8 +867,10 @@ movement_component = NodePath("../MovementComponent")
 [node name="CameraComponent" parent="Components" unique_id=2309359 node_paths=PackedStringArray("parent") instance=ExtResource("3_hmrcn")]
 parent = NodePath("../..")
 
-[node name="MovementComponent" parent="Components" unique_id=1567377300 node_paths=PackedStringArray("parent") instance=ExtResource("4_nem4e")]
+[node name="MovementComponent" parent="Components" unique_id=1567377300 node_paths=PackedStringArray("parent", "stamina", "swim") instance=ExtResource("4_nem4e")]
 parent = NodePath("../..")
+stamina = NodePath("../StaminaComponent")
+swim = NodePath("../SwimComponent")
 
 [node name="SkinComponent" parent="Components" unique_id=971720041 node_paths=PackedStringArray("mesh") instance=ExtResource("2_64h4j")]
 mesh = NodePath("../../Root/Skeleton3D/characterLargeMale")
@@ -864,6 +894,26 @@ animation_tree = NodePath("../../AnimationTree")
 
 [node name="HealthRegenComponent" parent="Components" unique_id=1129007964 node_paths=PackedStringArray("health") instance=ExtResource("30_regen")]
 health = NodePath("../HealthComponent")
+
+[node name="StaminaComponent" parent="Components" unique_id=1483920657 node_paths=PackedStringArray("parent", "death") instance=ExtResource("33_stam")]
+parent = NodePath("../..")
+death = NodePath("../DeathComponent")
+
+[node name="SwimComponent" parent="Components" unique_id=1192837465 node_paths=PackedStringArray("parent", "stamina", "knock") instance=ExtResource("34_swim")]
+parent = NodePath("../..")
+stamina = NodePath("../StaminaComponent")
+knock = NodePath("../KnockComponent")
+
+[node name="SwimPoseComponent" parent="Components" unique_id=1827364519 node_paths=PackedStringArray("parent", "animation_tree", "visual") instance=ExtResource("35_swimp")]
+parent = NodePath("../..")
+animation_tree = NodePath("../../AnimationTree")
+visual = NodePath("../../Root")
+
+[node name="DrownComponent" parent="Components" unique_id=1728394056 node_paths=PackedStringArray("parent", "stamina", "health", "death") instance=ExtResource("36_drown")]
+parent = NodePath("../..")
+stamina = NodePath("../StaminaComponent")
+health = NodePath("../HealthComponent")
+death = NodePath("../DeathComponent")
 
 [node name="FallDamageComponent" parent="Components" unique_id=1228719873 node_paths=PackedStringArray("parent", "movement", "health") instance=ExtResource("28_falld")]
 parent = NodePath("../..")
@@ -921,10 +971,11 @@ parent = NodePath("../..")
 knock = NodePath("../KnockComponent")
 camera = NodePath("../../CameraRoot/Camera3D")
 
-[node name="CrawlComponent" parent="Components" unique_id=1766195530 node_paths=PackedStringArray("parent", "knock", "knock_camera") instance=ExtResource("k_crawl_component")]
+[node name="CrawlComponent" parent="Components" unique_id=1766195530 node_paths=PackedStringArray("parent", "knock", "knock_camera", "swim") instance=ExtResource("k_crawl_component")]
 parent = NodePath("../..")
 knock = NodePath("../KnockComponent")
 knock_camera = NodePath("../KnockCameraComponent")
+swim = NodePath("../SwimComponent")
 
 [node name="KnockPoseComponent" parent="Components" unique_id=370716236 node_paths=PackedStringArray("parent", "knock", "held_item", "animation_tree", "animation_player", "visual") instance=ExtResource("k_knock_pose_component")]
 parent = NodePath("../..")
@@ -978,12 +1029,14 @@ libraries/carrying = ExtResource("a_carrying")
 libraries/crawling = ExtResource("a_crawling")
 libraries/death = ExtResource("7_xptrr")
 libraries/fall = ExtResource("a_fall")
+libraries/float = ExtResource("a_float")
 libraries/idle = ExtResource("8_wdigr")
 libraries/jump = ExtResource("9_ymqj1")
 libraries/punch = ExtResource("11_trpe4")
 libraries/revive = ExtResource("a_revive")
 libraries/run = ExtResource("12_mdkad")
 libraries/stand_up = ExtResource("a_stand_up")
+libraries/swimming = ExtResource("a_swimming")
 libraries/walk = ExtResource("14_wm8do")
 
 [node name="CameraRoot" type="Node3D" parent="." unique_id=639262468]
@@ -1030,6 +1083,9 @@ parameters/Punch/observer = null
 parameters/CarryRun/blend_amount = 0.0
 parameters/CarryWalk/blend_amount = 0.0
 parameters/Carry/blend_amount = 0.0
+parameters/SwimSpeed/scale = 1.0
+parameters/SwimMove/blend_amount = 0.0
+parameters/Swim/blend_amount = 0.0
 
 [node name="GUI" type="Node" parent="." unique_id=147459368]
 

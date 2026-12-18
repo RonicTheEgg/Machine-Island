@@ -1,0 +1,6 @@
+[gd_scene format=3 uid="uid://dt7sphf0hvbcv"]
+
+[ext_resource type="Script" uid="uid://b50itw5uyq85k" path="res://common/components/scripts/swim_component.gd" id="1_scrpt"]
+
+[node name="SwimComponent" type="Node"]
+script = ExtResource("1_scrpt")

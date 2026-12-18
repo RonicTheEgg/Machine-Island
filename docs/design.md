@@ -1,6 +1,6 @@
 # Machine Island design
 
-Version 0.24.2-dev (versioning rules in `architecture.md`).
+Version 0.26.0-dev (versioning rules in `architecture.md`).
 
 Co-op multiplayer survival game made with Godot 4.8. The core loop is not finalized; this file records what is decided and what is open.
 
@@ -10,17 +10,26 @@ Co-op multiplayer survival game made with Godot 4.8. The core loop is not finali
 - Flow: players join a lobby, the host starts the game, then an intro cutscene plays (story context, and it can mask loading).
 - Islands are procedurally generated.
 - Story-driven, with progression and an ending. World saving is undecided, so do not assume persistence.
-- Art: Kenney asset packs only. No custom assets.
+- Art: Kenney asset packs. Player animations are Kenney plus Mixamo. No other custom assets.
 - Guns are a possible future addition, not confirmed.
 - Inventory: 9 hotbar slots (keys 1-9) and 27 main slots.
 - With a stack on the cursor, clicking outside the inventory drops it: left click the whole stack, right click one item.
-- Items dropped in the sea sink.
+- Items dropped in the sea float.
 - A dropped stack shows its item count above it. Single items show nothing.
 - Tools have durability and eventually break. The starter axe is weak on purpose (50 hits). Only hits wear a tool, not swings at air.
 - Holding left click keeps swinging. Empty hands and non-tool items punch. Players can swing while sprinting or jumping.
 - First person should feel lively: the camera and held item bob, sway and react to landing, sprinting and swinging. Camera motion must be possible to turn off.
 - Until the helicopter loot exists, every player starts with a starter axe and a starter pickaxe in the hotbar.
 - Other players' heads show where they look: the head, neck and upper chest bend up and down (60 degrees at most), and when turning on the spot the head leads and the body catches up.
+
+## Core loop (working draft, not final)
+1. Gather: trees, stone, loot, zombie meat.
+2. Process: bench, grinder, anvil.
+3. Build and upgrade: base, fences, tool upgrades.
+4. Survive: cook food, drink potions.
+5. Fight: zombies, later the Cyborg.
+6. Trade: currency, then the Adventurer.
+- Progression leads to the finale: the Criminal boss fight and the ending.
 
 ## Story (not final)
 - Players are on a helicopter tour. The Criminal shoots the helicopter down.
@@ -38,6 +47,25 @@ Co-op multiplayer survival game made with Godot 4.8. The core loop is not finali
 - Falling hurts from about 6 m and kills from about 25 m. Normal jumps are free.
 - A hit takes 5 health with bare hands, 15 with the starter pickaxe and 20 with the starter axe. Hitting a player wears the tool.
 - After 8 seconds without damage, 1 health comes back every 3 seconds, but only up to half. The rest needs food or potions.
+
+## Stamina
+- Players have 100 stamina, shown in a bar right of the health bar.
+- Sprinting drains it: a full bar lasts 10 seconds (about 80 m). Walking, jumping, swinging and punching are free, and so is holding sprint while standing still.
+- After 1 second without sprinting it refills, in 5 seconds from empty.
+- At 0 the player can only walk until 20% is back (about 2 seconds).
+- Carrying a knocked player changes nothing.
+- It keeps refilling while knocked, and respawning fills it up.
+- Blocking (planned): a successful block takes stamina, a parry takes none.
+
+## Swimming
+- In deep water players float at the surface. There is no diving.
+- Swimming is 3 m/s, sprinting 5 m/s.
+- Deep water drains stamina all the time, also while floating: a full bar lasts 30 seconds. Sprinting drains it 1.3 times as fast. It refills on land only.
+- At 0 stamina the player loses 5 health per second. Drowning kills at once, without the knocked state. The body floats, and so do its items.
+- Swimmers can pick up and loot, but not swing or hold their item.
+- Falling into deep water never hurts.
+- A knocked player floats and keeps bleeding, but doesn't drown. Others can tow them at normal swim speed; reviving needs solid ground under the helper.
+- A current pushes swimmers back towards the island. It starts 200 m from the middle and is stronger than anyone can swim at 250 m.
 
 ## Knocked state
 - Multiplayer only. At 0 health a player is knocked instead of dying. In singleplayer the player just dies.
@@ -91,6 +119,7 @@ Co-op multiplayer survival game made with Godot 4.8. The core loop is not finali
   - Other metal components replace the doorway, roof, and wall.
 
 ## Survival
+- Hunger: players eat to stay fed (not designed yet).
 - Cook meat and fish over a campfire.
 - Raw meat and fish give less hunger and deal a little damage.
 
@@ -110,5 +139,6 @@ Co-op multiplayer survival game made with Godot 4.8. The core loop is not finali
 - Fishing minigame design.
 - Whether guns are added.
 - Other potion effects beyond healing.
+- Blocking and parrying: key, parry timing, stamina per block, and what can block what.
 - What the Cyborg does in the story, and when the Criminal spawns it.
 - Practical player limit: "no player limit" is bounded by the relay, which caps traffic to each peer at 64 KiB/s, and the host receives every client's sync. Not measured yet; see `architecture.md`, NodeTunnel transport and relay limits.

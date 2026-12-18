@@ -86,7 +86,7 @@ func _stop_holding() -> void:
 		_stop()
 
 func _find_target() -> KnockComponent:
-	if parent.is_inventory_open or parent.is_dead or parent.is_knocked or Input.mouse_mode != Input.MOUSE_MODE_CAPTURED:
+	if parent.is_inventory_open or parent.is_dead or parent.is_knocked or parent.is_swimming or Input.mouse_mode != Input.MOUSE_MODE_CAPTURED:
 		return null
 	var collider := raycast.get_collider()
 	var player := KnockHitboxComponent.get_player(collider)
@@ -110,7 +110,7 @@ func _start(player: Player) -> void:
 	var knock := KnockComponent.find_in(player)
 	if _reviving != null or !ReviveComponent.can_help(knock) or !_can_reach(knock):
 		return
-	if !parent.has_free_hands():
+	if !parent.has_free_hands() or parent.is_swimming:
 		return
 	_reviving = knock
 	_elapsed = 0.0
@@ -129,7 +129,7 @@ func _stop() -> void:
 # Server. The revive stops by itself when anything changes.
 func _server_step(delta: float) -> void:
 	var still_valid := is_instance_valid(_reviving) and _reviving.is_down() and _reviving.carrier == null
-	if !still_valid or !_can_reach(_reviving) or parent.is_dead or parent.is_knocked or parent.is_carrying:
+	if !still_valid or !_can_reach(_reviving) or parent.is_dead or parent.is_knocked or parent.is_carrying or parent.is_swimming:
 		_stop()
 		return
 	_elapsed += delta

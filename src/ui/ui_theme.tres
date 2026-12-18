@@ -92,6 +92,13 @@ corner_radius_top_right = 8
 corner_radius_bottom_right = 8
 corner_radius_bottom_left = 8
 
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_stamina_fill"]
+bg_color = Color(0.62, 0.65, 0.7, 1)
+corner_radius_top_left = 8
+corner_radius_top_right = 8
+corner_radius_bottom_right = 8
+corner_radius_bottom_left = 8
+
 [resource]
 default_font = ExtResource("1_kfont")
 BleedBar/base_type = &"ProgressBar"
@@ -108,3 +115,6 @@ InventorySlotHovered/base_type = &"PanelContainer"
 InventorySlotHovered/styles/panel = SubResource("StyleBoxFlat_hover")
 InventorySlotSelected/base_type = &"PanelContainer"
 InventorySlotSelected/styles/panel = SubResource("StyleBoxFlat_selected")
+StaminaBar/base_type = &"ProgressBar"
+StaminaBar/styles/background = SubResource("StyleBoxFlat_health_bg")
+StaminaBar/styles/fill = SubResource("StyleBoxFlat_stamina_fill")

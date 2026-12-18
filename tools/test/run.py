@@ -8,6 +8,8 @@ prints PASS / FAIL lines.
 
     python tools/test/run.py knock --godot /path/to/godot
     python tools/test/run.py death
+    python tools/test/run.py stamina
+    python tools/test/run.py swim
     python tools/test/run.py shots          # knocked screenshots, needs a renderer
     python tools/test/run.py preview --anims fall/lying,crawling/crawl
     python tools/test/run.py sync           # only refresh the scratch copy
@@ -52,6 +54,26 @@ SUITES = {
         roles=[("sp", 0, 90), ("host", 0, 90), ("client", 6, 85)],
         late=("late", "server has 36 items", 25),
         report_only={"client", "late"},     # these print state for the host's checks, no PASS lines
+    ),
+    "stamina": dict(
+        script="stamina.gd", headless=True,
+        roles=[("sp", 0, 90), ("host", 0, 90), ("client", 6, 80)],
+        late=None,
+    ),
+    "stamina-shots": dict(
+        script="stamina.gd", headless=False,
+        roles=[("shot", 0, 200)],
+        late=None, report_only={"shot"},
+    ),
+    "swim": dict(
+        script="swim.gd", headless=True,
+        roles=[("sp", 0, 160), ("host", 0, 100), ("client", 6, 95)],
+        late=None,
+    ),
+    "swim-shots": dict(
+        script="swim.gd", headless=False,
+        roles=[("shot", 0, 280)],
+        late=None, report_only={"shot"},
     ),
     "shots": dict(
         script="knock.gd", headless=False,

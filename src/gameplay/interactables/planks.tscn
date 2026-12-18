@@ -8,6 +8,7 @@
 [ext_resource type="Resource" uid="uid://cafbohonnjci8" path="res://src/resources/sounds/item_land_wood.tres" id="6_land"]
 [ext_resource type="PackedScene" uid="uid://w4o46vjltk0x" path="res://common/components/scenes/stack_label_component.tscn" id="7_stack"]
 [ext_resource type="PackedScene" uid="uid://4mnieh6f5tns" path="res://common/components/scenes/settle_component.tscn" id="20_settl"]
+[ext_resource type="PackedScene" uid="uid://cq40qmpvbuf3e" path="res://common/components/scenes/float_component.tscn" id="21_float"]
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_body"]
 size = Vector3(0.746, 0.187, 1.252)
@@ -54,4 +55,7 @@ parent = NodePath("..")
 interaction = NodePath("../InteractionComponent")
 
 [node name="SettleComponent" parent="." node_paths=PackedStringArray("parent") instance=ExtResource("20_settl")]
+parent = NodePath("..")
+
+[node name="FloatComponent" parent="." node_paths=PackedStringArray("parent") instance=ExtResource("21_float")]
 parent = NodePath("..")

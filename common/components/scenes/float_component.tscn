@@ -1,0 +1,6 @@
+[gd_scene format=3 uid="uid://cq40qmpvbuf3e"]
+
+[ext_resource type="Script" uid="uid://b8wgvs4urplac" path="res://common/components/scripts/float_component.gd" id="1_scrpt"]
+
+[node name="FloatComponent" type="Node"]
+script = ExtResource("1_scrpt")
