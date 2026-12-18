@@ -1,8 +1,9 @@
 shader_type sky;
 render_mode use_quarter_res_pass;
 
-// Cloudless panorama with real volumetric clouds ray-marched over it. The clouds
-// live in a curved shell 1200-2300 m above the ground and the ray starts at the
+// Cloudless day and night panoramas with real volumetric clouds ray-marched over
+// them. SkyLightComponent sets the day_night group every frame. The clouds live
+// in a curved shell (cloud_base to cloud_top) above the ground and the ray starts at the
 // camera's world position, so they have true parallax as the player moves, flat
 // bases, billowing tops and self-shadowing.
 //
@@ -14,6 +15,9 @@ render_mode use_quarter_res_pass;
 
 uniform sampler2D sky_panorama : source_color, filter_linear, hint_default_black;
 uniform float sky_energy : hint_range(0.0, 4.0) = 1.0;
+// Has the moon painted in, so it stays where it is.
+uniform sampler2D night_panorama : source_color, filter_linear, hint_default_black;
+uniform float night_energy : hint_range(0.0, 8.0) = 1.5;
 
 group_uniforms shape;
 // Large-scale coverage: where clouds cluster and how tall they grow (2D, seamless).
@@ -47,6 +51,8 @@ uniform float sun_intensity : hint_range(0.0, 10.0) = 3.4;
 // Skylight on the underside and top of the layer.
 uniform vec3 ambient_bottom : source_color = vec3(0.45, 0.5, 0.64);
 uniform vec3 ambient_top : source_color = vec3(0.85, 0.9, 1.0);
+// Tints the skylight on the clouds around sunrise and sunset.
+uniform vec3 low_sun_ambient : source_color = vec3(1.0, 0.78, 0.68);
 uniform float ambient_intensity : hint_range(0.0, 4.0) = 1.25;
 // Lower lets more sunlight through thick cloud.
 uniform float light_absorption : hint_range(0.0, 2.0) = 0.55;
@@ -60,6 +66,11 @@ uniform float back_scatter_weight : hint_range(0.0, 1.0) = 0.25;
 // Distant clouds blend into this tint, at this distance in metres.
 uniform vec3 haze_tint : source_color = vec3(0.72, 0.73, 0.84);
 uniform float haze_distance = 5000.0;
+group_uniforms;
+
+group_uniforms night_clouds;
+uniform vec3 night_cloud_ambient : source_color = vec3(0.07, 0.10, 0.17);
+uniform vec3 night_haze_tint : source_color = vec3(0.07, 0.11, 0.17);
 group_uniforms;
 
 group_uniforms quality;
@@ -76,18 +87,46 @@ uniform float max_march_length = 4000.0;
 group_uniforms;
 
 group_uniforms sun;
-// Off: light the clouds from the sun painted in the panorama (sunset, matches
-// the skybox). On: use the first DirectionalLight3D instead.
-uniform bool use_scene_light = false;
 // Where the sun is in the panorama image (0..1, left to right, top to bottom).
+// Its glow is cut out of there and moved to sun_direction.
 uniform vec2 sun_panorama_uv = vec2(0.4995, 0.486);
+// How much of the painted glow is left when the sun is high.
+uniform float high_glow : hint_range(0.0, 1.0) = 0.3;
+uniform float sun_disc_energy : hint_range(0.0, 20.0) = 4.0;
 group_uniforms;
 
-// Inverse of Godot's panorama mapping (the one SKY_COORDS uses).
-vec3 panorama_dir(vec2 uv) {
-	float phi = uv.x * TAU;
-	float theta = uv.y * PI;
-	return normalize(vec3(sin(theta) * sin(phi), cos(theta), -sin(theta) * cos(phi)));
+// Set at runtime. The defaults are what the editor shows.
+group_uniforms day_night;
+// 0 is day, 1 is night.
+uniform float night : hint_range(0.0, 1.0) = 0.0;
+uniform vec3 sun_direction = vec3(0.0, 0.7035, 0.7107);
+// The sun or the moon, whichever lights the clouds.
+uniform vec3 light_direction = vec3(0.0, 0.7035, 0.7107);
+uniform vec3 light_tint : source_color = vec3(1.0);
+uniform float light_strength : hint_range(0.0, 2.0) = 1.0;
+group_uniforms;
+
+// Where a direction is in a panorama (the same mapping as SKY_COORDS).
+vec2 panorama_uv(vec3 dir) {
+	return vec2(atan(dir.x, -dir.z) / TAU, acos(clamp(dir.y, -1.0, 1.0)) / PI);
+}
+
+// The day panorama has the sun painted at the horizon. Its left edge is the sky
+// away from the sun and is used all around. Where the image is brighter than that
+// edge is the glow.
+vec3 day_sky(vec2 coords, vec3 dir, bool with_disc) {
+	vec3 color = texture(sky_panorama, vec2(0.0, coords.y)).rgb;
+	vec2 moved = coords - panorama_uv(sun_direction) + sun_panorama_uv;
+	moved = vec2(fract(moved.x), clamp(moved.y, 0.001, 0.999));
+	vec3 painted = texture(sky_panorama, moved).rgb;
+	vec3 extra = painted - texture(sky_panorama, vec2(0.0, moved.y)).rgb;
+	float glow = smoothstep(0.0, 0.35, max(extra.r, max(extra.g, extra.b)));
+	glow *= mix(1.0, high_glow, smoothstep(0.1, 0.5, sun_direction.y));
+	color = mix(color, max(painted, color), glow);
+	if (with_disc) {
+		color += light_tint * smoothstep(0.99965, 0.9998, dot(dir, sun_direction)) * sun_disc_energy;
+	}
+	return color * sky_energy;
 }
 
 float hash13(vec3 p) {
@@ -160,7 +199,9 @@ vec4 march_clouds(vec3 origin, vec3 dir, vec3 sun_dir, vec3 sky_color, int steps
 	float mu = dot(dir, sun_dir);
 	float phase = mix(phase_hg(mu, forward_scatter), phase_hg(mu, back_scatter), back_scatter_weight);
 	float detail_amount = detail_on * (1.0 - clamp((t_in - 8000.0) / 20000.0, 0.0, 1.0));
-	vec3 sun_light = sun_color * sun_intensity;
+	vec3 sun_light = sun_color * light_tint * sun_intensity * light_strength;
+
+	vec3 ambient_tint = mix(low_sun_ambient, vec3(1.0), smoothstep(0.0, 0.3, sun_direction.y));
 
 	float transmittance = 1.0;
 	vec3 light = vec3(0.0);
@@ -187,7 +228,8 @@ vec4 march_clouds(vec3 origin, vec3 dir, vec3 sun_dir, vec3 sky_color, int steps
 		optical *= light_absorption;
 		float beer = exp(-optical) + multi_scatter * exp(-optical * 0.25) * 0.5 + multi_scatter * multi_scatter * exp(-optical * 0.06) * 0.25;
 		float powder_term = 1.0 - powder * exp(-density * 240.0);
-		vec3 ambient = mix(ambient_bottom, ambient_top, clamp(h, 0.0, 1.0)) * ambient_intensity;
+		vec3 ambient = mix(ambient_bottom, ambient_top, clamp(h, 0.0, 1.0)) * ambient_intensity * ambient_tint;
+		ambient = mix(ambient, night_cloud_ambient, night);
 		vec3 scattering = (sun_light * beer * phase * powder_term + ambient) * density;
 		// Energy-conserving integration over the step.
 		float step_transmittance = exp(-density * step_len);
@@ -198,19 +240,18 @@ vec4 march_clouds(vec3 origin, vec3 dir, vec3 sun_dir, vec3 sky_color, int steps
 	float alpha = 1.0 - transmittance;
 	// Aerial perspective: distant clouds fade into the horizon haze.
 	float fog = 1.0 - exp(-t_in / haze_distance);
-	vec3 haze = haze_tint * 0.6 + sky_color * 0.4;
+	vec3 haze = mix(haze_tint, night_haze_tint, night) * 0.6 + sky_color * 0.4;
 	light = mix(light, haze * alpha, fog);
 	float fade = 1.0 - clamp((t_in - max_distance * 0.6) / (max_distance * 0.4), 0.0, 1.0);
 	return vec4(light, alpha) * fade;
 }
 
 void sky() {
-	vec3 sky_color = texture(sky_panorama, SKY_COORDS).rgb * sky_energy;
 	vec3 dir = normalize(EYEDIR);
-	vec3 sun_dir = panorama_dir(sun_panorama_uv);
-	if (use_scene_light && LIGHT0_ENABLED) {
-		sun_dir = LIGHT0_DIRECTION;
-	}
+	vec3 sun_dir = light_direction;
+	vec3 day_color = day_sky(SKY_COORDS, dir, !AT_CUBEMAP_PASS && !AT_QUARTER_RES_PASS);
+	vec3 night_color = texture(night_panorama, SKY_COORDS).rgb * night_energy;
+	vec3 sky_color = mix(day_color, night_color, night);
 
 	if (AT_CUBEMAP_PASS) {
 		// Reflections and ambient light: fewer steps, no detail.

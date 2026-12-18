@@ -15,8 +15,9 @@
 [ext_resource type="PackedScene" uid="uid://c2sofgn7liw7p" path="res://src/ui/death_screen.tscn" id="12_death"]
 [ext_resource type="PackedScene" uid="uid://dyv2y06auh4gd" path="res://src/ui/knocked_hud.tscn" id="13_khud"]
 [ext_resource type="PackedScene" uid="uid://bbpdl6rkr3r6r" path="res://src/ui/stamina_bar.tscn" id="14_sbar"]
-[ext_resource type="Script" path="res://common/multiplayer/scripts/item_sync.gd" id="20_isync"]
-[ext_resource type="Script" path="res://common/multiplayer/scripts/item_merger.gd" id="21_imerg"]
+[ext_resource type="PackedScene" uid="uid://dssnsth2p4pb" path="res://src/ui/day_label.tscn" id="15_dlabl"]
+[ext_resource type="Script" uid="uid://pdpmsntdhv8x" path="res://common/multiplayer/scripts/item_sync.gd" id="20_isync"]
+[ext_resource type="Script" uid="uid://dp6alp63mixqa" path="res://common/multiplayer/scripts/item_merger.gd" id="21_imerg"]
 
 [node name="MainGame" type="Node" unique_id=1306677945]
 process_mode = 3
@@ -36,12 +37,12 @@ main_game = NodePath("../..")
 level_manager = NodePath("../LevelManager")
 item_sync = NodePath("../ItemSync")
 
-[node name="ItemSync" type="Node" parent="Systems" node_paths=PackedStringArray("entity_root", "level_manager")]
+[node name="ItemSync" type="Node" parent="Systems" unique_id=34466148 node_paths=PackedStringArray("entity_root", "level_manager")]
 script = ExtResource("20_isync")
 entity_root = NodePath("../../World/EntityRoot")
 level_manager = NodePath("../LevelManager")
 
-[node name="ItemMerger" type="Node" parent="Systems" node_paths=PackedStringArray("item_sync")]
+[node name="ItemMerger" type="Node" parent="Systems" unique_id=1428461529 node_paths=PackedStringArray("item_sync")]
 process_mode = 1
 script = ExtResource("21_imerg")
 item_sync = NodePath("../ItemSync")
@@ -82,6 +83,9 @@ layout_mode = 1
 layout_mode = 1
 
 [node name="StaminaBar" parent="HudLayer/HudRoot" unique_id=1730582946 instance=ExtResource("14_sbar")]
+layout_mode = 1
+
+[node name="DayLabel" parent="HudLayer/HudRoot" unique_id=1228758470 instance=ExtResource("15_dlabl")]
 layout_mode = 1
 
 [node name="KnockedHud" parent="HudLayer/HudRoot" unique_id=1425055430 instance=ExtResource("13_khud")]

@@ -1,0 +1,6 @@
+[gd_scene format=3 uid="uid://d2sm2qf3njrd"]
+
+[ext_resource type="Script" uid="uid://bvnabcvd5ee5" path="res://common/components/scripts/sky_light_component.gd" id="1_scrpt"]
+
+[node name="SkyLightComponent" type="Node"]
+script = ExtResource("1_scrpt")

@@ -1,6 +1,6 @@
 # Machine Island design
 
-Version 0.28.4-dev (versioning rules in `architecture.md`).
+Version 0.29.0-dev (versioning rules in `architecture.md`).
 
 Co-op multiplayer survival game made with Godot 4.8. The core loop is not finalized; this file records what is decided and what is open.
 
@@ -44,8 +44,14 @@ Co-op multiplayer survival game made with Godot 4.8. The core loop is not finali
 - Zombie: enemy. Spawns during the night.
 - Adventurer: friendly trader.
 
-## Day and night (planned)
-- The island has a day and night cycle. Zombies spawn during the night.
+## Day and night
+- A day lasts 15 minutes and a night 5. A new day starts at sunrise.
+- A game starts in the morning of day 1.
+- The sun rises in the east, passes over and sets in the west. The sky turns warm around both.
+- Nights are moonlit blue: the ground and shapes nearby stay visible without a light. The moon stands still in the night sky, and dark clouds pass in front of it.
+- Every living thing has a faint glow at night, a soft light on the ground around it. Players have it now, zombies and others get it when they are added.
+- The day number is on the HUD. The time of day only shows in the sky.
+- Zombies spawn during the night and burrow into the ground in the morning (planned, todo 26).
 
 ## Health
 - Players have 100 health. Your own is shown in a bar above the hotbar.
@@ -149,7 +155,7 @@ Co-op multiplayer survival game made with Godot 4.8. The core loop is not finali
 - Currency could be earned from killing zombies or from barrel and box loot.
 
 ## Open questions
-- Day and night: length of each, how dark the night is, light sources, whether sleeping skips the night, what happens to zombies in the morning.
+- Whether sleeping skips the night.
 - Core loop and progression structure.
 - World saving.
 - Currency details.
