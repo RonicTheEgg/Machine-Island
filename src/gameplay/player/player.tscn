@@ -66,6 +66,12 @@
 [ext_resource type="PackedScene" uid="uid://b0uwr77cnavtn" path="res://common/components/scenes/revive_component.tscn" id="k_revive_component"]
 [ext_resource type="PackedScene" uid="uid://3qtw5ex52xxo" path="res://common/components/scenes/revive_pose_component.tscn" id="k_revive_pose_component"]
 [ext_resource type="PackedScene" uid="uid://dlqhqugtqwfrb" path="res://common/components/scenes/knock_hitbox_component.tscn" id="k_knock_hitbox_component"]
+[ext_resource type="PackedScene" uid="uid://jfy6q3jh1njg" path="res://common/components/scenes/voice_component.tscn" id="s_voice"]
+[ext_resource type="PackedScene" uid="uid://dmuv4hmf4ijd" path="res://common/components/scenes/state_sound_component.tscn" id="s_state_sound"]
+[ext_resource type="PackedScene" uid="uid://gh3wmuya2v8l" path="res://common/components/scenes/swim_sound_component.tscn" id="s_swim_sound"]
+[ext_resource type="PackedScene" uid="uid://gsmkxih0j2qm" path="res://common/components/scenes/heartbeat_component.tscn" id="s_heartbeat"]
+[ext_resource type="PackedScene" uid="uid://dderftpmbmnb" path="res://common/components/scenes/fall_wind_component.tscn" id="s_fall_wind"]
+[ext_resource type="PackedScene" uid="uid://eo538ttsvh2i" path="res://common/components/scenes/underwater_sound_component.tscn" id="s_underwater"]
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_ce5xn"]
 resource_name = "skin"
@@ -885,10 +891,11 @@ look = NodePath("../../Root/Skeleton3D/LookModifier")
 parent = NodePath("../..")
 visual = NodePath("../../Root")
 
-[node name="FootstepComponent" parent="Components" unique_id=169422477 node_paths=PackedStringArray("parent", "visual", "animation_tree") instance=ExtResource("26_steps")]
+[node name="FootstepComponent" parent="Components" unique_id=169422477 node_paths=PackedStringArray("parent", "visual", "animation_tree", "knock") instance=ExtResource("26_steps")]
 parent = NodePath("../..")
 visual = NodePath("../../Root")
 animation_tree = NodePath("../../AnimationTree")
+knock = NodePath("../KnockComponent")
 
 [node name="HealthComponent" parent="Components" unique_id=1370842733 instance=ExtResource("29_healt")]
 
@@ -952,10 +959,11 @@ parent = NodePath("../..")
 death = NodePath("../DeathComponent")
 inventory = NodePath("../InventoryComponent")
 
-[node name="HurtEffectsComponent" parent="Components" unique_id=1768073419 node_paths=PackedStringArray("parent", "health", "view_motion") instance=ExtResource("31_hurte")]
+[node name="HurtEffectsComponent" parent="Components" unique_id=1768073419 node_paths=PackedStringArray("parent", "health", "view_motion", "voice") instance=ExtResource("31_hurte")]
 parent = NodePath("../..")
 health = NodePath("../HealthComponent")
 view_motion = NodePath("../ViewMotionComponent")
+voice = NodePath("../VoiceComponent")
 
 [node name="KnockComponent" parent="Components" unique_id=412101651 node_paths=PackedStringArray("parent", "health", "death") instance=ExtResource("k_knock_component")]
 parent = NodePath("../..")
@@ -1019,6 +1027,33 @@ animation_tree = NodePath("../../AnimationTree")
 parent = NodePath("../..")
 knock = NodePath("../KnockComponent")
 hitbox_shape = NodePath("../../KnockHitbox/Shape")
+
+[node name="VoiceComponent" parent="Components" node_paths=PackedStringArray("parent") instance=ExtResource("s_voice")]
+parent = NodePath("../..")
+
+[node name="StateSoundComponent" parent="Components" node_paths=PackedStringArray("parent", "voice", "knock", "revive", "death", "stamina") instance=ExtResource("s_state_sound")]
+parent = NodePath("../..")
+voice = NodePath("../VoiceComponent")
+knock = NodePath("../KnockComponent")
+revive = NodePath("../ReviveComponent")
+death = NodePath("../DeathComponent")
+stamina = NodePath("../StaminaComponent")
+
+[node name="SwimSoundComponent" parent="Components" node_paths=PackedStringArray("parent", "visual") instance=ExtResource("s_swim_sound")]
+parent = NodePath("../..")
+visual = NodePath("../../Root")
+
+[node name="HeartbeatComponent" parent="Components" node_paths=PackedStringArray("parent", "health", "knock") instance=ExtResource("s_heartbeat")]
+parent = NodePath("../..")
+health = NodePath("../HealthComponent")
+knock = NodePath("../KnockComponent")
+
+[node name="FallWindComponent" parent="Components" node_paths=PackedStringArray("parent") instance=ExtResource("s_fall_wind")]
+parent = NodePath("../..")
+
+[node name="UnderwaterSoundComponent" parent="Components" node_paths=PackedStringArray("parent", "camera") instance=ExtResource("s_underwater")]
+parent = NodePath("../..")
+camera = NodePath("../../CameraRoot/Camera3D")
 
 [node name="AnimationPlayer" type="AnimationPlayer" parent="." unique_id=851640121]
 libraries/attack = ExtResource("5_nor3r")

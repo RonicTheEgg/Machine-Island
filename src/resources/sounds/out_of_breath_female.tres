@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="SoundData" format=3 uid="uid://ohv4po1twnen"]
+
+[ext_resource type="Script" uid="uid://cu8edqk8jvlj" path="res://common/scripts/sound_data.gd" id="1_sdata"]
+[ext_resource type="AudioStream" uid="uid://bw0u28pwldvb" path="res://assets/audio/sfx/player/out_of_breath_female.ogg" id="2_s0"]
+
+[sub_resource type="AudioStreamRandomizer" id="AudioStreamRandomizer_rand"]
+streams_count = 1
+stream_0/stream = ExtResource("2_s0")
+
+[resource]
+script = ExtResource("1_sdata")
+stream = SubResource("AudioStreamRandomizer_rand")
+volume_db = -10.0
+max_distance = 25.0

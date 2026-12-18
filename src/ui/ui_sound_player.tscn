@@ -11,6 +11,8 @@
 [ext_resource type="Resource" uid="uid://dw8q07ok7hvp" path="res://src/resources/sounds/ui_hotbar.tres" id="9_hotba"]
 [ext_resource type="Resource" uid="uid://ejlmc5uxn6ui" path="res://src/resources/sounds/item_pickup.tres" id="10_picku"]
 [ext_resource type="Resource" uid="uid://dxdxky5oqqa5x" path="res://src/resources/sounds/tool_break.tres" id="11_tool_"]
+[ext_resource type="Resource" uid="uid://fyym4v4xuak" path="res://src/resources/sounds/item_drop.tres" id="12_drop"]
+[ext_resource type="Resource" uid="uid://qlomxcwnk1u0" path="res://src/resources/sounds/respawn.tres" id="13_respn"]
 
 [node name="UiSoundPlayer" type="Node"]
 script = ExtResource("1_uisnd")
@@ -23,7 +25,9 @@ error = ExtResource("7_error")
 slot_click = ExtResource("8_slot_")
 hotbar_select = ExtResource("9_hotba")
 pickup = ExtResource("10_picku")
+drop = ExtResource("12_drop")
 tool_break = ExtResource("11_tool_")
+respawn = ExtResource("13_respn")
 
 [node name="AudioStreamPlayer" type="AudioStreamPlayer" parent="."]
 unique_name_in_owner = true

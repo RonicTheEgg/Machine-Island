@@ -1,0 +1,20 @@
+[gd_resource type="Resource" script_class="SoundData" format=3 uid="uid://hrbc3mace1ls"]
+
+[ext_resource type="Script" uid="uid://cu8edqk8jvlj" path="res://common/scripts/sound_data.gd" id="1_sdata"]
+[ext_resource type="AudioStream" uid="uid://fpl5d4t3cn40" path="res://assets/audio/sfx/player/death_female_1.ogg" id="2_s0"]
+[ext_resource type="AudioStream" uid="uid://opluv450bxwb" path="res://assets/audio/sfx/player/death_female_2.ogg" id="3_s1"]
+[ext_resource type="AudioStream" uid="uid://dbkmfkvkgsqm" path="res://assets/audio/sfx/player/death_female_3.ogg" id="4_s2"]
+
+[sub_resource type="AudioStreamRandomizer" id="AudioStreamRandomizer_rand"]
+random_pitch = 1.02
+random_volume_offset_db = 0.5
+streams_count = 3
+stream_0/stream = ExtResource("2_s0")
+stream_1/stream = ExtResource("3_s1")
+stream_2/stream = ExtResource("4_s2")
+
+[resource]
+script = ExtResource("1_sdata")
+stream = SubResource("AudioStreamRandomizer_rand")
+volume_db = -4.0
+max_distance = 50.0

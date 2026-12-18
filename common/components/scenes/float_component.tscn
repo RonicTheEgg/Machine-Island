@@ -1,6 +1,8 @@
 [gd_scene format=3 uid="uid://cq40qmpvbuf3e"]
 
 [ext_resource type="Script" uid="uid://b8wgvs4urplac" path="res://common/components/scripts/float_component.gd" id="1_scrpt"]
+[ext_resource type="Resource" uid="uid://owvjjbkfj607" path="res://src/resources/sounds/splash.tres" id="2_splash"]
 
 [node name="FloatComponent" type="Node"]
 script = ExtResource("1_scrpt")
+splash_sound = ExtResource("2_splash")

@@ -1,0 +1,8 @@
+[gd_scene format=3 uid="uid://jfy6q3jh1njg"]
+
+[ext_resource type="Script" uid="uid://mqgivilpqg" path="res://common/components/scripts/voice_component.gd" id="1_scrpt"]
+[ext_resource type="Resource" uid="uid://gx084kmllw32" path="res://src/resources/voices/male.tres" id="2_snd"]
+
+[node name="VoiceComponent" type="Node"]
+script = ExtResource("1_scrpt")
+voice = ExtResource("2_snd")

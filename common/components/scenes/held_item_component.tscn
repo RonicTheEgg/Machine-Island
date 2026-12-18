@@ -1,6 +1,8 @@
 [gd_scene format=3 uid="uid://6d72uncohmkm"]
 
 [ext_resource type="Script" uid="uid://dudhanlfc5777" path="res://common/components/scripts/held_item_component.gd" id="1_3cjcg"]
+[ext_resource type="Resource" uid="uid://b0wiygq5f346" path="res://src/resources/sounds/equip.tres" id="2_equip"]
 
 [node name="HeldItemComponent" type="Node" unique_id=1330611097]
 script = ExtResource("1_3cjcg")
+equip_sound = ExtResource("2_equip")

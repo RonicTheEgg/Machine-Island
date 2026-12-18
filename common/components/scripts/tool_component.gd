@@ -21,6 +21,10 @@ signal swing_started(tool: ToolData)
 ## Pause after switching items. Longer than the sync interval (0.05 s), so the
 ## server knows the new item before its first swing arrives.
 @export var equip_delay: float = 0.2
+## Your own swings are this much quieter than other players'.
+@export var local_volume_db: float = -3.0
+## Where the swing sound plays, above the player's feet, in metres.
+@export var swing_height: float = 1.5
 
 # Owning peer.
 var _cooldown_left: float = 0.0
@@ -99,6 +103,8 @@ func _play_swing(tool: ToolData) -> void:
 	held_item.play_swing(tool.use_cooldown, punch)
 	view_motion.play_swing(tool.use_cooldown, punch)
 	body_turn.face_look(tool.use_cooldown)
+	OneShotSound.play_at(tool.swing_sound, parent, parent.global_position + Vector3.UP * swing_height,
+		local_volume_db if parent.is_local else 0.0)
 
 func _wear_used_item(amount: int) -> void:
 	if _used_slot < 0 or _used_slot >= inventory.slots.size():

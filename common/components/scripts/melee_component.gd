@@ -2,7 +2,7 @@ class_name MeleeComponent extends Node
 ## Turns the player's swings into damage on anything with a HealthComponent.
 ## Owning peer: checks what the swing lands on and reports it.
 ## Server: checks the report against the swing, the distance and the friendly
-## fire rule, then applies the damage.
+## fire rule, then applies the damage and tells every peer to play the hit sound.
 
 @export var parent: Player
 @export var tool_component: ToolComponent
@@ -14,6 +14,8 @@ class_name MeleeComponent extends Node
 @export_range(0.0, 1.0, 0.05) var impact_moment: float = 0.45
 ## Extra distance the server accepts, for lag and the camera offset.
 @export var reach_slack: float = 3.0
+## Where the hit sound plays, above the feet of whoever is hit, in metres.
+@export var hit_height: float = 1.2
 
 # Server. The tool of the last accepted swing, null once it has hit something.
 var _swing_tool: ToolData = null
@@ -68,8 +70,17 @@ func _hit(body: CollisionObject3D) -> void:
 		return
 	var tool := _swing_tool
 	_swing_tool = null
+	# A knocked or dead body loses no health, but the hit still lands.
 	if health.apply_damage(tool.damage) > 0:
 		tool_component.wear_tool()
+	var at := body.global_position + Vector3.UP * hit_height
+	_show_hit(at)
+	if NetworkHandler.using_multiplayer:
+		_receive_hit.rpc(at)
+
+# Every peer. The tool is the one in hand here, like the swing itself.
+func _show_hit(at: Vector3) -> void:
+	OneShotSound.play_at(tool_component.get_tool().hit_sound, parent, at)
 
 # Server. Only the player's owner may report its hits.
 @rpc("any_peer", "call_remote", "reliable")
@@ -78,3 +89,10 @@ func _request_hit(body_path: NodePath) -> void:
 		return
 	if multiplayer.get_remote_sender_id() == parent.get_multiplayer_authority():
 		_hit(get_node_or_null(body_path) as CollisionObject3D)
+
+# Other peers. Only a sound, so a lost packet skips one. any_peer, because a
+# player's nodes belong to its owner and not to the server.
+@rpc("any_peer", "call_remote", "unreliable")
+func _receive_hit(at: Vector3) -> void:
+	if multiplayer.get_remote_sender_id() == 1:
+		_show_hit(at)

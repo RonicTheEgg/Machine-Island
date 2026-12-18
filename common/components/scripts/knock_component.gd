@@ -12,6 +12,8 @@ signal state_changed(state: State)
 signal bleed_changed(bleed: float, paused: bool)
 ## Every peer. null when put down.
 signal carrier_changed(carrier: Player)
+## Every peer. The carried player struggled free; carrier_changed(null) follows.
+signal broke_free
 ## Server only. Emitted once, when the bleed runs out or the player gives up.
 signal bled_out
 
@@ -139,7 +141,7 @@ func request_struggle() -> void:
 	if !parent.is_local or carrier == null:
 		return
 	if _is_server():
-		set_carrier(null)
+		_struggle_free()
 	else:
 		_request_struggle.rpc_id(1)
 
@@ -152,6 +154,15 @@ func request_state() -> void:
 
 func _is_server() -> bool:
 	return !NetworkHandler.using_multiplayer or multiplayer.is_server()
+
+# Server. Tells every peer first, so they know why the carrier changes.
+func _struggle_free() -> void:
+	if carrier == null:
+		return
+	broke_free.emit()
+	if NetworkHandler.using_multiplayer:
+		_receive_broke_free.rpc()
+	set_carrier(null)
 
 # Server.
 func _give_up() -> void:
@@ -252,4 +263,10 @@ func _request_give_up() -> void:
 @rpc("any_peer", "call_remote", "reliable")
 func _request_struggle() -> void:
 	if multiplayer.is_server() and multiplayer.get_remote_sender_id() == parent.get_multiplayer_authority():
-		set_carrier(null)
+		_struggle_free()
+
+# Other peers. Reliable, so it comes before the carrier change that follows it.
+@rpc("any_peer", "call_remote", "reliable")
+func _receive_broke_free() -> void:
+	if multiplayer.get_remote_sender_id() == 1:
+		broke_free.emit()

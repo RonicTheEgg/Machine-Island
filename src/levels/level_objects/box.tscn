@@ -4,6 +4,7 @@
 [ext_resource type="PackedScene" uid="uid://bf2l5cejrrwtg" path="res://assets/models/world/props/box-open.glb" id="2_opend"]
 [ext_resource type="PackedScene" uid="uid://bfrejvsrhp1dh" path="res://common/components/scenes/lootable_component.tscn" id="3_lootb"]
 [ext_resource type="Resource" uid="uid://bi7fkcop11tdd" path="res://src/resources/sounds/box_open.tres" id="4_sound"]
+[ext_resource type="Resource" uid="uid://e3cc517v4lsf" path="res://src/resources/sounds/loot_pop.tres" id="5_pop"]
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_body"]
 size = Vector3(0.75, 0.75, 0.75)
@@ -27,3 +28,4 @@ shape = SubResource("BoxShape3D_body")
 closed_model = NodePath("../ClosedModel")
 open_model = NodePath("../OpenModel")
 open_sound = ExtResource("4_sound")
+pop_sound = ExtResource("5_pop")

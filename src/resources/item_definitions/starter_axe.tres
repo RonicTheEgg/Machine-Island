@@ -4,11 +4,15 @@
 [ext_resource type="Script" uid="uid://hqd1irmf832h" path="res://src/resources/item_definitions/tool_data.gd" id="2_tdata"]
 [ext_resource type="PackedScene" uid="uid://bv2foi7bukk2k" path="res://assets/models/world/props/tool-axe.glb" id="3_model"]
 [ext_resource type="Texture2D" uid="uid://c6ymurbm78y" path="res://assets/models/ui/icons/inventory/tool-axe.png" id="4_icon"]
+[ext_resource type="Resource" uid="uid://mictriawkqr6" path="res://src/resources/sounds/swing_tool.tres" id="5_swing"]
+[ext_resource type="Resource" uid="uid://hoyhtwi65kis" path="res://src/resources/sounds/hit_flesh_sharp.tres" id="6_hit"]
 
 [sub_resource type="Resource" id="Resource_axetl"]
 script = ExtResource("2_tdata")
 damage = 20
 max_durability = 50
+swing_sound = ExtResource("5_swing")
+hit_sound = ExtResource("6_hit")
 
 [resource]
 script = ExtResource("1_idata")

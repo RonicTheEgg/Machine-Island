@@ -1,8 +1,12 @@
 [gd_resource type="Resource" script_class="ToolData" format=3 uid="uid://wrgx1osigtto"]
 
 [ext_resource type="Script" uid="uid://hqd1irmf832h" path="res://src/resources/item_definitions/tool_data.gd" id="1_tdata"]
+[ext_resource type="Resource" uid="uid://cpo3xdpn5eu1" path="res://src/resources/sounds/swing_punch.tres" id="2_swing"]
+[ext_resource type="Resource" uid="uid://f70vv8248sv4" path="res://src/resources/sounds/punch_hit.tres" id="3_hit"]
 
 [resource]
 script = ExtResource("1_tdata")
 tool_type = 0
 use_cooldown = 0.5
+swing_sound = ExtResource("2_swing")
+hit_sound = ExtResource("3_hit")

@@ -23,8 +23,17 @@ class_name HarvestEffectsComponent extends Node
 @export var hit_sound: SoundData
 ## Hit with bare hands or any other tool.
 @export var weak_hit_sound: SoundData
+## Played with every hit too, strong or weak (leaves rustling).
+@export var extra_hit_sound: SoundData
+## The final hit: when it bursts, or when it starts to fall.
 @export var cut_sound: SoundData
+## When a falling parent hits the ground.
 @export var land_sound: SoundData
+## One sound for the whole fall. It starts early enough that its impact lines up
+## with the landing.
+@export var fall_sound: SoundData
+## Where the impact is in fall_sound, in seconds from its start.
+@export var fall_impact_time: float = 0.0
 
 var _tween: Tween = null
 
@@ -43,6 +52,7 @@ static func find_in(node: Node) -> HarvestEffectsComponent:
 ## point is where the hit landed, in world space. strong means the right tool.
 func play_hit(point: Vector3, strong: bool) -> void:
 	OneShotSound.play_at(hit_sound if strong else weak_hit_sound, parent.get_parent(), point)
+	OneShotSound.play_at(extra_hit_sound, parent.get_parent(), point)
 	if !strong and !react_to_weak_hits:
 		return
 	var outwards := point - parent.global_position
@@ -73,6 +83,7 @@ func play_fall(direction: Vector3, duration: float) -> void:
 	visual.basis = Basis.IDENTITY
 	var start := parent.global_transform
 	OneShotSound.play_at(cut_sound, parent.get_parent(), start.origin + Vector3.UP)
+	_play_fall_sound(start.origin + direction * 0.5, duration)
 	var pivot := start.origin + Vector3.UP * cut_height * start.basis.get_scale().y
 	var turn := Quaternion(Vector3.UP, direction.normalized())
 	_tween = create_tween()
@@ -96,6 +107,17 @@ func _fall(progress: float, start: Transform3D, pivot: Vector3, turn: Quaternion
 
 func _play_land(at: Vector3) -> void:
 	OneShotSound.play_at(land_sound, parent.get_parent(), at)
+
+# The parent is freed after the fall, so the sound goes next to it.
+func _play_fall_sound(at: Vector3, duration: float) -> void:
+	if !fall_sound:
+		return
+	var holder := parent.get_parent()
+	var wait := duration - fall_impact_time
+	if wait > 0.0:
+		await get_tree().create_timer(wait, false).timeout
+	if is_instance_valid(holder):
+		OneShotSound.play_at(fall_sound, holder, at)
 
 # Added next to the parent, so they outlive a parent that is removed.
 func _spawn_particles(scene: PackedScene, point: Vector3, outwards: Vector3) -> void:

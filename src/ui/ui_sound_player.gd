@@ -1,5 +1,6 @@
 class_name UiSoundPlayer extends Node
-## Plays the sounds of the menus, the inventory and the local player's items.
+## Plays the sounds of the menus, the inventory, the local player's items and its
+## respawn.
 ## Each peer, for itself only. Finds buttons and slots by itself, so new UI gets
 ## sounds without extra work.
 
@@ -17,7 +18,11 @@ const MAX_SOUNDS: int = 16
 @export var slot_click: SoundData
 @export var hotbar_select: SoundData
 @export var pickup: SoundData
+@export var drop: SoundData
 @export var tool_break: SoundData
+
+@export_group("Player")
+@export var respawn: SoundData
 
 var _playback: AudioStreamPlaybackPolyphonic = null
 var _hotbar_index: int = 0
@@ -43,6 +48,7 @@ func _ready() -> void:
 	Events.room_joined.connect(_on_room_opened)
 	Events.network_error.connect(_on_network_error)
 	Events.local_player_ready.connect(_on_local_player_ready)
+	Events.local_player_respawned.connect(_play.bind(respawn))
 
 func _play(sound: SoundData) -> void:
 	if _playback and sound and sound.stream:
@@ -80,6 +86,7 @@ func _on_local_player_ready(local_player: Player) -> void:
 		_hotbar_index = inventory.selected_hotbar_index
 		inventory.hotbar_selection_changed.connect(_on_hotbar_selection_changed)
 		inventory.item_broke.connect(_on_item_broke)
+		inventory.item_dropped.connect(_on_item_dropped)
 	var interaction := InteractionController.find_in(local_player)
 	if interaction:
 		interaction.item_picked_up.connect(_on_item_picked_up)
@@ -94,3 +101,6 @@ func _on_item_broke(_item: ItemData) -> void:
 
 func _on_item_picked_up(_item: ItemData) -> void:
 	_play(pickup)
+
+func _on_item_dropped(_item: ItemData) -> void:
+	_play(drop)

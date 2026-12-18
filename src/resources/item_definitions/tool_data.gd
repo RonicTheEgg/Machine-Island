@@ -18,3 +18,9 @@ enum ToolType {
 @export_range(0, 200) var damage: int = 5
 ## Hits before the tool breaks. 0 means it never breaks.
 @export var max_durability: int = 0
+
+@export_group("Sounds")
+## Every swing, hit or miss.
+@export var swing_sound: SoundData
+## A hit on a player or an enemy.
+@export var hit_sound: SoundData

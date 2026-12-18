@@ -1,5 +1,6 @@
 class_name HeldItemComponent extends Node
-## Shows the model of the selected hotbar item in the player's right hand.
+## Shows the model of the selected hotbar item in the player's right hand, and
+## plays the equip sound when it becomes a tool.
 ## Runs on every peer; only the local player picks the item, others receive
 ## held_item_path by sync. The local player's hand is also brought into view and
 ## swung by moving view_anchor, which hand_ik follows.
@@ -73,6 +74,10 @@ const _PUNCH_RETURN: float = 0.35
 @export var view_anchor: Node3D
 ## Moves the local player's arm to view_anchor. Stays off for remote players.
 @export var hand_ik: HandIKModifier
+## Played when the hand takes a tool.
+@export var equip_sound: SoundData
+## Your own equip sound is this much quieter than other players'.
+@export var local_volume_db: float = -4.0
 
 ## ItemData resource path, "" for empty hands. Replicated.
 @export var held_item_path: String = "":
@@ -83,12 +88,15 @@ const _PUNCH_RETURN: float = 0.35
 		if is_node_ready():
 			_update_visual()
 			held_item_changed.emit()
+			_play_equip()
 
 var _visual: Node3D = null
 var _held_item: ItemData = null
 var _is_shown: bool = true
 var _swing_tween: Tween = null
 var _view_rest: Transform3D = Transform3D.IDENTITY
+# Off while the player spawns, so the starting items make no sound.
+var _can_play_equip: bool = false
 
 func _ready() -> void:
 	if !parent or !inventory or !view_anchor or !hand_anchor or !hand_ik:
@@ -102,6 +110,7 @@ func _ready() -> void:
 		inventory.hotbar_selection_changed.connect(_on_hotbar_selection_changed)
 		_refresh_selection()
 	_update_visual()
+	get_tree().create_timer(1.0).timeout.connect(func() -> void: _can_play_equip = true)
 
 # Every peer. Hides the item while the hands are busy (knocked, carrying,
 # reviving, swimming). A dead body keeps it until its items drop.
@@ -173,6 +182,11 @@ func _refresh_selection() -> void:
 		held_item_path = ""
 		return
 	held_item_path = inventory.slots[index].item_data.resource_path
+
+func _play_equip() -> void:
+	if !_can_play_equip or !_held_item or !_held_item.tool_data:
+		return
+	OneShotSound.play_at(equip_sound, parent, hand_anchor.global_position, local_volume_db if parent.is_local else 0.0)
 
 func _update_visual() -> void:
 	if _visual:

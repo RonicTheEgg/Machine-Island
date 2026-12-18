@@ -1,0 +1,23 @@
+[gd_resource type="Resource" script_class="SoundData" format=3 uid="uid://fnp3c2k3v7mf"]
+
+[ext_resource type="Script" uid="uid://cu8edqk8jvlj" path="res://common/scripts/sound_data.gd" id="1_sdata"]
+[ext_resource type="AudioStream" uid="uid://fd6wgbyv7mc7" path="res://assets/audio/sfx/zombie/groan_1.ogg" id="2_s0"]
+[ext_resource type="AudioStream" uid="uid://h75mcqy2dfiv" path="res://assets/audio/sfx/zombie/groan_2.ogg" id="3_s1"]
+[ext_resource type="AudioStream" uid="uid://fkdi8y2wpyan" path="res://assets/audio/sfx/zombie/groan_3.ogg" id="4_s2"]
+[ext_resource type="AudioStream" uid="uid://g35bsk7valjf" path="res://assets/audio/sfx/zombie/groan_4.ogg" id="5_s3"]
+[ext_resource type="AudioStream" uid="uid://m7fvmwql4pnd" path="res://assets/audio/sfx/zombie/groan_5.ogg" id="6_s4"]
+
+[sub_resource type="AudioStreamRandomizer" id="AudioStreamRandomizer_rand"]
+random_pitch = 1.06
+random_volume_offset_db = 1.5
+streams_count = 5
+stream_0/stream = ExtResource("2_s0")
+stream_1/stream = ExtResource("3_s1")
+stream_2/stream = ExtResource("4_s2")
+stream_3/stream = ExtResource("5_s3")
+stream_4/stream = ExtResource("6_s4")
+
+[resource]
+script = ExtResource("1_sdata")
+stream = SubResource("AudioStreamRandomizer_rand")
+volume_db = -8.0

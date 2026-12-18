@@ -39,7 +39,7 @@ func _on_landed(speed: float) -> void:
 	if NetworkHandler.using_multiplayer and !multiplayer.is_server():
 		_report_landing.rpc_id(1, speed)
 	else:
-		health.apply_damage(get_damage(speed))
+		health.apply_damage(get_damage(speed), HealthComponent.DamageKind.FALL)
 
 # Server. Only the player's owner may report its landings.
 @rpc("any_peer", "call_remote", "reliable")
@@ -47,4 +47,4 @@ func _report_landing(speed: float) -> void:
 	if !multiplayer.is_server() or !is_finite(speed):
 		return
 	if multiplayer.get_remote_sender_id() == parent.get_multiplayer_authority():
-		health.apply_damage(get_damage(speed))
+		health.apply_damage(get_damage(speed), HealthComponent.DamageKind.FALL)

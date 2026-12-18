@@ -38,5 +38,5 @@ static func find_in(node: Node) -> HealthRegenComponent:
 			return child as HealthRegenComponent
 	return null
 
-func _on_damaged(_amount: int) -> void:
+func _on_damaged(_amount: int, _kind: HealthComponent.DamageKind) -> void:
 	_wait_left = delay

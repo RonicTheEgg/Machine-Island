@@ -1,0 +1,14 @@
+[gd_scene format=3 uid="uid://gh3wmuya2v8l"]
+
+[ext_resource type="Script" uid="uid://h8sams6vjfyu" path="res://common/components/scripts/swim_sound_component.gd" id="1_scrpt"]
+[ext_resource type="Resource" uid="uid://owvjjbkfj607" path="res://src/resources/sounds/splash.tres" id="2_snd"]
+[ext_resource type="Resource" uid="uid://ekonrlhpgxm4" path="res://src/resources/sounds/splash_big.tres" id="3_snd"]
+[ext_resource type="Resource" uid="uid://g6aam7ghybjo" path="res://src/resources/sounds/swim_strokes.tres" id="4_snd"]
+[ext_resource type="Resource" uid="uid://ft33stswq61b" path="res://src/resources/sounds/swim_tread.tres" id="5_snd"]
+
+[node name="SwimSoundComponent" type="Node"]
+script = ExtResource("1_scrpt")
+splash_sound = ExtResource("2_snd")
+big_splash_sound = ExtResource("3_snd")
+strokes_sound = ExtResource("4_snd")
+tread_sound = ExtResource("5_snd")

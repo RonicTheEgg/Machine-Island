@@ -1,0 +1,8 @@
+[gd_scene format=3 uid="uid://gsmkxih0j2qm"]
+
+[ext_resource type="Script" uid="uid://bonyibryxwc2" path="res://common/components/scripts/heartbeat_component.gd" id="1_scrpt"]
+[ext_resource type="Resource" uid="uid://ia1gkihysyuc" path="res://src/resources/sounds/heartbeat.tres" id="2_snd"]
+
+[node name="HeartbeatComponent" type="Node"]
+script = ExtResource("1_scrpt")
+heartbeat_sound = ExtResource("2_snd")
