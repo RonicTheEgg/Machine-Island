@@ -1,6 +1,6 @@
 # Machine Island architecture
 
-Godot 4.8 (Forward+, D3D12), GDScript. Version 0.28.4-dev. Last updated: 2026-12-18.
+Godot 4.8 (Forward+, D3D12), GDScript. Version 0.29.1-dev. Last updated: 2026-12-18.
 
 When this file disagrees with the code, the code wins. Add a short section here after each finished system. Known issues live in `todo.md`, design decisions in `design.md`.
 
@@ -50,14 +50,14 @@ common
 
 | What                                                                                                                                                              | Location                                         |
 | ----------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------ |
-| Components (`AnimationComponent`, `BlockComponent`, `BlockPoseComponent`, `BlockSoundComponent`, `BlockViewComponent`, `BodyTurnComponent`, `CameraComponent`, `CarriedFollowComponent`, `CarryComponent`, `CarryPoseComponent`, `CrawlComponent`, `DamageShrinkComponent`, `DeathCameraComponent`, `DeathComponent`, `DeathDropComponent`, `DeathPoseComponent`, `DrownComponent`, `FallDamageComponent`, `FallRecoveryComponent`, `FallWindComponent`, `FloatComponent`, `FootstepComponent`, `HandIKModifier`, `HarvestComponent`, `HarvestEffectsComponent`, `HarvestRegistryComponent`, `HarvestableComponent`, `HealthComponent`, `HealthRegenComponent`, `HeartbeatComponent`, `HeldItemComponent`, `HurtEffectsComponent`, `ImpactSoundComponent`, `InteractionComponent`, `InteractionController`, `InventoryComponent`, `KnockCameraComponent`, `KnockComponent`, `KnockControlsComponent`, `KnockHitboxComponent`, `KnockPoseComponent`, `KnockShapeComponent`, `LookModifier`, `LootComponent`, `LootFieldComponent`, `LootRegistryComponent`, `LootableComponent`, `MeleeComponent`, `MovementComponent`, `RespawnComponent`, `ReviveComponent`, `RevivePoseComponent`, `RockFieldComponent`, `SettleComponent`, `SkinComponent`, `StackLabelComponent`, `StaminaComponent`, `StateSoundComponent`, `SwimComponent`, `SwimPoseComponent`, `SwimSoundComponent`, `ToolComponent`, `UnderwaterSoundComponent`, `ViewMotionComponent`, `VisualSmoothingComponent`, `VoiceComponent`, `WaterComponent`) | `res://common/components/scenes/` and `scripts/` |
+| Components (`AnimationComponent`, `BlockComponent`, `BlockPoseComponent`, `BlockSoundComponent`, `BlockViewComponent`, `BodyTurnComponent`, `CameraComponent`, `CarriedFollowComponent`, `CarryComponent`, `CarryPoseComponent`, `CrawlComponent`, `DamageShrinkComponent`, `DayNightComponent`, `DeathCameraComponent`, `DeathComponent`, `DeathDropComponent`, `DeathPoseComponent`, `DrownComponent`, `FallDamageComponent`, `FallRecoveryComponent`, `FallWindComponent`, `FloatComponent`, `FootstepComponent`, `HandIKModifier`, `HarvestComponent`, `HarvestEffectsComponent`, `HarvestRegistryComponent`, `HarvestableComponent`, `HealthComponent`, `HealthRegenComponent`, `HeartbeatComponent`, `HeldItemComponent`, `HurtEffectsComponent`, `ImpactSoundComponent`, `InteractionComponent`, `InteractionController`, `InventoryComponent`, `KnockCameraComponent`, `KnockComponent`, `KnockControlsComponent`, `KnockHitboxComponent`, `KnockPoseComponent`, `KnockShapeComponent`, `LookModifier`, `LootComponent`, `LootFieldComponent`, `LootRegistryComponent`, `LootableComponent`, `MeleeComponent`, `MovementComponent`, `NightGlowComponent`, `RespawnComponent`, `ReviveComponent`, `RevivePoseComponent`, `RockFieldComponent`, `SettleComponent`, `SkinComponent`, `SkyLightComponent`, `StackLabelComponent`, `StaminaComponent`, `StateSoundComponent`, `SwimComponent`, `SwimPoseComponent`, `SwimSoundComponent`, `ToolComponent`, `UnderwaterSoundComponent`, `ViewMotionComponent`, `VisualSmoothingComponent`, `VoiceComponent`, `WaterComponent`) | `res://common/components/scenes/` and `scripts/` |
 | Managers (`LevelManager`)                                                                                                                                         | `res://common/managers/scenes/` and `scripts/`   |
 | `NetworkHandler` (autoload)                                                                                                                                       | `res://common/multiplayer/core/autoload/`        |
 | `multiplayer_spawner.gd`                                                                                                                                          | `res://common/multiplayer/scripts/`              |
 | Terrain script                                                                                                                                                    | `res://common/scripts/terrain.gd`                |
 | Player script and scene                                                                                                                                           | `res://src/gameplay/player/`                     |
 | Interactables (one `.tscn` per item, named like its `.tres`)                                                                                                                    | `res://src/gameplay/interactables/`              |
-| Inventory UI, slot UI, reticle, health bar, stamina bar, damage flash, death screen, knocked HUD, main menu, pause menu                                                                                                             | `res://src/ui/`                                  |
+| Inventory UI, slot UI, reticle, health bar, stamina bar, day label, underwater filter, damage flash, death screen, knocked HUD, main menu, pause menu                                                                                                             | `res://src/ui/`                                  |
 | Item and tool data scripts and resources (`item_data.gd`, `tool_data.gd`, `log.tres`, `starter_axe.tres`, `starter_pickaxe.tres`, `unarmed.tres`)                                                                                                  | `res://src/resources/item_definitions/`          |
 | Harvest data (`harvest_data.gd`, `tree.tres`, `rock.tres`)                                                                                                                      | `res://src/resources/harvest_definitions/`      |
 | Loot data (`loot_data.gd`, `loot_entry.gd`, `cardboard_box.tres`, `barrel.tres`) | `res://src/resources/loot_definitions/` |
@@ -91,7 +91,7 @@ Read from the NodeTunnel plugin and `relay-server` source (Dec 2026). The hosted
 - `NodeTunnelPeer` has one channel (0). `set_transfer_channel()` with anything else only warns. Transfer modes are `RELIABLE` (reliable and ordered) or unreliable; `UNRELIABLE_ORDERED` is sent as plain unreliable. Don't rely on channels or on unreliable ordering.
 - Reliability is per hop: the relay acknowledges a reliable packet as soon as it receives it, then sends it on to the target.
 - The relay caps what it sends to each peer at 64 KiB/s, counted in 250 ms windows (16 KiB per window), plus about 32 bytes of overhead per packet. Over the cap it silently drops packets to that peer, **reliable ones included**, and the sender never resends them because they were already acknowledged. After more than 20 dropped reliable packets (one is forgiven per second) the relay ends that peer's session with error 401, "Session limit reached". It ignores the peer from then on, and the peer may never hear about it. There is also a 2 MB/s cap across the whole relay and daily caps.
-- So keep sync traffic small. This is what made dropped items vanish in multiplayer (todo #13): the player synchronizer sent every property every rendered frame, the host's budget filled up, and the relay dropped client drop RPCs.
+- So keep sync traffic small. This is what made dropped items vanish in multiplayer: the player synchronizer sent every property every rendered frame, the host's budget filled up, and the relay dropped client drop RPCs.
 - Sync budget rules:
   - `MultiplayerSynchronizer`s use a `replication_interval` of at most 20 Hz (`0.05`); the player uses `0.05`. World items have none.
   - On Change (`2`) with a `delta_interval` is only for properties that rarely change (`held_item_path`). It is sent reliably, so every lost update counts towards the 20 that end a session. Never use it for something that moves.
@@ -130,9 +130,11 @@ MainGame
   - EffectRoot
 - HudLayer
   - HudRoot
+    - UnderwaterFilter
     - DamageFlash
     - HealthBar
     - StaminaBar
+    - DayLabel
     - Inventory
     - DeathScreen
     - MainMenu
@@ -162,7 +164,9 @@ Map
   - LootRegistryComponent
   - WaterComponent
 - WorldEnvironment
-- DirectionalLight3D
+- DirectionalLight3D     (the sun and the moon)
+- DayNightComponent
+- SkyLightComponent
 ```
 
 The terrain script also creates nodes at runtime without an owner, so they are not saved into the scene: `Water`, `TreeChunks/chunk_X_Z`, `RockChunks/chunk_X_Z`, `LootChunks/chunk_X_Z`, and `GrassChunks/chunk_X_Z`.
@@ -171,7 +175,7 @@ The terrain script also creates nodes at runtime without an owner, so they are n
 
 ```
 Player (CharacterBody3D, in EntityRoot)
-- Root                   (visual model: Skeleton3D, characterLargeMale)
+- Root                   (visual model: Skeleton3D, characterLargeMale, NightGlowComponent)
 - CollisionShape3D
 - Components             (AnimationComponent, CameraComponent, MovementComponent,
                           SkinComponent, InventoryComponent, InteractionController,
@@ -234,7 +238,7 @@ Server-authoritative. Only events are sent, nothing is synced per frame.
 - `GameRules` (`game_rules.tres`): rules the host picks. The main menu's switch and `MeleeComponent` use the same loaded resource, so nothing has to be passed around. Only the host's copy counts; it is not synced or saved. Holds `friendly_fire` and `keep_inventory`.
 - `HealthRegenComponent` (server): `delay` 8 s without damage, then 1 health every `seconds_per_health` (3) up to `limit` (half). One packet per point, only while healing.
 - `HurtEffectsComponent`: the hurt voice (or `hurt_fall` for fall damage, nothing for drowning) on every peer and `ViewMotionComponent.play_hurt()` for the local player. A hit that brings the health to 0 plays no hurt sound, because the knock or the death plays its own.
-- `HealthBar` and `DamageFlash` (`src/ui/`, under `HudRoot`) bind on `Events.local_player_ready`. The bar covers the left half above the hotbar; the stamina bar covers the right half, and hunger can go above it. Its looks are the `HealthBar` type variation in `ui_theme.tres`.
+- `HealthBar` and `DamageFlash` (`src/ui/`, under `HudRoot`) bind on `Events.local_player_ready`. The bar covers the left half above the hotbar; the right half is free (hunger can go there). Its looks are the `HealthBar` type variation in `ui_theme.tres`.
 
 ### Stamina
 
@@ -243,7 +247,7 @@ Runs only on the peer that controls the player, like movement. Nothing is sent o
 - `StaminaComponent` (owner, physics step): `stamina`, `drain()`, `restore()` and `can_spend()`. It refills at `refill_rate` (20 per second) after `refill_delay` (1 s) without a drain, also while knocked. At 0 it is `is_exhausted` until `recover_share` (20%) is back. `DeathComponent.respawned` fills it up. Signals: `stamina_changed`, `exhausted_changed`.
 - `MovementComponent` spends `sprint_stamina_cost` (10 per second) while sprinting. `sprinting` is now only true while the player also moves and `can_spend()` allows it. Other players see an exhausted player walk through the synced blend amounts.
 - Something that tires the player by choice asks `can_spend()` first. Something that tires them regardless (deep water, `SwimComponent`) just calls `drain()` every step and checks for `stamina` 0.
-- `StaminaBar` (`src/ui/`, under `HudRoot`): binds on `Events.local_player_ready`, hidden while knocked or dead, darker while exhausted. Its looks are the `StaminaBar` type variation in `ui_theme.tres`.
+- `StaminaBar` (`src/ui/`, under `HudRoot`): a small bar between the reticle and its prompt. Binds on `Events.local_player_ready`, fades out while the stamina is full (the root's alpha), hidden while knocked or dead, darker while exhausted. Its looks are the `StaminaBar` type variation in `ui_theme.tres`.
 
 ### Blocking and parrying
 
@@ -267,6 +271,7 @@ Every peer works out who swims from the synced position, so there is no new sync
 - `WaterComponent` (under `Terrain`, every peer): `get_depth()` and `get_current()`. Players and items find it with `WaterComponent.find_for(self)`, a group lookup, because they are not part of the level. It is null in a level without water.
 - `SwimComponent` (Player). Every peer: sets `Player.is_swimming` once the feet are `float_depth` (2.1 m) under water, or `lying_depth` (0.3 m) for a knocked or dead body. Runs before the other physics components (`process_physics_priority` -1). Owner: `get_velocity()` gives `MovementComponent` and `CrawlComponent` the velocity in the water (buoyancy, drag, current), and `tire()` spends the stamina (`swim_time`, `sprint_cost_factor`).
 - `MovementComponent` doesn't emit `landed` in deep water, so falling into it is free.
+- `UnderwaterFilter` (`src/ui/`, first under `HudRoot`): tints the screen blue while the active camera is below the surface. It multiplies the picture, so it stays dark at night. Its `color` sets the look. `UnderwaterSoundComponent` checks the same thing for the sound.
 - `DrownComponent`: the owner asks for a hit every `interval` (1 s) while its stamina is 0. The server checks that the player swims and limits the rate. The last hit goes through `DeathComponent.kill()`, which skips the knock.
 - `SwimPoseComponent` (every peer): blends `Swim` over the locomotion and carry animations, and `SwimMove` (treading to swimming) from the synced Run and Walk amounts. The owner's own model moves back while swimming, so the head stays out of the first-person camera.
 - `CarriedFollowComponent` tows the carried body next to a swimming carrier (`swim_offset`). `ReviveComponent` refuses while the helper swims.
@@ -487,20 +492,35 @@ Removal: all world-item removal goes through `EntitySpawner.remove_world_item()`
 - **Trees:** scene instances of `Tree` (`Node3D`, `tree.gd`, `class_name TreeObject`, child `MeshInstance3D`) so scripts and collision can be added. Origin must be at the base of the trunk.
 - **Options:** `terrain_casts_shadow` (off by default), `grass_density`, `grass_view_distance`, `tree_count` (whole map), `tree_view_distance`.
 
+## Day and night
+
+The clock is synced, everything that shows it is worked out from it on each peer.
+
+- `DayNightComponent` (in the level, every peer): one number, the seconds since the first sunrise. `get_day()`, `is_night()`, `get_sun_direction()` and `get_daylight()` (1 by day, 0 at night) come from it. Find it with `DayNightComponent.find_for(node)` and null-check it; a level without one has no day and night. Lengths and `start_time` are exported; set `start_time` to about 880 in `map.tscn` to look at sunset and night.
+- `phase_changed(day, is_night)` fires on every peer at sunset and sunrise, once each, and once when the clock starts. Server code (zombies) listens to it there. A correction that goes back over sunset doesn't repeat it.
+- The host's clock starts with `Events.host_play_requested`. A client asks for the time every 2 s until the host answers (reliable), then counts by itself. The host sends its time every 10 s (unreliable), which corrects drift and lost packets. That is one small packet per peer. Network delay is not compensated.
+- `set_time()` (server) moves the clock for everyone, for tests and for sleeping later. It announces the phase again.
+- It stands still while a singleplayer game is paused.
+- `SkyLightComponent` (in the level, visual): one `DirectionalLight3D` is the sun and then the moon. They swap while the light is faded out at the horizon. At night the ambient light comes mostly from `night_ambient_color` instead of the sky, which is nearly black; raise `night_ambient_energy` for brighter nights.
+- `NightGlowComponent` (an `OmniLight3D` without shadows, under the player's `Root`): fades in with the dark. It sits under the visual model, so it moves smoothly for remote players. Put one on every new living entity, above the head.
+- `DayLabel` (`src/ui/`, under `HudRoot`): the day number, top right.
+
 ## Sky and clouds
 
 - `Map/WorldEnvironment` uses a `Sky` whose material is `res://src/resources/environment/sky_clouds_material.tres`, a `ShaderMaterial` with `res://src/shaders/sky_clouds.gdshader`. `Sky.process_mode` is Incremental: the shader uses `TIME` and `POSITION`, so the radiance map changes every frame, and Incremental spreads that update over several frames.
-- The shader draws the cloudless panorama (`sky_panorama`, `blue_sky.png`) through `SKY_COORDS`, then volumetric clouds over it. Visual only, every peer; clouds drift from each peer's own `TIME`, so they are not synced (todo under Later).
+- The shader draws two cloudless panoramas through `SKY_COORDS`, then volumetric clouds over them: `blue_sky.png` by day and `night_sky.png` at night, faded by `night`. Clouds drift from each peer's own `TIME`, so they are not synced (todo 49).
+- `blue_sky.png` has the sun painted at the horizon. `day_sky()` uses its left edge all around and moves the painted glow to `sun_direction`, plus a small sun disc. The moon is painted in `night_sky.png` and stays there; `SkyLightComponent.moon_panorama_uv` says where, so the moonlight comes from it. Change it with the image.
+- `night_sky.png` is 16384 x 8192. Its import is limited to 8192 and compressed (BPTC); uncompressed it would take about 500 MB of video memory.
 - Clouds are ray-marched through a shell 450 to 1100 m up (low and small-scale on purpose, so walking around the island visibly shifts the clouds), curved with `planet_radius` so the layer drops towards the horizon. The ray starts at the camera's world `POSITION`, so clouds have real parallax.
 - Density: a 2D weather map sets local coverage and how tall clouds grow; a cumulus height profile gives flat bases and rounded tops; a 3D inverted cellular FBM (`cloud_shape_volume`, 64^3) gives the billowy shape; a 3D simplex FBM (`cloud_detail_volume`, 32^3) erodes edges into wisps (skipped for far clouds and light rays). Everything moves with `wind` (m/s).
 - Lighting per sample: a 5-step march towards the sun (Beer's law with a multiple-scattering approximation and a powder term), a two-lobe Henyey-Greenstein phase (bright silver lining towards the sun), and height-based skylight. Integration is energy-conserving. Distant clouds fade into `haze_tint` (aerial perspective) and are cut off at `max_distance`.
 - Cost: clouds are marched in the quarter resolution pass (`use_quarter_res_pass`) and blended into the full resolution sky. The radiance cubemap pass uses `cubemap_steps` (16), 2 light steps and no detail. Quality knobs are in the `quality` group.
-- The sun direction comes from `sun_panorama_uv` (where the sun is in the image) so cloud lighting matches the painted sunset. `use_scene_light` switches to the first `DirectionalLight3D`.
+- The cloud light comes from `light_direction`, `light_tint` and `light_strength`, set every frame by `SkyLightComponent`. The material is shared, so don't use it in a level without one unless its defaults (a fixed day) are fine.
 - Clouds are not drawn below the horizon; the ocean covers that part of the sky, and water reflections pick up the clouds through the sky radiance and SSR.
 
 ## Testing without the editor
 
-Used to check systems before they are committed. Not part of the game. The scripts live in `tools/` (see `tools/README.md`): `python tools/test/run.py knock` (knocked state, revive, carry, late join), `death` (death, drops, respawn, packet budget), `stamina` (sprint drain, refill, exhaustion), `swim` (swimming, drowning, the current, floating items, towing), `block` (blocking, parrying, guard break, counter hit, the shared right click), `items` (merging, item sync, lost batches, late joiners, against a simulation of the relay's limits in `relay_sim.gd`), `shots` (knocked screenshots) and `preview` (animation contact sheets). Needs Python 3.9+ and a Godot 4.8 binary (`--godot` or `GODOT`).
+Used to check systems before they are committed. Not part of the game. The scripts live in `tools/` (see `tools/README.md`): `python tools/test/run.py knock` (knocked state, revive, carry, late join), `death` (death, drops, respawn, packet budget), `stamina` (sprint drain, refill, exhaustion), `swim` (swimming, drowning, the current, floating items, towing), `block` (blocking, parrying, guard break, counter hit, the shared right click), `items` (merging, item sync, lost batches, late joiners, against a simulation of the relay's limits in `relay_sim.gd`), `daynight` (the clock, the light, the glow, the day label, late joiners), `shots` (knocked screenshots) and `preview` (animation contact sheets). Needs Python 3.9+ and a Godot 4.8 binary (`--godot` or `GODOT`).
 
 - The runner copies the project to a scratch folder and adds a test-only overlay there, never in the real project: a test autoload (`res://_test/suite.gd`), `NetworkHandler` skipping the relay, and the mouse-captured checks of the revive, carry and give-up components switched off. A suite runs as several Godot processes (singleplayer, host, client, late joiner) on direct ENet and prints PASS and FAIL lines. This does not use the NodeTunnel relay, so relay bandwidth limits are not covered (todo 73).
 - To test a new system, add checks to a suite (or a new suite file and an entry in `SUITES` in `run.py`). Run a scene with an autoload, not a `-s` script: `-s` scripts get no autoloads (`Events`, `NetworkHandler`). Only `preview` uses `--script`, because it needs none.

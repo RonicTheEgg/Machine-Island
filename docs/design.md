@@ -1,6 +1,6 @@
 # Machine Island design
 
-Version 0.28.4-dev (versioning rules in `architecture.md`).
+Version 0.29.1-dev (versioning rules in `architecture.md`).
 
 Co-op multiplayer survival game made with Godot 4.8. The core loop is not finalized; this file records what is decided and what is open.
 
@@ -11,7 +11,7 @@ Co-op multiplayer survival game made with Godot 4.8. The core loop is not finali
 - Islands are procedurally generated.
 - Story-driven, with progression and an ending. World saving is undecided, so do not assume persistence.
 - Art: Kenney asset packs. Player animations are Kenney plus Mixamo. No other custom assets.
-- Guns are a possible future addition, not confirmed.
+- Guns are confirmed, see Guns.
 - Inventory: 9 hotbar slots (keys 1-9) and 27 main slots.
 - With a stack on the cursor, clicking outside the inventory drops it: left click the whole stack, right click one item.
 - Planned (todo 107): Q over a hovered slot drops one item, holding Q keeps dropping after a short wait, and holding right click with a stack on the cursor puts one item in each slot the mouse passes over.
@@ -44,8 +44,14 @@ Co-op multiplayer survival game made with Godot 4.8. The core loop is not finali
 - Zombie: enemy. Spawns during the night.
 - Adventurer: friendly trader.
 
-## Day and night (planned)
-- The island has a day and night cycle. Zombies spawn during the night.
+## Day and night
+- A day lasts 15 minutes and a night 5. A new day starts at sunrise.
+- A game starts in the morning of day 1.
+- The sun rises in the east, passes over and sets in the west. The sky turns warm around both.
+- Nights are moonlit blue: the ground and shapes nearby stay visible without a light. The moon stands still in the night sky, and dark clouds pass in front of it.
+- Every living thing has a faint glow at night, a soft light on the ground around it. Players have it now, zombies and others get it when they are added.
+- The day number is on the HUD. The time of day only shows in the sky.
+- Zombies come out of the ground at night and burrow back into it by day. Not all at once: they spawn dynamically through the night (planned, todo 110).
 
 ## Health
 - Players have 100 health. Your own is shown in a bar above the hotbar.
@@ -54,7 +60,7 @@ Co-op multiplayer survival game made with Godot 4.8. The core loop is not finali
 - After 8 seconds without damage, 1 health comes back every 3 seconds, but only up to half. The rest needs food or potions.
 
 ## Stamina
-- Players have 100 stamina, shown in a bar right of the health bar.
+- Players have 100 stamina, shown in a small bar under the reticle. The bar hides while it is full.
 - Sprinting drains it: a full bar lasts 10 seconds (about 80 m). Walking, jumping, swinging and punching are free, and so is holding sprint while standing still.
 - After 1 second without sprinting it refills, in 5 seconds from empty.
 - At 0 the player can only walk until 20% is back (about 2 seconds).
@@ -74,7 +80,7 @@ Co-op multiplayer survival game made with Godot 4.8. The core loop is not finali
 - No blocking while swimming, carrying, reviving or knocked. On a knocked player the right click carries.
 
 ## Swimming
-- In deep water players float at the surface. There is no diving.
+- In deep water players float at the surface. There is no diving. While the camera is under water (after a fall), the screen turns blue.
 - Swimming is 3 m/s, sprinting 5 m/s.
 - Deep water drains stamina all the time, also while floating: a full bar lasts 30 seconds. Sprinting drains it 1.3 times as fast. It refills on land only.
 - At 0 stamina the player loses 5 health per second. Drowning kills at once, without the knocked state. The body floats, and so do its items.
@@ -139,6 +145,14 @@ Co-op multiplayer survival game made with Godot 4.8. The core loop is not finali
 - Cook meat and fish over a campfire.
 - Raw meat and fish give less hunger and deal a little damage.
 
+## Guns (planned, todo 113 and 114)
+- Guns are made at the anvil. They are never found as loot.
+- Each gun has its own blueprint, and blueprints are rare. They are super rare in barrels, and a bit more common in the rare chests on isolated islands.
+- More details when guns are built.
+
+## Isolated islands (planned, todo 112)
+- Small islands away from the main one, with chests that hold rare loot, blueprints among it.
+
 ## Upgrades
 - Upgrade tools at the anvil.
 - Fortify with metal panels.
@@ -149,12 +163,13 @@ Co-op multiplayer survival game made with Godot 4.8. The core loop is not finali
 - Currency could be earned from killing zombies or from barrel and box loot.
 
 ## Open questions
-- Day and night: length of each, how dark the night is, light sources, whether sleeping skips the night, what happens to zombies in the morning.
+- Whether sleeping skips the night.
 - Core loop and progression structure.
 - World saving.
 - Currency details.
 - Fishing minigame design.
-- Whether guns are added.
+- Guns: which ones, ammo, recipes.
+- Isolated islands: how players get there. The current pushes swimmers back from 200 m out, and the map ends at 256 m.
 - Other potion effects beyond healing.
 - What the Cyborg does in the story, and when the Criminal spawns it.
 - Practical player limit: "no player limit" is bounded by the relay, which caps traffic to each peer at 64 KiB/s, and the host receives every client's sync. Not measured yet; see `architecture.md`, NodeTunnel transport and relay limits.

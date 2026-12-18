@@ -2,6 +2,7 @@
 
 [ext_resource type="Shader" uid="uid://f4sv3twn84hi" path="res://src/shaders/sky_clouds.gdshader" id="1_shader"]
 [ext_resource type="Texture2D" uid="uid://brx6lxeyypq4o" path="res://assets/models/world/skies/blue_sky.png" id="2_wwx10"]
+[ext_resource type="Texture2D" uid="uid://bpkj8gkqdkyj3" path="res://assets/models/world/skies/night_sky.png" id="3_night"]
 
 [sub_resource type="FastNoiseLite" id="FastNoiseLite_detail"]
 seed = 13
@@ -41,6 +42,8 @@ seamless = true
 shader = ExtResource("1_shader")
 shader_parameter/sky_panorama = ExtResource("2_wwx10")
 shader_parameter/sky_energy = 1.0000000475
+shader_parameter/night_panorama = ExtResource("3_night")
+shader_parameter/night_energy = 1.5
 shader_parameter/weather_map = SubResource("NoiseTexture2D_weather")
 shader_parameter/cloud_shape_volume = SubResource("NoiseTexture3D_shape")
 shader_parameter/cloud_detail_volume = SubResource("NoiseTexture3D_detail")
@@ -74,5 +77,4 @@ shader_parameter/light_step = 60.0
 shader_parameter/cubemap_steps = 16
 shader_parameter/max_distance = 45000.0
 shader_parameter/max_march_length = 7000.0
-shader_parameter/use_scene_light = true
 shader_parameter/sun_panorama_uv = Vector2(0.4995, 0.486)

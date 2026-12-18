@@ -47,12 +47,13 @@ func sp() -> void:
 	await w(4.0)
 	var p := P(1); var s := S(p); var h := H(p); var m := MovementComponent.find_in(p); var o := sea()
 	ok("found deep water %s" % o, o.is_finite())
-	ok("dry on land", !p.is_swimming and depth(p) < 0.0)
+	ok("dry on land, no blue filter", !p.is_swimming and depth(p) < 0.0 and !hud("UnderwaterFilter").visible)
 	# a deep fall
 	p.global_position = o + Vector3.UP * 30.0; p.velocity = Vector3.ZERO
 	await until(func(): return p.is_swimming, 5.0); var v := p.velocity.y
-	var deepest := 0.0
-	for i in 240: await get_tree().physics_frame; deepest = maxf(deepest, depth(p))
+	var deepest := 0.0; var blue := false
+	for i in 240: await get_tree().physics_frame; deepest = maxf(deepest, depth(p)); blue = blue or hud("UnderwaterFilter").visible
+	ok("blue filter while the eyes are under, gone at the surface", blue and !hud("UnderwaterFilter").visible)
 	ok("a 30 m fall into the sea is free (%.1f m/s, %.1f m deep)" % [v, deepest], h.health == 100 and v < -18.0)
 	ok("floats with the eyes above the water (feet %.2f, eyes %.2f)" % [depth(p), depth(p.get_node("CameraRoot"))], near(depth(p), 2.1, 0.05) and depth(p.get_node("CameraRoot")) < -0.2)
 	s.restore(); await steps(3.0)

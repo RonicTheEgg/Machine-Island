@@ -18,6 +18,8 @@
 [ext_resource type="PackedScene" uid="uid://bjh6il0k65frj" path="res://common/components/scenes/loot_field_component.tscn" id="21_lootf"]
 [ext_resource type="PackedScene" uid="uid://6xsjk20eweh7" path="res://common/components/scenes/loot_registry_component.tscn" id="21_lootr"]
 [ext_resource type="PackedScene" uid="uid://df818u5biq16b" path="res://common/components/scenes/water_component.tscn" id="22_water"]
+[ext_resource type="PackedScene" uid="uid://dmwiufysllom" path="res://common/components/scenes/day_night_component.tscn" id="23_clock"]
+[ext_resource type="PackedScene" uid="uid://d2sm2qf3njrd" path="res://common/components/scenes/sky_light_component.tscn" id="24_skylt"]
 [ext_resource type="Script" uid="uid://bwytt6y5b5nnr" path="res://src/resources/loot_definitions/loot_data.gd" id="21_ldata"]
 [ext_resource type="Resource" uid="uid://decvnlohywxf" path="res://src/resources/loot_definitions/cardboard_box.tres" id="21_lbox"]
 [ext_resource type="Resource" uid="uid://32whmnt0lfr1" path="res://src/resources/loot_definitions/barrel.tres" id="21_lbarl"]
@@ -160,6 +162,13 @@ environment = SubResource("Environment_ojnr2")
 [node name="DirectionalLight3D" type="DirectionalLight3D" parent="." unique_id=1122096560]
 transform = Transform3D(1, 0, 0, 0, 0.71064675, 0.703549, 0, -0.703549, 0.71064675, 0, 9.722265, 0)
 shadow_enabled = true
+
+[node name="DayNightComponent" parent="." instance=ExtResource("23_clock")]
+
+[node name="SkyLightComponent" parent="." node_paths=PackedStringArray("clock", "light", "world_environment") instance=ExtResource("24_skylt")]
+clock = NodePath("../DayNightComponent")
+light = NodePath("../DirectionalLight3D")
+world_environment = NodePath("../WorldEnvironment")
 
 [node name="TestResources" type="Node3D" parent="." unique_id=2059325590]
 

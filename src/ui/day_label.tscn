@@ -1,0 +1,30 @@
+[gd_scene format=3 uid="uid://dssnsth2p4pb"]
+
+[ext_resource type="Script" uid="uid://btpo0o5gt6yg" path="res://src/ui/day_label.gd" id="1_dlabl"]
+
+[node name="DayLabel" type="Control"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+script = ExtResource("1_dlabl")
+
+[node name="Label" type="Label" parent="."]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = 1
+anchor_left = 1.0
+anchor_right = 1.0
+offset_left = -321.0
+offset_top = 21.0
+offset_right = -21.0
+offset_bottom = 61.0
+grow_horizontal = 0
+theme_override_colors/font_outline_color = Color(0, 0, 0, 0.6)
+theme_override_constants/outline_size = 8
+theme_override_font_sizes/font_size = 28
+text = "Day 1"
+horizontal_alignment = 2
