@@ -101,7 +101,7 @@ static func retarget(source: Animation, skeleton: Skeleton3D, skeleton_path: Nod
 			if tracks.has(t):
 				animation.rotation_track_insert_key(tracks[t], time, (parent_rotation.inverse() * rotations[t]).normalized())
 		# The root goes where the Mixamo hips are, minus the offset between root and hips.
-		var hips := turn * (pose.positions[hips_source] * scale) + _centering(clip.centering, part, start_offset, end_offset)
+		var hips := turn * (pose.positions[hips_source] * scale) + _centering(clip.centering, part, start_offset, end_offset) + Vector3.UP * clip.height
 		var root_position := hips - rotations[root] * target_bones.rests[hips_target].origin
 		animation.position_track_insert_key(position_track, time, root_position)
 	return animation
@@ -146,6 +146,8 @@ static func _centering(centering: RetargetClip.Centering, part: float, start_off
 			return start_offset * (1.0 - part)
 		RetargetClip.Centering.ALL:
 			return end_offset
+		RetargetClip.Centering.IN_PLACE:
+			return start_offset.lerp(end_offset, part)
 	return Vector3.ZERO
 
 # World rotations and positions of every bone of a skeleton.

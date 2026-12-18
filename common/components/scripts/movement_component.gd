@@ -1,5 +1,5 @@
 class_name MovementComponent extends Node
-## Moves the parent body from input: gravity, jump, walk and sprint. Runs only
+## Moves the parent body from input: gravity, jump, walk, sprint and swim. Runs only
 ## on the peer that controls the parent, in the physics step; the resulting
 ## position is synced to other peers by the parent's MultiplayerSynchronizer.
 
@@ -13,6 +13,12 @@ const GRAVITY : float = 9.8
 @export var sprint_speed : float = 8.0
 @export var jump_velocity : float = 7.0
 @export var parent : CharacterBody3D
+## Sprinting spends this. Leave empty for a body that can sprint forever.
+@export var stamina : StaminaComponent
+## Stamina per second of sprinting.
+@export var sprint_stamina_cost : float = 10.0
+## Moves the body in deep water. Leave empty for a body that never swims.
+@export var swim : SwimComponent
 
 var sprinting : bool = false
 var air : bool = false
@@ -29,29 +35,40 @@ func _physics_process(delta : float) -> void:
 	if parent.is_knocked and !parent.is_dead:
 		return
 	# A body on the ground stays there. Otherwise the items it drops carry it along.
-	if parent.is_dead and parent.is_on_floor():
+	var is_swimming : bool = swim != null and parent.is_swimming
+	if parent.is_dead and parent.is_on_floor() and !is_swimming:
 		parent.velocity = Vector3.ZERO
 		direction = Vector3.ZERO
 		return
-	if not parent.is_on_floor():
+	if not parent.is_on_floor() and !is_swimming:
 		parent.velocity.y -= GRAVITY * delta
 	
 	var is_busy : bool = parent.is_dead or parent.is_reviving
-	if !is_busy and Input.is_action_just_pressed("jump") and parent.is_on_floor():
+	if !is_busy and !is_swimming and Input.is_action_just_pressed("jump") and parent.is_on_floor():
 		parent.velocity.y = jump_velocity
-	
-	sprinting = !is_busy and Input.is_action_pressed("sprint")
-	if sprinting:
-		speed = sprint_speed
-	else:
-		speed = walk_speed
 	
 	var input_dir := Input.get_vector("move_right", "move_left", "move_backward", "move_forward")
 	# A dead body still falls, but ignores the keys. So does a kneeling reviver.
 	if is_busy:
 		input_dir = Vector2.ZERO
 	direction = (parent.transform.basis * Vector3(input_dir.x, 0, input_dir.y)).normalized()
-	if direction:
+	
+	# Holding sprint while standing still costs nothing.
+	sprinting = direction != Vector3.ZERO and Input.is_action_pressed("sprint") and (!stamina or stamina.can_spend())
+	if is_swimming:
+		speed = swim.sprint_speed if sprinting else swim.swim_speed
+		if !parent.is_dead:
+			swim.tire(sprinting, delta)
+	elif sprinting:
+		speed = sprint_speed
+		if stamina:
+			stamina.drain(sprint_stamina_cost * delta)
+	else:
+		speed = walk_speed
+	
+	if is_swimming:
+		parent.velocity = swim.get_velocity(parent.velocity, direction * speed, delta)
+	elif direction:
 		parent.velocity.x = direction.x * speed
 		parent.velocity.z = direction.z * speed
 	else:
@@ -63,7 +80,9 @@ func _physics_process(delta : float) -> void:
 	var was_on_floor : bool = parent.is_on_floor()
 	var fall_speed : float = -parent.velocity.y
 	parent.move_and_slide()
-	if !was_on_floor and parent.is_on_floor():
+	# Deep water breaks the fall, also where the ground is right below.
+	var is_soft : bool = swim != null and swim.is_in_deep_water()
+	if !was_on_floor and parent.is_on_floor() and !is_soft:
 		landed.emit(maxf(fall_speed, 0.0))
 
 static func find_in(node : Node) -> MovementComponent:

@@ -14,6 +14,7 @@
 [ext_resource type="PackedScene" uid="uid://diqjgjjxigdb8" path="res://src/ui/health_bar.tscn" id="11_hbar"]
 [ext_resource type="PackedScene" uid="uid://c2sofgn7liw7p" path="res://src/ui/death_screen.tscn" id="12_death"]
 [ext_resource type="PackedScene" uid="uid://dyv2y06auh4gd" path="res://src/ui/knocked_hud.tscn" id="13_khud"]
+[ext_resource type="PackedScene" uid="uid://bbpdl6rkr3r6r" path="res://src/ui/stamina_bar.tscn" id="14_sbar"]
 
 [node name="MainGame" type="Node" unique_id=1306677945]
 process_mode = 3
@@ -65,6 +66,9 @@ theme = ExtResource("8_theme")
 layout_mode = 1
 
 [node name="HealthBar" parent="HudLayer/HudRoot" unique_id=414441713 instance=ExtResource("11_hbar")]
+layout_mode = 1
+
+[node name="StaminaBar" parent="HudLayer/HudRoot" unique_id=1730582946 instance=ExtResource("14_sbar")]
 layout_mode = 1
 
 [node name="KnockedHud" parent="HudLayer/HudRoot" unique_id=1425055430 instance=ExtResource("13_khud")]

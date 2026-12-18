@@ -1,8 +1,8 @@
 # Machine Island todo
 
-Version 0.24.2-dev (versioning rules in `architecture.md`). Each finished patch or feature bumps it.
+Version 0.26.0-dev (versioning rules in `architecture.md`). Each finished patch or feature bumps it.
 
-Work top to bottom, one item per branch. The same list is on the Miro design board under "Build order".
+Work top to bottom, one item per branch.
 
 ## Done
 - [x] pause menu
@@ -39,11 +39,12 @@ Work top to bottom, one item per branch. The same list is on the Miro design boa
 
 ## Survival and combat
 21. [x] feature: health component and damage (100 health decided by the host, fall damage, friendly fire as a host switch that is off by default, slow healing up to half health, health bar, red flash and hurt sound; at 0 health a simple respawn with all items until 25) (0.22.0)
-22. [ ] feature: stamina (rules not designed yet)
-23. [ ] feature: swimming and drowning (swimming uses no stamina; landing in water should also stop fall damage, now a fall into the sea hurts when you hit the sea floor)
-24. [ ] patch: player bounds, stop walking out into the sea (ties into swimming)
+22. [x] feature: stamina (only sprinting drains it: 10 s from full; refills in 5 s after a 1 s rest; at 0 no sprinting until 20% is back; bar right of the health bar; local to each player, nothing synced) (0.25.0)
+23. [x] feature: swimming and drowning (3 m/s, sprinting 5 m/s; full stamina lasts 30 s in deep water, also while floating, and sprinting costs 1.3 times as much; at 0 stamina 5 health per second, and drowning kills without a knock; falling into deep water never hurts; hands can pick up and loot but not swing; knocked players float and can be towed ashore; dropped items float; Mixamo swimming and floating animations) (0.26.0)
+24. [x] patch: player bounds (a current pushes swimmers back towards the island, from 200 m out, stronger the further they go) (0.26.0)
 25. [x] feature: death and respawn (death animation, a drone shot that circles the body, a menu with a Respawn button, all items scatter around the body, host switch to keep inventories, respawn at the default spawn) (0.23.0)
 82. [x] feature: knocked state, multiplayer only (at 0 health a player is knocked: third-person view, crawling at 1 m/s, a bleed bar that drains in 1 minute and takes the hits, hold E 3 s to give up; others revive them by holding E 10 s for 20 health, which pauses the bleeding; others pick them up and put them down with right click and carry them at normal speed with their hands full; the carried player can break free with Space; bleeding out leads to the normal death, see 25; singleplayer skips it; Mixamo animations through an import script) (0.24.0)
+91. [ ] feature: blocking and parrying (a successful block takes stamina, a parry takes none; use `StaminaComponent`; not designed yet: key, parry timing, stamina per block, what can block and which hits)
 26. [ ] feature: zombie logic (zombies drop zombie meat, and ignore knocked players: `Player.is_knocked`)
 27. [ ] feature: hunger, and cooking meat and fish at a campfire (raw food gives less hunger and deals a little damage)
 28. [ ] patch: move inventory authority to the host (before currency, chests and trading)
@@ -96,7 +97,7 @@ Work top to bottom, one item per branch. The same list is on the Miro design boa
 68. [x] feature: sounds (chopping, punching, falling trees, footsteps, landing, dropped items, pickup, tool break, hotbar, inventory, menus) (0.16.0)
 71. [x] feature: dropped stacks show how many items they hold, above the item (0.16.0)
 72. [ ] patch: swing sound for tools and punches that miss (the Kenney impact and interface packs have no whoosh)
-73. [ ] patch: test tree chopping, rock mining, opening boxes and barrels, health, friendly fire, dying and respawning, the knocked state, reviving, carrying, dropped item sync, sounds and the stack label over the real NodeTunnel relay (so far only tested with direct ENet host and client processes)
+73. [ ] patch: test tree chopping, rock mining, opening boxes and barrels, health, stamina, friendly fire, dying and respawning, swimming, drowning and towing, the knocked state, reviving, carrying, dropped item sync, sounds and the stack label over the real NodeTunnel relay (so far only tested with direct ENet host and client processes)
 74. [ ] patch: tune the `SoundData` volumes by ear in `src/resources/sounds/` (set by measured loudness only)
 75. [ ] patch: remove the `TestResources` node from `map.tscn` once the resources can be gathered (the stone and scrap metal are already gone, zombie meat with 26, fish with 40; planks with 35)
 76. [ ] patch: items placed in a level stay frozen on the host in multiplayer, so they never fall or roll (the level loads in the main menu, before the host has a peer id, and `InteractionComponent`, `FallRecoveryComponent` and `ImpactSoundComponent` check `is_server()` in `_ready()`); until then place them exactly on the ground
@@ -112,6 +113,8 @@ Work top to bottom, one item per branch. The same list is on the Miro design boa
 88. [ ] patch: a carried player has no collision, so it passes through trees and walls in its carrier's arms (it is put down in front of the carrier, never inside a wall)
 89. [x] patch: knocked players get a big hitbox along the body, so the revive and carry prompt shows up easily and stays on the target while kneeling (0.24.1)
 90. [x] patch: `tools/` folder with the headless test runner, the knock and death suites, screenshots and an animation preview (0.24.2)
+92. [ ] patch: sounds for the water (splash, swimming strokes, drowning; the Kenney packs have no water sounds)
+93. [ ] patch: underwater look while the camera is below the surface (after a high fall into the sea; now you see through the water)
 81. [ ] patch: add potions and currency to the box and barrel loot tables in `src/resources/loot_definitions/` (with 29 and 30)
 
 ## Platforms and local play
@@ -125,8 +128,7 @@ Work top to bottom, one item per branch. The same list is on the Miro design boa
 - Core loop is not finalized.
 - Story: is the helicopter tour idea final?
 - Currency: name and look, earn rates and prices, what the Adventurer sells (likely earned from zombie kills and barrel/box loot).
-- Stamina rules.
+- Blocking and parrying: key, parry timing, stamina per block, what can block (tools, bare hands, a shield) and which hits (players, zombies).
 - World saving: undecided.
 - Fishing minigame: not designed yet.
-- Guns: only if there is time.
 - Potion effects beyond healing.

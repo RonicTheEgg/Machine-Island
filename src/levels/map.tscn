@@ -17,6 +17,7 @@
 [ext_resource type="PackedScene" uid="uid://c6hdhouxp0j4t" path="res://src/levels/level_objects/rock_c.tscn" id="12_rockc"]
 [ext_resource type="PackedScene" uid="uid://bjh6il0k65frj" path="res://common/components/scenes/loot_field_component.tscn" id="21_lootf"]
 [ext_resource type="PackedScene" uid="uid://6xsjk20eweh7" path="res://common/components/scenes/loot_registry_component.tscn" id="21_lootr"]
+[ext_resource type="PackedScene" uid="uid://df818u5biq16b" path="res://common/components/scenes/water_component.tscn" id="22_water"]
 [ext_resource type="Script" uid="uid://bwytt6y5b5nnr" path="res://src/resources/loot_definitions/loot_data.gd" id="21_ldata"]
 [ext_resource type="Resource" uid="uid://decvnlohywxf" path="res://src/resources/loot_definitions/cardboard_box.tres" id="21_lbox"]
 [ext_resource type="Resource" uid="uid://32whmnt0lfr1" path="res://src/resources/loot_definitions/barrel.tres" id="21_lbarl"]
@@ -149,6 +150,9 @@ keep_clear = NodePath("../../PlayerSpawn")
 
 [node name="LootRegistryComponent" parent="Terrain" node_paths=PackedStringArray("field") instance=ExtResource("21_lootr")]
 field = NodePath("../LootFieldComponent")
+
+[node name="WaterComponent" parent="Terrain" unique_id=1604418273 node_paths=PackedStringArray("terrain") instance=ExtResource("22_water")]
+terrain = NodePath("..")
 
 [node name="WorldEnvironment" type="WorldEnvironment" parent="." unique_id=1776590061]
 environment = SubResource("Environment_ojnr2")

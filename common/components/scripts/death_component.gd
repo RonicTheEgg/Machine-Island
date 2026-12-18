@@ -21,6 +21,8 @@ const MISSED_DEATH_TIME: float = 2.0
 
 # Server. Kept for peers that ask later.
 var _drops_items: bool = false
+# Server. Set during kill().
+var _skips_knock: bool = false
 
 func _ready() -> void:
 	if !parent or !health or !rules:
@@ -51,9 +53,15 @@ func revive() -> void:
 	if NetworkHandler.using_multiplayer:
 		_receive_respawn.rpc()
 
+## Server and singleplayer. Kills at once, without a knock first.
+func kill() -> void:
+	_skips_knock = true
+	health.apply_damage(health.health)
+	_skips_knock = false
+
 # Server and singleplayer.
 func _on_health_died() -> void:
-	if knock and knock.try_knock():
+	if !_skips_knock and knock and knock.try_knock():
 		return
 	_die()
 

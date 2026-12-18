@@ -6,15 +6,19 @@ Test scripts for Machine Island. Not part of the game: `tools/.gdignore` hides t
 
 - Python 3.9 or newer (standard library only; Pillow is optional, for contact sheets).
 - A Godot 4.8 binary. Pass it with `--godot PATH` or set `GODOT`. On Windows use the console exe (`..._console.exe`) so output reaches the logs.
-- Rendered runs (`shots`, `death-shots`, `preview`) need a display. On Linux without one the runner uses `xvfb-run`.
+- Rendered runs (`shots`, `death-shots`, `stamina-shots`, `swim-shots`, `preview`) need a display. On Linux without one the runner uses `xvfb-run`.
 
 ## Run
 
 ```
 python tools/test/run.py knock          # knocked state, bleed, crawl, revive, carry, struggle, give up, respawn, late joiner
 python tools/test/run.py death          # death, drops, respawn, keep inventory, packet budget, lost death packet
+python tools/test/run.py stamina        # sprint drain, refill, exhaustion, bar, respawn, knock, nothing spent on other peers
+python tools/test/run.py swim           # floating, swimming, drowning, the current, floating items, knocked and towed players
 python tools/test/run.py shots          # knocked-state screenshots (host + client)
 python tools/test/run.py death-shots    # death screen screenshots
+python tools/test/run.py stamina-shots  # stamina bar screenshots (full, half, exhausted)
+python tools/test/run.py swim-shots     # swimming screenshots, first and third person
 python tools/test/run.py preview --anims fall/lying,crawling/crawl --view side
 python tools/test/run.py sync           # only refresh the scratch copy
 ```
@@ -34,7 +38,7 @@ The real project is never modified.
 
 ## Adding a check
 
-Edit `tools/test/knock.gd` or `death.gd`. `ok(name, condition)` prints PASS or FAIL, `w(seconds)` waits, `hold(action, pressed)` and `press(action)` send input (always through `parse_input_event`). The host drives the other peers through `@rpc("any_peer")` helpers at the bottom of the file. A new suite is a new `.gd` file plus an entry in `SUITES` in `run.py`.
+Edit `tools/test/knock.gd`, `death.gd`, `stamina.gd` or `swim.gd`. `ok(name, condition)` prints PASS or FAIL, `w(seconds)` waits, `hold(action, pressed)` and `press(action)` send input (always through `parse_input_event`). The host drives the other peers through `@rpc("any_peer")` helpers at the bottom of the file. A new suite is a new `.gd` file plus an entry in `SUITES` in `run.py`.
 
 The test scripts are quick scratch code and are not held to the game's typed-GDScript and component rules.
 

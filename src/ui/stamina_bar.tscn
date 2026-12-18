@@ -1,0 +1,33 @@
+[gd_scene format=3 uid="uid://bbpdl6rkr3r6r"]
+
+[ext_resource type="Script" uid="uid://cft71j3e55eg0" path="res://src/ui/stamina_bar.gd" id="1_sbar"]
+
+[node name="StaminaBar" type="Control"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+script = ExtResource("1_sbar")
+
+[node name="Bar" type="ProgressBar" parent="."]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = 7
+anchor_left = 0.5
+anchor_top = 1.0
+anchor_right = 0.5
+anchor_bottom = 1.0
+offset_left = 6.0
+offset_top = -208.0
+offset_right = 532.0
+offset_bottom = -180.0
+grow_horizontal = 2
+grow_vertical = 0
+mouse_filter = 2
+theme_type_variation = &"StaminaBar"
+step = 0.01
+value = 100.0
+show_percentage = false

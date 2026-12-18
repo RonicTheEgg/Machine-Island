@@ -14,6 +14,9 @@ var is_knocked : bool = false
 var is_carrying : bool = false
 ## Set on every peer by ReviveComponent while this player kneels to revive one.
 var is_reviving : bool = false
+## Set on every peer by SwimComponent while the water carries this player, also
+## while it is knocked or dead.
+var is_swimming : bool = false
 ## Set by whoever spawns the player (EntitySpawner in multiplayer, LevelManager
 ## in singleplayer) before it enters the tree.
 var level_manager : LevelManager = null
@@ -43,6 +46,11 @@ func _ready() -> void:
 ## the hands can't swing, use items or pick things up.
 func has_free_hands() -> bool:
 	return !is_dead and !is_knocked and !is_carrying and !is_reviving
+
+## Every peer. Swimming leaves the hands free to pick things up, but not to
+## swing or hold the selected item.
+func can_use_tools() -> bool:
+	return has_free_hands() and !is_swimming
 
 func _place_at_spawn_when_ready() -> void:
 	if level_manager == null:

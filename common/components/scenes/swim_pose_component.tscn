@@ -1,0 +1,6 @@
+[gd_scene format=3 uid="uid://ch4f5khiitmq8"]
+
+[ext_resource type="Script" uid="uid://b85sk7c82cjed" path="res://common/components/scripts/swim_pose_component.gd" id="1_scrpt"]
+
+[node name="SwimPoseComponent" type="Node"]
+script = ExtResource("1_scrpt")
