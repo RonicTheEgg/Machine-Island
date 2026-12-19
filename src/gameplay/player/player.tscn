@@ -949,7 +949,7 @@ raycast = NodePath("../../CameraRoot/Camera3D/InteractionRaycast")
 parent = NodePath("../..")
 raycast = NodePath("../../CameraRoot/Camera3D/InteractionRaycast")
 
-[node name="InteractionController" parent="Components" unique_id=1009747124 node_paths=PackedStringArray("parent", "interaction_raycast", "reticle", "inventory", "harvest", "loot", "revive", "carry") instance=ExtResource("3_nor3r")]
+[node name="InteractionController" parent="Components" unique_id=1009747124 node_paths=PackedStringArray("parent", "interaction_raycast", "reticle", "inventory", "harvest", "loot", "revive", "carry", "melee") instance=ExtResource("3_nor3r")]
 parent = NodePath("../..")
 interaction_raycast = NodePath("../../CameraRoot/Camera3D/InteractionRaycast")
 reticle = NodePath("../../GUI/Reticle")
@@ -958,6 +958,7 @@ harvest = NodePath("../HarvestComponent")
 loot = NodePath("../LootComponent")
 revive = NodePath("../ReviveComponent")
 carry = NodePath("../CarryComponent")
+melee = NodePath("../MeleeComponent")
 
 [node name="AnimationComponent" parent="Components" unique_id=473749187 node_paths=PackedStringArray("parent", "movement_component") instance=ExtResource("3_en18r")]
 parent = NodePath("../..")

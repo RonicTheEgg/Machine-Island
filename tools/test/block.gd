@@ -28,6 +28,9 @@ func hold(a: String, on: bool) -> void:
 func mouse_right(on: bool) -> void:
 	# Both actions are on the right button. The open main menu would swallow a real mouse event.
 	hold("carry", on); hold("block", on)
+func hint(p) -> String:
+	var r: Reticle = p.get_node("GUI/Reticle")
+	return r.right_click_label.text if r.prompt.is_visible_in_tree() and r.right_click_prompt.visible else ""
 func near(a: float, b: float, by: float) -> bool: return absf(a - b) <= by
 func sp() -> void:
 	await w(4.0)
@@ -120,6 +123,7 @@ func host() -> void:
 	var me := P(1); var them := P(c); var b := B(them)
 	var melee := MeleeComponent.find_in(me); melee.rules.friendly_fire = true
 	place.rpc_id(c, me.global_position + me.global_basis.z * 2.5, me.global_rotation.y + PI); await w(1.0)
+	ok("block prompt in front of a player (%s)" % hint(me), hint(me) == "Hold to block, tap to parry")
 	swing_at(me, them); await w(0.3); ok("plain hit: 20", H(them).health == 80)
 	chold.rpc_id(c, true); await w(0.15)
 	ok("server sees the guard", b.is_guarding() and them.is_blocking)
@@ -149,12 +153,14 @@ func host() -> void:
 	var d := them.global_position + Vector3.UP * 0.5 - cam.global_position
 	me.rotation.y = atan2(d.x, d.z); cr.rotation.x = atan2(-d.y, Vector2(d.x, d.z).length()); await w(0.3)
 	var raised := [0]; B(me).state_changed.connect(func(_s): raised[0] += 1)
+	ok("carry prompt with the right click icon (%s)" % hint(me), hint(me) == "Carry" and me.get_node("GUI/Reticle").prompt_label.text == "Hold to revive")
 	mouse_right(true); await w(0.5); mouse_right(false); await w(0.5)
+	ok("put down prompt (%s)" % hint(me), hint(me) == "Put down")
 	ok("right click carries, no guard", me.is_carrying and raised[0] == 0)
 	cr.rotation.x = -0.5
 	mouse_right(true); await w(0.5); ok("right click puts down, no guard", !me.is_carrying and raised[0] == 0)
 	mouse_right(false); await w(0.2)
-	me.rotation.y += PI; await w(0.2); mouse_right(true); await w(0.2); ok("the next one raises it", me.is_blocking); mouse_right(false)
+	me.rotation.y += PI; await w(0.2); ok("no prompt facing nobody (%s)" % hint(me), hint(me) == ""); mouse_right(true); await w(0.2); ok("the next one raises it", me.is_blocking); mouse_right(false)
 	await w(0.5); get_tree().quit()
 func client() -> void:
 	var e := ENetMultiplayerPeer.new(); e.create_client("127.0.0.1", 7799); multiplayer.multiplayer_peer = e

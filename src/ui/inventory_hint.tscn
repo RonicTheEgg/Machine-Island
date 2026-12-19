@@ -1,0 +1,27 @@
+[gd_scene format=3 uid="uid://3030kbhiaex5"]
+
+[ext_resource type="Script" uid="uid://bsv4cv03y57gv" path="res://src/ui/inventory_hint.gd" id="1_ihint"]
+[ext_resource type="Texture2D" uid="uid://c20h6vbhvfm77" path="res://assets/models/ui/icons/kbm/mouse_right.png" id="2_rmb"]
+
+[sub_resource type="LabelSettings" id="LabelSettings_hint"]
+font_size = 22
+outline_size = 8
+outline_color = Color(0, 0, 0, 0.6)
+
+[node name="InventoryHint" type="HBoxContainer"]
+mouse_filter = 2
+theme_override_constants/separation = 10
+script = ExtResource("1_ihint")
+
+[node name="Icon" type="TextureRect" parent="."]
+custom_minimum_size = Vector2(48, 48)
+layout_mode = 2
+mouse_filter = 2
+texture = ExtResource("2_rmb")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="HintLabel" type="Label" parent="."]
+unique_name_in_owner = true
+layout_mode = 2
+label_settings = SubResource("LabelSettings_hint")

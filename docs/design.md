@@ -1,6 +1,6 @@
 # Machine Island design
 
-Version 0.29.1-dev (versioning rules in `architecture.md`).
+Version 0.29.2-dev (versioning rules in `architecture.md`).
 
 Co-op multiplayer survival game made with Godot 4.8. The core loop is not finalized; this file records what is decided and what is open.
 
@@ -13,8 +13,9 @@ Co-op multiplayer survival game made with Godot 4.8. The core loop is not finali
 - Art: Kenney asset packs. Player animations are Kenney plus Mixamo. No other custom assets.
 - Guns are confirmed, see Guns.
 - Inventory: 9 hotbar slots (keys 1-9) and 27 main slots.
+- While the inventory is open, a line under it shows what a right click does at the mouse: take half, take, place one or drop one.
 - With a stack on the cursor, clicking outside the inventory drops it: left click the whole stack, right click one item.
-- Planned (todo 107): Q over a hovered slot drops one item, holding Q keeps dropping after a short wait, and holding right click with a stack on the cursor puts one item in each slot the mouse passes over.
+- Planned (todo 107): Q over a hovered slot drops one item, holding Q keeps dropping after a short wait, and holding right click with a stack on the cursor puts one item in each slot the mouse passes over, for as long as it is held. Double left click on an item takes all of that item from the whole inventory, hotbar included, into the held stack.
 - Items dropped in the sea float.
 - A dropped stack shows its item count above it. Single items show nothing.
 - Three or more stacks of the same item that lie close together (2 m) slide into one, up to the normal stack size. Two stay separate. Tools never merge.
@@ -45,7 +46,7 @@ Co-op multiplayer survival game made with Godot 4.8. The core loop is not finali
 - Adventurer: friendly trader.
 
 ## Day and night
-- A day lasts 15 minutes and a night 5. A new day starts at sunrise.
+- A day lasts 10 minutes and a night 5. A new day starts at sunrise.
 - A game starts in the morning of day 1.
 - The sun rises in the east, passes over and sets in the west. The sky turns warm around both.
 - Nights are moonlit blue: the ground and shapes nearby stay visible without a light. The moon stands still in the night sky, and dark clouds pass in front of it.
@@ -77,6 +78,7 @@ Co-op multiplayer survival game made with Godot 4.8. The core loop is not finali
 - A tap that parries nothing costs 10 stamina. After a try it takes half a second until the next one can parry; blocking works meanwhile.
 - When a block takes the last stamina, the guard breaks: no blocking or swinging for 1 second.
 - Walking works normally with the guard up. Holding sprint walks faster (6.2 m/s instead of 5) and drains 4 stamina per second instead of 10.
+- The right click prompt (hold to block, tap to parry) shows under the reticle while a standing player is in reach, later enemies too.
 - No blocking while swimming, carrying, reviving or knocked. On a knocked player the right click carries.
 
 ## Swimming

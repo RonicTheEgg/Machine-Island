@@ -3,6 +3,7 @@
 [ext_resource type="Script" uid="uid://7uikd4bl4nhh" path="res://src/ui/inventory.gd" id="1_nn0ug"]
 [ext_resource type="PackedScene" uid="uid://cahdrhy6reprk" path="res://src/ui/inventory_slot.tscn" id="2_dagsi"]
 [ext_resource type="PackedScene" uid="uid://ddtpld13gal6" path="res://src/ui/item_tooltip.tscn" id="3_itemt"]
+[ext_resource type="PackedScene" uid="uid://3030kbhiaex5" path="res://src/ui/inventory_hint.tscn" id="4_ihint"]
 
 [node name="Inventory" type="Control" unique_id=966852284]
 layout_mode = 3
@@ -91,6 +92,11 @@ horizontal_alignment = 2
 vertical_alignment = 2
 
 [node name="ItemTooltip" parent="." instance=ExtResource("3_itemt")]
+unique_name_in_owner = true
+visible = false
+layout_mode = 0
+
+[node name="InventoryHint" parent="." instance=ExtResource("4_ihint")]
 unique_name_in_owner = true
 visible = false
 layout_mode = 0

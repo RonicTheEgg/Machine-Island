@@ -59,6 +59,20 @@ func sp() -> void:
 	var slot := inv.slots.find_custom(func(s): return !s.is_empty() and s.item_data.item_name == "Stone")
 	for i in 64: inv.drop_item(slot, 1); await w(0.05)
 	await w(5.0); ok("64 dropped one by one: nothing lost %s" % [stacks("Stone")], total("Stone") == 157 and stacks("Stone").size() <= 6)
+	# The right click line under the inventory.
+	var ui: InventoryUI = get_tree().current_scene.get_node("HudLayer/HudRoot/Inventory")
+	inv.add_item(load(DATA + "stone.tres"), 10); ui._set_inventory_open(true)
+	var stone := inv.slots.find_custom(func(s): return !s.is_empty() and s.item_data.item_name == "Stone")
+	var empty := inv.slots.find_custom(func(s): return s.is_empty())
+	ui._hovered_index = stone; await w(0.1)
+	ok("hint: take half, under the panel", ui.inventory_hint.visible and ui.inventory_hint.hint_label.text == "Take half" and ui.inventory_hint.position.y > ui.inventory_panel.get_global_rect().end.y)
+	ui._hovered_index = 0; await w(0.1); ok("hint: take a single item", ui.inventory_hint.hint_label.text == "Take")
+	inv.handle_slot_right_click(stone)
+	ui._hovered_index = empty; await w(0.1); ok("hint: place one", ui.inventory_hint.hint_label.text == "Place one")
+	ui._hovered_index = 0; await w(0.1); ok("hint: nothing on another item", !ui.inventory_hint.visible)
+	ui._hovered_index = -1
+	ok("hint: drop one outside the panels", ui._get_right_click_text() == ("Drop one" if ui._is_mouse_outside_panels() else ""))
+	ui._set_inventory_open(false); await w(0.1); ok("hint: hidden when closed", !ui.inventory_hint.visible)
 	get_tree().quit()
 func ask(c: int, what: String, args := []) -> Variant:
 	answer = null; _ask.rpc_id(c, what, args)

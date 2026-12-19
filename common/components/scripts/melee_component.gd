@@ -22,6 +22,10 @@ class_name MeleeComponent extends Node
 
 # Server. The tool of the last accepted swing, null once it has hit something.
 var _swing_tool: ToolData = null
+# Last collider looked at and the body it stands for, so find_in() (a recursive
+# search) only runs when the raycast hits something new.
+var _cached_collider: Object = null
+var _cached_target: CollisionObject3D = null
 
 func _ready() -> void:
 	if !parent or !tool_component or !raycast or !block or !rules:
@@ -39,6 +43,32 @@ static func find_in(node: Node) -> MeleeComponent:
 			return child as MeleeComponent
 	return null
 
+## Local player. What a swing would land on now that has health, or null.
+func get_target() -> CollisionObject3D:
+	var collider := raycast.get_collider()
+	if collider == null or raycast.global_position.distance_to(raycast.get_collision_point()) > reach:
+		return null
+	if collider != _cached_collider:
+		_cached_collider = collider
+		_cached_target = _find_body(collider)
+	return _cached_target
+
+## Local player. True while the target is able to hit back, for the block prompt.
+func is_facing_fighter() -> bool:
+	var target := get_target()
+	if target == null:
+		return false
+	var player := target as Player
+	return player == null or !(player.is_dead or player.is_knocked)
+
+func _find_body(collider: Object) -> CollisionObject3D:
+	# A knocked player's hitbox stands for the player.
+	var body := collider as CollisionObject3D
+	var player := KnockHitboxComponent.get_player(collider)
+	if player:
+		body = player
+	return body if HealthComponent.find_in(body) else null
+
 # Server and singleplayer.
 func _on_tool_used(tool: ToolData) -> void:
 	_swing_tool = tool
@@ -46,14 +76,8 @@ func _on_tool_used(tool: ToolData) -> void:
 # Owning peer. Shows nothing by itself: only the server knows if it hurts.
 func _on_swing_started(tool: ToolData) -> void:
 	await get_tree().create_timer(tool.use_cooldown * impact_moment, false).timeout
-	var body := raycast.get_collider() as CollisionObject3D
-	if !body or raycast.global_position.distance_to(raycast.get_collision_point()) > reach:
-		return
-	# A knocked player's hitbox stands for the player.
-	var player := KnockHitboxComponent.get_player(body)
-	if player:
-		body = player
-	if !HealthComponent.find_in(body):
+	var body := get_target()
+	if !body:
 		return
 	if NetworkHandler.using_multiplayer and !multiplayer.is_server():
 		_request_hit.rpc_id(1, body.get_path())

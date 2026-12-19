@@ -16,12 +16,12 @@ const _DARK_HEIGHT: float = -0.25
 const _BRIGHT_HEIGHT: float = 0.12
 
 ## From sunrise to sunset.
-@export_range(1.0, 7200.0, 1.0, "suffix:s") var day_length: float = 900.0
+@export_range(1.0, 7200.0, 1.0, "suffix:s") var day_length: float = 600.0
 ## From sunset to sunrise.
 @export_range(1.0, 7200.0, 1.0, "suffix:s") var night_length: float = 300.0
 ## Time after the first sunrise when a game starts. To look at the night, set it
 ## to just under the day length.
-@export_range(0.0, 7200.0, 1.0, "suffix:s") var start_time: float = 90.0
+@export_range(0.0, 7200.0, 1.0, "suffix:s") var start_time: float = 60.0
 ## How far the sun's path leans away from straight overhead.
 @export_range(0.0, 80.0, 1.0, "suffix:°") var sun_tilt: float = 35.0
 ## How often the server sends its time. Only corrects clocks that drifted.

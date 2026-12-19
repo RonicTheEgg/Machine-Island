@@ -13,6 +13,7 @@ signal item_picked_up(item: ItemData)
 @export var loot: LootComponent
 @export var revive: ReviveComponent
 @export var carry: CarryComponent
+@export var melee: MeleeComponent
 ## Distance to an item the server accepts, from the player's feet, in metres.
 @export var server_reach: float = 8.0
 
@@ -42,6 +43,8 @@ func _ready() -> void:
 		push_error("No loot component found in interaction controller")
 	if !revive or !carry:
 		push_error("No revive or carry component found in interaction controller")
+	if !melee:
+		push_error("No melee component found in interaction controller")
 	if !parent.entity_spawner:
 		push_error("No entity spawner on the player for interaction controller")
 
@@ -60,20 +63,22 @@ func _process(_delta: float) -> void:
 	if parent.is_carrying:
 		current_object = null
 		interaction_component = null
-		reticle.change_reticle("blocked", "Right click to put down")
+		reticle.change_reticle("default", "", 0.0, "Put down")
 		return
 
 	if revive and (revive.target or revive.progress > 0.0):
 		current_object = null
 		interaction_component = null
-		reticle.change_reticle("grab", "Hold to revive   Right click to carry", revive.progress)
+		# Carrying doesn't work during a revive.
+		var carry_text := "Carry" if carry and carry.get_target() else ""
+		reticle.change_reticle("grab", "Hold to revive", revive.progress, carry_text)
 		return
 
 	# Swimmers can't revive, only bring the other one ashore.
 	if parent.is_swimming and carry and carry.get_target():
 		current_object = null
 		interaction_component = null
-		reticle.change_reticle("grab", "Right click to carry")
+		reticle.change_reticle("grab", "", 0.0, "Carry")
 		return
 	if !parent.has_free_hands():
 		current_object = null
@@ -112,6 +117,11 @@ func _process(_delta: float) -> void:
 		if !harvest.can_damage(harvest_target):
 			reticle_name = "blocked"
 		reticle.change_reticle(reticle_name, harvest.get_verb(harvest_target))
+		return
+
+	# Shown without asking for the friendly fire rule, which only the host knows.
+	if melee and parent.can_use_tools() and melee.is_facing_fighter():
+		reticle.change_reticle("default", "", 0.0, "Hold to block, tap to parry")
 
 static func find_in(node : Node) -> InteractionController:
 	if node == null:

@@ -13,6 +13,7 @@ class_name InventoryUI extends Control
 @onready var held_icon: TextureRect = %HeldItem/Icon
 @onready var held_count_label: Label = %HeldItem/CountLabel
 @onready var item_tooltip: ItemTooltip = %ItemTooltip
+@onready var inventory_hint: InventoryHint = %InventoryHint
 
 var _inventory: InventoryComponent
 var _slot_widgets: Array[InventorySlotUI] = []
@@ -37,6 +38,8 @@ func _ready() -> void:
 func _process(_delta: float) -> void:
 	if held_item_container.visible:
 		held_item_container.global_position = get_global_mouse_position() - (held_item_container.size * 0.5)
+	# Every frame, because leaving a panel without crossing a slot sends no signal.
+	inventory_hint.show_under(_get_right_click_text(), inventory_panel)
 
 func _unhandled_input(event: InputEvent) -> void:
 	if !_inventory or _is_dead:
@@ -185,6 +188,26 @@ func _update_hover() -> void:
 		item_tooltip.visible = false
 		return
 	item_tooltip.show_for(slot.item_data, _slot_widgets[_hovered_index])
+
+# What a right click does at the mouse now, empty for nothing. Follows
+# InventoryComponent.handle_slot_right_click() and _gui_input().
+func _get_right_click_text() -> String:
+	if !_is_open or !_inventory:
+		return ""
+	var held := _inventory.held_slot
+	if _hovered_index < 0:
+		return "Drop one" if !held.is_empty() and _is_mouse_outside_panels() else ""
+	var slot := _inventory.slots[_hovered_index]
+	if held.is_empty():
+		if slot.is_empty():
+			return ""
+		return "Take half" if slot.quantity > 1 else "Take"
+	var has_room := slot.is_empty() or (slot.item_data == held.item_data and slot.quantity < slot.item_data.stack_size)
+	return "Place one" if has_room else ""
+
+func _is_mouse_outside_panels() -> bool:
+	var mouse := get_global_mouse_position()
+	return !inventory_panel.get_global_rect().has_point(mouse) and !hotbar_panel.get_global_rect().has_point(mouse)
 
 func _on_slot_hover_changed(index: int, is_hovered: bool) -> void:
 	if is_hovered:

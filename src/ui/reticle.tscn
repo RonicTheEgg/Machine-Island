@@ -9,6 +9,7 @@
 [ext_resource type="Texture2D" uid="uid://yfr3n2cirdru" path="res://assets/models/ui/icons/kbm/mouse_left.png" id="7_mouse"]
 [ext_resource type="Theme" uid="uid://cn886nv13m5f8" path="res://src/ui/ui_theme.tres" id="8_theme"]
 [ext_resource type="Script" uid="uid://blshxfix0y7mp" path="res://src/ui/progress_ring.gd" id="9_ring"]
+[ext_resource type="Texture2D" uid="uid://c20h6vbhvfm77" path="res://assets/models/ui/icons/kbm/mouse_right.png" id="10_rmb"]
 
 [sub_resource type="LabelSettings" id="LabelSettings_prompt"]
 font_size = 22
@@ -31,6 +32,7 @@ chop = ExtResource("4_chop")
 punch = ExtResource("5_punch")
 interact_icon = ExtResource("6_keye")
 attack_icon = ExtResource("7_mouse")
+right_click_icon = ExtResource("10_rmb")
 
 [node name="TextureRect" type="TextureRect" parent="." unique_id=1022384422]
 unique_name_in_owner = true
@@ -79,10 +81,16 @@ offset_top = 56.0
 offset_bottom = 104.0
 grow_horizontal = 2
 mouse_filter = 2
-theme_override_constants/separation = 10
+theme_override_constants/separation = 32
 alignment = 1
 
-[node name="PromptIcon" type="TextureRect" parent="Prompt"]
+[node name="MainPrompt" type="HBoxContainer" parent="Prompt"]
+unique_name_in_owner = true
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 10
+
+[node name="PromptIcon" type="TextureRect" parent="Prompt/MainPrompt"]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(48, 48)
 layout_mode = 2
@@ -90,7 +98,27 @@ mouse_filter = 2
 expand_mode = 1
 stretch_mode = 5
 
-[node name="PromptLabel" type="Label" parent="Prompt"]
+[node name="PromptLabel" type="Label" parent="Prompt/MainPrompt"]
+unique_name_in_owner = true
+layout_mode = 2
+label_settings = SubResource("LabelSettings_prompt")
+
+[node name="RightClickPrompt" type="HBoxContainer" parent="Prompt"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 10
+
+[node name="RightClickIcon" type="TextureRect" parent="Prompt/RightClickPrompt"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(48, 48)
+layout_mode = 2
+mouse_filter = 2
+expand_mode = 1
+stretch_mode = 5
+
+[node name="RightClickLabel" type="Label" parent="Prompt/RightClickPrompt"]
 unique_name_in_owner = true
 layout_mode = 2
 label_settings = SubResource("LabelSettings_prompt")
