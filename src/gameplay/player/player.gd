@@ -21,6 +21,8 @@ var is_swimming : bool = false
 var is_blocking : bool = false
 ## Set on every peer by BlockComponent for a moment after the guard broke.
 var is_staggered : bool = false
+## Set by BuildComponent on the local player while it chooses where to build.
+var is_placing : bool = false
 ## Set by whoever spawns the player (EntitySpawner in multiplayer, LevelManager
 ## in singleplayer) before it enters the tree.
 var level_manager : LevelManager = null
@@ -56,10 +58,10 @@ func has_free_hands() -> bool:
 func can_use_tools() -> bool:
 	return has_free_hands() and !is_swimming
 
-## Every peer. The hands can use tools and aren't busy blocking or shaken from a
-## broken guard.
+## Every peer. The hands can use tools and aren't busy blocking, building or
+## shaken from a broken guard.
 func can_swing() -> bool:
-	return can_use_tools() and !is_blocking and !is_staggered
+	return can_use_tools() and !is_blocking and !is_staggered and !is_placing
 
 func _place_at_spawn_when_ready() -> void:
 	if level_manager == null:

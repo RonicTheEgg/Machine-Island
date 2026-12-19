@@ -56,9 +56,9 @@ func get_target() -> CollisionObject3D:
 	return _cached_target
 
 ## Local player. True while the target is able to hit back, for the block prompt:
-## knocked players and dead zombies have no health left.
+## knocked players and dead zombies have no health left, and a campfire can't.
 func is_facing_fighter() -> bool:
-	return get_target() != null and is_instance_valid(_cached_health) and _cached_health.health > 0
+	return get_target() != null and is_instance_valid(_cached_health) and _cached_health.is_creature and _cached_health.health > 0
 
 func _find_body(collider: Object) -> CollisionObject3D:
 	# A knocked player's hitbox stands for the player.
@@ -103,8 +103,9 @@ func _hit(body: CollisionObject3D) -> void:
 	# A knocked or dead body loses no health, but the hit still lands.
 	if health.apply_damage(passed) > 0 or was_stopped:
 		tool_component.wear_tool()
-	# BlockComponent plays the sound of a stopped hit.
-	if was_stopped:
+	# BlockComponent plays the sound of a stopped hit, StructureBreakComponent the
+	# one of a hit on a structure.
+	if was_stopped or !health.is_creature:
 		return
 	var at := body.global_position + Vector3.UP * hit_height
 	_show_hit(at)

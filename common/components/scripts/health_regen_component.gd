@@ -3,6 +3,8 @@ class_name HealthRegenComponent extends Node
 ## singleplayer only; HealthComponent tells the other peers.
 
 @export var health: HealthComponent
+## Optional. A hungry body doesn't heal by itself.
+@export var hunger: HungerComponent
 ## Time without damage before healing starts.
 @export_range(0.0, 60.0, 0.5, "suffix:s") var delay: float = 8.0
 ## Time it takes to get 1 health back.
@@ -23,6 +25,8 @@ func _ready() -> void:
 # One small packet per health point, and only while healing.
 func _process(delta: float) -> void:
 	if health.health >= floori(health.max_health * limit):
+		return
+	if hunger and hunger.is_hungry():
 		return
 	_wait_left -= delta
 	if _wait_left > 0.0:

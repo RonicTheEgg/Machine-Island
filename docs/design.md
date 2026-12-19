@@ -1,6 +1,6 @@
 # Machine Island design
 
-Version 0.32.0-dev (versioning rules in `architecture.md`).
+Version 0.33.0-dev (versioning rules in `architecture.md`).
 
 Co-op multiplayer survival game made with Godot 4.8. The core loop is not finalized; this file records what is decided and what is open.
 
@@ -157,9 +157,22 @@ Co-op multiplayer survival game made with Godot 4.8. The core loop is not finali
   - Other metal components replace the doorway, roof, and wall.
 
 ## Survival
-- Hunger: players eat to stay fed (not designed yet).
-- Cook meat and fish over a campfire.
-- Raw meat and fish give less hunger and deal a little damage.
+- Hunger is a second bar next to the health. A full one (100) lasts 15 minutes, and goes down twice as fast while sprinting. It stands still while knocked.
+- Below 25 health doesn't come back by itself. At 0 the player loses 2 health every 4 seconds, down to 10. Hunger alone never kills.
+- A respawn fills it up.
+- Hold right click with food in hand to eat, 1.5 seconds. Food can't block.
+- Raw food gives less and takes 5 health, but never the last one. Zombie meat 15, raw fish 10, large raw fish 20.
+- Cooked meat gives 40 hunger and 15 health.
+
+## Campfire
+- B shows where it would go, left click places it, right click cancels. It costs 4 stone and 2 logs, until the building system takes over.
+- It needs open, fairly flat ground away from the water.
+- It burns for 2 minutes. Every log adds 2 minutes, up to 10. A fire that went out can be lit again with a log.
+- Holding E with logs in hand builds a stand over it (3 logs). Food hangs on the stand, up to 6 pieces, and cooks in 30 seconds while the fire burns. It never burns.
+- Anyone can take the food off.
+- Fish needs its own stand (`campfire-fishing-stand`), later with fishing or building. Until then fish can only be eaten raw.
+- Hitting it breaks it: half the materials and all the food drop.
+- At night it lights up the area, and zombies wandering within 40 m come to look. It hurts nobody.
 
 ## Guns (planned, todo 113 and 114)
 - Guns are made at the anvil. They are never found as loot.

@@ -3,6 +3,14 @@
 [ext_resource type="Script" uid="uid://dqycjdmclb2kh" path="res://src/resources/item_definitions/item_data.gd" id="1_idata"]
 [ext_resource type="PackedScene" uid="uid://c6ftaroms5a1q" path="res://assets/models/world/props/meat-raw.glb" id="2_model"]
 [ext_resource type="Texture2D" uid="uid://wgx21k4nvd8u" path="res://assets/models/ui/icons/inventory/meat-raw.png" id="3_icon"]
+[ext_resource type="Script" uid="uid://b7otwgxgxixf" path="res://src/resources/item_definitions/food_data.gd" id="4_food"]
+[ext_resource type="Resource" uid="uid://c5sc0td84t87" path="res://src/resources/item_definitions/cooked_meat.tres" id="5_cooked"]
+
+[sub_resource type="Resource" id="Resource_food"]
+script = ExtResource("4_food")
+hunger = 15
+health = -5
+cooked_item = ExtResource("5_cooked")
 
 [resource]
 script = ExtResource("1_idata")
@@ -13,5 +21,5 @@ world_scene_path = "uid://b5wm2q3fhp5e"
 held_scene = ExtResource("2_model")
 held_position = Vector3(-0.16, 0.212, -0.18)
 held_rotation = Vector3(0, 180, 180)
-held_scale = 1.0
 view_scale = 0.85
+food_data = SubResource("Resource_food")

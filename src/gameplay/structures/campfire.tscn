@@ -1,0 +1,132 @@
+[gd_scene format=3 uid="uid://ccqyh6llml4v"]
+
+[ext_resource type="Script" uid="uid://fnfmg73rfytb" path="res://src/gameplay/structures/structure.gd" id="1_strct"]
+[ext_resource type="Resource" uid="uid://fcu4e1nbk0so" path="res://src/resources/build_definitions/campfire.tres" id="2_fire"]
+[ext_resource type="Resource" uid="uid://forlvkff2s3s" path="res://src/resources/build_definitions/campfire_stand.tres" id="3_stand"]
+[ext_resource type="Resource" uid="uid://bvfsns1qcpstf" path="res://src/resources/item_definitions/log.tres" id="4_log"]
+[ext_resource type="PackedScene" uid="uid://dot0123kth0wq" path="res://assets/models/world/props/campfire-pit.glb" id="5_pit"]
+[ext_resource type="PackedScene" uid="uid://w01mlbingikt" path="res://assets/models/world/props/campfire-stand.glb" id="6_stand"]
+[ext_resource type="PackedScene" uid="uid://dk5bjtkpcxeit" path="res://common/components/scenes/health_component.tscn" id="10_healt"]
+[ext_resource type="PackedScene" uid="uid://bo5n4gpy2jt8" path="res://common/components/scenes/structure_break_component.tscn" id="11_break"]
+[ext_resource type="PackedScene" uid="uid://d2nv4phiyb7q" path="res://common/components/scenes/fuel_component.tscn" id="12_fuel"]
+[ext_resource type="PackedScene" uid="uid://biw78cwsxwv3" path="res://common/components/scenes/campfire_stand_component.tscn" id="13_stand"]
+[ext_resource type="PackedScene" uid="uid://dygx8geeomym" path="res://common/components/scenes/cooking_component.tscn" id="14_cook"]
+[ext_resource type="PackedScene" uid="uid://h3i18hvu8qgk" path="res://common/components/scenes/cooking_view_component.tscn" id="15_cview"]
+[ext_resource type="PackedScene" uid="uid://erffgm4ebbll" path="res://common/components/scenes/fire_view_component.tscn" id="16_fview"]
+[ext_resource type="PackedScene" uid="uid://cq17b777i1ph" path="res://common/components/scenes/lure_component.tscn" id="17_lure"]
+
+[sub_resource type="CylinderShape3D" id="CylinderShape3D_pit"]
+height = 0.5
+radius = 0.8
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_stand"]
+size = Vector3(2.4, 1.7, 0.4)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_flame"]
+transparency = 1
+shading_mode = 0
+vertex_color_use_as_albedo = true
+
+[sub_resource type="BoxMesh" id="BoxMesh_flame"]
+material = SubResource("StandardMaterial3D_flame")
+size = Vector3(0.24, 0.24, 0.24)
+
+[sub_resource type="Curve" id="Curve_flame"]
+_data = [Vector2(0, 0.5), 0.0, 0.0, 0, 0, Vector2(0.25, 1), 0.0, 0.0, 0, 0, Vector2(1, 0), 0.0, 0.0, 0, 0]
+point_count = 3
+
+[sub_resource type="Gradient" id="Gradient_flame"]
+offsets = PackedFloat32Array(0, 0.35, 0.75, 1)
+colors = PackedColorArray(1, 0.9, 0.45, 0.95, 1, 0.62, 0.15, 0.95, 0.95, 0.28, 0.08, 0.8, 0.5, 0.1, 0.05, 0)
+
+[node name="Campfire" type="StaticBody3D"]
+script = ExtResource("1_strct")
+data = ExtResource("2_fire")
+
+[node name="Pit" parent="." instance=ExtResource("5_pit")]
+transform = Transform3D(6, 0, 0, 0, 6, 0, 0, 0, 6, 0, -0.04, 0)
+
+[node name="Stand" parent="." instance=ExtResource("6_stand")]
+transform = Transform3D(6, 0, 0, 0, 6, 0, 0, 0, 6, 0, -0.04, 0)
+visible = false
+
+[node name="PitShape" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.25, 0)
+shape = SubResource("CylinderShape3D_pit")
+
+[node name="StandShape" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.85, 0)
+shape = SubResource("BoxShape3D_stand")
+disabled = true
+
+[node name="FirstHook" type="Marker3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.75, 1.45, 0)
+
+[node name="LastHook" type="Marker3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.75, 1.45, 0)
+
+[node name="Flames" type="CPUParticles3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.3, 0)
+emitting = false
+amount = 28
+lifetime = 0.8
+mesh = SubResource("BoxMesh_flame")
+emission_shape = 1
+emission_sphere_radius = 0.25
+direction = Vector3(0, 1, 0)
+spread = 12.0
+gravity = Vector3(0, 0.6, 0)
+initial_velocity_min = 0.5
+initial_velocity_max = 1.0
+angular_velocity_min = -120.0
+angular_velocity_max = 120.0
+angle_max = 360.0
+particle_flag_rotate_y = true
+scale_amount_min = 0.6
+scale_amount_max = 1.2
+scale_amount_curve = SubResource("Curve_flame")
+color_ramp = SubResource("Gradient_flame")
+
+[node name="FireLight" type="OmniLight3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.1, 0)
+visible = false
+light_color = Color(1, 0.62, 0.28, 1)
+light_energy = 2.5
+omni_range = 12.0
+
+[node name="HealthComponent" parent="." instance=ExtResource("10_healt")]
+max_health = 60
+is_creature = false
+
+[node name="StructureBreakComponent" parent="." node_paths=PackedStringArray("parent", "health") instance=ExtResource("11_break")]
+parent = NodePath("..")
+health = NodePath("../HealthComponent")
+
+[node name="FuelComponent" parent="." instance=ExtResource("12_fuel")]
+fuel_item = ExtResource("4_log")
+
+[node name="CampfireStandComponent" parent="." node_paths=PackedStringArray("parent", "health", "model", "shape") instance=ExtResource("13_stand")]
+parent = NodePath("..")
+health = NodePath("../HealthComponent")
+data = ExtResource("3_stand")
+model = NodePath("../Stand")
+shape = NodePath("../StandShape")
+
+[node name="CookingComponent" parent="." node_paths=PackedStringArray("parent", "health", "fuel") instance=ExtResource("14_cook")]
+parent = NodePath("..")
+health = NodePath("../HealthComponent")
+fuel = NodePath("../FuelComponent")
+
+[node name="CookingViewComponent" parent="." node_paths=PackedStringArray("cooking", "first_hook", "last_hook") instance=ExtResource("15_cview")]
+cooking = NodePath("../CookingComponent")
+first_hook = NodePath("../FirstHook")
+last_hook = NodePath("../LastHook")
+
+[node name="FireViewComponent" parent="." node_paths=PackedStringArray("fuel", "flames", "light") instance=ExtResource("16_fview")]
+fuel = NodePath("../FuelComponent")
+flames = NodePath("../Flames")
+light = NodePath("../FireLight")
+
+[node name="LureComponent" parent="." node_paths=PackedStringArray("parent", "fuel") instance=ExtResource("17_lure")]
+parent = NodePath("..")
+fuel = NodePath("../FuelComponent")

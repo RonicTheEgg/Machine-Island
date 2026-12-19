@@ -1,0 +1,13 @@
+[gd_scene format=3 uid="uid://drdl7nckmcwh"]
+
+[ext_resource type="Script" uid="uid://fk0ek64nkjxn" path="res://common/components/scripts/build_component.gd" id="1_scrpt"]
+[ext_resource type="Script" uid="uid://fywvevb4os80" path="res://src/resources/build_definitions/build_data.gd" id="2_bdata"]
+[ext_resource type="Resource" uid="uid://fcu4e1nbk0so" path="res://src/resources/build_definitions/campfire.tres" id="3_fire"]
+[ext_resource type="Resource" uid="uid://eursmfcglgdt" path="res://src/resources/sounds/build_place.tres" id="4_place"]
+[ext_resource type="Resource" uid="uid://e6to6us2n5ge" path="res://src/resources/sounds/build_invalid.tres" id="5_inval"]
+
+[node name="BuildComponent" type="Node"]
+script = ExtResource("1_scrpt")
+builds = Array[ExtResource("2_bdata")]([ExtResource("3_fire")])
+place_sound = ExtResource("4_place")
+invalid_sound = ExtResource("5_inval")

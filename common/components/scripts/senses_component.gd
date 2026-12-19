@@ -72,6 +72,12 @@ static func make_noise(source: Player, at: Vector3, radius: float) -> void:
 	for node: Node in source.get_tree().get_nodes_in_group(GROUP):
 		(node as SensesComponent)._hear(source, at, radius)
 
+## Server. Draws every enemy within radius to a place, without showing it a player.
+## Those closer than keep_away are there already.
+static func lure(from: Node3D, radius: float, keep_away: float) -> void:
+	for node: Node in from.get_tree().get_nodes_in_group(GROUP):
+		(node as SensesComponent)._notice_lure(from.global_position, radius, keep_away)
+
 ## Server. Stops going after the target.
 func forget() -> void:
 	if target:
@@ -122,6 +128,15 @@ func _hear(source: Player, at: Vector3, radius: float) -> void:
 	heard.emit(at)
 	if target == null or target == source:
 		_notice(source, at)
+
+# Every one picks its own spot on its side of the place, so they don't all push
+# towards the same point.
+func _notice_lure(at: Vector3, radius: float, keep_away: float) -> void:
+	var away := parent.global_position - at
+	away.y = 0.0
+	if parent.is_dead or target or away.length() > radius or away.length() <= keep_away * 1.5:
+		return
+	heard.emit(at + away.normalized().rotated(Vector3.UP, randf_range(-0.8, 0.8)) * keep_away)
 
 func _notice(player: Player, at: Vector3) -> void:
 	_since_noticed = 0.0

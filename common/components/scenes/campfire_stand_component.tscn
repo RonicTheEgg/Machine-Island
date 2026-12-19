@@ -1,0 +1,8 @@
+[gd_scene format=3 uid="uid://biw78cwsxwv3"]
+
+[ext_resource type="Script" uid="uid://cnpucp7qlk4f" path="res://common/components/scripts/campfire_stand_component.gd" id="1_scrpt"]
+[ext_resource type="Resource" uid="uid://eursmfcglgdt" path="res://src/resources/sounds/build_place.tres" id="2_sound"]
+
+[node name="CampfireStandComponent" type="Node"]
+script = ExtResource("1_scrpt")
+build_sound = ExtResource("2_sound")

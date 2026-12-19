@@ -97,6 +97,8 @@ func host() -> void:
 	await w(5.0)
 	var diff := same(world(), await ask(c, "world"))
 	ok("nothing lost, merged on both peers %s %s" % [stacks("Stone"), diff], total("Stone") == 128 and stacks("Stone").size() <= 8 and diff == "")
+	# Hunger sends the client a packet every 9 s, which is not what this measures.
+	for p in [me, them]: HungerComponent.find_in(p).set_process(false)
 	sim.reset(); await w(3.0); say("at rest: " + sim.line(c, 3.0)); ok("items at rest cost nothing", sim.stat(c).reliable == 0)
 	# A client picks up, only in reach.
 	drop("planks", them.global_position + Vector3(1.0, 1, 0), 1, 20); await w(2.5)

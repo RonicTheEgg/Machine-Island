@@ -186,7 +186,6 @@ transform = Transform3D(1, 0, 0, 0, 0.71064675, 0.703549, 0, -0.703549, 0.710646
 shadow_enabled = true
 
 [node name="DayNightComponent" parent="." unique_id=237511156 instance=ExtResource("23_clock")]
-start_time = 650.0
 
 [node name="SkyLightComponent" parent="." unique_id=1724658862 node_paths=PackedStringArray("clock", "light", "world_environment") instance=ExtResource("24_skylt")]
 clock = NodePath("../DayNightComponent")

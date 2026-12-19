@@ -1,0 +1,6 @@
+[gd_scene format=3 uid="uid://cq17b777i1ph"]
+
+[ext_resource type="Script" uid="uid://gsiq0g1uojih" path="res://common/components/scripts/lure_component.gd" id="1_scrpt"]
+
+[node name="LureComponent" type="Node"]
+script = ExtResource("1_scrpt")

@@ -1,12 +1,11 @@
 # Machine Island todo
 
-Version 0.32.0-dev (versioning rules in `architecture.md`). Each finished patch or feature bumps it.
+Version 0.33.0-dev (versioning rules in `architecture.md`). Each finished patch or feature bumps it.
 
-Work top to bottom, one item per branch. Finished items are deleted (how they work is in `architecture.md`, what was decided in `design.md`). Numbers are never reused; the next free one is 124.
+Work top to bottom, one item per branch. Finished items are deleted (how they work is in `architecture.md`, what was decided in `design.md`). Numbers are never reused; the next free one is 133.
 
 ## Survival and combat
-27. [ ] feature: hunger, and cooking meat and fish at a campfire (raw food gives less hunger and deals a little damage)
-28. [ ] patch: move inventory authority to the host (before currency, chests and trading)
+28. [ ] patch: move inventory authority to the host (before currency, chests and trading; eating and building already trust the client to have paid)
 29. [ ] feature: currency (earned from zombie kills and box/barrel loot; details undecided)
 30. [ ] feature: potions (healing for now)
 
@@ -19,10 +18,11 @@ Work top to bottom, one item per branch. Finished items are deleted (how they wo
 ## Crafting and building
 35. [ ] feature: processing stations: construction bench (general crafting and buildings), grinder (refining), anvil (make tools)
 36. [ ] feature: upgrade tools at the anvil
-37. [ ] feature: building system with the hammer (fence perimeter, wood frames, plank walls, walls, beds, tents, chests, canvas roof (`structure-canvas`))
+37. [ ] feature: building system with the hammer (fence perimeter, wood frames, plank walls, walls, beds, tents, chests, canvas roof (`structure-canvas`); grow it out of `BuildComponent`, which places the campfire with B now, and tell players about the key)
 38. [ ] feature: bedroll respawn point (sleeping sets the spawn point; respawn at the default spawn if the bedroll breaks)
 39. [ ] feature: metal tier and fortifying (metal frames, metal panels over planks, metal doorway, roof and wall)
 40. [ ] feature: fishing with a bucket (minigame not designed)
+127. [ ] feature: fish stand for the campfire (`campfire-fishing-stand`, with 37 or 40; needs cooked fish items, and there is no cooked fish model or icon yet)
 113. [ ] feature: gun blueprints (each weapon has its own, all rare; super rare in barrels, a bit more common in the rare chests of 112)
 114. [ ] feature: guns (fabricated at the anvil from their blueprint, never found as loot; details when it is their turn; needs 35 and 113; zombies must not pick guns up: `WeaponHolderComponent.can_hold()` takes every item with `ToolData` except bare hands, so give guns none or exclude them there)
 
@@ -42,7 +42,7 @@ Work top to bottom, one item per branch. Finished items are deleted (how they wo
 47. [ ] patch: raise the arm while holding an item, as other players see it (the grip is right since 0.12.1, but the arm hangs down in idle; the local arm is already raised into view)
 48. [ ] patch: stop the first-person held item clipping into walls
 49. [ ] patch: sync the cloud time offset so all players see the same clouds (they drift from each peer's own `TIME` now; `DayNightComponent.get_time()` is the same on every peer and could replace it)
-50. [ ] patch: level changes in multiplayer: tell clients to load the new level, clear dropped items in `EntityRoot`, start the new level's clock (`DayNightComponent` waits for `host_play_requested`)
+50. [ ] patch: level changes in multiplayer: tell clients to load the new level, clear dropped items and structures in `EntityRoot`, start the new level's clock (`DayNightComponent` waits for `host_play_requested`)
 51. [ ] patch: remove the leftover `.tscn*.tmp` files in `src/ui` and `src/core/main_game`
 53. [ ] patch: client drop and pickup requests wait for the host's confirmation and retry if none comes (the relay can drop acknowledged reliable packets when a peer is over its bandwidth cap)
 54. [ ] patch: report to NodeTunnel `relay-server` that reliable packets are acknowledged and then dropped under its rate limit
@@ -52,13 +52,18 @@ Work top to bottom, one item per branch. Finished items are deleted (how they wo
 64. [ ] patch: ignore the pause key while the main menu is open (closing the pause menu there captures the mouse)
 66. [ ] patch: use `screen_relative` instead of `relative` for mouse look in `camera_component.gd` (`relative` is scaled by the window stretch, so sensitivity changes with the window size)
 67. [ ] feature: remaster the UI elements (menus, inventory, hotbar, pause menu) with the Kenney UI pack in `assets/models/ui/general`; build on `src/ui/ui_theme.tres`, which already sets the Kenney font
-73. [ ] patch: test tree chopping, rock mining, opening boxes and barrels, health, stamina, friendly fire, dying and respawning, swimming, drowning and towing, blocking and parrying (is the 0.4 s window fair with relay lag?), zombies (10 Hz sync for up to 40, attacks and parries with lag), the time of day for clients and late joiners, the knocked state, reviving, carrying, dropped item sync, sounds and the stack label over the real NodeTunnel relay (so far only tested with direct ENet host and client processes)
+73. [ ] patch: test tree chopping, rock mining, opening boxes and barrels, health, stamina, friendly fire, dying and respawning, swimming, drowning and towing, blocking and parrying (is the 0.4 s window fair with relay lag?), zombies (10 Hz sync for up to 40, attacks and parries with lag), the time of day for clients and late joiners, the knocked state, reviving, carrying, dropped item sync, sounds, the stack label, eating and campfires (placing, stand, fuel, cooking, late joiners) over the real NodeTunnel relay (so far only tested with direct ENet host and client processes)
 74. [ ] patch: tune the `SoundData` volumes by ear in `src/resources/sounds/` (set by measured loudness only; the 0.27.0 sounds too, and `HarvestEffectsComponent.fall_impact_time` on the tree)
 95. [ ] patch: pick the voice with the skin (male or female `VoiceData` on `VoiceComponent`, synced; needs the skin choice)
 96. [ ] patch: find a use for `cloth_rustle`, `slow_breathing` and `metal_clink`, or delete them
 97. [ ] patch: delete `src/resources/sounds/player_hurt.tres`, `tree_cut.tres` and `tree_land.tres` (no longer used), and move `assets/audio/sfx/new_sfx` out of the project or give it a `.gdignore` (the mp3 sources are imported and exported with the game)
 98. [ ] patch: a pickaxe or any other wrong tool on a tree plays the punch sound (`tree_punch` is the weak hit sound)
 99. [ ] patch: out of breath only plays for the player itself, because stamina isn't synced
+128. [ ] patch: sounds for eating (`EatComponent.eat_sound`), a burning fire (a loop, `FireViewComponent.burn_sound`), and maybe hanging food and adding a log (needs the files)
+129. [ ] patch: other players don't see someone eat (no clip for it)
+130. [ ] patch: grass grows through campfires and later buildings (leave it out around structures in `Terrain.build_grass_chunk()`)
+131. [ ] patch: update the `zombies` test suite to the tuned zombies: it expects 10 to 15 damage and a player 14 m behind not being noticed, the water attack check fails now and then, and the host script uses a freed zombie
+132. [ ] patch: tune hunger, the food values, the eating pose (`_MOUTH_OFFSET` in `HeldItemComponent`) and the fire's light and flames by playing
 75. [ ] patch: remove the `TestResources` node from `map.tscn` once the resources can be gathered (the stone and scrap metal are already gone, zombie meat now drops from zombies, fish with 40; planks with 35)
 78. [ ] feature: show the item name for controller focus too (`ItemTooltip` is already placed by the slot; needs slot focus, with 69)
 107. [ ] feature: inventory improvement (hover an item in the open inventory and press Q to drop one of it; hold Q and after a short wait (a few seconds) it keeps dropping one item at a time, quickly, until released; with a stack on the cursor, holding right click and moving over other slots puts down one item in each slot it passes, for as long as it is held; double left click on an item takes every item of that kind in the whole inventory, hotbar included, into the held stack, up to the stack size; needs a drop rate cap and a check of the relay budget, since every drop is an RPC from a client to the host and a spawn event for every peer (`ItemSync`, see World item sync in `architecture.md`); the Q hint belongs in `InventoryHint`; the wait and the speed are not decided)

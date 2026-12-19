@@ -143,13 +143,13 @@ func sp() -> void:
 	zs.set_process(false)
 	for n in zombies(): n.queue_free()
 	# Deep water: a zombie swims after the player, slower than a player, and drowns after a while.
-	var water := WaterComponent.find_for(self)
+	water = WaterComponent.find_for(self)
 	var edge := Vector3.INF; var deep := Vector3.INF
 	for r in range(40, 240, 2):
-		var at := water.get_center() + Vector3(r, 0, 0)
-		var d := water.get_depth(ground(at))
-		if d < 0.3: edge = at
-		elif d > 4.0 and edge.is_finite(): deep = at; break
+		var sea_at := water.get_center() + Vector3(r, 0, 0)
+		var sea_depth := water.get_depth(ground(sea_at))
+		if sea_depth < 0.3: edge = sea_at
+		elif sea_depth > 4.0 and edge.is_finite(): deep = sea_at; break
 	ok("found shore and deep water to test in", edge.is_finite() and deep.is_finite())
 	if deep.is_finite():
 		H(p).restore(); p.global_position = ground(edge) + Vector3.UP * 0.5; await w(1.0)

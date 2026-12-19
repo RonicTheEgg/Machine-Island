@@ -19,9 +19,14 @@ enum DamageKind {
 	HIT,
 	FALL,
 	DROWN,
+	## Starving or raw food.
+	HUNGER,
 }
 
 @export_range(1, 1000) var max_health: int = 100
+## Off for things. Hits on them don't sound like flesh, and there is nobody to
+## block.
+@export var is_creature: bool = true
 
 ## Read only. Use apply_damage(), heal() and restore() to change it.
 var health: int = 0

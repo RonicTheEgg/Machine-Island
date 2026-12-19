@@ -27,7 +27,7 @@ func _ready() -> void:
 	if NetworkHandler.using_multiplayer and !multiplayer.is_server():
 		return
 	tool_component.tool_used.connect(_make_fight_noise.unbind(1))
-	health.damaged.connect(_make_fight_noise.unbind(2))
+	health.damaged.connect(_on_damaged)
 	set_process(true)
 
 func _process(delta: float) -> void:
@@ -49,6 +49,11 @@ static func find_in(node: Node) -> NoiseMakerComponent:
 		if child is NoiseMakerComponent:
 			return child as NoiseMakerComponent
 	return null
+
+# Starving is silent.
+func _on_damaged(_amount: int, kind: HealthComponent.DamageKind) -> void:
+	if kind != HealthComponent.DamageKind.HUNGER:
+		_make_fight_noise()
 
 func _make_fight_noise() -> void:
 	if _can_be_heard():

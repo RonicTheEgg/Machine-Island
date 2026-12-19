@@ -1,0 +1,6 @@
+[gd_scene format=3 uid="uid://d7frxubxw4pp"]
+
+[ext_resource type="Script" uid="uid://gdh52mwhphle" path="res://common/components/scripts/eat_component.gd" id="1_scrpt"]
+
+[node name="EatComponent" type="Node"]
+script = ExtResource("1_scrpt")

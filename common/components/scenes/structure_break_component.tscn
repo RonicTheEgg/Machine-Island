@@ -1,0 +1,10 @@
+[gd_scene format=3 uid="uid://bo5n4gpy2jt8"]
+
+[ext_resource type="Script" uid="uid://dmkh8stiq5k2" path="res://common/components/scripts/structure_break_component.gd" id="1_scrpt"]
+[ext_resource type="Resource" uid="uid://ge2kr856prs0" path="res://src/resources/sounds/block_hit_wood.tres" id="2_hit"]
+[ext_resource type="Resource" uid="uid://cafbohonnjci8" path="res://src/resources/sounds/item_land_wood.tres" id="3_break"]
+
+[node name="StructureBreakComponent" type="Node"]
+script = ExtResource("1_scrpt")
+hit_sound = ExtResource("2_hit")
+break_sound = ExtResource("3_break")

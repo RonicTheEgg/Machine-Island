@@ -2,6 +2,10 @@
 
 [ext_resource type="PackedScene" uid="uid://kjnho7l0o1nw" path="res://common/components/scenes/noise_maker_component.tscn" id="40_noise"]
 [ext_resource type="PackedScene" uid="uid://bnclfph2b74d" path="res://common/components/scenes/item_pusher_component.tscn" id="41_push"]
+[ext_resource type="PackedScene" uid="uid://djohmpyg1mr3" path="res://common/components/scenes/hunger_component.tscn" id="42_hungr"]
+[ext_resource type="PackedScene" uid="uid://d7frxubxw4pp" path="res://common/components/scenes/eat_component.tscn" id="43_eat"]
+[ext_resource type="PackedScene" uid="uid://drdl7nckmcwh" path="res://common/components/scenes/build_component.tscn" id="44_build"]
+[ext_resource type="PackedScene" uid="uid://f0r61nxoaq7r" path="res://common/components/scenes/campfire_use_component.tscn" id="45_cfire"]
 [ext_resource type="Script" uid="uid://b25cukuniokvv" path="res://src/gameplay/player/player.gd" id="1_kh5p4"]
 [ext_resource type="PackedScene" uid="uid://csldclcstpbx0" path="res://common/components/scenes/skin_component.tscn" id="2_64h4j"]
 [ext_resource type="Material" uid="uid://bsvvbj7jrjylw" path="res://assets/models/characters/player/skater_masculine_material.tres" id="2_sjr3t"]
@@ -1035,7 +1039,7 @@ raycast = NodePath("../../CameraRoot/Camera3D/InteractionRaycast")
 parent = NodePath("../..")
 raycast = NodePath("../../CameraRoot/Camera3D/InteractionRaycast")
 
-[node name="InteractionController" parent="Components" unique_id=1009747124 node_paths=PackedStringArray("parent", "interaction_raycast", "reticle", "inventory", "harvest", "loot", "revive", "carry", "melee") instance=ExtResource("3_nor3r")]
+[node name="InteractionController" parent="Components" unique_id=1009747124 node_paths=PackedStringArray("parent", "interaction_raycast", "reticle", "inventory", "harvest", "loot", "revive", "carry", "melee", "build", "campfire", "eat") instance=ExtResource("3_nor3r")]
 parent = NodePath("../..")
 interaction_raycast = NodePath("../../CameraRoot/Camera3D/InteractionRaycast")
 reticle = NodePath("../../GUI/Reticle")
@@ -1045,11 +1049,39 @@ loot = NodePath("../LootComponent")
 revive = NodePath("../ReviveComponent")
 carry = NodePath("../CarryComponent")
 melee = NodePath("../MeleeComponent")
+build = NodePath("../BuildComponent")
+campfire = NodePath("../CampfireUseComponent")
+eat = NodePath("../EatComponent")
 
 [node name="NoiseMakerComponent" parent="Components" node_paths=PackedStringArray("parent", "tool_component", "health") instance=ExtResource("40_noise")]
 parent = NodePath("../..")
 tool_component = NodePath("../ToolComponent")
 health = NodePath("../HealthComponent")
+
+[node name="HungerComponent" parent="Components" node_paths=PackedStringArray("parent", "health", "death") instance=ExtResource("42_hungr")]
+parent = NodePath("../..")
+health = NodePath("../HealthComponent")
+death = NodePath("../DeathComponent")
+
+[node name="EatComponent" parent="Components" node_paths=PackedStringArray("parent", "inventory", "held_item", "tool_component", "health", "hunger", "carry") instance=ExtResource("43_eat")]
+parent = NodePath("../..")
+inventory = NodePath("../InventoryComponent")
+held_item = NodePath("../HeldItemComponent")
+tool_component = NodePath("../ToolComponent")
+health = NodePath("../HealthComponent")
+hunger = NodePath("../HungerComponent")
+carry = NodePath("../CarryComponent")
+
+[node name="BuildComponent" parent="Components" node_paths=PackedStringArray("parent", "inventory", "camera") instance=ExtResource("44_build")]
+parent = NodePath("../..")
+inventory = NodePath("../InventoryComponent")
+camera = NodePath("../../CameraRoot/Camera3D")
+
+[node name="CampfireUseComponent" parent="Components" node_paths=PackedStringArray("parent", "inventory", "held_item", "raycast") instance=ExtResource("45_cfire")]
+parent = NodePath("../..")
+inventory = NodePath("../InventoryComponent")
+held_item = NodePath("../HeldItemComponent")
+raycast = NodePath("../../CameraRoot/Camera3D/InteractionRaycast")
 
 [node name="ItemPusherComponent" parent="Components" node_paths=PackedStringArray("parent") instance=ExtResource("41_push")]
 parent = NodePath("../..")
@@ -1087,8 +1119,9 @@ knock = NodePath("../KnockComponent")
 
 [node name="HealthComponent" parent="Components" unique_id=1370842733 instance=ExtResource("29_healt")]
 
-[node name="HealthRegenComponent" parent="Components" unique_id=1129007964 node_paths=PackedStringArray("health") instance=ExtResource("30_regen")]
+[node name="HealthRegenComponent" parent="Components" unique_id=1129007964 node_paths=PackedStringArray("health", "hunger") instance=ExtResource("30_regen")]
 health = NodePath("../HealthComponent")
+hunger = NodePath("../HungerComponent")
 
 [node name="StaminaComponent" parent="Components" unique_id=1483920657 node_paths=PackedStringArray("parent", "death") instance=ExtResource("33_stam")]
 parent = NodePath("../..")

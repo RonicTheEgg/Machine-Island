@@ -1,0 +1,27 @@
+[gd_resource type="Resource" script_class="BuildData" format=3 uid="uid://fcu4e1nbk0so"]
+
+[ext_resource type="Script" uid="uid://fywvevb4os80" path="res://src/resources/build_definitions/build_data.gd" id="1_bdata"]
+[ext_resource type="Script" uid="uid://eavaj8obuffy" path="res://src/resources/build_definitions/item_cost.gd" id="2_cost"]
+[ext_resource type="Resource" uid="uid://c61yvc3nt3wm" path="res://src/resources/item_definitions/stone.tres" id="3_stone"]
+[ext_resource type="Resource" uid="uid://bvfsns1qcpstf" path="res://src/resources/item_definitions/log.tres" id="4_log"]
+[ext_resource type="PackedScene" uid="uid://dot0123kth0wq" path="res://assets/models/world/props/campfire-pit.glb" id="5_prev"]
+
+[sub_resource type="Resource" id="Resource_stone"]
+script = ExtResource("2_cost")
+item = ExtResource("3_stone")
+amount = 4
+
+[sub_resource type="Resource" id="Resource_log"]
+script = ExtResource("2_cost")
+item = ExtResource("4_log")
+amount = 2
+
+[resource]
+script = ExtResource("1_bdata")
+build_name = "Campfire"
+costs = Array[ExtResource("2_cost")]([SubResource("Resource_stone"), SubResource("Resource_log")])
+scene_path = "uid://ccqyh6llml4v"
+preview = ExtResource("5_prev")
+preview_scale = 6.0
+radius = 1.25
+max_slope = 15.0

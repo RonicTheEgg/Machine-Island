@@ -25,6 +25,8 @@ enum Type {
 @export var view_scale: float = 1.0
 ## Set for tools only. Tools should have a stack_size of 1.
 @export var tool_data: ToolData
+## Set for food only.
+@export var food_data: FoodData
 
 ## Durability of a new item. 0 means it never breaks.
 func get_max_durability() -> int:

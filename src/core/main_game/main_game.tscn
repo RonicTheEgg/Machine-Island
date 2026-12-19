@@ -17,6 +17,7 @@
 [ext_resource type="PackedScene" uid="uid://bbpdl6rkr3r6r" path="res://src/ui/stamina_bar.tscn" id="14_sbar"]
 [ext_resource type="PackedScene" uid="uid://dssnsth2p4pb" path="res://src/ui/day_label.tscn" id="15_dlabl"]
 [ext_resource type="PackedScene" uid="uid://c2bcv5o74ey1" path="res://src/ui/underwater_filter.tscn" id="16_uwflt"]
+[ext_resource type="PackedScene" uid="uid://frrryfyjn5cd" path="res://src/ui/hunger_bar.tscn" id="17_hungr"]
 [ext_resource type="Script" uid="uid://pdpmsntdhv8x" path="res://common/multiplayer/scripts/item_sync.gd" id="20_isync"]
 [ext_resource type="Script" uid="uid://dp6alp63mixqa" path="res://common/multiplayer/scripts/item_merger.gd" id="21_imerg"]
 [ext_resource type="PackedScene" uid="uid://bcp72f5o3cgxl" path="res://src/gameplay/enemies/zombie.tscn" id="22_zomb"]
@@ -91,6 +92,9 @@ layout_mode = 1
 layout_mode = 1
 
 [node name="HealthBar" parent="HudLayer/HudRoot" unique_id=414441713 instance=ExtResource("11_hbar")]
+layout_mode = 1
+
+[node name="HungerBar" parent="HudLayer/HudRoot" unique_id=1766978466 instance=ExtResource("17_hungr")]
 layout_mode = 1
 
 [node name="StaminaBar" parent="HudLayer/HudRoot" unique_id=1730582946 instance=ExtResource("14_sbar")]

@@ -127,6 +127,40 @@ func get_available_space_for(data: ItemData) -> int:
 			space += data.stack_size - slot.quantity
 	return space
 
+## Local player. True if every cost is in the slots. The cursor doesn't count.
+func has_items(costs: Array[ItemCost]) -> bool:
+	for cost: ItemCost in costs:
+		if count_item(cost.item) < cost.amount:
+			return false
+	return true
+
+## Local player. Takes all the costs out, or nothing if something is missing.
+func take_items(costs: Array[ItemCost]) -> bool:
+	if !has_items(costs):
+		return false
+	for cost: ItemCost in costs:
+		var remaining := cost.amount
+		for slot: InventorySlot in slots:
+			if remaining <= 0:
+				break
+			if slot.is_empty() or slot.item_data != cost.item:
+				continue
+			var taken := mini(slot.quantity, remaining)
+			remaining -= taken
+			slot.quantity -= taken
+			if slot.quantity <= 0:
+				slot.clear()
+	inventory_changed.emit()
+	return true
+
+## Local player.
+func count_item(data: ItemData) -> int:
+	var count := 0
+	for slot: InventorySlot in slots:
+		if !slot.is_empty() and slot.item_data == data:
+			count += slot.quantity
+	return count
+
 # --- Cursor Dragging & Slot Clicking ---
 
 func handle_slot_left_click(index: int) -> void:

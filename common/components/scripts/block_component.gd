@@ -158,9 +158,10 @@ func _read_key() -> void:
 				stamina.drain(parry_miss_cost)
 				_change_state(State.DOWN)
 
-# The press belongs to carrying when it picks someone up or puts them down.
+# The press belongs to carrying when it picks someone up or puts them down, to
+# building while the ghost is out, and to eating with food in hand.
 func _can_start() -> bool:
-	return !_was_carrying and parent.can_use_tools() and carry.get_target() == null
+	return !_was_carrying and parent.can_use_tools() and !parent.is_placing and !tool_component.has_food() and carry.get_target() == null
 
 func _is_input_blocked() -> bool:
 	return parent.is_inventory_open or Input.mouse_mode != Input.MOUSE_MODE_CAPTURED

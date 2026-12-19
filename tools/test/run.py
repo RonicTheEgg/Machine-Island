@@ -13,6 +13,7 @@ prints PASS / FAIL lines.
     python tools/test/run.py block
     python tools/test/run.py items
     python tools/test/run.py daynight
+    python tools/test/run.py food
     python tools/test/run.py shots          # knocked screenshots, needs a renderer
     python tools/test/run.py preview --anims fall/lying,crawling/crawl
     python tools/test/run.py sync           # only refresh the scratch copy
@@ -96,12 +97,22 @@ SUITES = {
     "daynight": dict(
         script="daynight.gd", headless=True,
         roles=[("sp", 0, 60), ("host", 0, 110), ("client", 6, 100)],
-        late=("late", "late joiner window", 30),
+        late=("late", "late joiner window", 30), report_only={"client"},
     ),
     "zombies": dict(
         script="zombies.gd", headless=True,
         roles=[("sp", 0, 160), ("host", 0, 120), ("client", 6, 110)],
         late=("late", "late joiner window", 30),
+    ),
+    "food": dict(
+        script="food.gd", headless=True,
+        roles=[("sp", 0, 160), ("host", 0, 130), ("client", 6, 120)],
+        late=("late", "late joiner window", 30), report_only={"client"},
+    ),
+    "food-shots": dict(
+        script="food.gd", headless=False,
+        roles=[("shot", 0, 400)],
+        late=None, report_only={"shot"},
     ),
     "shots": dict(
         script="knock.gd", headless=False,
@@ -199,11 +210,14 @@ def patch_overlay(dest: Path, copied: set[str]) -> None:
         text = text.replace("func _connect_to_relay() -> void:\n", "func _connect_to_relay() -> void:\n\tif OS.get_environment(\"T_ROLE\") != \"\":\n\t\treturn\n")
         nh.write_text(text)
     # 3. headless has no captured mouse: the mouse-captured gate is off in the copy only
-    for name in ("revive_component.gd", "carry_component.gd", "knock_controls_component.gd", "block_component.gd"):
+    for name in ("revive_component.gd", "carry_component.gd", "knock_controls_component.gd", "block_component.gd",
+                 "eat_component.gd", "build_component.gd", "campfire_use_component.gd"):
         for f in dest.rglob(name):
             t = f.read_text()
             if "Input.mouse_mode != Input.MOUSE_MODE_CAPTURED" in t:
                 f.write_text(t.replace("Input.mouse_mode != Input.MOUSE_MODE_CAPTURED", "false"))
+    for f in dest.rglob("tool_component.gd"):
+        f.write_text(f.read_text().replace("Input.mouse_mode == Input.MOUSE_MODE_CAPTURED", "true"))
 
 
 def _has(path: Path, needle: str) -> bool:

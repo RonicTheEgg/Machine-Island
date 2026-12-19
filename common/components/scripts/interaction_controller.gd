@@ -14,6 +14,9 @@ signal item_picked_up(item: ItemData)
 @export var revive: ReviveComponent
 @export var carry: CarryComponent
 @export var melee: MeleeComponent
+@export var build: BuildComponent
+@export var campfire: CampfireUseComponent
+@export var eat: EatComponent
 ## Distance to an item the server accepts, from the player's feet, in metres.
 @export var server_reach: float = 8.0
 
@@ -45,6 +48,8 @@ func _ready() -> void:
 		push_error("No revive or carry component found in interaction controller")
 	if !melee:
 		push_error("No melee component found in interaction controller")
+	if !build or !campfire or !eat:
+		push_error("No build, campfire use or eat component found in interaction controller")
 	if !parent.entity_spawner:
 		push_error("No entity spawner on the player for interaction controller")
 
@@ -57,6 +62,17 @@ func _process(_delta: float) -> void:
 	if parent.is_inventory_open or parent.is_dead or parent.is_knocked:
 		current_object = null
 		interaction_component = null
+		return
+
+	if build and _show_build():
+		current_object = null
+		interaction_component = null
+		return
+
+	if eat and eat.progress > 0.0:
+		current_object = null
+		interaction_component = null
+		reticle.change_reticle("default", "", eat.progress, "Hold to eat")
 		return
 
 	# Hands full: only the carry key does something.
@@ -104,6 +120,10 @@ func _process(_delta: float) -> void:
 	current_object = null
 	interaction_component = null
 
+	if campfire and campfire.target:
+		reticle.change_reticle("blocked" if campfire.is_hint else "grab", campfire.prompt, campfire.progress)
+		return
+
 	if loot and loot.target:
 		if loot.target.is_open:
 			reticle.change_reticle("blocked", "Empty")
@@ -119,6 +139,12 @@ func _process(_delta: float) -> void:
 		reticle.change_reticle(reticle_name, harvest.get_verb(harvest_target))
 		return
 
+	# With food in hand the block key eats.
+	if eat and eat.get_food():
+		if eat.can_eat():
+			reticle.change_reticle("default", "", 0.0, "Hold to eat")
+		return
+
 	# Shown without asking for the friendly fire rule, which only the host knows.
 	if melee and parent.can_use_tools() and melee.is_facing_fighter():
 		reticle.change_reticle("default", "", 0.0, "Hold to block, tap to parry")
@@ -130,6 +156,18 @@ static func find_in(node : Node) -> InteractionController:
 		if child is InteractionController:
 			return child as InteractionController
 	return null
+
+# The ghost's prompts, or why there is none. False if there is nothing to say.
+func _show_build() -> bool:
+	if !build.message.is_empty():
+		reticle.change_reticle("blocked", build.message)
+	elif !build.is_choosing():
+		return false
+	elif build.problem.is_empty():
+		reticle.change_reticle("chop", "Place %s" % build.get_build_name(), 0.0, "Cancel")
+	else:
+		reticle.change_reticle("blocked", build.problem, 0.0, "Cancel")
+	return true
 
 func _get_item_prompt(component : InteractionComponent) -> String:
 	if !component.item_data:

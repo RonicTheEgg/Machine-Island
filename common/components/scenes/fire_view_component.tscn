@@ -1,0 +1,6 @@
+[gd_scene format=3 uid="uid://erffgm4ebbll"]
+
+[ext_resource type="Script" uid="uid://hvlcg062tuv6" path="res://common/components/scripts/fire_view_component.gd" id="1_scrpt"]
+
+[node name="FireViewComponent" type="Node"]
+script = ExtResource("1_scrpt")

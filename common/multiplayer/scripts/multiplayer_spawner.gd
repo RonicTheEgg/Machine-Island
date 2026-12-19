@@ -1,5 +1,5 @@
 class_name EntitySpawner extends MultiplayerSpawner
-## Spawns players and zombies into EntityRoot. The server decides every spawn and
+## Spawns players, zombies and structures into EntityRoot. The server decides every spawn and
 ## despawn; spawn_function runs on all peers. Gives each of them its level_manager
 ## and entity_spawner references before it enters the tree. Items go through ItemSync.
 
@@ -10,6 +10,7 @@ class_name EntitySpawner extends MultiplayerSpawner
 @export var zombie_scene : PackedScene
 
 var _next_zombie_id : int = 1
+var _next_structure_id : int = 1
 
 func _ready() -> void:
 	if !main_game:
@@ -73,6 +74,23 @@ func spawn_zombie(at: Vector3, seed_value: int) -> Zombie:
 		get_entity_root().add_child(zombie)
 	return zombie
 
+## Server and singleplayer. Builds a structure. Returns null on failure.
+func spawn_structure(build: BuildData, at: Vector3, yaw: float) -> Structure:
+	var data := {"type": "structure", "id": _next_structure_id, "scene": build.scene_path, "position": at, "yaw": yaw}
+	_next_structure_id += 1
+	if NetworkHandler.using_multiplayer:
+		return spawn(data) as Structure
+	var structure := _spawn_entity(data) as Structure
+	if structure:
+		get_entity_root().add_child(structure)
+	return structure
+
+## Server and singleplayer. Throws items up out of a place, one by one.
+func scatter_item(item: ItemData, amount: int, at: Vector3) -> void:
+	for i: int in amount:
+		var outwards := Vector3.FORWARD.rotated(Vector3.UP, randf() * TAU)
+		spawn_dropped_item(item.world_scene_path, at + outwards * 0.5 + Vector3.UP, outwards * 1.5 + Vector3.UP * 2.5, 1)
+
 func _spawn_entity(data: Dictionary) -> Node:
 	match data.get("type", ""):
 		"player":
@@ -89,4 +107,11 @@ func _spawn_entity(data: Dictionary) -> Node:
 			zombie.level_manager = level_manager
 			zombie.entity_spawner = self
 			return zombie
+		"structure":
+			var structure := (load(data["scene"]) as PackedScene).instantiate() as Structure
+			structure.name = "Structure_%d" % data["id"]
+			structure.position = data["position"]
+			structure.rotation.y = data["yaw"]
+			structure.entity_spawner = self
+			return structure
 	return null

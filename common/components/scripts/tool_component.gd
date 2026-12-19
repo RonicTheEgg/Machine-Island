@@ -74,6 +74,11 @@ func wear_tool(amount: int = 1) -> void:
 func has_tool() -> bool:
 	return get_tool().tool_type != ToolData.ToolType.HAND
 
+## Every peer. With food in hand the block key eats.
+func has_food() -> bool:
+	var item := held_item.get_held_item()
+	return item != null and item.food_data != null
+
 ## Owning peer only. A swing is still playing, or the item was just switched.
 func is_busy() -> bool:
 	return _cooldown_left > 0.0

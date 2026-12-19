@@ -12,21 +12,19 @@
 [ext_resource type="AnimationLibrary" uid="uid://cedvbid7hq25" path="res://assets/animations/entities/zombies/zombie_burrow_up.fbx" id="a_burrow_up"]
 [ext_resource type="AnimationLibrary" uid="uid://btxb1ta7k8qsh" path="res://assets/animations/entities/zombies/zombie_death_1.fbx" id="a_death_1"]
 [ext_resource type="AnimationLibrary" uid="uid://bo4tn2a5bofod" path="res://assets/animations/entities/zombies/zombie_death_2.fbx" id="a_death_2"]
+[ext_resource type="AnimationLibrary" uid="uid://bs68qq0gdho3l" path="res://assets/animations/entities/player/float.fbx" id="a_float"]
 [ext_resource type="AnimationLibrary" uid="uid://ybpbqf46ubap" path="res://assets/animations/entities/zombies/zombie_hit_reaction_1.fbx" id="a_hit_reaction_1"]
 [ext_resource type="AnimationLibrary" uid="uid://i0smhv1pmlbx" path="res://assets/animations/entities/zombies/zombie_hit_reaction_2.fbx" id="a_hit_reaction_2"]
-[ext_resource type="AnimationLibrary" uid="uid://bs68qq0gdho3l" path="res://assets/animations/entities/player/float.fbx" id="a_float"]
-[ext_resource type="AnimationLibrary" uid="uid://hd83d0cm2f08" path="res://assets/animations/entities/player/swimming.fbx" id="a_swimming"]
 [ext_resource type="AnimationLibrary" uid="uid://c27p5c8sll4id" path="res://assets/animations/entities/zombies/zombie_idle_1.fbx" id="a_idle_1"]
 [ext_resource type="AnimationLibrary" uid="uid://dwawxgt2ofqpo" path="res://assets/animations/entities/zombies/zombie_idle_2.fbx" id="a_idle_2"]
 [ext_resource type="AnimationLibrary" uid="uid://5g8teop0llql" path="res://assets/animations/entities/zombies/zombie_idle_3.fbx" id="a_idle_3"]
 [ext_resource type="AnimationLibrary" uid="uid://1dyfjmrh42g0" path="res://assets/animations/entities/zombies/zombie_run_1.fbx" id="a_run_1"]
 [ext_resource type="AnimationLibrary" uid="uid://c07eh2x24wruj" path="res://assets/animations/entities/zombies/zombie_run_2.fbx" id="a_run_2"]
 [ext_resource type="AnimationLibrary" uid="uid://cl6xpkaod7oyp" path="res://assets/animations/entities/zombies/zombie_scream.fbx" id="a_scream"]
+[ext_resource type="AnimationLibrary" uid="uid://hd83d0cm2f08" path="res://assets/animations/entities/player/swimming.fbx" id="a_swimming"]
 [ext_resource type="AnimationLibrary" uid="uid://b3lxhqphscv5m" path="res://assets/animations/entities/zombies/zombie_walk_1.fbx" id="a_walk_1"]
 [ext_resource type="AnimationLibrary" uid="uid://dkyexk7h2vp22" path="res://assets/animations/entities/zombies/zombie_walk_2.fbx" id="a_walk_2"]
 [ext_resource type="PackedScene" uid="uid://kjt7t8677bt1" path="res://common/components/scenes/body_variation_component.tscn" id="c0_body_"]
-[ext_resource type="PackedScene" uid="uid://rb6lm7ylvuhf" path="res://common/components/scenes/zombie_swim_component.tscn" id="c11_swim"]
-[ext_resource type="PackedScene" uid="uid://vfg4fgr3hwd0" path="res://common/components/scenes/zombie_drown_component.tscn" id="c12_drwn"]
 [ext_resource type="PackedScene" uid="uid://lvjbrsyp4nb8" path="res://common/components/scenes/senses_component.tscn" id="c1_sense"]
 [ext_resource type="PackedScene" uid="uid://b5pyu4g23kvyj" path="res://common/components/scenes/walker_component.tscn" id="c3_walke"]
 [ext_resource type="PackedScene" uid="uid://vso6jodgci6s" path="res://common/components/scenes/weapon_holder_component.tscn" id="c4_weapo"]
@@ -36,6 +34,8 @@
 [ext_resource type="PackedScene" uid="uid://be0m58jt6efsu" path="res://common/components/scenes/zombie_animation_component.tscn" id="c8_zombi"]
 [ext_resource type="PackedScene" uid="uid://oyr2rj1pjtxv" path="res://common/components/scenes/zombie_voice_component.tscn" id="c9_zombi"]
 [ext_resource type="PackedScene" uid="uid://b5xdymx6yj50u" path="res://common/components/scenes/step_sound_component.tscn" id="c10_step_"]
+[ext_resource type="PackedScene" uid="uid://rb6lm7ylvuhf" path="res://common/components/scenes/zombie_swim_component.tscn" id="c11_swim"]
+[ext_resource type="PackedScene" uid="uid://vfg4fgr3hwd0" path="res://common/components/scenes/zombie_drown_component.tscn" id="c12_drwn"]
 [ext_resource type="PackedScene" uid="uid://bnclfph2b74d" path="res://common/components/scenes/item_pusher_component.tscn" id="c_push"]
 [ext_resource type="Resource" uid="uid://ebuqc0v0h5dn" path="res://src/resources/sounds/zombie_alert.tres" id="s_alert"]
 [ext_resource type="Resource" uid="uid://jxr1ywpefc57" path="res://src/resources/sounds/zombie_death.tres" id="s_death"]
@@ -611,8 +611,8 @@ libraries/attack_4 = ExtResource("a_attack_4")
 libraries/burrow_up = ExtResource("a_burrow_up")
 libraries/death_1 = ExtResource("a_death_1")
 libraries/death_2 = ExtResource("a_death_2")
-libraries/hit_reaction_1 = ExtResource("a_hit_reaction_1")
 libraries/float = ExtResource("a_float")
+libraries/hit_reaction_1 = ExtResource("a_hit_reaction_1")
 libraries/hit_reaction_2 = ExtResource("a_hit_reaction_2")
 libraries/idle_1 = ExtResource("a_idle_1")
 libraries/idle_2 = ExtResource("a_idle_2")

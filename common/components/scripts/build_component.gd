@@ -1,0 +1,236 @@
+class_name BuildComponent extends Node
+## Places structures: the build key shows a ghost on the ground ahead, attack
+## places it and the block key cancels.
+## Owning peer: the ghost, the checks for the prompt, and taking the materials.
+## Server: checks the spot again and spawns the structure, or returns the materials.
+
+const _GHOST_OK: Color = Color(0.35, 0.8, 1.0, 0.6)
+const _GHOST_BAD: Color = Color(1.0, 0.3, 0.25, 0.6)
+## How long a message stays after the ghost couldn't be shown, in seconds.
+const _MESSAGE_TIME: float = 2.5
+
+@export var parent: Player
+@export var inventory: InventoryComponent
+@export var camera: Camera3D
+## What can be built. The ghost shows the first one until there is a choice. The
+## server is told the number in this list.
+@export var builds: Array[BuildData] = []
+## How far from the camera the ghost can stand.
+@export_range(1.0, 20.0, 0.1, "suffix:m") var reach: float = 6.0
+## Distance the server accepts, from the player's feet.
+@export_range(1.0, 30.0, 0.1, "suffix:m") var server_reach: float = 9.0
+@export var place_sound: SoundData
+## Your own, when it can't go there.
+@export var invalid_sound: SoundData
+
+## Owning peer. For the prompt: what is wrong with the spot, or empty.
+var problem: String = ""
+## Owning peer. Shown for a moment after the build key did nothing.
+var message: String = ""
+
+# Owning peer.
+var _ghost: Node3D = null
+var _ghost_material: StandardMaterial3D = null
+var _spot: Vector3 = Vector3.INF
+var _message_left: float = 0.0
+
+func _ready() -> void:
+	set_process(false)
+	set_physics_process(false)
+	if !parent or !inventory or !camera or builds.is_empty():
+		push_error("build component is missing a reference")
+		return
+	set_process(parent.is_local)
+	set_physics_process(parent.is_local)
+
+# Owning peer.
+func _process(delta: float) -> void:
+	_message_left -= delta
+	if _message_left <= 0.0:
+		message = ""
+	if !parent.is_placing:
+		if Input.is_action_just_pressed("build") and _can_build():
+			_start()
+		return
+	if _ghost == null:
+		# The click that ended it must not swing or block too.
+		if !Input.is_action_pressed("attack") and !Input.is_action_pressed("block"):
+			parent.is_placing = false
+		return
+	if !_can_build() or Input.is_action_just_pressed("build") or Input.is_action_just_pressed("block"):
+		_stop()
+	elif Input.is_action_just_pressed("attack"):
+		_try_place()
+
+# Owning peer. In the physics step, because it casts rays.
+func _physics_process(_delta: float) -> void:
+	if _ghost == null:
+		return
+	_spot = _find_spot()
+	_ghost.visible = _spot.is_finite()
+	problem = "Too far away"
+	if !_spot.is_finite():
+		return
+	problem = _get_problem(_get_build(), _spot)
+	_ghost.global_position = _spot
+	_ghost.rotation.y = parent.rotation.y
+	_ghost_material.albedo_color = _GHOST_OK if problem.is_empty() else _GHOST_BAD
+
+func _exit_tree() -> void:
+	if is_instance_valid(_ghost):
+		_ghost.queue_free()
+
+static func find_in(node: Node) -> BuildComponent:
+	if node == null:
+		return null
+	for child: Node in node.find_children("*", "", true, false):
+		if child is BuildComponent:
+			return child as BuildComponent
+	return null
+
+## Owning peer. True while the ghost is out.
+func is_choosing() -> bool:
+	return _ghost != null
+
+## Owning peer. For the prompt.
+func get_build_name() -> String:
+	return _get_build().build_name
+
+func _get_build() -> BuildData:
+	return builds[0]
+
+func _can_build() -> bool:
+	if parent.is_inventory_open or Input.mouse_mode != Input.MOUSE_MODE_CAPTURED:
+		return false
+	return parent.can_use_tools() and !parent.is_blocking and !parent.is_staggered
+
+func _start() -> void:
+	var build := _get_build()
+	if !inventory.has_items(build.costs):
+		message = "%s needs %s" % [build.build_name, build.get_cost_text()]
+		_message_left = _MESSAGE_TIME
+		_play_invalid()
+		return
+	message = ""
+	problem = "Too far away"
+	_spot = Vector3.INF
+	_ghost_material = StandardMaterial3D.new()
+	_ghost_material.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	_ghost_material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	# Grass would hide it.
+	_ghost_material.no_depth_test = true
+	_ghost_material.albedo_color = _GHOST_BAD
+	_ghost = Node3D.new()
+	_ghost.visible = false
+	var model := build.preview.instantiate() as Node3D
+	model.scale = Vector3.ONE * build.preview_scale
+	_ghost.add_child(model)
+	for mesh: Node in _ghost.find_children("*", "MeshInstance3D", true, false):
+		(mesh as MeshInstance3D).material_override = _ghost_material
+		(mesh as MeshInstance3D).cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	parent.level_manager.effect_root.add_child(_ghost)
+	parent.is_placing = true
+
+# is_placing stays on until the mouse buttons are up.
+func _stop() -> void:
+	_ghost.queue_free()
+	_ghost = null
+
+func _try_place() -> void:
+	var build := _get_build()
+	if !problem.is_empty() or !inventory.has_items(build.costs):
+		_play_invalid()
+		return
+	inventory.take_items(build.costs)
+	var yaw := parent.rotation.y
+	var at := _spot
+	_stop()
+	if NetworkHandler.using_multiplayer and !multiplayer.is_server():
+		_request_place.rpc_id(1, builds.find(build), at, yaw)
+	elif !_place(build, at, yaw):
+		_give_back(build)
+
+func _give_back(build: BuildData) -> void:
+	for cost: ItemCost in build.costs:
+		inventory.add_or_drop(cost.item, cost.amount)
+
+func _play_invalid() -> void:
+	OneShotSound.play_at(invalid_sound, parent, camera.global_position)
+
+# Where the player looks, or the ground below the end of its reach.
+func _find_spot() -> Vector3:
+	var from := camera.global_position
+	var to := from - camera.global_basis.z * reach
+	var hit := _cast(from, to)
+	if hit.is_empty():
+		hit = _cast(to, to + Vector3.DOWN * reach)
+	return hit.position if !hit.is_empty() else Vector3.INF
+
+func _cast(from: Vector3, to: Vector3) -> Dictionary:
+	var exclude: Array[RID] = [parent.get_rid()]
+	var query := PhysicsRayQueryParameters3D.create(from, to, 1, exclude)
+	return parent.get_world_3d().direct_space_state.intersect_ray(query)
+
+# Owning peer and server. Empty if the build can stand there. The server has no
+# trees and rocks far from its own player, so it relies on the owner for those.
+func _get_problem(build: BuildData, at: Vector3) -> String:
+	var space := parent.get_world_3d().direct_space_state
+	var ground := _cast(at + Vector3.UP * 0.5, at + Vector3.DOWN * 0.5)
+	if ground.is_empty() or !((ground.collider as Node).get_parent() is Terrain):
+		return "Needs open ground"
+	if (ground.normal as Vector3).angle_to(Vector3.UP) > deg_to_rad(build.max_slope):
+		return "Too steep"
+	var water := WaterComponent.find_for(self)
+	if water and water.get_depth(at) > -0.2:
+		return "Too close to the water"
+	var shape := CylinderShape3D.new()
+	shape.radius = build.radius
+	shape.height = 2.0
+	var query := PhysicsShapeQueryParameters3D.new()
+	query.shape = shape
+	query.transform = Transform3D(Basis.IDENTITY, at + Vector3.UP)
+	query.collision_mask = 1 | 4
+	query.exclude = [ground.rid]
+	for result: Dictionary in space.intersect_shape(query, 32):
+		# Items on the ground are no obstacle.
+		if !(result.collider is RigidBody3D):
+			return "Something is in the way"
+	return ""
+
+# Server and singleplayer.
+func _place(build: BuildData, at: Vector3, yaw: float) -> bool:
+	if !parent.entity_spawner or parent.global_position.distance_to(at) > server_reach:
+		return false
+	if !_get_problem(build, at).is_empty() or parent.entity_spawner.spawn_structure(build, at, yaw) == null:
+		return false
+	_show_placed(at)
+	if NetworkHandler.using_multiplayer:
+		_receive_placed.rpc(at)
+	return true
+
+# Every peer.
+func _show_placed(at: Vector3) -> void:
+	OneShotSound.play_at(place_sound, parent, at)
+
+# Server. Only the player's owner may build with it.
+@rpc("any_peer", "call_remote", "reliable")
+func _request_place(index: int, at: Vector3, yaw: float) -> void:
+	if !multiplayer.is_server() or multiplayer.get_remote_sender_id() != parent.get_multiplayer_authority():
+		return
+	if index < 0 or index >= builds.size():
+		return
+	if !at.is_finite() or !is_finite(yaw) or !parent.can_use_tools() or !_place(builds[index], at, yaw):
+		_refuse_place.rpc_id(multiplayer.get_remote_sender_id(), index)
+
+# Owning client. The spot was no good for the server, so the materials come back.
+@rpc("any_peer", "call_remote", "reliable")
+func _refuse_place(index: int) -> void:
+	if multiplayer.get_remote_sender_id() == 1 and parent.is_local:
+		_give_back(builds[index])
+		_play_invalid()
+
+# Other peers. Only a sound, so a lost packet skips one.
+@rpc("any_peer", "call_remote", "unreliable")
+func _receive_placed(at: Vector3) -> void:
+	if multiplayer.get_remote_sender_id() == 1:
+		_show_placed(at)
