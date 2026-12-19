@@ -1,0 +1,6 @@
+[gd_scene format=3 uid="uid://bnclfph2b74d"]
+
+[ext_resource type="Script" uid="uid://ghfdqk4a5w5t" path="res://common/components/scripts/item_pusher_component.gd" id="1_scrpt"]
+
+[node name="ItemPusherComponent" type="Node"]
+script = ExtResource("1_scrpt")

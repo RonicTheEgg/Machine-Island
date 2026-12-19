@@ -1,0 +1,6 @@
+[gd_scene format=3 uid="uid://bdd4xy5hwld8r"]
+
+[ext_resource type="Script" uid="uid://b5lvuelb7dsjk" path="res://common/components/scripts/grave_field_component.gd" id="1_scrpt"]
+
+[node name="GraveFieldComponent" type="Node"]
+script = ExtResource("1_scrpt")

@@ -1,15 +1,15 @@
 [remap]
 
-importer="scene"
+importer="animation_library"
 importer_version=1
-type="PackedScene"
-uid="uid://cq2ssvlao4cko"
-path="res://.godot/imported/idle.fbx-086ff79c1877daa32189e007f8611340.scn"
+type="AnimationLibrary"
+uid="uid://cfcm0ds1uywam"
+path="res://.godot/imported/zombie_attack_2.fbx-54ab4f42b9e92c4bd317ee5dcd72bc72.res"
 
 [deps]
 
-source_file="res://assets/animations/entities/zombies/idle.fbx"
-dest_files=["res://.godot/imported/idle.fbx-086ff79c1877daa32189e007f8611340.scn"]
+source_file="res://assets/animations/entities/zombies/zombie_attack_2.fbx"
+dest_files=["res://.godot/imported/zombie_attack_2.fbx-54ab4f42b9e92c4bd317ee5dcd72bc72.res"]
 
 [params]
 
@@ -33,10 +33,10 @@ meshes/force_disable_compression=false
 skins/use_named_skins=true
 animation/import=true
 animation/fps=30
-animation/trimming=true
-animation/remove_immutable_tracks=true
+animation/trimming=false
+animation/remove_immutable_tracks=false
 animation/import_rest_as_RESET=false
-import_script/path=""
+import_script/path="res://common/importers/mixamo_import.gd"
 materials/extract=0
 materials/extract_format=0
 materials/extract_path=""

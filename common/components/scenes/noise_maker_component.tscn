@@ -1,0 +1,6 @@
+[gd_scene format=3 uid="uid://kjnho7l0o1nw"]
+
+[ext_resource type="Script" uid="uid://yq3dijug1s7n" path="res://common/components/scripts/noise_maker_component.gd" id="1_scrpt"]
+
+[node name="NoiseMakerComponent" type="Node"]
+script = ExtResource("1_scrpt")

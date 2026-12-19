@@ -1,0 +1,42 @@
+[gd_resource type="Resource" script_class="EnemyData" format=3 uid="uid://4g67kfcmdtnq"]
+
+[ext_resource type="Script" uid="uid://bfatuvxx58git" path="res://src/resources/enemy_definitions/enemy_data.gd" id="1_edata"]
+[ext_resource type="Script" uid="uid://wwy3djdqpfc2" path="res://src/resources/enemy_definitions/melee_move.gd" id="2_move"]
+[ext_resource type="Material" uid="uid://hcklubduihad" path="res://assets/models/characters/enemies/zombie_a_material.tres" id="3_skina"]
+[ext_resource type="Material" uid="uid://b4pr3s1c5hdva" path="res://assets/models/characters/enemies/zombie_c_material.tres" id="4_skinc"]
+[ext_resource type="Resource" uid="uid://cpo3xdpn5eu1" path="res://src/resources/sounds/swing_punch.tres" id="5_swing"]
+[ext_resource type="Resource" uid="uid://f70vv8248sv4" path="res://src/resources/sounds/punch_hit.tres" id="6_hit"]
+
+[sub_resource type="Resource" id="Resource_attack_1"]
+script = ExtResource("2_move")
+animation = &"attack_1/attack_1"
+hit_times = PackedFloat32Array(0.95, 1.52)
+damage_factor = 0.6
+speed = 1.2
+
+[sub_resource type="Resource" id="Resource_attack_2"]
+script = ExtResource("2_move")
+animation = &"attack_2/attack_2"
+hit_times = PackedFloat32Array(1.22)
+speed = 1.3
+
+[sub_resource type="Resource" id="Resource_attack_3"]
+script = ExtResource("2_move")
+animation = &"attack_3/attack_3"
+hit_times = PackedFloat32Array(0.35, 0.78, 1.22)
+damage_factor = 0.4
+speed = 1.1
+
+[sub_resource type="Resource" id="Resource_attack_4"]
+script = ExtResource("2_move")
+animation = &"attack_4/attack_4"
+hit_times = PackedFloat32Array(0.65)
+
+[resource]
+script = ExtResource("1_edata")
+enemy_name = "Zombie"
+skins = Array[Material]([ExtResource("3_skina"), ExtResource("4_skinc")])
+moves = Array[ExtResource("2_move")]([SubResource("Resource_attack_1"), SubResource("Resource_attack_2"), SubResource("Resource_attack_3"), SubResource("Resource_attack_4")])
+swing_sound = ExtResource("5_swing")
+hit_sound = ExtResource("6_hit")
+drop_scene_path = "uid://b5wm2q3fhp5e"

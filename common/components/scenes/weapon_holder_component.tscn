@@ -1,0 +1,6 @@
+[gd_scene format=3 uid="uid://vso6jodgci6s"]
+
+[ext_resource type="Script" uid="uid://b6si8gohcv8o3" path="res://common/components/scripts/weapon_holder_component.gd" id="1_scrpt"]
+
+[node name="WeaponHolderComponent" type="Node"]
+script = ExtResource("1_scrpt")

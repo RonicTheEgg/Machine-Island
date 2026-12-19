@@ -1,0 +1,6 @@
+[gd_scene format=3 uid="uid://b5pyu4g23kvyj"]
+
+[ext_resource type="Script" uid="uid://71874wk0ees1" path="res://common/components/scripts/walker_component.gd" id="1_scrpt"]
+
+[node name="WalkerComponent" type="Node"]
+script = ExtResource("1_scrpt")

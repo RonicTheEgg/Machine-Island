@@ -1,0 +1,6 @@
+[gd_scene format=3 uid="uid://ujhh5blw7ein"]
+
+[ext_resource type="Script" uid="uid://bt3chc17tioym" path="res://common/components/scripts/zombie_brain_component.gd" id="1_scrpt"]
+
+[node name="ZombieBrainComponent" type="Node"]
+script = ExtResource("1_scrpt")

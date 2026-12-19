@@ -1,0 +1,6 @@
+[gd_scene format=3 uid="uid://kjt7t8677bt1"]
+
+[ext_resource type="Script" uid="uid://u4ou3ft6phdr" path="res://common/components/scripts/body_variation_component.gd" id="1_scrpt"]
+
+[node name="BodyVariationComponent" type="Node"]
+script = ExtResource("1_scrpt")

@@ -1,12 +1,10 @@
 # Machine Island todo
 
-Version 0.29.2-dev (versioning rules in `architecture.md`). Each finished patch or feature bumps it.
+Version 0.32.0-dev (versioning rules in `architecture.md`). Each finished patch or feature bumps it.
 
-Work top to bottom, one item per branch. Finished items are deleted (how they work is in `architecture.md`, what was decided in `design.md`). Numbers are never reused; the next free one is 117.
+Work top to bottom, one item per branch. Finished items are deleted (how they work is in `architecture.md`, what was decided in `design.md`). Numbers are never reused; the next free one is 124.
 
 ## Survival and combat
-26. [ ] feature: zombie logic (spawning and burrowing are 110; give them a `NightGlowComponent`, players have one; zombies drop zombie meat, and ignore knocked players: `Player.is_knocked`; sounds are ready: `zombie_alert`, `zombie_groan` now and then, `zombie_death`, player footsteps, punch sounds for attacks and hits, the plain impact when hit; their attacks have to go through `BlockComponent.receive_hit()` before `apply_damage()`, and `BlockComponent.attacker_parried` tells them to stagger; `InteractionRaycast` needs layer 3 in its mask so swings and the block prompt can reach them)
-110. [ ] feature: zombies come out of the ground at night and burrow back into it by day (not all at once: dynamic spawning through the night; the server listens to `DayNightComponent.phase_changed`; with 26)
 27. [ ] feature: hunger, and cooking meat and fish at a campfire (raw food gives less hunger and deals a little damage)
 28. [ ] patch: move inventory authority to the host (before currency, chests and trading)
 29. [ ] feature: currency (earned from zombie kills and box/barrel loot; details undecided)
@@ -26,7 +24,7 @@ Work top to bottom, one item per branch. Finished items are deleted (how they wo
 39. [ ] feature: metal tier and fortifying (metal frames, metal panels over planks, metal doorway, roof and wall)
 40. [ ] feature: fishing with a bucket (minigame not designed)
 113. [ ] feature: gun blueprints (each weapon has its own, all rare; super rare in barrels, a bit more common in the rare chests of 112)
-114. [ ] feature: guns (fabricated at the anvil from their blueprint, never found as loot; details when it is their turn; needs 35 and 113)
+114. [ ] feature: guns (fabricated at the anvil from their blueprint, never found as loot; details when it is their turn; needs 35 and 113; zombies must not pick guns up: `WeaponHolderComponent.can_hold()` takes every item with `ToolData` except bare hands, so give guns none or exclude them there)
 
 ## World
 111. [ ] feature: beaches (with 45)
@@ -54,14 +52,14 @@ Work top to bottom, one item per branch. Finished items are deleted (how they wo
 64. [ ] patch: ignore the pause key while the main menu is open (closing the pause menu there captures the mouse)
 66. [ ] patch: use `screen_relative` instead of `relative` for mouse look in `camera_component.gd` (`relative` is scaled by the window stretch, so sensitivity changes with the window size)
 67. [ ] feature: remaster the UI elements (menus, inventory, hotbar, pause menu) with the Kenney UI pack in `assets/models/ui/general`; build on `src/ui/ui_theme.tres`, which already sets the Kenney font
-73. [ ] patch: test tree chopping, rock mining, opening boxes and barrels, health, stamina, friendly fire, dying and respawning, swimming, drowning and towing, blocking and parrying (is the 0.4 s window fair with relay lag?), the time of day for clients and late joiners, the knocked state, reviving, carrying, dropped item sync, sounds and the stack label over the real NodeTunnel relay (so far only tested with direct ENet host and client processes)
+73. [ ] patch: test tree chopping, rock mining, opening boxes and barrels, health, stamina, friendly fire, dying and respawning, swimming, drowning and towing, blocking and parrying (is the 0.4 s window fair with relay lag?), zombies (10 Hz sync for up to 40, attacks and parries with lag), the time of day for clients and late joiners, the knocked state, reviving, carrying, dropped item sync, sounds and the stack label over the real NodeTunnel relay (so far only tested with direct ENet host and client processes)
 74. [ ] patch: tune the `SoundData` volumes by ear in `src/resources/sounds/` (set by measured loudness only; the 0.27.0 sounds too, and `HarvestEffectsComponent.fall_impact_time` on the tree)
 95. [ ] patch: pick the voice with the skin (male or female `VoiceData` on `VoiceComponent`, synced; needs the skin choice)
 96. [ ] patch: find a use for `cloth_rustle`, `slow_breathing` and `metal_clink`, or delete them
 97. [ ] patch: delete `src/resources/sounds/player_hurt.tres`, `tree_cut.tres` and `tree_land.tres` (no longer used), and move `assets/audio/sfx/new_sfx` out of the project or give it a `.gdignore` (the mp3 sources are imported and exported with the game)
 98. [ ] patch: a pickaxe or any other wrong tool on a tree plays the punch sound (`tree_punch` is the weak hit sound)
 99. [ ] patch: out of breath only plays for the player itself, because stamina isn't synced
-75. [ ] patch: remove the `TestResources` node from `map.tscn` once the resources can be gathered (the stone and scrap metal are already gone, zombie meat with 26, fish with 40; planks with 35)
+75. [ ] patch: remove the `TestResources` node from `map.tscn` once the resources can be gathered (the stone and scrap metal are already gone, zombie meat now drops from zombies, fish with 40; planks with 35)
 78. [ ] feature: show the item name for controller focus too (`ItemTooltip` is already placed by the slot; needs slot focus, with 69)
 107. [ ] feature: inventory improvement (hover an item in the open inventory and press Q to drop one of it; hold Q and after a short wait (a few seconds) it keeps dropping one item at a time, quickly, until released; with a stack on the cursor, holding right click and moving over other slots puts down one item in each slot it passes, for as long as it is held; double left click on an item takes every item of that kind in the whole inventory, hotbar included, into the held stack, up to the stack size; needs a drop rate cap and a check of the relay budget, since every drop is an RPC from a client to the host and a spawn event for every peer (`ItemSync`, see World item sync in `architecture.md`); the Q hint belongs in `InventoryHint`; the wait and the speed are not decided)
 80. [ ] patch: some rocks and trees float above or sink into the ground (about 50 rocks and 65 trees are more than 0.3 m too high, up to 1.3 m): they are placed with `Terrain.get_height()`, but the mesh is coarser. Use `get_surface_height()`, like the boxes and barrels do
@@ -74,6 +72,15 @@ Work top to bottom, one item per branch. Finished items are deleted (how they wo
 103. [ ] patch: nothing on screen shows that the stronger hit after a parry is ready, or how long it lasts
 104. [ ] patch: give metal tools and weapons `block_hit_metal` as their `ToolData.block_sound` (with 36; the starter tools use the wood sound)
 81. [ ] patch: add potions and currency to the box and barrel loot tables in `src/resources/loot_definitions/` (with 29 and 30)
+117. [ ] patch: tune zombies in the editor: the hit times, damage factors and speeds of the moves in `zombie.tres` (found from the arm swings in the clips, not seen), `emerge_speed`, `alert_speed` and the walk and run clip speeds on `ZombieAnimationComponent`, the glow, and whether `burrow_up` looks like coming out of the ground (it starts lying flat 1.2 m ahead; a sink into the ground may be needed)
+118. [ ] patch: zombies have no pathfinding: they walk straight at their goal and step aside when stuck, so rocks, steep slopes and later buildings can hold them (a navigation mesh of the island)
+119. [ ] patch: only sync zombies near each player (`MultiplayerSynchronizer` visibility filters), and measure the zombie traffic over the real relay
+126. [ ] patch: zombies make no sound or effect when they enter or leave the water (a splash like the player's, `SwimSoundComponent`), and they don't hear a swimming player any differently; tune `swim_speed`, `drown_time`, `swim_damage_factor` and `swim_attack_speed` in `zombie.tres` by playing a chase through the water
+124. [ ] patch: the zombie flinch is a full-body clip on the AnimationPlayer, so a running zombie's feet slide for `hit_time` (0.6 s) and it doesn't flinch during an attack or the scream; an AnimationTree with an upper-body one-shot (like the player's) would fix both
+125. [ ] asset: rename the player hit clips to snake_case like the others (`Big Hit To Head.fbx` and so on) in the FileSystem dock, and update `source_file` in `player_retarget.tres` to match
+121. [ ] patch: `zombie.tscn` carries its own copy of the player's model and skeleton (147 KB); move the model into one scene both use
+122. [ ] patch: delete `assets/models/characters/characterMedium.fbx` if nothing else will use it (zombies use the player's model)
+123. [ ] patch: the project instructions call layer 2 "Player", but players are on layer 1 with the world; only the knocked hitbox is on 2 (zombies are on 3)
 108. [ ] patch: tune day and night by eye (colours and energies on `SkyLightComponent` in `map.tscn`, the glow on `night_glow_component.tscn`; built without seeing it in the engine), and check how the moving sun's shadows look
 109. [ ] patch: delete or shrink the source of `night_sky.png` if the repo gets heavy (43 MB, 16384 x 8192; the game imports it at 8192 x 4096)
 

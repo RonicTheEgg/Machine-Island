@@ -150,6 +150,16 @@ func merge_items(target: RigidBody3D, sources: Array[RigidBody3D]) -> void:
 	if moved > 0:
 		into.quantity += moved
 
+## Server and singleplayer. Sets an item moving again, for a body that walks
+## into it. Every peer gets its new speed and simulates the rest by itself.
+func push_item(item: RigidBody3D, velocity: Vector3) -> void:
+	var id := _get_id(item)
+	if id == 0 or !_is_server():
+		return
+	_wake(item)
+	item.linear_velocity = velocity
+	_queue(_write_item(id, item))
+
 ## Every peer. All items in the world.
 func get_items() -> Array[RigidBody3D]:
 	return _items.values()
@@ -243,6 +253,16 @@ func _glide_to(item: RigidBody3D, at: Transform3D) -> void:
 	var tween := item.create_tween()
 	tween.tween_property(item, "global_transform", at, glide_time)
 	item.set_meta(&"glide", tween)
+
+func _wake(item: RigidBody3D) -> void:
+	if item.has_meta(&"glide"):
+		(item.get_meta(&"glide") as Tween).kill()
+		item.remove_meta(&"glide")
+	var settle := SettleComponent.find_in(item)
+	if settle:
+		settle.wake()
+	else:
+		item.freeze = false
 
 func _stop(item: RigidBody3D) -> void:
 	if item.has_meta(&"glide"):
@@ -433,6 +453,9 @@ func _apply_item(type: Event, id: int, item: RigidBody3D, events: StreamPeerBuff
 		_rests[id] = at
 		_stop(item)
 	else:
+		# Pushed: it rests somewhere new, which the server will send.
+		_rests.erase(id)
+		_wake(item)
 		item.linear_velocity = velocity
 
 func _get_transform(events: StreamPeerBuffer) -> Transform3D:

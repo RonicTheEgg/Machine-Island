@@ -1,0 +1,6 @@
+[gd_scene format=3 uid="uid://oyr2rj1pjtxv"]
+
+[ext_resource type="Script" uid="uid://pgs7nnyf526j" path="res://common/components/scripts/zombie_voice_component.gd" id="1_scrpt"]
+
+[node name="ZombieVoiceComponent" type="Node"]
+script = ExtResource("1_scrpt")

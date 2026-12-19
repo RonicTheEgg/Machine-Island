@@ -42,6 +42,10 @@ func get_depth(position: Vector3) -> float:
 		return -INF
 	return terrain.global_position.y + terrain.sea_level - position.y
 
+## The middle of the island, where the current leads.
+func get_center() -> Vector3:
+	return terrain.global_position if terrain else Vector3.ZERO
+
 ## Horizontal velocity of the water at a position. Grows with the distance.
 func get_current(position: Vector3) -> Vector3:
 	if !terrain:

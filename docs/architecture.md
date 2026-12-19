@@ -1,6 +1,6 @@
 # Machine Island architecture
 
-Godot 4.8 (Forward+, D3D12), GDScript. Version 0.29.2-dev. Last updated: 2026-12-19.
+Godot 4.8 (Forward+, D3D12), GDScript. Version 0.32.0-dev. Last updated: 2026-12-19.
 
 When this file disagrees with the code, the code wins. Add a short section here after each finished system. Known issues live in `todo.md`, design decisions in `design.md`.
 
@@ -50,7 +50,7 @@ common
 
 | What                                                                                                                                                              | Location                                         |
 | ----------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------ |
-| Components (`AnimationComponent`, `BlockComponent`, `BlockPoseComponent`, `BlockSoundComponent`, `BlockViewComponent`, `BodyTurnComponent`, `CameraComponent`, `CarriedFollowComponent`, `CarryComponent`, `CarryPoseComponent`, `CrawlComponent`, `DamageShrinkComponent`, `DayNightComponent`, `DeathCameraComponent`, `DeathComponent`, `DeathDropComponent`, `DeathPoseComponent`, `DrownComponent`, `FallDamageComponent`, `FallRecoveryComponent`, `FallWindComponent`, `FloatComponent`, `FootstepComponent`, `HandIKModifier`, `HarvestComponent`, `HarvestEffectsComponent`, `HarvestRegistryComponent`, `HarvestableComponent`, `HealthComponent`, `HealthRegenComponent`, `HeartbeatComponent`, `HeldItemComponent`, `HurtEffectsComponent`, `ImpactSoundComponent`, `InteractionComponent`, `InteractionController`, `InventoryComponent`, `KnockCameraComponent`, `KnockComponent`, `KnockControlsComponent`, `KnockHitboxComponent`, `KnockPoseComponent`, `KnockShapeComponent`, `LookModifier`, `LootComponent`, `LootFieldComponent`, `LootRegistryComponent`, `LootableComponent`, `MeleeComponent`, `MovementComponent`, `NightGlowComponent`, `RespawnComponent`, `ReviveComponent`, `RevivePoseComponent`, `RockFieldComponent`, `SettleComponent`, `SkinComponent`, `SkyLightComponent`, `StackLabelComponent`, `StaminaComponent`, `StateSoundComponent`, `SwimComponent`, `SwimPoseComponent`, `SwimSoundComponent`, `ToolComponent`, `UnderwaterSoundComponent`, `ViewMotionComponent`, `VisualSmoothingComponent`, `VoiceComponent`, `WaterComponent`) | `res://common/components/scenes/` and `scripts/` |
+| Components (`AnimationComponent`, `BlockComponent`, `BlockPoseComponent`, `BlockSoundComponent`, `BlockViewComponent`, `BodyTurnComponent`, `CameraComponent`, `CarriedFollowComponent`, `CarryComponent`, `CarryPoseComponent`, `CrawlComponent`, `DamageShrinkComponent`, `DayNightComponent`, `DeathCameraComponent`, `DeathComponent`, `DeathDropComponent`, `DeathPoseComponent`, `DrownComponent`, `FallDamageComponent`, `FallRecoveryComponent`, `FallWindComponent`, `FloatComponent`, `FootstepComponent`, `HandIKModifier`, `HarvestComponent`, `HarvestEffectsComponent`, `HarvestRegistryComponent`, `HarvestableComponent`, `HealthComponent`, `HealthRegenComponent`, `HeartbeatComponent`, `HeldItemComponent`, `HurtEffectsComponent`, `ImpactSoundComponent`, `InteractionComponent`, `InteractionController`, `InventoryComponent`, `KnockCameraComponent`, `KnockComponent`, `KnockControlsComponent`, `KnockHitboxComponent`, `KnockPoseComponent`, `KnockShapeComponent`, `LookModifier`, `LootComponent`, `LootFieldComponent`, `LootRegistryComponent`, `LootableComponent`, `MeleeComponent`, `MovementComponent`, `NightGlowComponent`, `RespawnComponent`, `ReviveComponent`, `RevivePoseComponent`, `RockFieldComponent`, `SettleComponent`, `SkinComponent`, `SkyLightComponent`, `StackLabelComponent`, `StaminaComponent`, `StateSoundComponent`, `SwimComponent`, `SwimPoseComponent`, `SwimSoundComponent`, `ToolComponent`, `UnderwaterSoundComponent`, `ViewMotionComponent`, `VisualSmoothingComponent`, `VoiceComponent`, `WaterComponent`; enemies: `BodyVariationComponent`, `EnemyAttackComponent`, `GraveFieldComponent`, `ItemPusherComponent`, `LootDropComponent`, `NoiseMakerComponent`, `SensesComponent`, `StepSoundComponent`, `WalkerComponent`, `WeaponHolderComponent`, `ZombieAnimationComponent`, `ZombieBrainComponent`, `ZombieDrownComponent`, `ZombieSpawnerComponent`, `ZombieSwimComponent`, `ZombieVoiceComponent`) | `res://common/components/scenes/` and `scripts/` |
 | Managers (`LevelManager`)                                                                                                                                         | `res://common/managers/scenes/` and `scripts/`   |
 | `NetworkHandler` (autoload)                                                                                                                                       | `res://common/multiplayer/core/autoload/`        |
 | `multiplayer_spawner.gd`                                                                                                                                          | `res://common/multiplayer/scripts/`              |
@@ -65,7 +65,11 @@ common
 | Mixamo retarget data (`retarget_profile.gd`, `retarget_clip.gd`, `player_retarget.tres`) | `res://src/resources/animation_definitions/` |
 | Import script for Mixamo FBX files (`mixamo_import.gd`) | `res://common/importers/` |
 | Player animations (Kenney `.glb`, Mixamo `.fbx`) | `res://assets/animations/entities/player/` |
-| Trees, stumps, rocks and containers (`tree.tscn`, `tree_stump.tscn`, `rock_a.tscn` to `rock_c.tscn`, `box.tscn`, `box_large.tscn`, `barrel.tscn`)                                                                                                                  | `res://src/levels/level_objects/`               |
+| Zombie animations (Mixamo `.fbx`) | `res://assets/animations/entities/zombies/` |
+| Zombie script and scene (`zombie.gd`, `zombie.tscn`) | `res://src/gameplay/enemies/` |
+| Enemy data (`enemy_data.gd`, `melee_move.gd`, `zombie.tres`) | `res://src/resources/enemy_definitions/` |
+| Zombie skins (`zombie_a_material.tres`, `zombie_c_material.tres`) | `res://assets/models/characters/enemies/` |
+| Trees, stumps, rocks and containers (`tree.tscn`, `tree_stump.tscn`, `rock_a.tscn` to `rock_c.tscn`, `box.tscn`, `box_large.tscn`, `barrel.tscn`, `grave.tscn`)                                                                                                                  | `res://src/levels/level_objects/`               |
 | Effects (`wood_chips.tscn`, `stone_chips.tscn`, `stone_burst.tscn`)                                                                                                                                        | `res://src/gameplay/effects/`                   |
 | Sounds (one `SoundData` `.tres` per sound)                                                                                                                         | `res://src/resources/sounds/`                   |
 | Voices (`VoiceData`: `male.tres`, `female.tres`)                                                                                                                   | `res://src/resources/voices/`                   |
@@ -75,7 +79,7 @@ common
 ## Networking
 
 - Multiplayer runs over the NodeTunnel relay (`NodeTunnelPeer`, addon `1.2.0_beta`). One code path serves singleplayer and multiplayer; scripts check `NetworkHandler.using_multiplayer` before using multiplayer APIs.
-- `MultiplayerSpawner` (`multiplayer_spawner.gd`, `class_name EntitySpawner`, in `Systems`) uses a custom `spawn_function` (`_spawn_entity`) for players. Items go through `ItemSync`. Spawn Path is `EntityRoot`, Spawn Limit 0. Its one Auto Spawn List entry is the player scene. `get_entity_root()` returns the spawn path node (`EntityRoot`).
+- `MultiplayerSpawner` (`multiplayer_spawner.gd`, `class_name EntitySpawner`, in `Systems`) uses a custom `spawn_function` (`_spawn_entity`) for players and zombies (`spawn_zombie()`, which adds the zombie directly in singleplayer). Items go through `ItemSync`. Spawn Path is `EntityRoot`, Spawn Limit 0. Its one Auto Spawn List entry is the player scene. `get_entity_root()` returns the spawn path node (`EntityRoot`).
 - The host spawns a player for each client on `peer_connected` and frees it on disconnect. `peer_connected` only fires for remote peers, so the host gets its own player (id 1) when it presses Play in the main menu: `Events.host_play_requested` makes `EntitySpawner` spawn it, once. Clients can join before or after that.
 - World items are kept the same by `ItemSync`, see World item sync. `EntitySpawner.spawn_dropped_item()` and `remove_world_item()` pass on to it.
 - Player authority comes from the node name (the peer id). `Player` sets `is_local` from it.
@@ -123,6 +127,7 @@ MainGame
   - MultiplayerSpawner
   - ItemSync
   - ItemMerger
+  - ZombieSpawner   (ZombieSpawnerComponent)
   - UiSoundPlayer
 - World
   - LevelRoot
@@ -162,6 +167,7 @@ Map
   - RockFieldComponent
   - LootFieldComponent
   - LootRegistryComponent
+  - GraveFieldComponent
   - WaterComponent
 - WorldEnvironment
 - DirectionalLight3D     (the sun and the moon)
@@ -169,7 +175,7 @@ Map
 - SkyLightComponent
 ```
 
-The terrain script also creates nodes at runtime without an owner, so they are not saved into the scene: `Water`, `TreeChunks/chunk_X_Z`, `RockChunks/chunk_X_Z`, `LootChunks/chunk_X_Z`, and `GrassChunks/chunk_X_Z`.
+The terrain script also creates nodes at runtime without an owner, so they are not saved into the scene: `Water`, `TreeChunks/chunk_X_Z`, `RockChunks/chunk_X_Z`, `LootChunks/chunk_X_Z`, `GraveChunks/chunk_X_Z`, and `GrassChunks/chunk_X_Z`.
 
 ## Player and components
 
@@ -190,11 +196,12 @@ Player (CharacterBody3D, in EntityRoot)
                           ReviveComponent, RevivePoseComponent, CarryComponent, CarryPoseComponent,
                           KnockHitboxComponent, VoiceComponent, StateSoundComponent, SwimSoundComponent,
                           HeartbeatComponent, FallWindComponent, UnderwaterSoundComponent,
-                          BlockComponent, BlockPoseComponent, BlockSoundComponent, BlockViewComponent)
+                          BlockComponent, BlockPoseComponent, BlockSoundComponent, BlockViewComponent,
+                          NoiseMakerComponent, ItemPusherComponent)
 - AnimationPlayer
 - CameraRoot             (yaw/pitch pivot)
   - Camera3D
-    - InteractionRaycast (RayCast3D, 4 m forward from the camera)
+    - InteractionRaycast (RayCast3D, 4 m forward from the camera, mask 7: world, knocked players, enemies)
     - ItemSway         (moved by ViewMotionComponent)
       - ViewAnchor     (where the local player's hand is held)
       - GuardRight, GuardLeft  (where both hands go while blocking)
@@ -212,7 +219,7 @@ Player (CharacterBody3D, in EntityRoot)
 - `ViewMotionComponent` (`_process`, local player only, visual, not synced): moves `Camera3D` and `ItemSway` around their rest pose. `CameraComponent` still owns the look direction (`CameraRoot` and the body's yaw), and `HeldItemComponent` moves `ViewAnchor` for swings, so the three never write to the same node.
   - Bob follows the distance walked on the ground, two dips per cycle. Sway, strafe tilt, landing and swing kicks go through springs that run in fixed small steps, so they feel the same at any frame rate. Sprinting widens the FOV by 6 degrees.
   - `ToolComponent` calls `play_swing()` for the kick when a swing lands. `camera_strength` and `item_strength` scale everything; 0 turns it off.
-- `AnimationComponent` (`_process`, controlling peer only): blends the Run, Walk and Jump amounts from the movement state. The blend amounts are synced. `play_swing(duration, punch)` fires the `Attack` or `Punch` one-shot in the AnimationTree, scaled to the duration and filtered to the upper body, so the legs keep walking or jumping.
+- `AnimationComponent` (`_process`, controlling peer only): blends the Run, Walk and Jump amounts from the movement state. The blend amounts are synced. `play_swing(duration, punch)` fires the `Attack` or `Punch` one-shot in the AnimationTree, scaled to the duration and filtered to the upper body, so the legs keep walking or jumping. `play_hit(big)` fires the `Hit` one-shot (same filter) with the `HitPick` transition set to `big_head` or a random one of the other six hit clips.
 - `VisualSmoothingComponent`: on peers that don't control the player, makes `Root` (the visual model) `top_level` and eases it toward the synced body transform each frame (position lerp, rotation slerp, frame-rate independent; snaps past `snap_distance`). Removes the snapping of remote players between network updates. Visual only; collision uses the synced body. Does nothing for the local player or in singleplayer. `yaw_offset` turns the model away from the synced yaw (set by `BodyTurnComponent`).
 - Every component has a typed `static func find_in(node) -> ComponentType` that searches the node's descendants (including instanced scenes) and returns the first match or null. Callers must null-check. Components are always looked up with `find_in()`, never by node path. `InteractionController` caches the result per collider, since `find_in()` is a recursive search.
 - `GUI` holds only the `Reticle`. Everything else on screen lives under `HudRoot`.
@@ -237,7 +244,7 @@ Server-authoritative. Only events are sent, nothing is synced per frame.
 - `MeleeComponent`: like `HarvestComponent`, but for anything with a `HealthComponent`. The owning peer checks the raycast when the swing lands and sends the body's path. The server accepts one hit per accepted swing, within `reach + reach_slack`, and applies `ToolData.damage`. It will also hit enemies once they have a `HealthComponent`. The attacker shows no hit of its own, because only the server knows if friendly fire is on.
 - `GameRules` (`game_rules.tres`): rules the host picks. The main menu's switch and `MeleeComponent` use the same loaded resource, so nothing has to be passed around. Only the host's copy counts; it is not synced or saved. Holds `friendly_fire` and `keep_inventory`.
 - `HealthRegenComponent` (server): `delay` 8 s without damage, then 1 health every `seconds_per_health` (3) up to `limit` (half). One packet per point, only while healing.
-- `HurtEffectsComponent`: the hurt voice (or `hurt_fall` for fall damage, nothing for drowning) on every peer and `ViewMotionComponent.play_hurt()` for the local player. A hit that brings the health to 0 plays no hurt sound, because the knock or the death plays its own.
+- `HurtEffectsComponent`: the hurt voice (or `hurt_fall` for fall damage, nothing for drowning) on every peer and `ViewMotionComponent.play_hurt()` for the local player. On the other peers a `HIT` also plays the flinch (`AnimationComponent.play_hit()`, the big one at `big_hit_share` 20% of the maximum health or more), except while dead, knocked, carrying or swimming. The local player gets no flinch, because it bends the head into the camera. A hit that brings the health to 0 plays no hurt sound, because the knock or the death plays its own.
 - `HealthBar` and `DamageFlash` (`src/ui/`, under `HudRoot`) bind on `Events.local_player_ready`. The bar covers the left half above the hotbar; the right half is free (hunger can go there). Its looks are the `HealthBar` type variation in `ui_theme.tres`.
 
 ### Stamina
@@ -314,7 +321,8 @@ Mixamo clips are downloaded as FBX Binary, Without Skin, 30 fps, no keyframe red
 - The script reads `src/resources/animation_definitions/player_retarget.tres`: the player's skeleton (names, parents and rest pose, copied from `player.tscn`), which Mixamo bone drives which bone, and the clips to cut from each file (frames, loop mode, turn, centering).
 - Both rigs are in a T-pose at rest, so each Mixamo bone's turn away from rest is given to the matching bone, after lining up bones that point slightly differently at rest. Only the root (`HipsCtrl`) moves; the hips height is scaled to the player's legs (about 1.56x).
 - Centering slides the hips so a body lying down ends up above the player's position (fall, lying) or starts there (stand-up).
-- A new clip: add a `RetargetClip` to the profile, set the file's import like the others, and add the library to the Player's AnimationPlayer. If the player's skeleton changes, copy the rest pose again.
+- Zombies use the player's model and skeleton (the Kenney skins share one texture layout), so their clips (`assets/animations/entities/zombies/`) go through the same profile, named after the file without `zombie_` (`attack_1`, `burrow_up`, ...). The attacks are cut short after their last hit, the deaths are centred to their end like the fall, and `burrow_up` starts at the zombie's feet.
+- A new clip: add a `RetargetClip` to the profile, set the file's import like the others, and add the library to the AnimationPlayer of the Player or the Zombie. If the player's skeleton changes, copy the rest pose again.
 - `RetargetClip.height` moves a clip up or down, which puts the waterline of the swimming clips at `SwimComponent.float_depth`. `Centering.IN_PLACE` takes the forward movement out of a loop that was not downloaded In Place (`swimming.fbx`).
 - `RetargetClip.upper_body` is for clips that only play over the upper body (`tool_block`, `unarmed_block`, `parry`). The hips stay at rest and the spine takes over their turn; otherwise the guard points 45 degrees to the side.
 - After changing `RetargetClip`, the profile or the import script, restart the editor before it imports. An open editor still runs the old script, and Godot keeps the bad result as up to date. A library of about 170 bytes in `.godot/imported/` is empty ("Animation not found"): select the `.fbx` and reimport it.
@@ -360,6 +368,7 @@ One `ItemData` in `src/resources/item_definitions/` and one world scene with the
 - Batches are numbered. A client that misses one, or hears from the unreliable check every 2 s that it did, asks for the whole state again.
 - When an item settles, the server sends where; the client's copy glides there. An item a client woke that settles without news goes back to its last known place.
 - Ids: dropped items count up from 1 (`Item_N`), level items start at 2^30 in tree order.
+- `push_item()` (server): wakes an item and sends it as a SPAWN with its new speed, so every peer simulates the push and the server's REST corrects it. A client forgets the item's old resting place then.
 - `ItemMerger` (server): every 0.25 s it looks for `min_stacks` (3) stacks of one kind with room left within `radius` (2 m) and calls `ItemSync.merge_items()`. Emptied items glide into the target and count as gone at once; `StackLabelComponent.hold()` changes the number when they arrive.
 - Two players dropping 64 stones each in 3 s: 1.5 KiB in the worst 250 ms window, of 16 KiB allowed. It was 16 KiB with drops before.
 
@@ -371,6 +380,7 @@ One `ItemData` in `src/resources/item_definitions/` and one world scene with the
 - New world item scenes should use the same body settings and add a `FallRecoveryComponent`, a `SettleComponent`, an `ImpactSoundComponent`, a `FloatComponent`, and for stackable items a `StackLabelComponent`.
 - `SettleComponent` (every peer) freezes an item once it has come to rest. Items in a pile shake by a few millimetres and keep each other awake, so they were synced forever (about 15 KiB/s for 36 items). An item that leaves wakes the ones within 2 m, so they fall.
 - `StackLabelComponent` shows the stack size above the item when it is more than 1. It follows `InteractionComponent.quantity_changed`, so it also updates when the synced quantity arrives.
+- `ItemPusherComponent` (Player and Zombie, server): every 0.1 s, items within 1 m of the feet of a body that moves faster than 1 m/s get pushed forward and away (`ItemSync.push_item()`), at most every 0.4 s each. It works from the synced position, so clients' players push too. Items are on layer 1 like the players, so a client's player can bump into an item for the moment before the push arrives.
 - Items in the sea float (design decision). `FloatComponent` (every peer) lifts the body to the surface by setting its velocity, without forces, so it comes to rest there and `SettleComponent` freezes it. The current does not move items, because they would be synced forever.
 
 ### Held item
@@ -476,7 +486,8 @@ Removal: all world-item removal goes through `EntitySpawner.remove_world_item()`
 - `ImpactSoundComponent` (world items): hits above 1.5 m/s, at most 4 per second, on every peer by itself.
 - `HarvestEffectsComponent` plays the hit sounds and the fall of trees, and the hit and break sounds of rocks (`rock_mine`, `rock_dull` for the wrong tool, `rock_break`), with the effects it already shows. Trees: `tree_chop` with the axe, `tree_punch` (the punch hits) otherwise, `tree_leaves` with every hit (`extra_hit_sound`), and one `tree_fall` sound for the whole fall instead of a cut and a landing sound. `fall_sound` starts `fall_time - fall_impact_time` after the cut (0.68 s), so its crash at 0.82 s lines up with the landing.
 - `LootableComponent` plays `box_open` or `barrel_open` when a container opens, on every peer that has it built, then `loot_pop` once per item that comes out. The server rolls the items first and sends their count with the open.
-- Made but not used yet: `cloth_rustle`, `slow_breathing`, `metal_clink` (no place decided), the zombie sounds (`zombie_alert`, `zombie_groan`, played now and then, not looped; `zombie_death`; zombies use the player's footsteps and the punch sounds, and play the plain impact when hit), `block_hit_metal` (for metal tools), building (`build_place`, `build_invalid`; no finish sound, building is instant) and `chest_open`, `chest_close`, `door_open`, `door_close`. Plank and metal building pieces use the existing material sounds.
+- Zombies: `zombie_groan` now and then, `zombie_alert` when one spots a player and `zombie_death` (`ZombieVoiceComponent`), the player's grass footsteps (`StepSoundComponent`), and `swing_punch` and `punch_hit` for bare-handed hits (`EnemyData`), or the held tool's sounds.
+- Made but not used yet: `cloth_rustle`, `slow_breathing`, `metal_clink` (no place decided), `block_hit_metal` (for metal tools), building (`build_place`, `build_invalid`; no finish sound, building is instant) and `chest_open`, `chest_close`, `door_open`, `door_close`. Plank and metal building pieces use the existing material sounds.
 
 ## Terrain and world (`terrain.gd`)
 
@@ -507,6 +518,43 @@ The clock is synced, everything that shows it is worked out from it on each peer
 - `NightGlowComponent` (an `OmniLight3D` without shadows, under the player's `Root`): fades in with the dark. It sits under the visual model, so it moves smoothly for remote players. Put one on every new living entity, above the head.
 - `DayLabel` (`src/ui/`, under `HudRoot`): the day number, top right.
 
+## Zombies
+
+Server-authoritative: the server moves, senses and decides; the other peers show it. Only events are sent, plus position and rotation at 10 Hz.
+
+```
+Zombie (CharacterBody3D, zombie.gd, layer 3 "Enemy", mask 1 and 3)
+- Root                   (the player's model and skeleton, a zombie skin; HandAnchor on the right hand; NightGlowComponent at 0.2)
+- CollisionShape3D
+- AnimationPlayer        (the zombie clips)
+- MultiplayerSynchronizer (position and rotation, Always, 10 Hz)
+- Components             (BodyVariationComponent, HealthComponent, VisualSmoothingComponent, SensesComponent,
+                          WalkerComponent, WeaponHolderComponent, EnemyAttackComponent, ZombieAnimationComponent,
+                          ZombieBrainComponent, ZombieSwimComponent, ZombieDrownComponent, ZombieVoiceComponent,
+                          StepSoundComponent, LootDropComponent, ItemPusherComponent)
+```
+
+- `Zombie` holds what the components share: `data` (`EnemyData`, `src/resources/enemy_definitions/zombie.tres`), `spawn_seed`, `size`, `is_dead`, and the injected `level_manager` and `entity_spawner`. `EntitySpawner.spawn_zombie(at, seed)` (server) spawns one on every peer.
+- `BodyVariationComponent` (every peer, before the `HealthComponent` enters the tree): from the seed, the size (0 to 1) sets the health (75 to 120), the scale (0.9 to 1.1) and the drops (1 or 2 meat); the damage (12 to 18) and the skin (zombie A or C) are random. Nothing is sent: every peer gets the same numbers.
+- `SensesComponent` (server): every 0.3 s, the player it can see (25 m, 70 degrees to each side, nothing on layer 1 in between) or feel (4 m all around). Noises come from `NoiseMakerComponent` on the player (server): an accepted swing or getting hurt carries 30 m, sprinting faster than 6.5 m/s 15 m (`SensesComponent.make_noise()`). It forgets a target after 8 s without seeing or hearing it. Knocked and dead players are ignored.
+- `ZombieBrainComponent` (server decides, one reliable RPC per change of `state` to every peer, late joiners ask): `EMERGING` (the burrow-up clip), `WANDER` (shambles at 1.6 m/s, goes to noises and to tools within 8 m), `ALERT` (the scream, at most every 20 s), `CHASE` (runs at 6.5 m/s), `ATTACK`, `STAGGER` (1.2 s after a parry), `BURROW` (the burrow-up clip backwards, then it is freed) and `DEAD` (no collision, the body goes after 8 s). After sunrise each one burrows at a random moment within 60 s, but only once it chases nobody. A dead or burrowing zombie drops its tool.
+- `WalkerComponent` (server): walks straight to a point with gravity, turns at 6 rad/s, steps aside for a second when it is stuck, and stops at water deeper than 1 m, unless `can_swim` is set (the brain sets it while chasing or attacking) or it already swims. No pathfinding. While `ZombieSwimComponent` says it swims, the velocity comes from there and the speed is capped at `EnemyData.swim_speed`.
+- `ZombieSwimComponent` (every peer sets `Zombie.is_swimming` from the synced position, like `SwimComponent`; the server asks for the velocity): floats the feet 2.1 m below the surface (0.3 m for a dead body), rises at up to 3 m/s, drags like the player's, and adds `WaterComponent.get_current()` so the current pushes a living zombie back from 200 m out (it swims at 2.5 m/s, the current is 7 m/s at full strength). `get_shore_point()` is a point 8 m towards the island; a swimming zombie that chases nobody walks to it (`ZombieBrainComponent._wander`). It never goes into deep water unless it chases, and doesn't burrow while it swims. Nothing new is synced.
+- `ZombieDrownComponent` (server): deep water for `EnemyData.drown_time` (30 s) kills it with `DamageKind.DROWN` (so it doesn't flinch); the time runs out twice as fast on land. It drops its loot and its tool like any death, and the body floats.
+- `EnemyAttackComponent` (server): within 2.6 m it plays a random `MeleeMove` (`EnemyData.moves`: animation, hit times, damage factor, speed). Every hit time it checks the target is still in reach (+0.8 m) and in front, calls `BlockComponent.receive_hit()`, then `apply_damage()`. The damage is the zombie's own or the held tool's, whichever is higher, times the move's factor (moves with 2 or 3 hits do 0.6 or 0.4 each). A parry ends the move and staggers the zombie. In the water the move is `swim_attack_speed` (0.6) as fast and does `swim_damage_factor` (0.5) of the damage; `move_started` carries the speed scale for the animation. Every peer gets the move (reliable) for the animation and the swing sounds, and an unreliable RPC for the hit sound.
+- `WeaponHolderComponent` (server takes and drops through `EntitySpawner`, every peer shows): holds one item with `ToolData` (not bare hands) at `HandAnchor`, placed with the item's `held_*` values like a player holds it. The tool keeps its durability: zombie hits don't wear it, and it drops with the wear it had.
+- `LootDropComponent` (server): the drops of `EnemyData` when it dies.
+- `ZombieAnimationComponent` (every peer): one idle, walk, run and death clip per zombie from its seed. Walk and run follow the speed of the smoothed visual model (so nothing is synced for them), scaled to the clip speeds. In deep water it plays the player's `swimming/swim` (scaled to the speed) or `float/float` clips, which share the skeleton, and the `StepSoundComponent` is silent (it reads `Zombie.is_swimming`). One-shots: the burrow-up (1.5x, backwards for burrowing), the scream (1.3x), the attacks, the death (holds its last frame). A `HIT` from `HealthComponent.damaged` plays one of the two hit clips at 1.3x while wandering, chasing or staggered, and the legs take over again after `hit_time` (0.6 s); it never cuts an attack, the scream or a state clip short. The brain is not told, so a hit doesn't slow or stop the zombie.
+- `ZombieSpawnerComponent` (`Systems`, server): at night, keeps `min(6 + 3 per night after the first, 15)` zombies per living player out at once, at most 60 in total, spawning one every `night_length * 0.4 / count` seconds (±40%). Each comes out 10 to 30 m from a random player and at least 10 m from all of them: from a grave in range three times in four, otherwise from open ground (`GraveFieldComponent.find_spawn_spot()`). Zombies that die are replaced during the night. On a level change it frees them.
+- Players collide with zombies (player mask 1 and 3) and their `InteractionRaycast` sees them (mask 7), so swings and the block prompt reach them. `MeleeComponent.is_facing_fighter()` is now true for anything in reach with health left.
+- Budget: 40 zombies at 10 Hz is about 12 KiB/s to each client (a sixth of the relay's cap), plus one reliable RPC per state change and per attack. Not measured over the relay.
+
+### Graves
+
+- `GraveFieldComponent` (under `Terrain`, editor and every peer, `@tool`, like the loot field): 5 graveyards of 4 to 10 graves in rows (up to 4 a row, 3.2 by 5.2 m, a little disorder) and 12 lone graves, on flat land above the beach, clear of rocks, trees, containers and 25 m around the player spawn. Every grave is `grave.tscn` (a StaticBody3D whose box is fitted to the stone) with a random headstone and, for most, a bed or a bordered bed in front, all at 3x scale. Players walk over the beds. Streamed in chunks of 32 m.
+- `find_spawn_spot()` and `get_grave_transform()` work everywhere, also where no chunk is built. Zombies come out of the middle of the bed.
+- Changing the grave, loot, rock, tree or terrain settings changes where graves are, so all players need the same build.
+
 ## Sky and clouds
 
 - `Map/WorldEnvironment` uses a `Sky` whose material is `res://src/resources/environment/sky_clouds_material.tres`, a `ShaderMaterial` with `res://src/shaders/sky_clouds.gdshader`. `Sky.process_mode` is Incremental: the shader uses `TIME` and `POSITION`, so the radiance map changes every frame, and Incremental spreads that update over several frames.
@@ -522,7 +570,7 @@ The clock is synced, everything that shows it is worked out from it on each peer
 
 ## Testing without the editor
 
-Used to check systems before they are committed. Not part of the game. The scripts live in `tools/` (see `tools/README.md`): `python tools/test/run.py knock` (knocked state, revive, carry, late join), `death` (death, drops, respawn, packet budget), `stamina` (sprint drain, refill, exhaustion), `swim` (swimming, drowning, the current, floating items, towing), `block` (blocking, parrying, guard break, counter hit, the shared right click), `items` (merging, item sync, lost batches, late joiners, against a simulation of the relay's limits in `relay_sim.gd`), `daynight` (the clock, the light, the glow, the day label, late joiners), `shots` (knocked screenshots) and `preview` (animation contact sheets). Needs Python 3.9+ and a Godot 4.8 binary (`--godot` or `GODOT`).
+Used to check systems before they are committed. Not part of the game. The scripts live in `tools/` (see `tools/README.md`): `python tools/test/run.py knock` (knocked state, revive, carry, late join), `death` (death, drops, respawn, packet budget), `stamina` (sprint drain, refill, exhaustion), `swim` (swimming, drowning, the current, floating items, towing), `block` (blocking, parrying, guard break, counter hit, the shared right click), `items` (merging, item sync, lost batches, late joiners, against a simulation of the relay's limits in `relay_sim.gd`), `daynight` (the clock, the light, the glow, the day label, late joiners), `zombies` (graves, the night count, emerging, hearing, chase, attacks and blocks, tools, drops, burrowing, pushing items, every peer, late joiners), `shots` (knocked screenshots) and `preview` (animation contact sheets). Needs Python 3.9+ and a Godot 4.8 binary (`--godot` or `GODOT`).
 
 - The runner copies the project to a scratch folder and adds a test-only overlay there, never in the real project: a test autoload (`res://_test/suite.gd`), `NetworkHandler` skipping the relay, and the mouse-captured checks of the revive, carry and give-up components switched off. A suite runs as several Godot processes (singleplayer, host, client, late joiner) on direct ENet and prints PASS and FAIL lines. This does not use the NodeTunnel relay, so relay bandwidth limits are not covered (todo 73).
 - To test a new system, add checks to a suite (or a new suite file and an entry in `SUITES` in `run.py`). Run a scene with an autoload, not a `-s` script: `-s` scripts get no autoloads (`Events`, `NetworkHandler`). Only `preview` uses `--script`, because it needs none.

@@ -26,6 +26,7 @@ var _swing_tool: ToolData = null
 # search) only runs when the raycast hits something new.
 var _cached_collider: Object = null
 var _cached_target: CollisionObject3D = null
+var _cached_health: HealthComponent = null
 
 func _ready() -> void:
 	if !parent or !tool_component or !raycast or !block or !rules:
@@ -51,15 +52,13 @@ func get_target() -> CollisionObject3D:
 	if collider != _cached_collider:
 		_cached_collider = collider
 		_cached_target = _find_body(collider)
+		_cached_health = HealthComponent.find_in(_cached_target)
 	return _cached_target
 
-## Local player. True while the target is able to hit back, for the block prompt.
+## Local player. True while the target is able to hit back, for the block prompt:
+## knocked players and dead zombies have no health left.
 func is_facing_fighter() -> bool:
-	var target := get_target()
-	if target == null:
-		return false
-	var player := target as Player
-	return player == null or !(player.is_dead or player.is_knocked)
+	return get_target() != null and is_instance_valid(_cached_health) and _cached_health.health > 0
 
 func _find_body(collider: Object) -> CollisionObject3D:
 	# A knocked player's hitbox stands for the player.

@@ -19,6 +19,8 @@
 [ext_resource type="PackedScene" uid="uid://c2bcv5o74ey1" path="res://src/ui/underwater_filter.tscn" id="16_uwflt"]
 [ext_resource type="Script" uid="uid://pdpmsntdhv8x" path="res://common/multiplayer/scripts/item_sync.gd" id="20_isync"]
 [ext_resource type="Script" uid="uid://dp6alp63mixqa" path="res://common/multiplayer/scripts/item_merger.gd" id="21_imerg"]
+[ext_resource type="PackedScene" uid="uid://bcp72f5o3cgxl" path="res://src/gameplay/enemies/zombie.tscn" id="22_zomb"]
+[ext_resource type="PackedScene" uid="uid://mcy6g34ihx5" path="res://common/components/scenes/zombie_spawner_component.tscn" id="23_zspwn"]
 
 [node name="MainGame" type="Node" unique_id=1306677945]
 process_mode = 3
@@ -37,6 +39,7 @@ network_player = ExtResource("5_l0hoa")
 main_game = NodePath("../..")
 level_manager = NodePath("../LevelManager")
 item_sync = NodePath("../ItemSync")
+zombie_scene = ExtResource("22_zomb")
 
 [node name="ItemSync" type="Node" parent="Systems" unique_id=34466148 node_paths=PackedStringArray("entity_root", "level_manager")]
 script = ExtResource("20_isync")
@@ -47,6 +50,10 @@ level_manager = NodePath("../LevelManager")
 process_mode = 1
 script = ExtResource("21_imerg")
 item_sync = NodePath("../ItemSync")
+
+[node name="ZombieSpawner" parent="Systems" unique_id=981310188 node_paths=PackedStringArray("entity_spawner", "level_manager") instance=ExtResource("23_zspwn")]
+entity_spawner = NodePath("../MultiplayerSpawner")
+level_manager = NodePath("../LevelManager")
 
 [node name="UiSoundPlayer" parent="Systems" unique_id=1321976569 instance=ExtResource("9_uisnd")]
 

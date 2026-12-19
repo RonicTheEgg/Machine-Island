@@ -1,6 +1,6 @@
 # Machine Island design
 
-Version 0.29.2-dev (versioning rules in `architecture.md`).
+Version 0.32.0-dev (versioning rules in `architecture.md`).
 
 Co-op multiplayer survival game made with Godot 4.8. The core loop is not finalized; this file records what is decided and what is open.
 
@@ -17,6 +17,7 @@ Co-op multiplayer survival game made with Godot 4.8. The core loop is not finali
 - With a stack on the cursor, clicking outside the inventory drops it: left click the whole stack, right click one item.
 - Planned (todo 107): Q over a hovered slot drops one item, holding Q keeps dropping after a short wait, and holding right click with a stack on the cursor puts one item in each slot the mouse passes over, for as long as it is held. Double left click on an item takes all of that item from the whole inventory, hotbar included, into the held stack.
 - Items dropped in the sea float.
+- Players and zombies push dropped items out of their way when they walk into them.
 - A dropped stack shows its item count above it. Single items show nothing.
 - Three or more stacks of the same item that lie close together (2 m) slide into one, up to the normal stack size. Two stay separate. Tools never merge.
 - Tools have durability and eventually break. The starter axe is weak on purpose (50 hits). Only hits wear a tool, not swings at air.
@@ -42,7 +43,7 @@ Co-op multiplayer survival game made with Godot 4.8. The core loop is not finali
 ## Characters
 - Criminal: main villain and final boss.
 - Cyborg (feminine): the Criminal's spawn. A tougher enemy than zombies.
-- Zombie: enemy. Spawns during the night.
+- Zombie: enemy. Comes out of the ground at night, see Zombies.
 - Adventurer: friendly trader.
 
 ## Day and night
@@ -52,13 +53,26 @@ Co-op multiplayer survival game made with Godot 4.8. The core loop is not finali
 - Nights are moonlit blue: the ground and shapes nearby stay visible without a light. The moon stands still in the night sky, and dark clouds pass in front of it.
 - Every living thing has a faint glow at night, a soft light on the ground around it. Players have it now, zombies and others get it when they are added.
 - The day number is on the HUD. The time of day only shows in the sky.
-- Zombies come out of the ground at night and burrow back into it by day. Not all at once: they spawn dynamically through the night (planned, todo 110).
+- Zombies come out of the ground at night and burrow back into it by day, see Zombies.
+
+## Zombies
+- They come out of the ground at night, a few at a time through the night, 10 to 30 m from a player, mostly from graves. Graves stand in small graveyards and alone around the island.
+- How many are out at once: 6 per player on the first night, 3 more per player each night after, up to 15 per player and 60 in all. Killed ones are replaced during the night.
+- Each one is different: health 75 to 120 (bigger ones have more), damage 12 to 18 per hit, and one of two looks.
+- A hit makes them flinch, but it doesn't slow them down or stop an attack.
+- They shamble around slowly, notice players they see within 30 m in front of them, right next to them, or hear: swinging, getting hurt and sprinting make noise. They shriek, then run at 6.5 m/s, so sprinting (8 m/s) gets away and walking (5 m/s) doesn't.
+- Their attacks can be blocked and parried like any hit; a parry staggers them.
+- They pick up tools lying on the ground (not guns) and hit with the tool's damage if that is higher. They drop it when they die or burrow.
+- They ignore knocked players. They chase through deep water by swimming, a bit slower than a player swims (2.5 m/s against 3, and a sprint is 5). Their attacks there are slower and do half the damage. The current pushes them back like it does players. They only go into deep water after someone; one that loses its target swims back to shore. After 30 seconds in deep water a zombie drowns, and the time runs out twice as fast on land.
+- After sunrise they burrow back into the ground within a minute, but one that is chasing someone finishes the chase first.
+- They have a faint glow at night, fainter than players.
 
 ## Health
 - Players have 100 health. Your own is shown in a bar above the hotbar.
 - Falling hurts from about 6 m and kills from about 25 m. Normal jumps are free.
 - A hit takes 5 health with bare hands, 15 with the starter pickaxe and 20 with the starter axe. Hitting a player wears the tool.
 - After 8 seconds without damage, 1 health comes back every 3 seconds, but only up to half. The rest needs food or potions.
+- A player who gets hit flinches for the others to see and gets a jolt of the camera; a big hit (a fifth of the health or more) plays a bigger flinch. The flinch doesn't stop a swing or a block.
 
 ## Stamina
 - Players have 100 stamina, shown in a small bar under the reticle. The bar hides while it is full.
@@ -117,7 +131,7 @@ Co-op multiplayer survival game made with Godot 4.8. The core loop is not finali
 - Mine stone deposits with a pickaxe. Nothing else damages them. 5 to 8 starter pickaxe hits and 2 to 4 stone, by size.
 - Rocks come in clusters of 2 to 4: among the trees, on high ground and on steep slopes, never on the beach. They shrink with every hit, then burst, and do not grow back during a session.
 - Metal comes from scrap metal, found in barrels and cardboard boxes. There is no ore.
-- Kill zombies for meat.
+- Kill zombies for meat: 1, or 2 from a big one.
 - Potions give positive effects. For now they only heal.
 - Loot cardboard boxes (meh loot) and barrels (good loot). Hold interact to open: 1 second for a box, 2 for a barrel.
 - A box gives 1 to 2 items, a barrel 3 to 5: scrap metal and planks, and rarely a spare starter axe or pickaxe. The loot pops out on the ground, for anyone to pick up.
@@ -171,7 +185,8 @@ Co-op multiplayer survival game made with Godot 4.8. The core loop is not finali
 - Currency details.
 - Fishing minigame design.
 - Guns: which ones, ammo, recipes.
-- Isolated islands: how players get there. The current pushes swimmers back from 200 m out, and the map ends at 256 m.
+- Isolated islands: how players get there.
+- Zombies swim after players now, so the water is no longer a way out. The current pushes swimmers back from 200 m out, and the map ends at 256 m. Should they get a splash sound and a ripple when they enter the water?
 - Other potion effects beyond healing.
 - What the Cyborg does in the story, and when the Criminal spawns it.
 - Practical player limit: "no player limit" is bounded by the relay, which caps traffic to each peer at 64 KiB/s, and the host receives every client's sync. Not measured yet; see `architecture.md`, NodeTunnel transport and relay limits.

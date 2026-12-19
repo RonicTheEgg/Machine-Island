@@ -1,12 +1,15 @@
 class_name EntitySpawner extends MultiplayerSpawner
-## Spawns players into EntityRoot. The server decides every spawn and despawn;
-## spawn_function runs on all peers. Gives each player its level_manager and
-## entity_spawner references before it enters the tree. Items go through ItemSync.
+## Spawns players and zombies into EntityRoot. The server decides every spawn and
+## despawn; spawn_function runs on all peers. Gives each of them its level_manager
+## and entity_spawner references before it enters the tree. Items go through ItemSync.
 
 @export var network_player : PackedScene
 @export var main_game : MainGame
 @export var level_manager : LevelManager
 @export var item_sync : ItemSync
+@export var zombie_scene : PackedScene
+
+var _next_zombie_id : int = 1
 
 func _ready() -> void:
 	if !main_game:
@@ -50,6 +53,26 @@ func spawn_dropped_item(scene_path: String, pos: Vector3, vel: Vector3, qty: int
 func remove_world_item(item: Node) -> void:
 	item_sync.remove_item(item)
 
+## Every peer. All items lying in the world.
+func get_world_items() -> Array[RigidBody3D]:
+	return item_sync.get_items()
+
+## Server and singleplayer. Sets an item moving, for a body that walks into it.
+func push_world_item(item: RigidBody3D, velocity: Vector3) -> void:
+	item_sync.push_item(item, velocity)
+
+## Server and singleplayer. Puts a zombie into the world at a position. Its size,
+## health and look come from seed_value on every peer. Returns null on failure.
+func spawn_zombie(at: Vector3, seed_value: int) -> Zombie:
+	var data := {"type": "zombie", "id": _next_zombie_id, "seed": seed_value, "position": at}
+	_next_zombie_id += 1
+	if NetworkHandler.using_multiplayer:
+		return spawn(data) as Zombie
+	var zombie := _spawn_entity(data) as Zombie
+	if zombie:
+		get_entity_root().add_child(zombie)
+	return zombie
+
 func _spawn_entity(data: Dictionary) -> Node:
 	match data.get("type", ""):
 		"player":
@@ -58,4 +81,12 @@ func _spawn_entity(data: Dictionary) -> Node:
 			player.level_manager = level_manager
 			player.entity_spawner = self
 			return player
+		"zombie":
+			var zombie := zombie_scene.instantiate() as Zombie
+			zombie.name = "Zombie_%d" % data["id"]
+			zombie.spawn_seed = data["seed"]
+			zombie.position = data["position"]
+			zombie.level_manager = level_manager
+			zombie.entity_spawner = self
+			return zombie
 	return null

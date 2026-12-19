@@ -1,0 +1,6 @@
+[gd_resource type="StandardMaterial3D" format=3 uid="uid://hcklubduihad"]
+
+[ext_resource type="Texture2D" uid="uid://cpal5rswo4ays" path="res://assets/models/characters/enemies/zombieA.png" id="1_skin"]
+
+[resource]
+albedo_texture = ExtResource("1_skin")

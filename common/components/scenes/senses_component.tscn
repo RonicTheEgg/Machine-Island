@@ -1,0 +1,6 @@
+[gd_scene format=3 uid="uid://lvjbrsyp4nb8"]
+
+[ext_resource type="Script" uid="uid://bgxjhcnpd3ndo" path="res://common/components/scripts/senses_component.gd" id="1_scrpt"]
+
+[node name="SensesComponent" type="Node"]
+script = ExtResource("1_scrpt")

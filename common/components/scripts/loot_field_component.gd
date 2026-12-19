@@ -120,6 +120,16 @@ func get_data(id: int) -> LootData:
 	_generate()
 	return _kinds[id]
 
+## True if a circle (relative to the terrain) touches no container. For other
+## things that are placed on the island.
+func is_clear(at: Vector2, radius: float) -> bool:
+	_generate()
+	for id: int in _transforms:
+		var origin := _transforms[id].origin
+		if at.distance_to(Vector2(origin.x, origin.z)) < radius + _kinds[id].radius:
+			return false
+	return true
+
 ## The container, or null if its chunk is not built here.
 func get_lootable(id: int) -> LootableComponent:
 	if !has_container(id):

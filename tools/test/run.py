@@ -98,6 +98,11 @@ SUITES = {
         roles=[("sp", 0, 60), ("host", 0, 110), ("client", 6, 100)],
         late=("late", "late joiner window", 30),
     ),
+    "zombies": dict(
+        script="zombies.gd", headless=True,
+        roles=[("sp", 0, 160), ("host", 0, 120), ("client", 6, 110)],
+        late=("late", "late joiner window", 30),
+    ),
     "shots": dict(
         script="knock.gd", headless=False,
         roles=[("shost", 0, 280), ("client", 8, 270)],

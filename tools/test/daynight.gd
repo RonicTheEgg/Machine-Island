@@ -27,6 +27,7 @@ func near(a: float, b: float, by: float) -> bool: return absf(a - b) <= by
 func listen() -> void: clock().phase_changed.connect(func(day, night): heard.append([day, night]))
 func sp() -> void:
 	await w(4.0)
+	get_tree().current_scene.get_node("Systems/ZombieSpawner").set_process(false)
 	var c := clock(); var p := root().get_child(0) as Player; var glow := NightGlowComponent.find_in(p)
 	listen()
 	ok("10 min day, 5 min night", c.day_length == 600.0 and c.night_length == 300.0)
@@ -53,6 +54,7 @@ func sp() -> void:
 func host() -> void:
 	var e := ENetMultiplayerPeer.new(); e.create_server(7799); multiplayer.multiplayer_peer = e
 	await w(3.0)
+	get_tree().current_scene.get_node("Systems/ZombieSpawner").set_process(false)
 	var c := clock(); ok("waits for Play", c.get_time() == c.start_time)
 	while multiplayer.get_peers().is_empty(): await w(0.2)
 	var id: int = multiplayer.get_peers()[0]

@@ -1,0 +1,8 @@
+[gd_scene format=3 uid="uid://b5xdymx6yj50u"]
+
+[ext_resource type="Script" uid="uid://boltrt8toswcw" path="res://common/components/scripts/step_sound_component.gd" id="1_scrpt"]
+[ext_resource type="Resource" uid="uid://b1i15d4thr66s" path="res://src/resources/sounds/footstep_grass.tres" id="2_step"]
+
+[node name="StepSoundComponent" type="Node"]
+script = ExtResource("1_scrpt")
+step_sound = ExtResource("2_step")
