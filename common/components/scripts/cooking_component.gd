@@ -49,12 +49,7 @@ func _process(delta: float) -> void:
 		_send()
 
 static func find_in(node: Node) -> CookingComponent:
-	if node == null:
-		return null
-	for child: Node in node.find_children("*", "", true, false):
-		if child is CookingComponent:
-			return child as CookingComponent
-	return null
+	return ComponentFinder.find(node, CookingComponent) as CookingComponent
 
 static func is_cooked(item: ItemData) -> bool:
 	return item.food_data.cooked_item == null

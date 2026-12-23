@@ -31,12 +31,7 @@ func _ready() -> void:
 		_request_state_when_ready()
 
 static func find_in(node: Node) -> HarvestComponent:
-	if node == null:
-		return null
-	for child: Node in node.find_children("*", "", true, false):
-		if child is HarvestComponent:
-			return child as HarvestComponent
-	return null
+	return ComponentFinder.find(node, HarvestComponent) as HarvestComponent
 
 ## Local player. What a swing would hit now, or null.
 func get_target() -> HarvestableComponent:

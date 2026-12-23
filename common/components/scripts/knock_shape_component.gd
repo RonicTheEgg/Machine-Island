@@ -28,12 +28,7 @@ func _ready() -> void:
 	knock.carrier_changed.connect(_on_carrier_changed)
 
 static func find_in(node: Node) -> KnockShapeComponent:
-	if node == null:
-		return null
-	for child: Node in node.find_children("*", "", true, false):
-		if child is KnockShapeComponent:
-			return child as KnockShapeComponent
-	return null
+	return ComponentFinder.find(node, KnockShapeComponent) as KnockShapeComponent
 
 func _on_state_changed(state: KnockComponent.State) -> void:
 	if state == KnockComponent.State.DOWN:

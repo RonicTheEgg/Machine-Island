@@ -35,9 +35,4 @@ func _process(_delta: float) -> void:
 		OneShotSound.play_at(step_sound, visual, at, volume_db)
 
 static func find_in(node: Node) -> StepSoundComponent:
-	if node == null:
-		return null
-	for child: Node in node.find_children("*", "", true, false):
-		if child is StepSoundComponent:
-			return child as StepSoundComponent
-	return null
+	return ComponentFinder.find(node, StepSoundComponent) as StepSoundComponent

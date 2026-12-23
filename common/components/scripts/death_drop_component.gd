@@ -40,12 +40,7 @@ func _process(delta: float) -> void:
 	set_process(!_stacks.is_empty())
 
 static func find_in(node: Node) -> DeathDropComponent:
-	if node == null:
-		return null
-	for child: Node in node.find_children("*", "", true, false):
-		if child is DeathDropComponent:
-			return child as DeathDropComponent
-	return null
+	return ComponentFinder.find(node, DeathDropComponent) as DeathDropComponent
 
 func _on_died(drops_items: bool) -> void:
 	if !drops_items:

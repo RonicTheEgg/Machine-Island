@@ -50,12 +50,7 @@ func _process(delta: float) -> void:
 	_use_tool()
 
 static func find_in(node: Node) -> ToolComponent:
-	if node == null:
-		return null
-	for child: Node in node.find_children("*", "", true, false):
-		if child is ToolComponent:
-			return child as ToolComponent
-	return null
+	return ComponentFinder.find(node, ToolComponent) as ToolComponent
 
 ## The tool in hand, or unarmed. Works on every peer.
 func get_tool() -> ToolData:

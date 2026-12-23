@@ -18,12 +18,7 @@ func _ready() -> void:
 		health.died.connect(_on_died)
 
 static func find_in(node: Node) -> LootDropComponent:
-	if node == null:
-		return null
-	for child: Node in node.find_children("*", "", true, false):
-		if child is LootDropComponent:
-			return child as LootDropComponent
-	return null
+	return ComponentFinder.find(node, LootDropComponent) as LootDropComponent
 
 # HealthComponent.died fires once, until the health is restored.
 func _on_died() -> void:

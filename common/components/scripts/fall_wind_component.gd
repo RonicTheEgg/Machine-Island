@@ -27,9 +27,4 @@ func _physics_process(_delta: float) -> void:
 	_loop.set_level(clampf(inverse_lerp(start_speed, full_speed, speed), 0.0, 1.0))
 
 static func find_in(node: Node) -> FallWindComponent:
-	if node == null:
-		return null
-	for child: Node in node.find_children("*", "", true, false):
-		if child is FallWindComponent:
-			return child as FallWindComponent
-	return null
+	return ComponentFinder.find(node, FallWindComponent) as FallWindComponent

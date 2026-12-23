@@ -57,12 +57,7 @@ func _process(_delta: float) -> void:
 	_update_sky(sun_direction, daylight)
 
 static func find_in(node: Node) -> SkyLightComponent:
-	if node == null:
-		return null
-	for child: Node in node.find_children("*", "", true, false):
-		if child is SkyLightComponent:
-			return child as SkyLightComponent
-	return null
+	return ComponentFinder.find(node, SkyLightComponent) as SkyLightComponent
 
 func _update_light(sun_direction: Vector3) -> void:
 	var is_sun_up := sun_direction.y > 0.0

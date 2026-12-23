@@ -15,12 +15,7 @@ func _ready() -> void:
 		push_error("damage shrink component is missing a reference")
 
 static func find_in(node: Node) -> DamageShrinkComponent:
-	if node == null:
-		return null
-	for child: Node in node.find_children("*", "", true, false):
-		if child is DamageShrinkComponent:
-			return child as DamageShrinkComponent
-	return null
+	return ComponentFinder.find(node, DamageShrinkComponent) as DamageShrinkComponent
 
 ## damage is 0 (whole) to 1 (broken).
 func show_damage(damage: float, animate: bool = true) -> void:

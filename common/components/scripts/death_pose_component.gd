@@ -26,12 +26,7 @@ func _ready() -> void:
 	death.respawned.connect(_on_respawned)
 
 static func find_in(node: Node) -> DeathPoseComponent:
-	if node == null:
-		return null
-	for child: Node in node.find_children("*", "", true, false):
-		if child is DeathPoseComponent:
-			return child as DeathPoseComponent
-	return null
+	return ComponentFinder.find(node, DeathPoseComponent) as DeathPoseComponent
 
 func _on_died(_drops_items: bool) -> void:
 	_alive_layer = parent.collision_layer

@@ -49,12 +49,7 @@ func _process_modification_with_delta(_delta: float) -> void:
 	skeleton.set_bone_global_pose(hand, goal)
 
 static func find_in(node: Node) -> HandIKModifier:
-	if node == null:
-		return null
-	for child: Node in node.find_children("*", "", true, false):
-		if child is HandIKModifier:
-			return child as HandIKModifier
-	return null
+	return ComponentFinder.find(node, HandIKModifier) as HandIKModifier
 
 # Turns a bone so its +Y axis (along the bone) points at direction, keeping its twist.
 func _point_y(basis_from: Basis, direction: Vector3) -> Basis:

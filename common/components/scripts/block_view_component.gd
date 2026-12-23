@@ -91,12 +91,7 @@ func _process(delta: float) -> void:
 	left_anchor.transform = left.translated(push)
 
 static func find_in(node: Node) -> BlockViewComponent:
-	if node == null:
-		return null
-	for child: Node in node.find_children("*", "", true, false):
-		if child is BlockViewComponent:
-			return child as BlockViewComponent
-	return null
+	return ComponentFinder.find(node, BlockViewComponent) as BlockViewComponent
 
 # A tap that hits something is one movement, not two.
 func _play_parry() -> void:

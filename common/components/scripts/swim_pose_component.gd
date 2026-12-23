@@ -42,9 +42,4 @@ func _process(delta: float) -> void:
 		visual.position = _visual_rest + first_person_offset * _amount * moving
 
 static func find_in(node: Node) -> SwimPoseComponent:
-	if node == null:
-		return null
-	for child: Node in node.find_children("*", "", true, false):
-		if child is SwimPoseComponent:
-			return child as SwimPoseComponent
-	return null
+	return ComponentFinder.find(node, SwimPoseComponent) as SwimPoseComponent

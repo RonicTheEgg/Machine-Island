@@ -41,12 +41,7 @@ func _ready() -> void:
 		_request_state.rpc_id(1)
 
 static func find_in(node: Node) -> HealthComponent:
-	if node == null:
-		return null
-	for child: Node in node.find_children("*", "", true, false):
-		if child is HealthComponent:
-			return child as HealthComponent
-	return null
+	return ComponentFinder.find(node, HealthComponent) as HealthComponent
 
 ## Server and singleplayer. Returns the health that was lost.
 func apply_damage(amount: int, kind: DamageKind = DamageKind.HIT) -> int:

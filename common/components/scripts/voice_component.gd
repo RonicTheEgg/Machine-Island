@@ -22,12 +22,7 @@ func _ready() -> void:
 		push_error("voice component is missing a reference")
 
 static func find_in(node: Node) -> VoiceComponent:
-	if node == null:
-		return null
-	for child: Node in node.find_children("*", "", true, false):
-		if child is VoiceComponent:
-			return child as VoiceComponent
-	return null
+	return ComponentFinder.find(node, VoiceComponent) as VoiceComponent
 
 func play(line: Line, extra_db: float = 0.0) -> void:
 	if !voice:

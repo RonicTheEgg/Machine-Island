@@ -106,12 +106,7 @@ func _process(delta: float) -> void:
 		terrain.get_stream_center(), _build_chunk)
 
 static func find_in(node: Node) -> RockFieldComponent:
-	if node == null:
-		return null
-	for child: Node in node.find_children("*", "", true, false):
-		if child is RockFieldComponent:
-			return child as RockFieldComponent
-	return null
+	return ComponentFinder.find(node, RockFieldComponent) as RockFieldComponent
 
 static func is_rock_id(id: Vector3i) -> bool:
 	return id.z >= ID_START

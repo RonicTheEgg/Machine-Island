@@ -45,12 +45,7 @@ func _process(delta: float) -> void:
 		_give_back()
 
 static func find_in(node: Node) -> RevivePoseComponent:
-	if node == null:
-		return null
-	for child: Node in node.find_children("*", "", true, false):
-		if child is RevivePoseComponent:
-			return child as RevivePoseComponent
-	return null
+	return ComponentFinder.find(node, RevivePoseComponent) as RevivePoseComponent
 
 func _on_reviving_changed(is_reviving: bool) -> void:
 	# A knock or a death takes the body over; KnockPoseComponent or

@@ -11,6 +11,8 @@ var _clock: DayNightComponent = null
 func _ready() -> void:
 	light_energy = 0.0
 	visible = false
+	Settings.graphics_changed.connect(_apply_settings)
+	_apply_settings()
 
 func _process(_delta: float) -> void:
 	# The level can load after its players, and can change.
@@ -20,10 +22,10 @@ func _process(_delta: float) -> void:
 	light_energy = glow_energy * darkness
 	visible = darkness > 0.0
 
+# The player's light distance: it fades out over the last quarter.
+func _apply_settings() -> void:
+	distance_fade_begin = Settings.graphics.light_distance
+	distance_fade_length = Settings.graphics.light_distance * 0.33
+
 static func find_in(node: Node) -> NightGlowComponent:
-	if node == null:
-		return null
-	for child: Node in node.find_children("*", "", true, false):
-		if child is NightGlowComponent:
-			return child as NightGlowComponent
-	return null
+	return ComponentFinder.find(node, NightGlowComponent) as NightGlowComponent

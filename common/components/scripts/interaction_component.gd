@@ -28,13 +28,8 @@ const GROUP: StringName = &"interactions"
 func _ready() -> void:
 	add_to_group(GROUP)
 
-static func find_in(node : Node) -> InteractionComponent:
-	if node == null:
-		return null
-	for child : Node in node.find_children("*", "", true, false):
-		if child is InteractionComponent:
-			return child as InteractionComponent
-	return null
+static func find_in(node: Node) -> InteractionComponent:
+	return ComponentFinder.find(node, InteractionComponent) as InteractionComponent
 
 func interact() -> void:
 	match interaction_type:

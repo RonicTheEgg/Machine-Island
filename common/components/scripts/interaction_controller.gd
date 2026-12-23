@@ -149,13 +149,8 @@ func _process(_delta: float) -> void:
 	if melee and parent.can_use_tools() and melee.is_facing_fighter():
 		reticle.change_reticle("default", "", 0.0, "Hold to block, tap to parry")
 
-static func find_in(node : Node) -> InteractionController:
-	if node == null:
-		return null
-	for child : Node in node.find_children("*", "", true, false):
-		if child is InteractionController:
-			return child as InteractionController
-	return null
+static func find_in(node: Node) -> InteractionController:
+	return ComponentFinder.find(node, InteractionController) as InteractionController
 
 # The ghost's prompts, or why there is none. False if there is nothing to say.
 func _show_build() -> bool:

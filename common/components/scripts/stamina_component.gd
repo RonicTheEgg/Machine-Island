@@ -44,12 +44,7 @@ func _physics_process(delta: float) -> void:
 		_change(stamina + refill_rate * delta)
 
 static func find_in(node: Node) -> StaminaComponent:
-	if node == null:
-		return null
-	for child: Node in node.find_children("*", "", true, false):
-		if child is StaminaComponent:
-			return child as StaminaComponent
-	return null
+	return ComponentFinder.find(node, StaminaComponent) as StaminaComponent
 
 ## Owning peer only. False after running out, until enough is back. Ask before
 ## something the player chooses to do, like sprinting.

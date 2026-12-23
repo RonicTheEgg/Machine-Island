@@ -42,12 +42,7 @@ func _ready() -> void:
 		push_error("harvest effects component is missing a reference")
 
 static func find_in(node: Node) -> HarvestEffectsComponent:
-	if node == null:
-		return null
-	for child: Node in node.find_children("*", "", true, false):
-		if child is HarvestEffectsComponent:
-			return child as HarvestEffectsComponent
-	return null
+	return ComponentFinder.find(node, HarvestEffectsComponent) as HarvestEffectsComponent
 
 ## point is where the hit landed, in world space. strong means the right tool.
 func play_hit(point: Vector3, strong: bool) -> void:

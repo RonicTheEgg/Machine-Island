@@ -43,9 +43,4 @@ func _physics_process(delta: float) -> void:
 		parent.linear_velocity = parent.linear_velocity.lerp(goal, 1.0 - exp(-drag * delta))
 
 static func find_in(node: Node) -> FloatComponent:
-	if node == null:
-		return null
-	for child: Node in node.find_children("*", "", true, false):
-		if child is FloatComponent:
-			return child as FloatComponent
-	return null
+	return ComponentFinder.find(node, FloatComponent) as FloatComponent

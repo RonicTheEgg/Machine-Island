@@ -38,12 +38,7 @@ func _physics_process(delta: float) -> void:
 		_hit()
 
 static func find_in(node: Node) -> DrownComponent:
-	if node == null:
-		return null
-	for child: Node in node.find_children("*", "", true, false):
-		if child is DrownComponent:
-			return child as DrownComponent
-	return null
+	return ComponentFinder.find(node, DrownComponent) as DrownComponent
 
 func _can_drown() -> bool:
 	return parent.is_swimming and !parent.is_dead and !parent.is_knocked

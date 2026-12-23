@@ -56,12 +56,7 @@ func _process(delta: float) -> void:
 	orbit.global_transform = _start.interpolate_with(goal, smoothstep(0.0, move_out_time, _time))
 
 static func find_in(node: Node) -> KnockCameraComponent:
-	if node == null:
-		return null
-	for child: Node in node.find_children("*", "", true, false):
-		if child is KnockCameraComponent:
-			return child as KnockCameraComponent
-	return null
+	return ComponentFinder.find(node, KnockCameraComponent) as KnockCameraComponent
 
 func _on_state_changed(state: KnockComponent.State) -> void:
 	if state == KnockComponent.State.DOWN and !parent.is_dead:

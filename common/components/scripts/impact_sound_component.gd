@@ -27,12 +27,7 @@ func _physics_process(delta: float) -> void:
 	_last_velocity = parent.linear_velocity
 
 static func find_in(node: Node) -> ImpactSoundComponent:
-	if node == null:
-		return null
-	for child: Node in node.find_children("*", "", true, false):
-		if child is ImpactSoundComponent:
-			return child as ImpactSoundComponent
-	return null
+	return ComponentFinder.find(node, ImpactSoundComponent) as ImpactSoundComponent
 
 func _on_body_entered(_body: Node) -> void:
 	if _time_left > 0.0 or _last_velocity.length() < min_speed:

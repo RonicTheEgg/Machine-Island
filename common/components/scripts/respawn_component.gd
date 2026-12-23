@@ -14,12 +14,7 @@ func _ready() -> void:
 		death.respawned.connect(_move_to_spawn)
 
 static func find_in(node: Node) -> RespawnComponent:
-	if node == null:
-		return null
-	for child: Node in node.find_children("*", "", true, false):
-		if child is RespawnComponent:
-			return child as RespawnComponent
-	return null
+	return ComponentFinder.find(node, RespawnComponent) as RespawnComponent
 
 ## Owning peer.
 func request_respawn() -> void:

@@ -27,9 +27,4 @@ func _physics_process(delta: float) -> void:
 		health.apply_damage(health.health, HealthComponent.DamageKind.DROWN)
 
 static func find_in(node: Node) -> ZombieDrownComponent:
-	if node == null:
-		return null
-	for child: Node in node.find_children("*", "", true, false):
-		if child is ZombieDrownComponent:
-			return child as ZombieDrownComponent
-	return null
+	return ComponentFinder.find(node, ZombieDrownComponent) as ZombieDrownComponent

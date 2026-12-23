@@ -1,0 +1,10 @@
+[gd_resource type="Resource" script_class="SoundData" format=3 uid="uid://eruieji8d1np"]
+
+[ext_resource type="Script" uid="uid://cu8edqk8jvlj" path="res://common/scripts/sound_data.gd" id="1_sdata"]
+[ext_resource type="AudioStream" uid="uid://clfjis62oyyt" path="res://assets/audio/sfx/campfire/fire_crackle.ogg" id="2_s0"]
+
+[resource]
+script = ExtResource("1_sdata")
+stream = ExtResource("2_s0")
+volume_db = -6.0
+max_distance = 20.0

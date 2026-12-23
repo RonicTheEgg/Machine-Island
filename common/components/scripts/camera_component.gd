@@ -29,13 +29,8 @@ func _input(event: InputEvent) -> void:
 		camera_root.rotate_x(deg_to_rad(event.relative.y * sensitivity))
 		camera_root.rotation.x = clamp(camera_root.rotation.x, deg_to_rad(-90), deg_to_rad(90))
 
-static func find_in(node : Node) -> CameraComponent:
-	if node == null:
-		return null
-	for child : Node in node.find_children("*", "", true, false):
-		if child is CameraComponent:
-			return child as CameraComponent
-	return null
+static func find_in(node: Node) -> CameraComponent:
+	return ComponentFinder.find(node, CameraComponent) as CameraComponent
 
 func _on_pause_toggled(is_paused : bool) -> void:
 	_paused = is_paused

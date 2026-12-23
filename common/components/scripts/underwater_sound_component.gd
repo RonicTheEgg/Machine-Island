@@ -27,9 +27,4 @@ func _process(_delta: float) -> void:
 	_loop.set_level(1.0 if is_under else 0.0)
 
 static func find_in(node: Node) -> UnderwaterSoundComponent:
-	if node == null:
-		return null
-	for child: Node in node.find_children("*", "", true, false):
-		if child is UnderwaterSoundComponent:
-			return child as UnderwaterSoundComponent
-	return null
+	return ComponentFinder.find(node, UnderwaterSoundComponent) as UnderwaterSoundComponent

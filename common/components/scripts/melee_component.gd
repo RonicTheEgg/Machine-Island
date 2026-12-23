@@ -37,12 +37,7 @@ func _ready() -> void:
 		tool_component.swing_started.connect(_on_swing_started)
 
 static func find_in(node: Node) -> MeleeComponent:
-	if node == null:
-		return null
-	for child: Node in node.find_children("*", "", true, false):
-		if child is MeleeComponent:
-			return child as MeleeComponent
-	return null
+	return ComponentFinder.find(node, MeleeComponent) as MeleeComponent
 
 ## Local player. What a swing would land on now that has health, or null.
 func get_target() -> CollisionObject3D:

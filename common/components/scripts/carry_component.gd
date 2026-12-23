@@ -51,12 +51,7 @@ func _unhandled_input(event: InputEvent) -> void:
 		_request(target.parent.get_path())
 
 static func find_in(node: Node) -> CarryComponent:
-	if node == null:
-		return null
-	for child: Node in node.find_children("*", "", true, false):
-		if child is CarryComponent:
-			return child as CarryComponent
-	return null
+	return ComponentFinder.find(node, CarryComponent) as CarryComponent
 
 ## Local player. The knocked player looked at that can be picked up, or null.
 func get_target() -> KnockComponent:

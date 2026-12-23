@@ -4,6 +4,7 @@
 [ext_resource type="AudioStream" uid="uid://eryiyfhrnlps" path="res://assets/audio/sfx/knocked/gasp_male.ogg" id="2_s0"]
 
 [sub_resource type="AudioStreamRandomizer" id="AudioStreamRandomizer_rand"]
+random_pitch = 1.03
 streams_count = 1
 stream_0/stream = ExtResource("2_s0")
 

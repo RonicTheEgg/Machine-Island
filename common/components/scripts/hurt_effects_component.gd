@@ -22,12 +22,7 @@ func _ready() -> void:
 	health.damaged.connect(_on_damaged)
 
 static func find_in(node: Node) -> HurtEffectsComponent:
-	if node == null:
-		return null
-	for child: Node in node.find_children("*", "", true, false):
-		if child is HurtEffectsComponent:
-			return child as HurtEffectsComponent
-	return null
+	return ComponentFinder.find(node, HurtEffectsComponent) as HurtEffectsComponent
 
 func _on_damaged(amount: int, kind: HealthComponent.DamageKind) -> void:
 	# Hunger only shows on the HUD, without a jolt every few seconds.

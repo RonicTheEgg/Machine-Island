@@ -47,12 +47,7 @@ func _physics_process(_delta: float) -> void:
 	parent.is_swimming = _get_depth() >= goal - margin
 
 static func find_in(node: Node) -> SwimComponent:
-	if node == null:
-		return null
-	for child: Node in node.find_children("*", "", true, false):
-		if child is SwimComponent:
-			return child as SwimComponent
-	return null
+	return ComponentFinder.find(node, SwimComponent) as SwimComponent
 
 ## Every peer. True where the water carries a standing player, whether or not it
 ## floats yet. Falling into it doesn't hurt.

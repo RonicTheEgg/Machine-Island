@@ -3,7 +3,12 @@
 [ext_resource type="Script" uid="uid://cu8edqk8jvlj" path="res://common/scripts/sound_data.gd" id="1_3c2sc"]
 [ext_resource type="AudioStream" uid="uid://b0ffbex7wnxao" path="res://assets/audio/sfx/ui/tap-b.ogg" id="2_bcls6"]
 
+[sub_resource type="AudioStreamRandomizer" id="AudioStreamRandomizer_rand"]
+random_pitch = 1.05
+streams_count = 1
+stream_0/stream = ExtResource("2_bcls6")
+
 [resource]
 script = ExtResource("1_3c2sc")
-stream = ExtResource("2_bcls6")
+stream = SubResource("AudioStreamRandomizer_rand")
 volume_db = -14.0

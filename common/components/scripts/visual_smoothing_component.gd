@@ -50,13 +50,8 @@ func snap() -> void:
 	if _active:
 		visual.global_transform = _target_transform()
 
-static func find_in(node : Node) -> VisualSmoothingComponent:
-	if node == null:
-		return null
-	for child : Node in node.find_children("*", "", true, false):
-		if child is VisualSmoothingComponent:
-			return child as VisualSmoothingComponent
-	return null
+static func find_in(node: Node) -> VisualSmoothingComponent:
+	return ComponentFinder.find(node, VisualSmoothingComponent) as VisualSmoothingComponent
 
 func _target_transform() -> Transform3D:
 	return parent.global_transform * Transform3D(Basis(Vector3.UP, yaw_offset), Vector3.ZERO) * _offset

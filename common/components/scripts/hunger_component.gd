@@ -69,12 +69,7 @@ func _process(delta: float) -> void:
 		health.apply_damage(mini(starve_damage, health.health - starve_limit), HealthComponent.DamageKind.HUNGER)
 
 static func find_in(node: Node) -> HungerComponent:
-	if node == null:
-		return null
-	for child: Node in node.find_children("*", "", true, false):
-		if child is HungerComponent:
-			return child as HungerComponent
-	return null
+	return ComponentFinder.find(node, HungerComponent) as HungerComponent
 
 ## Server and owning peer.
 func is_hungry() -> bool:

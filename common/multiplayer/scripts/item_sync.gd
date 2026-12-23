@@ -91,12 +91,7 @@ func _process(delta: float) -> void:
 			_checked[id] = _sequences[id]
 
 static func find_in(node: Node) -> ItemSync:
-	if node == null:
-		return null
-	for child: Node in node.find_children("*", "", true, false):
-		if child is ItemSync:
-			return child as ItemSync
-	return null
+	return ComponentFinder.find(node, ItemSync) as ItemSync
 
 ## Server and singleplayer. Puts an item into the world. Returns null on failure.
 func spawn_item(scene_path: String, at: Vector3, velocity: Vector3, quantity: int, durability: int = -1) -> RigidBody3D:

@@ -45,12 +45,7 @@ func _physics_process(delta: float) -> void:
 	_last = now
 
 static func find_in(node: Node) -> SettleComponent:
-	if node == null:
-		return null
-	for child: Node in node.find_children("*", "", true, false):
-		if child is SettleComponent:
-			return child as SettleComponent
-	return null
+	return ComponentFinder.find(node, SettleComponent) as SettleComponent
 
 ## Every peer. Freezes the body where it is, without the signal.
 func stop() -> void:

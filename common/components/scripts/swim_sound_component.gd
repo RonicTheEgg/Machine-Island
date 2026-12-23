@@ -64,12 +64,7 @@ func _process(delta: float) -> void:
 	_tread.set_level(1.0 if is_awake and !is_moving else 0.0)
 
 static func find_in(node: Node) -> SwimSoundComponent:
-	if node == null:
-		return null
-	for child: Node in node.find_children("*", "", true, false):
-		if child is SwimSoundComponent:
-			return child as SwimSoundComponent
-	return null
+	return ComponentFinder.find(node, SwimSoundComponent) as SwimSoundComponent
 
 func _splash(fall_speed: float) -> void:
 	if fall_speed < splash_speed:

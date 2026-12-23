@@ -50,12 +50,7 @@ func _process(delta: float) -> void:
 		_request(target.id)
 
 static func find_in(node: Node) -> LootComponent:
-	if node == null:
-		return null
-	for child: Node in node.find_children("*", "", true, false):
-		if child is LootComponent:
-			return child as LootComponent
-	return null
+	return ComponentFinder.find(node, LootComponent) as LootComponent
 
 func _stop_holding() -> void:
 	_is_holding = false

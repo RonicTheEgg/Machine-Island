@@ -18,12 +18,7 @@ func _ready() -> void:
 	knock.carrier_changed.connect(_update.unbind(1))
 
 static func find_in(node: Node) -> KnockHitboxComponent:
-	if node == null:
-		return null
-	for child: Node in node.find_children("*", "", true, false):
-		if child is KnockHitboxComponent:
-			return child as KnockHitboxComponent
-	return null
+	return ComponentFinder.find(node, KnockHitboxComponent) as KnockHitboxComponent
 
 ## Every peer. The player a ray hit: the player itself, or the player whose
 ## hitbox it hit. null for anything else.

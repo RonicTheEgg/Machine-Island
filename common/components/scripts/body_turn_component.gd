@@ -55,12 +55,7 @@ func _process(delta: float) -> void:
 	smoothing.yaw_offset = offset
 
 static func find_in(node: Node) -> BodyTurnComponent:
-	if node == null:
-		return null
-	for child: Node in node.find_children("*", "", true, false):
-		if child is BodyTurnComponent:
-			return child as BodyTurnComponent
-	return null
+	return ComponentFinder.find(node, BodyTurnComponent) as BodyTurnComponent
 
 ## Every peer. Squares the body up to the look direction for duration seconds,
 ## so a swing goes where the player looks.

@@ -24,10 +24,5 @@ func _physics_process(_delta : float) -> void:
 	parent.linear_velocity = Vector3.ZERO
 	parent.angular_velocity = Vector3.ZERO
 
-static func find_in(node : Node) -> FallRecoveryComponent:
-	if node == null:
-		return null
-	for child : Node in node.find_children("*", "", true, false):
-		if child is FallRecoveryComponent:
-			return child as FallRecoveryComponent
-	return null
+static func find_in(node: Node) -> FallRecoveryComponent:
+	return ComponentFinder.find(node, FallRecoveryComponent) as FallRecoveryComponent

@@ -122,12 +122,7 @@ func _process(delta: float) -> void:
 		terrain.get_stream_center(), _build_chunk)
 
 static func find_in(node: Node) -> GraveFieldComponent:
-	if node == null:
-		return null
-	for child: Node in node.find_children("*", "", true, false):
-		if child is GraveFieldComponent:
-			return child as GraveFieldComponent
-	return null
+	return ComponentFinder.find(node, GraveFieldComponent) as GraveFieldComponent
 
 ## The graves of the loaded level, or null in a level without any. For things
 ## that are not part of the level (the zombie spawner).

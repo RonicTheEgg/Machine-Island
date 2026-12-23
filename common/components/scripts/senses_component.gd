@@ -58,12 +58,7 @@ func _physics_process(delta: float) -> void:
 		_set_target(null)
 
 static func find_in(node: Node) -> SensesComponent:
-	if node == null:
-		return null
-	for child: Node in node.find_children("*", "", true, false):
-		if child is SensesComponent:
-			return child as SensesComponent
-	return null
+	return ComponentFinder.find(node, SensesComponent) as SensesComponent
 
 ## Server. Tells every enemy within radius of at about a noise a player made.
 static func make_noise(source: Player, at: Vector3, radius: float) -> void:

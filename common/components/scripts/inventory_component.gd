@@ -60,13 +60,8 @@ func _unhandled_input(event: InputEvent) -> void:
 			if index < hotbar_slot_count:
 				select_hotbar_slot(index)
 
-static func find_in(node : Node) -> InventoryComponent:
-	if node == null:
-		return null
-	for child : Node in node.find_children("*", "", true, false):
-		if child is InventoryComponent:
-			return child as InventoryComponent
-	return null
+static func find_in(node: Node) -> InventoryComponent:
+	return ComponentFinder.find(node, InventoryComponent) as InventoryComponent
 
 func select_hotbar_slot(index: int) -> void:
 	if index < 0 or index >= hotbar_slot_count:

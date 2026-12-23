@@ -53,12 +53,7 @@ func _process(delta: float) -> void:
 	smoothing.snap()
 
 static func find_in(node: Node) -> CarriedFollowComponent:
-	if node == null:
-		return null
-	for child: Node in node.find_children("*", "", true, false):
-		if child is CarriedFollowComponent:
-			return child as CarriedFollowComponent
-	return null
+	return ComponentFinder.find(node, CarriedFollowComponent) as CarriedFollowComponent
 
 func _on_carrier_changed(carrier: Player) -> void:
 	_show_to_carrier()

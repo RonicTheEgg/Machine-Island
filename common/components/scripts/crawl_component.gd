@@ -44,9 +44,4 @@ func _physics_process(delta: float) -> void:
 	parent.move_and_slide()
 
 static func find_in(node: Node) -> CrawlComponent:
-	if node == null:
-		return null
-	for child: Node in node.find_children("*", "", true, false):
-		if child is CrawlComponent:
-			return child as CrawlComponent
-	return null
+	return ComponentFinder.find(node, CrawlComponent) as CrawlComponent

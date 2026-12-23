@@ -20,12 +20,7 @@ func _ready() -> void:
 	block.hit_parried.connect(_on_hit_parried)
 
 static func find_in(node: Node) -> BlockSoundComponent:
-	if node == null:
-		return null
-	for child: Node in node.find_children("*", "", true, false):
-		if child is BlockSoundComponent:
-			return child as BlockSoundComponent
-	return null
+	return ComponentFinder.find(node, BlockSoundComponent) as BlockSoundComponent
 
 func _play(sound: SoundData) -> void:
 	OneShotSound.play_at(sound, parent, parent.global_position + Vector3.UP * height)

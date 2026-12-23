@@ -83,12 +83,7 @@ func _process(delta: float) -> void:
 		_bleed_out()
 
 static func find_in(node: Node) -> KnockComponent:
-	if node == null:
-		return null
-	for child: Node in node.find_children("*", "", true, false):
-		if child is KnockComponent:
-			return child as KnockComponent
-	return null
+	return ComponentFinder.find(node, KnockComponent) as KnockComponent
 
 ## Every peer. Down and not dead: can be revived or carried.
 func is_down() -> bool:

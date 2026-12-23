@@ -45,12 +45,7 @@ func _ready() -> void:
 	get_tree().create_timer(SETTLE_TIME).timeout.connect(func() -> void: _is_settled = true)
 
 static func find_in(node: Node) -> StateSoundComponent:
-	if node == null:
-		return null
-	for child: Node in node.find_children("*", "", true, false):
-		if child is StateSoundComponent:
-			return child as StateSoundComponent
-	return null
+	return ComponentFinder.find(node, StateSoundComponent) as StateSoundComponent
 
 func _play_body(sound: SoundData) -> void:
 	if _is_settled:

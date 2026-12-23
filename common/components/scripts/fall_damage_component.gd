@@ -20,12 +20,7 @@ func _ready() -> void:
 		movement.landed.connect(_on_landed)
 
 static func find_in(node: Node) -> FallDamageComponent:
-	if node == null:
-		return null
-	for child: Node in node.find_children("*", "", true, false):
-		if child is FallDamageComponent:
-			return child as FallDamageComponent
-	return null
+	return ComponentFinder.find(node, FallDamageComponent) as FallDamageComponent
 
 func get_damage(speed: float) -> int:
 	if speed <= safe_speed:

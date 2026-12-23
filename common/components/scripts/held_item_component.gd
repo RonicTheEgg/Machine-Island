@@ -70,8 +70,11 @@ const _PUNCH_RETURN: float = 0.35
 # metres along the camera's axes.
 const _MOUTH_OFFSET: Vector3 = Vector3(-0.3, 0.08, 0.05)
 const _BITE_OFFSET: Vector3 = Vector3(0.0, -0.05, 0.03)
-const _EAT_MOVE_TIME: float = 0.25
-const _BITES: int = 4
+## How long the hand takes to the mouth, in seconds. EatComponent times the bite
+## sounds with these.
+const EAT_MOVE_TIME: float = 0.25
+## Bites in one meal.
+const EAT_BITES: int = 4
 
 @export var parent: Player
 @export var inventory: InventoryComponent
@@ -131,12 +134,7 @@ func _process(_delta: float) -> void:
 	update_hand()
 
 static func find_in(node: Node) -> HeldItemComponent:
-	if node == null:
-		return null
-	for child: Node in node.find_children("*", "", true, false):
-		if child is HeldItemComponent:
-			return child as HeldItemComponent
-	return null
+	return ComponentFinder.find(node, HeldItemComponent) as HeldItemComponent
 
 ## The item in this player's hand, or null for empty hands. Works on every peer.
 func get_held_item() -> ItemData:
@@ -171,11 +169,15 @@ func play_eat(duration: float) -> void:
 		_swing_tween.kill()
 	hand_ik.influence = 1.0
 	_swing_tween = create_tween()
-	_add_swing_pose(_MOUTH_OFFSET, Basis.IDENTITY, _EAT_MOVE_TIME, Tween.TRANS_SINE, Tween.EASE_OUT)
-	var bite := maxf(duration - _EAT_MOVE_TIME, 0.1) / _BITES * 0.5
-	for i: int in _BITES:
+	_add_swing_pose(_MOUTH_OFFSET, Basis.IDENTITY, EAT_MOVE_TIME, Tween.TRANS_SINE, Tween.EASE_OUT)
+	var bite := get_bite_time(duration) * 0.5
+	for i: int in EAT_BITES:
 		_add_swing_pose(_MOUTH_OFFSET + _BITE_OFFSET, Basis.IDENTITY, bite, Tween.TRANS_SINE, Tween.EASE_IN_OUT)
 		_add_swing_pose(_MOUTH_OFFSET, Basis.IDENTITY, bite, Tween.TRANS_SINE, Tween.EASE_IN_OUT)
+
+## How long one bite of a meal takes, up and down.
+static func get_bite_time(duration: float) -> float:
+	return maxf(duration - EAT_MOVE_TIME, 0.1) / EAT_BITES
 
 ## Local player only. Back to the normal grip.
 func stop_eat() -> void:
@@ -184,7 +186,7 @@ func stop_eat() -> void:
 	if _swing_tween:
 		_swing_tween.kill()
 	_swing_tween = create_tween()
-	_add_swing_pose(Vector3.ZERO, Basis.IDENTITY, _EAT_MOVE_TIME, Tween.TRANS_SINE, Tween.EASE_IN_OUT)
+	_add_swing_pose(Vector3.ZERO, Basis.IDENTITY, EAT_MOVE_TIME, Tween.TRANS_SINE, Tween.EASE_IN_OUT)
 
 ## Every peer. Brings the local player's hand into view while it holds an item.
 ## Call it after the player died or respawned, because a body's arm hangs free.

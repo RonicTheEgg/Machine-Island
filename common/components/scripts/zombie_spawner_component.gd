@@ -75,12 +75,7 @@ func _process(delta: float) -> void:
 	_spawn_near(players[_rng.randi() % players.size()], players)
 
 static func find_in(node: Node) -> ZombieSpawnerComponent:
-	if node == null:
-		return null
-	for child: Node in node.find_children("*", "", true, false):
-		if child is ZombieSpawnerComponent:
-			return child as ZombieSpawnerComponent
-	return null
+	return ComponentFinder.find(node, ZombieSpawnerComponent) as ZombieSpawnerComponent
 
 ## Every peer. How many zombies should be out at once on a night (1 is the first)
 ## with this many players.

@@ -35,12 +35,7 @@ func hold(seconds: float) -> void:
 	set_process(true)
 
 static func find_in(node: Node) -> StackLabelComponent:
-	if node == null:
-		return null
-	for child: Node in node.find_children("*", "", true, false):
-		if child is StackLabelComponent:
-			return child as StackLabelComponent
-	return null
+	return ComponentFinder.find(node, StackLabelComponent) as StackLabelComponent
 
 func _update_text(quantity: int) -> void:
 	if _hold_left > 0.0:

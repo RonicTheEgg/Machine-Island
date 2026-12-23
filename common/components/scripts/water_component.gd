@@ -22,12 +22,7 @@ func _ready() -> void:
 		push_error("water component is missing its terrain")
 
 static func find_in(node: Node) -> WaterComponent:
-	if node == null:
-		return null
-	for child: Node in node.find_children("*", "", true, false):
-		if child is WaterComponent:
-			return child as WaterComponent
-	return null
+	return ComponentFinder.find(node, WaterComponent) as WaterComponent
 
 ## The water of the loaded level, or null in a level without any. For things that
 ## are not part of the level (players, items).

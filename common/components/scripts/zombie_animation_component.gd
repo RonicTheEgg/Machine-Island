@@ -102,12 +102,7 @@ func _process(delta: float) -> void:
 		_play_loop(_run, _speed / (run_clip_speed * body_scale))
 
 static func find_in(node: Node) -> ZombieAnimationComponent:
-	if node == null:
-		return null
-	for child: Node in node.find_children("*", "", true, false):
-		if child is ZombieAnimationComponent:
-			return child as ZombieAnimationComponent
-	return null
+	return ComponentFinder.find(node, ZombieAnimationComponent) as ZombieAnimationComponent
 
 ## Every peer. How long a state that plays a whole clip takes, in seconds.
 func get_duration(state: ZombieBrainComponent.State) -> float:

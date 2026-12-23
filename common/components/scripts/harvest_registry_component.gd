@@ -26,12 +26,7 @@ func _ready() -> void:
 	rock_field.rock_built.connect(_on_rock_built)
 
 static func find_in(node: Node) -> HarvestRegistryComponent:
-	if node == null:
-		return null
-	for child: Node in node.find_children("*", "", true, false):
-		if child is HarvestRegistryComponent:
-			return child as HarvestRegistryComponent
-	return null
+	return ComponentFinder.find(node, HarvestRegistryComponent) as HarvestRegistryComponent
 
 func get_data(id: Vector3i) -> HarvestData:
 	return rock_data if RockFieldComponent.is_rock_id(id) else tree_data

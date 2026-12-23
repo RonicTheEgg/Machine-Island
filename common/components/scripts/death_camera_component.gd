@@ -46,12 +46,7 @@ func _process(delta: float) -> void:
 	drone.global_transform = _start.interpolate_with(goal, smoothstep(0.0, pull_out_time, _time))
 
 static func find_in(node: Node) -> DeathCameraComponent:
-	if node == null:
-		return null
-	for child: Node in node.find_children("*", "", true, false):
-		if child is DeathCameraComponent:
-			return child as DeathCameraComponent
-	return null
+	return ComponentFinder.find(node, DeathCameraComponent) as DeathCameraComponent
 
 # How far along the arm nothing is in the way, 0 to 1.
 func _get_free_part(from: Vector3, arm: Vector3) -> float:

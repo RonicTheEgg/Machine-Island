@@ -59,9 +59,4 @@ func _process(delta: float) -> void:
 		spawner.push_world_item(item, direction * maxf(push_speed, speed) + Vector3.UP * push_up)
 
 static func find_in(node: Node) -> ItemPusherComponent:
-	if node == null:
-		return null
-	for child: Node in node.find_children("*", "", true, false):
-		if child is ItemPusherComponent:
-			return child as ItemPusherComponent
-	return null
+	return ComponentFinder.find(node, ItemPusherComponent) as ItemPusherComponent

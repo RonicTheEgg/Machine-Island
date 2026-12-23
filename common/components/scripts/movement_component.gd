@@ -97,10 +97,5 @@ func _physics_process(delta : float) -> void:
 	if !was_on_floor and parent.is_on_floor() and !is_soft:
 		landed.emit(maxf(fall_speed, 0.0))
 
-static func find_in(node : Node) -> MovementComponent:
-	if node == null:
-		return null
-	for child : Node in node.find_children("*", "", true, false):
-		if child is MovementComponent:
-			return child as MovementComponent
-	return null
+static func find_in(node: Node) -> MovementComponent:
+	return ComponentFinder.find(node, MovementComponent) as MovementComponent

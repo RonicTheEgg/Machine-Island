@@ -34,9 +34,4 @@ func _process(_delta: float) -> void:
 		_loop.set_pitch(1.0)
 
 static func find_in(node: Node) -> HeartbeatComponent:
-	if node == null:
-		return null
-	for child: Node in node.find_children("*", "", true, false):
-		if child is HeartbeatComponent:
-			return child as HeartbeatComponent
-	return null
+	return ComponentFinder.find(node, HeartbeatComponent) as HeartbeatComponent

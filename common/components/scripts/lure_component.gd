@@ -29,9 +29,4 @@ func _process(delta: float) -> void:
 		SensesComponent.lure(parent, radius, keep_away)
 
 static func find_in(node: Node) -> LureComponent:
-	if node == null:
-		return null
-	for child: Node in node.find_children("*", "", true, false):
-		if child is LureComponent:
-			return child as LureComponent
-	return null
+	return ComponentFinder.find(node, LureComponent) as LureComponent

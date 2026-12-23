@@ -8,9 +8,4 @@ class_name HarvestableComponent extends Node
 var id: Vector3i = Vector3i.ZERO
 
 static func find_in(node: Node) -> HarvestableComponent:
-	if node == null:
-		return null
-	for child: Node in node.find_children("*", "", true, false):
-		if child is HarvestableComponent:
-			return child as HarvestableComponent
-	return null
+	return ComponentFinder.find(node, HarvestableComponent) as HarvestableComponent

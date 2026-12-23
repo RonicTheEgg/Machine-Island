@@ -43,9 +43,4 @@ func _enter_tree() -> void:
 		mesh.material_override = data.skins[rng.randi() % data.skins.size()]
 
 static func find_in(node: Node) -> BodyVariationComponent:
-	if node == null:
-		return null
-	for child: Node in node.find_children("*", "", true, false):
-		if child is BodyVariationComponent:
-			return child as BodyVariationComponent
-	return null
+	return ComponentFinder.find(node, BodyVariationComponent) as BodyVariationComponent

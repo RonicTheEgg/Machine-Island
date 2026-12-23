@@ -48,12 +48,7 @@ func _physics_process(delta: float) -> void:
 		_end()
 
 static func find_in(node: Node) -> EnemyAttackComponent:
-	if node == null:
-		return null
-	for child: Node in node.find_children("*", "", true, false):
-		if child is EnemyAttackComponent:
-			return child as EnemyAttackComponent
-	return null
+	return ComponentFinder.find(node, EnemyAttackComponent) as EnemyAttackComponent
 
 ## Server. True while a move plays.
 func is_busy() -> bool:

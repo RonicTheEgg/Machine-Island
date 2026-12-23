@@ -62,12 +62,7 @@ func _process(delta: float) -> void:
 		_play(lying_animation)
 
 static func find_in(node: Node) -> KnockPoseComponent:
-	if node == null:
-		return null
-	for child: Node in node.find_children("*", "", true, false):
-		if child is KnockPoseComponent:
-			return child as KnockPoseComponent
-	return null
+	return ComponentFinder.find(node, KnockPoseComponent) as KnockPoseComponent
 
 func _on_state_changed(state: KnockComponent.State) -> void:
 	match state:

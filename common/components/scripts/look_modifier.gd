@@ -57,12 +57,7 @@ func _process_modification_with_delta(delta: float) -> void:
 		skeleton.set_bone_global_pose(indices[i], pose)
 
 static func find_in(node: Node) -> LookModifier:
-	if node == null:
-		return null
-	for child: Node in node.find_children("*", "", true, false):
-		if child is LookModifier:
-			return child as LookModifier
-	return null
+	return ComponentFinder.find(node, LookModifier) as LookModifier
 
 func _follow_look(delta: float) -> void:
 	var basis_now := look_source.global_basis.orthonormalized()

@@ -37,12 +37,7 @@ func _process(delta: float) -> void:
 		knock.request_give_up()
 
 static func find_in(node: Node) -> KnockControlsComponent:
-	if node == null:
-		return null
-	for child: Node in node.find_children("*", "", true, false):
-		if child is KnockControlsComponent:
-			return child as KnockControlsComponent
-	return null
+	return ComponentFinder.find(node, KnockControlsComponent) as KnockControlsComponent
 
 func _stop_holding() -> void:
 	_is_holding = false

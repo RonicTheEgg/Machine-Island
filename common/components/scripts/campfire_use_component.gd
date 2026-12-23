@@ -86,12 +86,7 @@ func _process(delta: float) -> void:
 			_use(Action.STAND)
 
 static func find_in(node: Node) -> CampfireUseComponent:
-	if node == null:
-		return null
-	for child: Node in node.find_children("*", "", true, false):
-		if child is CampfireUseComponent:
-			return child as CampfireUseComponent
-	return null
+	return ComponentFinder.find(node, CampfireUseComponent) as CampfireUseComponent
 
 func _stop_holding() -> void:
 	_is_holding = false

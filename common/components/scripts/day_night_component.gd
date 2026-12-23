@@ -59,12 +59,7 @@ func _process(delta: float) -> void:
 			_correct_time.rpc(_time)
 
 static func find_in(node: Node) -> DayNightComponent:
-	if node == null:
-		return null
-	for child: Node in node.find_children("*", "", true, false):
-		if child is DayNightComponent:
-			return child as DayNightComponent
-	return null
+	return ComponentFinder.find(node, DayNightComponent) as DayNightComponent
 
 ## The clock of the loaded level, or null in a level without one. For things that
 ## are not part of the level (players, enemies, the HUD).

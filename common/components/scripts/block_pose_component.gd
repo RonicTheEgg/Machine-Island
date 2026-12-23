@@ -42,12 +42,7 @@ func _process(delta: float) -> void:
 		body_turn.face_look(blend_time)
 
 static func find_in(node: Node) -> BlockPoseComponent:
-	if node == null:
-		return null
-	for child: Node in node.find_children("*", "", true, false):
-		if child is BlockPoseComponent:
-			return child as BlockPoseComponent
-	return null
+	return ComponentFinder.find(node, BlockPoseComponent) as BlockPoseComponent
 
 # The tree is shared by every player in the scene, so the local one gets a copy.
 func _keep_only_hands() -> void:

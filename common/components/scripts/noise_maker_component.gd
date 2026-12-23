@@ -43,12 +43,7 @@ func _process(delta: float) -> void:
 		SensesComponent.make_noise(parent, parent.global_position, sprint_radius)
 
 static func find_in(node: Node) -> NoiseMakerComponent:
-	if node == null:
-		return null
-	for child: Node in node.find_children("*", "", true, false):
-		if child is NoiseMakerComponent:
-			return child as NoiseMakerComponent
-	return null
+	return ComponentFinder.find(node, NoiseMakerComponent) as NoiseMakerComponent
 
 # Starving is silent.
 func _on_damaged(_amount: int, kind: HealthComponent.DamageKind) -> void:

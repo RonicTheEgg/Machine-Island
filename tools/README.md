@@ -26,6 +26,9 @@ python tools/test/run.py stamina-shots  # stamina bar screenshots (full, half, e
 python tools/test/run.py swim-shots     # swimming screenshots, first and third person
 python tools/test/run.py block-shots    # first-person guard and parry screenshots
 python tools/test/run.py food-shots     # ghost, campfire, stand, night, eating screenshots
+python tools/test/run.py settings       # graphics presets, the level and lights following them, the config file
+python tools/test/run.py settings-shots # Low, Medium and High screenshots
+python tools/test/run.py perf           # what each script costs in a heavy scene (own scratch copy, every _process timed)
 python tools/test/run.py preview --anims fall/lying,crawling/crawl --view side
 python tools/test/run.py sync           # only refresh the scratch copy
 ```
@@ -45,7 +48,7 @@ The real project is never modified.
 
 ## Adding a check
 
-Edit `tools/test/knock.gd`, `death.gd`, `stamina.gd`, `swim.gd`, `block.gd`, `daynight.gd`, `food.gd` or `zombies.gd`. `ok(name, condition)` prints PASS or FAIL, `w(seconds)` waits, `hold(action, pressed)` and `press(action)` send input (always through `parse_input_event`). The host drives the other peers through `@rpc("any_peer")` helpers at the bottom of the file. A new suite is a new `.gd` file plus an entry in `SUITES` in `run.py`.
+Edit `tools/test/knock.gd`, `death.gd`, `stamina.gd`, `swim.gd`, `block.gd`, `daynight.gd`, `food.gd`, `settings.gd`, `perf.gd` or `zombies.gd`. `ok(name, condition)` prints PASS or FAIL, `w(seconds)` waits, `hold(action, pressed)` and `press(action)` send input (always through `parse_input_event`). The host drives the other peers through `@rpc("any_peer")` helpers at the bottom of the file. A new suite is a new `.gd` file plus an entry in `SUITES` in `run.py`.
 
 The test scripts are quick scratch code and are not held to the game's typed-GDScript and component rules.
 

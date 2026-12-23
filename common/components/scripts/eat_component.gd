@@ -1,7 +1,8 @@
 class_name EatComponent extends Node
 ## Eats the food in hand while the block key is held.
 ## Owning peer: reads the key, runs the hold and takes the food out of the
-## inventory. Server: checks the request and applies what the food does.
+## inventory. Server: checks the request and applies what the food does. Every
+## peer hears the bites: one unreliable RPC each, through the server.
 
 @export var parent: Player
 @export var inventory: InventoryComponent
@@ -11,8 +12,8 @@ class_name EatComponent extends Node
 @export var hunger: HungerComponent
 ## The same key carries knocked players, which goes first.
 @export var carry: CarryComponent
-## Played on every peer when something was eaten. Optional.
-@export var eat_sound: SoundData
+## Played with every bite, on every peer. Optional.
+@export var bite_sound: SoundData
 ## Where the sound plays, above the player's feet, in metres.
 @export var mouth_height: float = 2.8
 
@@ -22,6 +23,7 @@ var progress: float = 0.0
 # Owning peer.
 var _food_item: ItemData = null
 var _was_carrying: bool = false
+var _bites: int = 0
 # Server.
 var _last_eaten_msec: int = -100000
 
@@ -47,18 +49,14 @@ func _process(delta: float) -> void:
 		_stop()
 		return
 	progress += delta / _food_item.food_data.eat_time
+	_play_due_bites()
 	if progress >= 1.0:
 		_stop()
 		inventory.remove_at(inventory.selected_hotbar_index)
 		_request(item)
 
 static func find_in(node: Node) -> EatComponent:
-	if node == null:
-		return null
-	for child: Node in node.find_children("*", "", true, false):
-		if child is EatComponent:
-			return child as EatComponent
-	return null
+	return ComponentFinder.find(node, EatComponent) as EatComponent
 
 ## Owning peer. The food in hand, or null.
 func get_food() -> FoodData:
@@ -77,6 +75,7 @@ func can_eat() -> bool:
 	return parent.can_swing() and !tool_component.is_busy() and carry.get_target() == null and is_useful()
 
 func _stop() -> void:
+	_bites = 0
 	_food_item = null
 	progress = 0.0
 	held_item.stop_eat()
@@ -96,13 +95,24 @@ func _eat(food: FoodData) -> void:
 	else:
 		# Never takes the last health.
 		health.apply_damage(mini(-food.health, health.health - 1), HealthComponent.DamageKind.HUNGER)
-	_show_eaten()
-	if NetworkHandler.using_multiplayer:
-		_receive_eaten.rpc()
+
+# Owning peer. The teeth close halfway through each bite of the hold.
+func _play_due_bites() -> void:
+	var duration := _food_item.food_data.eat_time
+	var bite_time := HeldItemComponent.get_bite_time(duration)
+	while _bites < HeldItemComponent.EAT_BITES and progress * duration >= HeldItemComponent.EAT_MOVE_TIME + (_bites + 0.5) * bite_time:
+		_bites += 1
+		_show_bite()
+		if !NetworkHandler.using_multiplayer:
+			continue
+		if multiplayer.is_server():
+			_receive_bite.rpc()
+		else:
+			_relay_bite.rpc_id(1)
 
 # Every peer.
-func _show_eaten() -> void:
-	OneShotSound.play_at(eat_sound, parent, parent.global_position + Vector3.UP * mouth_height)
+func _show_bite() -> void:
+	OneShotSound.play_at(bite_sound, parent, parent.global_position + Vector3.UP * mouth_height)
 
 # Server. The client took the food out of its inventory already, so it gets it
 # back when it can't eat. Half the time, because lag can bunch requests.
@@ -125,8 +135,19 @@ func _return_food(item_path: String) -> void:
 	if multiplayer.get_remote_sender_id() == 1 and parent.is_local:
 		inventory.add_or_drop(load(item_path) as ItemData, 1)
 
+# Server. Plays a client's bite and passes it on.
+@rpc("any_peer", "call_remote", "unreliable")
+func _relay_bite() -> void:
+	var sender := multiplayer.get_remote_sender_id()
+	if !multiplayer.is_server() or sender != parent.get_multiplayer_authority():
+		return
+	_show_bite()
+	for id: int in multiplayer.get_peers():
+		if id != sender:
+			_receive_bite.rpc_id(id)
+
 # Other peers. Only a sound, so a lost packet skips one.
 @rpc("any_peer", "call_remote", "unreliable")
-func _receive_eaten() -> void:
+func _receive_bite() -> void:
 	if multiplayer.get_remote_sender_id() == 1:
-		_show_eaten()
+		_show_bite()

@@ -93,12 +93,7 @@ func _process(delta: float) -> void:
 		terrain.get_stream_center(), _build_chunk)
 
 static func find_in(node: Node) -> LootFieldComponent:
-	if node == null:
-		return null
-	for child: Node in node.find_children("*", "", true, false):
-		if child is LootFieldComponent:
-			return child as LootFieldComponent
-	return null
+	return ComponentFinder.find(node, LootFieldComponent) as LootFieldComponent
 
 ## Drops all containers, so they are placed again with the current settings.
 func rebuild() -> void:

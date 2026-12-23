@@ -36,12 +36,7 @@ func _physics_process(_delta: float) -> void:
 	parent.is_swimming = _get_depth() >= goal - margin
 
 static func find_in(node: Node) -> ZombieSwimComponent:
-	if node == null:
-		return null
-	for child: Node in node.find_children("*", "", true, false):
-		if child is ZombieSwimComponent:
-			return child as ZombieSwimComponent
-	return null
+	return ComponentFinder.find(node, ZombieSwimComponent) as ZombieSwimComponent
 
 ## Every peer. True while the zombie floats.
 func is_swimming() -> bool:

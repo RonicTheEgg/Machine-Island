@@ -28,12 +28,7 @@ func _ready() -> void:
 		_request_state.rpc_id(1)
 
 static func find_in(node: Node) -> WeaponHolderComponent:
-	if node == null:
-		return null
-	for child: Node in node.find_children("*", "", true, false):
-		if child is WeaponHolderComponent:
-			return child as WeaponHolderComponent
-	return null
+	return ComponentFinder.find(node, WeaponHolderComponent) as WeaponHolderComponent
 
 ## Every peer. Whether an enemy can use this item as a weapon: tools, not hands.
 static func can_hold(data: ItemData) -> bool:

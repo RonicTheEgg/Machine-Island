@@ -32,12 +32,7 @@ func _process(delta: float) -> void:
 		_play(groan_sound)
 
 static func find_in(node: Node) -> ZombieVoiceComponent:
-	if node == null:
-		return null
-	for child: Node in node.find_children("*", "", true, false):
-		if child is ZombieVoiceComponent:
-			return child as ZombieVoiceComponent
-	return null
+	return ComponentFinder.find(node, ZombieVoiceComponent) as ZombieVoiceComponent
 
 func _on_state_changed(state: ZombieBrainComponent.State, elapsed: float) -> void:
 	# A peer that joins later doesn't hear what is over.

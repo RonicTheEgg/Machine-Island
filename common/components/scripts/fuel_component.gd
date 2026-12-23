@@ -29,12 +29,7 @@ func _process(delta: float) -> void:
 		_show(maxf(time_left - delta, 0.0))
 
 static func find_in(node: Node) -> FuelComponent:
-	if node == null:
-		return null
-	for child: Node in node.find_children("*", "", true, false):
-		if child is FuelComponent:
-			return child as FuelComponent
-	return null
+	return ComponentFinder.find(node, FuelComponent) as FuelComponent
 
 ## Every peer.
 func is_lit() -> bool:

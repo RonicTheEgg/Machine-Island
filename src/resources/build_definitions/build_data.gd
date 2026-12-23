@@ -8,6 +8,8 @@ class_name BuildData extends Resource
 @export_range(0.0, 1.0, 0.05) var refund_share: float = 0.5
 ## A path, because the scene refers back to this resource. Its root is a Structure.
 @export_file("*.tscn") var scene_path: String = ""
+## Played with the usual building sound when it is placed. Optional.
+@export var place_sound: SoundData
 
 @export_group("Placing")
 ## Shown where it would go. Visual only: no physics or scripts.

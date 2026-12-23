@@ -74,12 +74,7 @@ func _physics_process(delta: float) -> void:
 	_check_stuck(wanted, _flat(parent.global_position - before), delta)
 
 static func find_in(node: Node) -> WalkerComponent:
-	if node == null:
-		return null
-	for child: Node in node.find_children("*", "", true, false):
-		if child is WalkerComponent:
-			return child as WalkerComponent
-	return null
+	return ComponentFinder.find(node, WalkerComponent) as WalkerComponent
 
 ## Server. Walks to point at speed, in m/s.
 func move_to(point: Vector3, speed: float) -> void:

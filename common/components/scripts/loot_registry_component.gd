@@ -15,12 +15,7 @@ func _ready() -> void:
 	field.container_built.connect(_on_container_built)
 
 static func find_in(node: Node) -> LootRegistryComponent:
-	if node == null:
-		return null
-	for child: Node in node.find_children("*", "", true, false):
-		if child is LootRegistryComponent:
-			return child as LootRegistryComponent
-	return null
+	return ComponentFinder.find(node, LootRegistryComponent) as LootRegistryComponent
 
 ## Every peer. What kind of container this is, or null if the id does not exist.
 func get_data(id: int) -> LootData:

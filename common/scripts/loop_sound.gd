@@ -1,6 +1,6 @@
 class_name LoopSound extends Node
 ## Plays one looping sound and fades it towards a level, 0 (silent) to 1 (full).
-## Stops playing while silent. Local to the peer that uses it. The stream has
+## Stops playing, and costs nothing, while silent. Local to the peer that uses it. The stream has
 ## to be imported with loop on.
 
 const SFX_BUS: StringName = &"SFX"
@@ -24,6 +24,9 @@ func _process(delta: float) -> void:
 	if _level <= 0.0:
 		if is_playing:
 			_set_playing(false)
+		# Silent and staying so: nothing to do until set_level().
+		if _target <= 0.0:
+			set_process(false)
 		return
 	var volume := _sound.volume_db + extra_db + linear_to_db(_level)
 	if _player_2d:
@@ -69,6 +72,8 @@ static func create_3d(sound: SoundData, holder: Node3D, offset: Vector3) -> Loop
 ## 0 is silent, 1 is full. It fades there at fade_speed.
 func set_level(level: float) -> void:
 	_target = clampf(level, 0.0, 1.0)
+	if _target > 0.0 or _level > 0.0:
+		set_process(true)
 
 func set_pitch(pitch: float) -> void:
 	if _player_2d:

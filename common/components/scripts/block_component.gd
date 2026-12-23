@@ -100,12 +100,7 @@ func _process(_delta: float) -> void:
 		_read_key()
 
 static func find_in(node: Node) -> BlockComponent:
-	if node == null:
-		return null
-	for child: Node in node.find_children("*", "", true, false):
-		if child is BlockComponent:
-			return child as BlockComponent
-	return null
+	return ComponentFinder.find(node, BlockComponent) as BlockComponent
 
 ## Every peer.
 func is_guarding() -> bool:

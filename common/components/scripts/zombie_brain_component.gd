@@ -106,12 +106,7 @@ func _physics_process(delta: float) -> void:
 			_wander(delta)
 
 static func find_in(node: Node) -> ZombieBrainComponent:
-	if node == null:
-		return null
-	for child: Node in node.find_children("*", "", true, false):
-		if child is ZombieBrainComponent:
-			return child as ZombieBrainComponent
-	return null
+	return ComponentFinder.find(node, ZombieBrainComponent) as ZombieBrainComponent
 
 ## Server. Burrows as soon as it chases nobody, for a level that is unloading or a test.
 func burrow_soon() -> void:

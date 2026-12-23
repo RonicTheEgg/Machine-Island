@@ -3,7 +3,12 @@
 [ext_resource type="Script" uid="uid://cu8edqk8jvlj" path="res://common/scripts/sound_data.gd" id="1_4gyho"]
 [ext_resource type="AudioStream" uid="uid://bl7eqfyfmvr7m" path="res://assets/audio/sfx/interface/open_001.ogg" id="2_iexiv"]
 
+[sub_resource type="AudioStreamRandomizer" id="AudioStreamRandomizer_rand"]
+random_pitch = 1.03
+streams_count = 1
+stream_0/stream = ExtResource("2_iexiv")
+
 [resource]
 script = ExtResource("1_4gyho")
-stream = ExtResource("2_iexiv")
+stream = SubResource("AudioStreamRandomizer_rand")
 volume_db = -16.0

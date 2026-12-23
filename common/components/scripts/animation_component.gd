@@ -50,13 +50,8 @@ func _process(delta : float) -> void:
 		jump_val = lerpf(jump_val, 1, weight)
 	_update_tree()
 
-static func find_in(node : Node) -> AnimationComponent:
-	if node == null:
-		return null
-	for child : Node in node.find_children("*", "", true, false):
-		if child is AnimationComponent:
-			return child as AnimationComponent
-	return null
+static func find_in(node: Node) -> AnimationComponent:
+	return ComponentFinder.find(node, AnimationComponent) as AnimationComponent
 
 ## Every peer. Plays one swing, sped up or slowed down to last duration seconds.
 func play_swing(duration : float, punch : bool) -> void:

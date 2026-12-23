@@ -41,12 +41,7 @@ func _process(delta: float) -> void:
 		_owner_step(delta)
 
 static func find_in(node: Node) -> ReviveComponent:
-	if node == null:
-		return null
-	for child: Node in node.find_children("*", "", true, false):
-		if child is ReviveComponent:
-			return child as ReviveComponent
-	return null
+	return ComponentFinder.find(node, ReviveComponent) as ReviveComponent
 
 ## Every peer. Whether a knocked player can be revived and carried right now.
 static func can_help(knock: KnockComponent) -> bool:

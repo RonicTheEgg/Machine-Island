@@ -81,12 +81,7 @@ func _exit_tree() -> void:
 		_ghost.queue_free()
 
 static func find_in(node: Node) -> BuildComponent:
-	if node == null:
-		return null
-	for child: Node in node.find_children("*", "", true, false):
-		if child is BuildComponent:
-			return child as BuildComponent
-	return null
+	return ComponentFinder.find(node, BuildComponent) as BuildComponent
 
 ## Owning peer. True while the ghost is out.
 func is_choosing() -> bool:
@@ -203,14 +198,15 @@ func _place(build: BuildData, at: Vector3, yaw: float) -> bool:
 		return false
 	if !_get_problem(build, at).is_empty() or parent.entity_spawner.spawn_structure(build, at, yaw) == null:
 		return false
-	_show_placed(at)
+	_show_placed(build, at)
 	if NetworkHandler.using_multiplayer:
-		_receive_placed.rpc(at)
+		_receive_placed.rpc(builds.find(build), at)
 	return true
 
 # Every peer.
-func _show_placed(at: Vector3) -> void:
+func _show_placed(build: BuildData, at: Vector3) -> void:
 	OneShotSound.play_at(place_sound, parent, at)
+	OneShotSound.play_at(build.place_sound, parent, at + Vector3.UP * 0.3)
 
 # Server. Only the player's owner may build with it.
 @rpc("any_peer", "call_remote", "reliable")
@@ -231,6 +227,6 @@ func _refuse_place(index: int) -> void:
 
 # Other peers. Only a sound, so a lost packet skips one.
 @rpc("any_peer", "call_remote", "unreliable")
-func _receive_placed(at: Vector3) -> void:
-	if multiplayer.get_remote_sender_id() == 1:
-		_show_placed(at)
+func _receive_placed(index: int, at: Vector3) -> void:
+	if multiplayer.get_remote_sender_id() == 1 and index >= 0 and index < builds.size():
+		_show_placed(builds[index], at)

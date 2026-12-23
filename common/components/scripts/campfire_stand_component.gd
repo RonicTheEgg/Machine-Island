@@ -25,12 +25,7 @@ func _ready() -> void:
 		_request_state.rpc_id(1)
 
 static func find_in(node: Node) -> CampfireStandComponent:
-	if node == null:
-		return null
-	for child: Node in node.find_children("*", "", true, false):
-		if child is CampfireStandComponent:
-			return child as CampfireStandComponent
-	return null
+	return ComponentFinder.find(node, CampfireStandComponent) as CampfireStandComponent
 
 ## Server and singleplayer. False if it stands already.
 func build() -> bool:

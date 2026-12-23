@@ -35,12 +35,7 @@ func _process(delta: float) -> void:
 	health.heal(1)
 
 static func find_in(node: Node) -> HealthRegenComponent:
-	if node == null:
-		return null
-	for child: Node in node.find_children("*", "", true, false):
-		if child is HealthRegenComponent:
-			return child as HealthRegenComponent
-	return null
+	return ComponentFinder.find(node, HealthRegenComponent) as HealthRegenComponent
 
 func _on_damaged(_amount: int, _kind: HealthComponent.DamageKind) -> void:
 	_wait_left = delay

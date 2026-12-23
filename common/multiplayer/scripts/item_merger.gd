@@ -32,12 +32,7 @@ func _physics_process(delta: float) -> void:
 	_merge_all()
 
 static func find_in(node: Node) -> ItemMerger:
-	if node == null:
-		return null
-	for child: Node in node.find_children("*", "", true, false):
-		if child is ItemMerger:
-			return child as ItemMerger
-	return null
+	return ComponentFinder.find(node, ItemMerger) as ItemMerger
 
 func _merge_all() -> void:
 	# Only stacks with room left, sorted by kind.

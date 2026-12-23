@@ -1,8 +1,8 @@
 # Machine Island todo
 
-Version 0.33.0-dev (versioning rules in `architecture.md`). Each finished patch or feature bumps it.
+Version 0.34.0-dev (versioning rules in `architecture.md`). Each finished patch or feature bumps it.
 
-Work top to bottom, one item per branch. Finished items are deleted (how they work is in `architecture.md`, what was decided in `design.md`). Numbers are never reused; the next free one is 133.
+Work top to bottom, one item per branch. Finished items are deleted (how they work is in `architecture.md`, what was decided in `design.md`). Numbers are never reused; the next free one is 135.
 
 ## Survival and combat
 28. [ ] patch: move inventory authority to the host (before currency, chests and trading; eating and building already trust the client to have paid)
@@ -47,7 +47,7 @@ Work top to bottom, one item per branch. Finished items are deleted (how they wo
 53. [ ] patch: client drop and pickup requests wait for the host's confirmation and retry if none comes (the relay can drop acknowledged reliable packets when a peer is over its bandwidth cap)
 54. [ ] patch: report to NodeTunnel `relay-server` that reliable packets are acknowledged and then dropped under its rate limit
 57. [ ] patch: remove the starter axe and starter pickaxe from `starting_items` on the Player's InventoryComponent once the helicopter has starting loot (with 44)
-59. [ ] feature: settings menu with a camera motion slider (`ViewMotionComponent.camera_strength`, 0 turns it off; for players who get motion sick; `play_hurt()` should follow it too, and the host should be able to change friendly fire and keep inventory during a game, and singleplayer needs the keep inventory switch too)
+59. [ ] feature: settings menu: the graphics options and presets exist (`GraphicsSettings`, applied by the `Settings` autoload, see architecture.md, Graphics settings), plus a camera motion slider (`ViewMotionComponent.camera_strength`, 0 turns it off; for players who get motion sick; `play_hurt()` should follow it too, and the host should be able to change friendly fire and keep inventory during a game, and singleplayer needs the keep inventory switch too)
 63. [ ] patch: show the room id in the pause menu while hosting (after Play the host can't see or copy it anymore)
 64. [ ] patch: ignore the pause key while the main menu is open (closing the pause menu there captures the mouse)
 66. [ ] patch: use `screen_relative` instead of `relative` for mouse look in `camera_component.gd` (`relative` is scaled by the window stretch, so sensitivity changes with the window size)
@@ -56,13 +56,14 @@ Work top to bottom, one item per branch. Finished items are deleted (how they wo
 74. [ ] patch: tune the `SoundData` volumes by ear in `src/resources/sounds/` (set by measured loudness only; the 0.27.0 sounds too, and `HarvestEffectsComponent.fall_impact_time` on the tree)
 95. [ ] patch: pick the voice with the skin (male or female `VoiceData` on `VoiceComponent`, synced; needs the skin choice)
 96. [ ] patch: find a use for `cloth_rustle`, `slow_breathing` and `metal_clink`, or delete them
-97. [ ] patch: delete `src/resources/sounds/player_hurt.tres`, `tree_cut.tres` and `tree_land.tres` (no longer used), and move `assets/audio/sfx/new_sfx` out of the project or give it a `.gdignore` (the mp3 sources are imported and exported with the game)
+97. [ ] patch: delete `src/resources/sounds/player_hurt.tres`, `tree_cut.tres` and `tree_land.tres` (no longer used)
 98. [ ] patch: a pickaxe or any other wrong tool on a tree plays the punch sound (`tree_punch` is the weak hit sound)
 99. [ ] patch: out of breath only plays for the player itself, because stamina isn't synced
-128. [ ] patch: sounds for eating (`EatComponent.eat_sound`), a burning fire (a loop, `FireViewComponent.burn_sound`), and maybe hanging food and adding a log (needs the files)
+133. [ ] patch: sounds for hanging food on the stand and adding a log to a fire, if wanted (needs the files)
 129. [ ] patch: other players don't see someone eat (no clip for it)
 130. [ ] patch: grass grows through campfires and later buildings (leave it out around structures in `Terrain.build_grass_chunk()`)
-131. [ ] patch: update the `zombies` test suite to the tuned zombies: it expects 10 to 15 damage and a player 14 m behind not being noticed, the water attack check fails now and then, and the host script uses a freed zombie
+131. [ ] patch: update the `zombies` test suite to the tuned zombies: it expects 10 to 15 damage and a player 14 m behind not being noticed, the water attack check fails now and then, and the host script uses a freed zombie; "drops 1 meat" fails now and then too
+134. [ ] patch: check the sound levels of `bite`, `campfire_start`, `fire_crackle` and `meat_cooked` in game (`volume_db` in their `SoundData`)
 132. [ ] patch: tune hunger, the food values, the eating pose (`_MOUTH_OFFSET` in `HeldItemComponent`) and the fire's light and flames by playing
 75. [ ] patch: remove the `TestResources` node from `map.tscn` once the resources can be gathered (the stone and scrap metal are already gone, zombie meat now drops from zombies, fish with 40; planks with 35)
 78. [ ] feature: show the item name for controller focus too (`ItemTooltip` is already placed by the slot; needs slot focus, with 69)

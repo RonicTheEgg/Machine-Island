@@ -79,12 +79,7 @@ func _process(delta: float) -> void:
 	_walk(distance, delta, stride, 0.0)
 
 static func find_in(node: Node) -> FootstepComponent:
-	if node == null:
-		return null
-	for child: Node in node.find_children("*", "", true, false):
-		if child is FootstepComponent:
-			return child as FootstepComponent
-	return null
+	return ComponentFinder.find(node, FootstepComponent) as FootstepComponent
 
 func _walk(distance: float, delta: float, step_length: float, extra_db: float) -> void:
 	_walked += distance

@@ -37,12 +37,7 @@ func _ready() -> void:
 			health.health_changed.connect(_on_health_changed)
 
 static func find_in(node: Node) -> DeathComponent:
-	if node == null:
-		return null
-	for child: Node in node.find_children("*", "", true, false):
-		if child is DeathComponent:
-			return child as DeathComponent
-	return null
+	return ComponentFinder.find(node, DeathComponent) as DeathComponent
 
 ## Server and singleplayer. Ends the death with full health.
 func revive() -> void:

@@ -118,12 +118,7 @@ func _process(delta: float) -> void:
 	item_sway.transform = _make_offset(item_offset * item_strength, item_angles * item_strength)
 
 static func find_in(node: Node) -> ViewMotionComponent:
-	if node == null:
-		return null
-	for child: Node in node.find_children("*", "", true, false):
-		if child is ViewMotionComponent:
-			return child as ViewMotionComponent
-	return null
+	return ComponentFinder.find(node, ViewMotionComponent) as ViewMotionComponent
 
 ## Local player only. Kicks the camera at the moment a swing lands.
 func play_swing(duration: float, punch: bool) -> void:

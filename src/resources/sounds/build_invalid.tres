@@ -4,6 +4,7 @@
 [ext_resource type="AudioStream" uid="uid://hyrpdvdaklcq" path="res://assets/audio/sfx/build/invalid.ogg" id="2_s0"]
 
 [sub_resource type="AudioStreamRandomizer" id="AudioStreamRandomizer_rand"]
+random_pitch = 1.04
 streams_count = 1
 stream_0/stream = ExtResource("2_s0")
 

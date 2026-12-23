@@ -25,9 +25,4 @@ func _process(delta: float) -> void:
 	animation_tree["parameters/CarryWalk/blend_amount"] = animation_tree["parameters/Walk/blend_amount"]
 
 static func find_in(node: Node) -> CarryPoseComponent:
-	if node == null:
-		return null
-	for child: Node in node.find_children("*", "", true, false):
-		if child is CarryPoseComponent:
-			return child as CarryPoseComponent
-	return null
+	return ComponentFinder.find(node, CarryPoseComponent) as CarryPoseComponent

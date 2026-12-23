@@ -17,12 +17,7 @@ func _ready() -> void:
 		health.died.connect(_on_died)
 
 static func find_in(node: Node) -> StructureBreakComponent:
-	if node == null:
-		return null
-	for child: Node in node.find_children("*", "", true, false):
-		if child is StructureBreakComponent:
-			return child as StructureBreakComponent
-	return null
+	return ComponentFinder.find(node, StructureBreakComponent) as StructureBreakComponent
 
 # Every peer. The structure is about to go, so the last sound hangs on what it
 # stands in.
