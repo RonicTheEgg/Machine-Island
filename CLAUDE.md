@@ -14,6 +14,7 @@ Co-op multiplayer survival game. Godot 4.8, GDScript. Read docs/architecture.md,
 
 - NodeTunnel relay via NetworkHandler. Server-authoritative for damage, death, drops and spawning. Clients request, the server decides.
 - Say whether code runs on the server, client, or both. Guard one-shot signals like died.
+- The server owns every inventory. Anything a player does with items is an action registered with InventorySyncComponent (`predict` for the owner, `perform` on the server); other server code changes the InventoryComponent directly. Details: docs/architecture.md, Inventory authority.
 - UI scenes under HudRoot are gated by is_local.
 - NodeTunnel 1.2.0_beta: one channel (0) only; UNRELIABLE_ORDERED is sent as unreliable.
 - The relay caps traffic to each peer at 64 KiB/s and silently drops packets over the cap, reliable ones too. Keep sync small: synchronizers at most 20 Hz (replication_interval 0.05), On Change for rarely changing or resting properties, an RPC per event instead of per-frame state. Check the budget before adding a synced entity. Details: docs/architecture.md, NodeTunnel transport and relay limits.
@@ -28,7 +29,7 @@ Co-op multiplayer survival game. Godot 4.8, GDScript. Read docs/architecture.md,
 
 - Never commit to main. Branch prefixes: feature/, patch/, asset/. One task per branch, small commits, pull request to main.
 - Binary assets (Kenney packs) are in Git LFS. Never commit large binaries as normal files. Commit .uid files.
-- Version is X.Y.Z-S in project settings (currently 0.34.0-dev). Full rules are in docs/architecture.md.
+- Version is X.Y.Z-S in project settings (currently 0.35.0-dev). Full rules are in docs/architecture.md.
   - X major (big updates, releases), Y minor (added features), Z patch (fixes), S stage tag.
   - Tags: -dev prototype with core movements and grayboxes, -alpha core gameplay done and major mechanics being added, -beta filling out assets, levels and balancing, -rc release candidates for 1.0.0, -demo builds with less content, -ptr post launch multiplayer testing.
   - Every patch, feature or release increments the version: patch Z+1, feature Y+1 (Z resets to 0), release or big update X+1 (Y and Z reset to 0). Example: 0.5.12-alpha.
@@ -36,6 +37,6 @@ Co-op multiplayer survival game. Godot 4.8, GDScript. Read docs/architecture.md,
 
 ## Working style
 
-- Tests: `tools/README.md`. Run `python tools/test/run.py knock`, `death`, `block`, `items`, `daynight`, `food`, `settings` and `zombies` after changing player, health, hunger, death, knock, block, item, building, campfire, day and night, zombie or networking code, and say what was and wasn't covered (never the real relay).
+- Tests: `tools/README.md`. Run `python tools/test/run.py knock`, `death`, `block`, `items`, `inventory`, `daynight`, `food`, `settings` and `zombies` after changing player, health, hunger, death, knock, block, item, building, campfire, day and night, zombie or networking code, and say what was and wasn't covered (never the real relay).
 - Ask me a series of questions before a new feature, then start without proposing a plan. Make one system at a time. Show git diff before committing.
 - When a system is finished, add a short summary to docs/architecture.md, tick docs/todo.md, and bump the version (update the version line at the top of each doc; I set it in project settings and commit).

@@ -13,6 +13,9 @@
 [ext_resource type="PackedScene" uid="uid://b3x68284h3sra" path="res://common/components/scenes/camera_component.tscn" id="3_hmrcn"]
 [ext_resource type="PackedScene" uid="uid://xr6o85okmk1i" path="res://common/components/scenes/interaction_controller.tscn" id="3_nor3r"]
 [ext_resource type="PackedScene" uid="uid://bok1eeseuxrpd" path="res://common/components/scenes/inventory_component.tscn" id="3_xptrr"]
+[ext_resource type="PackedScene" uid="uid://qh3um7nmgovx" path="res://common/components/scenes/inventory_sync_component.tscn" id="46_sync"]
+[ext_resource type="PackedScene" uid="uid://b876if8xtlkr8" path="res://common/components/scenes/inventory_actions_component.tscn" id="46_acti"]
+[ext_resource type="PackedScene" uid="uid://dmhmdxxyyivfl" path="res://common/components/scenes/inventory_controls_component.tscn" id="46_cont"]
 [ext_resource type="PackedScene" uid="uid://6d72uncohmkm" path="res://common/components/scenes/held_item_component.tscn" id="3_ymqj1"]
 [ext_resource type="PackedScene" uid="uid://ihh71knr6y5d" path="res://common/components/scenes/movement_component.tscn" id="4_nem4e"]
 [ext_resource type="AnimationLibrary" uid="uid://bpkpj2j242e56" path="res://assets/animations/entities/player/attack.glb" id="5_nor3r"]
@@ -1009,10 +1012,24 @@ hand_anchor = NodePath("../../Root/Skeleton3D/HandAnchor")
 view_anchor = NodePath("../../CameraRoot/Camera3D/ItemSway/ViewAnchor")
 hand_ik = NodePath("../../Root/Skeleton3D/HandIKModifier")
 
-[node name="InventoryComponent" parent="Components" unique_id=664184870 node_paths=PackedStringArray("parent", "drop_origin") instance=ExtResource("3_xptrr")]
+[node name="InventoryComponent" parent="Components" unique_id=664184870 node_paths=PackedStringArray("parent") instance=ExtResource("3_xptrr")]
 parent = NodePath("../..")
-drop_origin = NodePath("../../CameraRoot/Camera3D")
 starting_items = Array[ExtResource("19_idata")]([ExtResource("20_axe"), ExtResource("20_pick")])
+
+[node name="InventorySyncComponent" parent="Components" node_paths=PackedStringArray("parent", "inventory") instance=ExtResource("46_sync")]
+parent = NodePath("../..")
+inventory = NodePath("../InventoryComponent")
+
+[node name="InventoryActionsComponent" parent="Components" node_paths=PackedStringArray("parent", "inventory", "inventory_sync", "drop_origin") instance=ExtResource("46_acti")]
+parent = NodePath("../..")
+inventory = NodePath("../InventoryComponent")
+inventory_sync = NodePath("../InventorySyncComponent")
+drop_origin = NodePath("../../CameraRoot/Camera3D")
+
+[node name="InventoryControlsComponent" parent="Components" node_paths=PackedStringArray("parent", "inventory", "actions") instance=ExtResource("46_cont")]
+parent = NodePath("../..")
+inventory = NodePath("../InventoryComponent")
+actions = NodePath("../InventoryActionsComponent")
 
 [node name="ToolComponent" parent="Components" unique_id=229413538 node_paths=PackedStringArray("parent", "inventory", "held_item", "animation", "view_motion", "body_turn") instance=ExtResource("17_toolc")]
 parent = NodePath("../..")
@@ -1039,11 +1056,12 @@ raycast = NodePath("../../CameraRoot/Camera3D/InteractionRaycast")
 parent = NodePath("../..")
 raycast = NodePath("../../CameraRoot/Camera3D/InteractionRaycast")
 
-[node name="InteractionController" parent="Components" unique_id=1009747124 node_paths=PackedStringArray("parent", "interaction_raycast", "reticle", "inventory", "harvest", "loot", "revive", "carry", "melee", "build", "campfire", "eat") instance=ExtResource("3_nor3r")]
+[node name="InteractionController" parent="Components" unique_id=1009747124 node_paths=PackedStringArray("parent", "interaction_raycast", "reticle", "inventory", "inventory_sync", "harvest", "loot", "revive", "carry", "melee", "build", "campfire", "eat") instance=ExtResource("3_nor3r")]
 parent = NodePath("../..")
 interaction_raycast = NodePath("../../CameraRoot/Camera3D/InteractionRaycast")
 reticle = NodePath("../../GUI/Reticle")
 inventory = NodePath("../InventoryComponent")
+inventory_sync = NodePath("../InventorySyncComponent")
 harvest = NodePath("../HarvestComponent")
 loot = NodePath("../LootComponent")
 revive = NodePath("../ReviveComponent")
@@ -1063,23 +1081,26 @@ parent = NodePath("../..")
 health = NodePath("../HealthComponent")
 death = NodePath("../DeathComponent")
 
-[node name="EatComponent" parent="Components" node_paths=PackedStringArray("parent", "inventory", "held_item", "tool_component", "health", "hunger", "carry") instance=ExtResource("43_eat")]
+[node name="EatComponent" parent="Components" node_paths=PackedStringArray("parent", "inventory", "inventory_sync", "held_item", "tool_component", "health", "hunger", "carry") instance=ExtResource("43_eat")]
 parent = NodePath("../..")
 inventory = NodePath("../InventoryComponent")
+inventory_sync = NodePath("../InventorySyncComponent")
 held_item = NodePath("../HeldItemComponent")
 tool_component = NodePath("../ToolComponent")
 health = NodePath("../HealthComponent")
 hunger = NodePath("../HungerComponent")
 carry = NodePath("../CarryComponent")
 
-[node name="BuildComponent" parent="Components" node_paths=PackedStringArray("parent", "inventory", "camera") instance=ExtResource("44_build")]
+[node name="BuildComponent" parent="Components" node_paths=PackedStringArray("parent", "inventory", "inventory_sync", "camera") instance=ExtResource("44_build")]
 parent = NodePath("../..")
 inventory = NodePath("../InventoryComponent")
+inventory_sync = NodePath("../InventorySyncComponent")
 camera = NodePath("../../CameraRoot/Camera3D")
 
-[node name="CampfireUseComponent" parent="Components" node_paths=PackedStringArray("parent", "inventory", "held_item", "raycast") instance=ExtResource("45_cfire")]
+[node name="CampfireUseComponent" parent="Components" node_paths=PackedStringArray("parent", "inventory", "inventory_sync", "held_item", "raycast") instance=ExtResource("45_cfire")]
 parent = NodePath("../..")
 inventory = NodePath("../InventoryComponent")
+inventory_sync = NodePath("../InventorySyncComponent")
 held_item = NodePath("../HeldItemComponent")
 raycast = NodePath("../../CameraRoot/Camera3D/InteractionRaycast")
 

@@ -28,6 +28,7 @@ signal swing_started(tool: ToolData)
 
 # Owning peer.
 var _cooldown_left: float = 0.0
+# Server. What the last accepted swing used.
 var _used_slot: int = -1
 var _used_item: ItemData = null
 # Server. Earliest time (seconds) the next swing is due.
@@ -52,18 +53,18 @@ func _process(delta: float) -> void:
 static func find_in(node: Node) -> ToolComponent:
 	return ComponentFinder.find(node, ToolComponent) as ToolComponent
 
-## The tool in hand, or unarmed. Works on every peer.
+## The tool in hand, or unarmed. Works on every peer. The server looks into the
+## inventory instead of believing what the owner shows.
 func get_tool() -> ToolData:
-	var item := held_item.get_held_item()
+	var item := inventory.get_selected_item() if inventory.has_slots() else held_item.get_held_item()
 	return item.tool_data if item and item.tool_data else unarmed
 
 ## Server and singleplayer. Wears down the tool used for the last swing. Call it
 ## when a swing hit something; swinging at air is free.
 func wear_tool(amount: int = 1) -> void:
-	if parent.is_local:
-		_wear_used_item(amount)
-	elif NetworkHandler.using_multiplayer and multiplayer.is_server():
-		_apply_wear.rpc_id(parent.get_multiplayer_authority(), amount)
+	# The item may have been moved or dropped since the swing.
+	if _used_item and inventory.get_item_at(_used_slot) == _used_item:
+		inventory.wear_item(_used_slot, amount)
 
 ## Every peer. False with empty hands or an item that is not a tool.
 func has_tool() -> bool:
@@ -78,9 +79,9 @@ func has_food() -> bool:
 func is_busy() -> bool:
 	return _cooldown_left > 0.0
 
-## Owning peer only. Wears the tool in hand, for a hit it blocked.
+## Server and singleplayer. Wears the tool in hand, for a hit it blocked.
 func wear_held_tool(amount: int = 1) -> void:
-	if parent.is_local and has_tool():
+	if has_tool():
 		inventory.wear_item(inventory.selected_hotbar_index, amount)
 
 # The mouse is only captured during play, so menus and the inventory block swings.
@@ -90,8 +91,6 @@ func _can_use() -> bool:
 func _use_tool() -> void:
 	var tool := get_tool()
 	_cooldown_left = tool.use_cooldown
-	_used_slot = inventory.selected_hotbar_index
-	_used_item = held_item.get_held_item()
 	_play_swing(tool)
 	swing_started.emit(tool)
 	if NetworkHandler.using_multiplayer and !multiplayer.is_server():
@@ -101,6 +100,8 @@ func _use_tool() -> void:
 
 # Server and singleplayer.
 func _accept_use(tool: ToolData) -> void:
+	_used_slot = inventory.selected_hotbar_index
+	_used_item = inventory.get_selected_item()
 	if NetworkHandler.using_multiplayer:
 		for id: int in multiplayer.get_peers():
 			if id != parent.get_multiplayer_authority():
@@ -118,13 +119,6 @@ func _play_swing(tool: ToolData) -> void:
 	body_turn.face_look(tool.use_cooldown)
 	OneShotSound.play_at(tool.swing_sound, parent, parent.global_position + Vector3.UP * swing_height,
 		local_volume_db if parent.is_local else 0.0)
-
-func _wear_used_item(amount: int) -> void:
-	if _used_slot < 0 or _used_slot >= inventory.slots.size():
-		return
-	# The item may have been moved or dropped since the swing.
-	if _used_item and inventory.slots[_used_slot].item_data == _used_item:
-		inventory.wear_item(_used_slot, amount)
 
 func _on_held_item_changed() -> void:
 	_cooldown_left = maxf(_cooldown_left, equip_delay)
@@ -153,9 +147,3 @@ func _request_use() -> void:
 func _show_use() -> void:
 	if multiplayer.get_remote_sender_id() == 1:
 		_play_swing(get_tool())
-
-# Client that owns this player.
-@rpc("any_peer", "call_remote", "reliable")
-func _apply_wear(amount: int) -> void:
-	if multiplayer.get_remote_sender_id() == 1 and parent.is_local:
-		_wear_used_item(amount)

@@ -35,7 +35,7 @@ func sp() -> void:
 	p.global_position += Vector3(6, 1, 6); await w(1.5)
 	var bp := p.global_position
 	hud("Inventory")._set_inventory_open(true)
-	var inv := InventoryComponent.find_in(p); inv.handle_slot_left_click(0); await w(0.2)
+	var inv := InventoryComponent.find_in(p); inv.click_left(0); await w(0.2)
 	var d := [0]; DeathComponent.find_in(p).died.connect(func(_x): d[0] += 1)
 	H(p).apply_damage(500); H(p).apply_damage(500)
 	ok("dead, inventory closed and empty", p.is_dead and !hud("Inventory")._is_open and filled(p) == 0 and d[0] == 1)
@@ -65,7 +65,7 @@ func host() -> void:
 	var c: int = multiplayer.get_peers()[0]
 	await w(5.0)
 	var them := P(c)
-	cfill.rpc_id(c, 34); await w(0.5)
+	fill(them, 34); await w(0.5)
 	cheat.rpc_id(c); await w(0.5); ok("alive client can't respawn", flat(them) < 2.0)
 	H(them).apply_damage(1000); KnockComponent.find_in(them)._bleed_out()
 	ok("server dead", them.is_dead and them.collision_layer == 0)
@@ -91,7 +91,6 @@ func client() -> void:
 		await w(3.0)
 		for p in root().get_children(): if p is Player: say("%s dead %s health %d" % [p.name, p.is_dead, H(p).health])
 		get_tree().quit()
-@rpc("any_peer") func cfill(n): fill(me(), n)
 @rpc("any_peer") func cheat(): RespawnComponent.find_in(me())._request_respawn.rpc_id(1); RespawnComponent.find_in(P(1))._request_respawn.rpc_id(1)
 @rpc("any_peer") func cresp(): hud("DeathScreen").respawn_button.pressed.emit()
 @rpc("any_peer") func crep(): say("me dead %s health %d stacks %d items %d menu %s; host dead %s" % [me().is_dead, H(me()).health, filled(me()), items(), hud("DeathScreen").visible, P(1).is_dead])

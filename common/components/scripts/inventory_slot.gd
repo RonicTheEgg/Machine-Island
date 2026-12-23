@@ -13,6 +13,16 @@ func clear() -> void:
 	quantity = 0
 	durability = 0
 
+func is_same(other: InventorySlot) -> bool:
+	if is_empty() or other.is_empty():
+		return is_empty() and other.is_empty()
+	return item_data == other.item_data and quantity == other.quantity and durability == other.durability
+
+func copy_from(other: InventorySlot) -> void:
+	item_data = other.item_data
+	quantity = other.quantity
+	durability = other.durability
+
 ## Takes amount items (and their durability) from another slot into this empty one.
 func take_from(other: InventorySlot, amount: int) -> void:
 	item_data = other.item_data

@@ -1,11 +1,10 @@
 # Machine Island todo
 
-Version 0.34.0-dev (versioning rules in `architecture.md`). Each finished patch or feature bumps it.
+Version 0.35.0-dev (versioning rules in `architecture.md`). Each finished patch or feature bumps it.
 
-Work top to bottom, one item per branch. Finished items are deleted (how they work is in `architecture.md`, what was decided in `design.md`). Numbers are never reused; the next free one is 135.
+Work top to bottom, one item per branch. Finished items are deleted (how they work is in `architecture.md`, what was decided in `design.md`). Numbers are never reused; the next free one is 138.
 
 ## Survival and combat
-28. [ ] patch: move inventory authority to the host (before currency, chests and trading; eating and building already trust the client to have paid)
 29. [ ] feature: currency (earned from zombie kills and box/barrel loot; details undecided)
 30. [ ] feature: potions (healing for now)
 
@@ -14,6 +13,7 @@ Work top to bottom, one item per branch. Finished items are deleted (how they wo
 32. [ ] feature: player name tags above the player model in multiplayer (not shown on your own player; needs player names)
 33. [ ] feature: chatbox (open with a key, messages go through the host to all players, shows names)
 34. [ ] feature: runnable commands in the chatbox (`/` prefix, host decides what is allowed; command list not designed yet)
+135. [ ] feature: multiplayer world persistence: save and load the world (the game has an ending, but a playthrough takes long), and a rejoin system that recognizes players (needs an identity that survives a restart, maybe with 31) and gives back their items, position, health, hunger, and the knocked or dead state. Whoever leaves while knocked or dying keeps the items. `InventoryComponent.get_stacks()` and `set_stacks()` read and write an inventory; it is lost when the player leaves now
 
 ## Crafting and building
 35. [ ] feature: processing stations: construction bench (general crafting and buildings), grinder (refining), anvil (make tools)
@@ -44,7 +44,6 @@ Work top to bottom, one item per branch. Finished items are deleted (how they wo
 49. [ ] patch: sync the cloud time offset so all players see the same clouds (they drift from each peer's own `TIME` now; `DayNightComponent.get_time()` is the same on every peer and could replace it)
 50. [ ] patch: level changes in multiplayer: tell clients to load the new level, clear dropped items and structures in `EntityRoot`, start the new level's clock (`DayNightComponent` waits for `host_play_requested`)
 51. [ ] patch: remove the leftover `.tscn*.tmp` files in `src/ui` and `src/core/main_game`
-53. [ ] patch: client drop and pickup requests wait for the host's confirmation and retry if none comes (the relay can drop acknowledged reliable packets when a peer is over its bandwidth cap)
 54. [ ] patch: report to NodeTunnel `relay-server` that reliable packets are acknowledged and then dropped under its rate limit
 57. [ ] patch: remove the starter axe and starter pickaxe from `starting_items` on the Player's InventoryComponent once the helicopter has starting loot (with 44)
 59. [ ] feature: settings menu: the graphics options and presets exist (`GraphicsSettings`, applied by the `Settings` autoload, see architecture.md, Graphics settings), plus a camera motion slider (`ViewMotionComponent.camera_strength`, 0 turns it off; for players who get motion sick; `play_hurt()` should follow it too, and the host should be able to change friendly fire and keep inventory during a game, and singleplayer needs the keep inventory switch too)
@@ -52,7 +51,7 @@ Work top to bottom, one item per branch. Finished items are deleted (how they wo
 64. [ ] patch: ignore the pause key while the main menu is open (closing the pause menu there captures the mouse)
 66. [ ] patch: use `screen_relative` instead of `relative` for mouse look in `camera_component.gd` (`relative` is scaled by the window stretch, so sensitivity changes with the window size)
 67. [ ] feature: remaster the UI elements (menus, inventory, hotbar, pause menu) with the Kenney UI pack in `assets/models/ui/general`; build on `src/ui/ui_theme.tres`, which already sets the Kenney font
-73. [ ] patch: test tree chopping, rock mining, opening boxes and barrels, health, stamina, friendly fire, dying and respawning, swimming, drowning and towing, blocking and parrying (is the 0.4 s window fair with relay lag?), zombies (10 Hz sync for up to 40, attacks and parries with lag), the time of day for clients and late joiners, the knocked state, reviving, carrying, dropped item sync, sounds, the stack label, eating and campfires (placing, stand, fuel, cooking, late joiners) over the real NodeTunnel relay (so far only tested with direct ENet host and client processes)
+73. [ ] patch: test tree chopping, rock mining, opening boxes and barrels, health, stamina, friendly fire, dying and respawning, swimming, drowning and towing, blocking and parrying (is the 0.4 s window fair with relay lag?), zombies (10 Hz sync for up to 40, attacks and parries with lag), the time of day for clients and late joiners, the knocked state, reviving, carrying, dropped item sync, the inventory (moving stacks fast, holding Q, refused actions), sounds, the stack label, eating and campfires (placing, stand, fuel, cooking, late joiners) over the real NodeTunnel relay (so far only tested with direct ENet host and client processes)
 74. [ ] patch: tune the `SoundData` volumes by ear in `src/resources/sounds/` (set by measured loudness only; the 0.27.0 sounds too, and `HarvestEffectsComponent.fall_impact_time` on the tree)
 95. [ ] patch: pick the voice with the skin (male or female `VoiceData` on `VoiceComponent`, synced; needs the skin choice)
 96. [ ] patch: find a use for `cloth_rustle`, `slow_breathing` and `metal_clink`, or delete them
@@ -63,11 +62,12 @@ Work top to bottom, one item per branch. Finished items are deleted (how they wo
 129. [ ] patch: other players don't see someone eat (no clip for it)
 130. [ ] patch: grass grows through campfires and later buildings (leave it out around structures in `Terrain.build_grass_chunk()`)
 131. [ ] patch: update the `zombies` test suite to the tuned zombies: it expects 10 to 15 damage and a player 14 m behind not being noticed, the water attack check fails now and then, and the host script uses a freed zombie; "drops 1 meat" fails now and then too
+136. [ ] patch: script error when a player leaves the game during a zombie's attack: `EnemyAttackComponent._hit()` passes the freed player to `_can_reach()`, whose typed argument refuses it (check `is_instance_valid(_target)` first)
+137. [ ] patch: `tools/README.md` lists the `perf` suite, but `tools/test/run.py` has no entry for it (`perf.gd` is there; the part of the runner that times every `_process` is missing)
 134. [ ] patch: check the sound levels of `bite`, `campfire_start`, `fire_crackle` and `meat_cooked` in game (`volume_db` in their `SoundData`)
 132. [ ] patch: tune hunger, the food values, the eating pose (`_MOUTH_OFFSET` in `HeldItemComponent`) and the fire's light and flames by playing
 75. [ ] patch: remove the `TestResources` node from `map.tscn` once the resources can be gathered (the stone and scrap metal are already gone, zombie meat now drops from zombies, fish with 40; planks with 35)
 78. [ ] feature: show the item name for controller focus too (`ItemTooltip` is already placed by the slot; needs slot focus, with 69)
-107. [ ] feature: inventory improvement (hover an item in the open inventory and press Q to drop one of it; hold Q and after a short wait (a few seconds) it keeps dropping one item at a time, quickly, until released; with a stack on the cursor, holding right click and moving over other slots puts down one item in each slot it passes, for as long as it is held; double left click on an item takes every item of that kind in the whole inventory, hotbar included, into the held stack, up to the stack size; needs a drop rate cap and a check of the relay budget, since every drop is an RPC from a client to the host and a spawn event for every peer (`ItemSync`, see World item sync in `architecture.md`); the Q hint belongs in `InventoryHint`; the wait and the speed are not decided)
 80. [ ] patch: some rocks and trees float above or sink into the ground (about 50 rocks and 65 trees are more than 0.3 m too high, up to 1.3 m): they are placed with `Terrain.get_height()`, but the mesh is coarser. Use `get_surface_height()`, like the boxes and barrels do
 85. [ ] patch: items lying on a rock or tree that gets harvested may hang in the air (only a removed item wakes the items around it, `SettleComponent.wake()`)
 86. [ ] patch: late joiners don't see a revive that is already running (the reviver stands until the revive ends); `ReviveComponent` has no `request_state()` yet
@@ -100,6 +100,6 @@ Work top to bottom, one item per branch. Finished items are deleted (how they wo
 - Isolated islands: how do players get there? The current pushes swimmers back from 200 m out, and the map ends at 256 m.
 - Story: is the helicopter tour idea final?
 - Currency: name and look, earn rates and prices, what the Adventurer sells (likely earned from zombie kills and barrel/box loot).
-- World saving: undecided.
+- World saving (135): when it saves, how many worlds, and whether clients can host a copy.
 - Fishing minigame: not designed yet.
 - Potion effects beyond healing.

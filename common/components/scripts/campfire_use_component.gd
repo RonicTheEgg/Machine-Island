@@ -1,8 +1,8 @@
 class_name CampfireUseComponent extends Node
 ## Lets the player use a campfire with the interact key: hang raw food, take it
 ## off, add fuel and build the stand. What the key does depends on the item in hand.
-## Owning peer: picks the action, and takes what it costs out of the inventory.
-## Server: checks who asks and how far away, then does it, or gives the items back.
+## Owning peer: picks the action. Server: checks what the player has and how far
+## away it is, then does it and takes or gives the items.
 
 enum Action {
 	NONE,
@@ -17,6 +17,7 @@ const _TAP_TIME: float = 0.3
 
 @export var parent: Player
 @export var inventory: InventoryComponent
+@export var inventory_sync: InventorySyncComponent
 @export var held_item: HeldItemComponent
 @export var raycast: RayCast3D
 ## What the stand costs.
@@ -47,9 +48,10 @@ var _hold_time: float = 0.0
 
 func _ready() -> void:
 	set_process(false)
-	if !parent or !inventory or !held_item or !raycast or !stand_build:
+	if !parent or !inventory or !inventory_sync or !held_item or !raycast or !stand_build:
 		push_error("campfire use component is missing a reference")
 		return
+	inventory_sync.register(&"campfire", [TYPE_NODE_PATH, TYPE_INT, TYPE_INT, TYPE_STRING], _predict_use, _perform_use)
 	set_process(parent.is_local)
 
 # Owning peer.
@@ -138,40 +140,27 @@ func _get_fuel_text() -> String:
 	var seconds := ceili(_fuel.time_left)
 	return "%d:%02d left" % [floori(seconds / 60.0), seconds % 60]
 
-# Owning peer. Pays first, so a fast second press can't use the same items.
+# Owning peer. taken tells the server which food to take off the stand.
 func _use(action: Action) -> void:
-	var item := held_item.get_held_item()
+	if action == Action.NONE:
+		return
+	var taken := _cooking.get_takeable() if action == Action.TAKE else null
+	if taken and inventory.get_available_space_for(taken) <= 0:
+		return
+	inventory_sync.request(&"campfire", [target.get_path(), action, inventory.selected_hotbar_index,
+		taken.resource_path if taken else ""])
+
+func _predict_use(_path: NodePath, action: Action, slot: int, _taken_path: String) -> bool:
 	match action:
-		Action.NONE:
-			return
 		Action.FUEL, Action.HANG:
-			inventory.remove_at(inventory.selected_hotbar_index)
+			return inventory.remove_at(slot)
 		Action.STAND:
-			if !inventory.take_items(stand_build.costs):
-				return
-		Action.TAKE:
-			item = _cooking.get_takeable()
-			if inventory.get_available_space_for(item) <= 0:
-				return
-	var item_path := item.resource_path if item else ""
-	if NetworkHandler.using_multiplayer and !multiplayer.is_server():
-		_request_use.rpc_id(1, target.get_path(), action, item_path)
-	elif _do(target, action, item):
-		if action == Action.TAKE:
-			inventory.add_or_drop(item, 1)
-	else:
-		_give_back(action, item)
+			return inventory.take_items(stand_build.costs)
+	return action == Action.TAKE
 
-# Owning peer.
-func _give_back(action: Action, item: ItemData) -> void:
-	if action == Action.STAND:
-		for cost: ItemCost in stand_build.costs:
-			inventory.add_or_drop(cost.item, cost.amount)
-	elif action != Action.TAKE and item:
-		inventory.add_or_drop(item, 1)
-
-# Server and singleplayer. False if it didn't work.
-func _do(campfire: Structure, action: Action, item: ItemData) -> bool:
+# Server and singleplayer.
+func _perform_use(path: NodePath, action: Action, slot: int, taken_path: String) -> bool:
+	var campfire := get_node_or_null(path) as Structure
 	if campfire == null or campfire.is_queued_for_deletion() or !parent.has_free_hands():
 		return false
 	if parent.global_position.distance_to(campfire.global_position) > server_reach:
@@ -181,34 +170,20 @@ func _do(campfire: Structure, action: Action, item: ItemData) -> bool:
 	var cooking := CookingComponent.find_in(campfire)
 	if !fuel or !stand or !cooking:
 		return false
+	var item := inventory.get_item_at(slot)
 	match action:
 		Action.FUEL:
-			return item == fuel.fuel_item and fuel.add()
+			return item != null and item == fuel.fuel_item and fuel.add() and inventory.remove_at(slot)
 		Action.STAND:
-			return stand.build()
+			return inventory.has_items(stand_build.costs) and stand.build() and inventory.take_items(stand_build.costs)
 		Action.HANG:
-			return stand.is_built and cooking.hang(item)
+			return item != null and stand.is_built and cooking.hang(item) and inventory.remove_at(slot)
 		Action.TAKE:
-			return cooking.take(item)
+			return _take_food(cooking, taken_path)
 	return false
 
-# Server. Only the player's owner may use things with it.
-@rpc("any_peer", "call_remote", "reliable")
-func _request_use(path: NodePath, action: Action, item_path: String) -> void:
-	if !multiplayer.is_server() or multiplayer.get_remote_sender_id() != parent.get_multiplayer_authority():
-		return
-	var item := load(item_path) as ItemData if ResourceLoader.exists(item_path) else null
-	var worked := _do(get_node_or_null(path) as Structure, action, item)
-	if !worked or action == Action.TAKE:
-		_receive_result.rpc_id(multiplayer.get_remote_sender_id(), action, item_path, worked)
-
-# Owning client. The food it took, or what it paid for something that failed.
-@rpc("any_peer", "call_remote", "reliable")
-func _receive_result(action: Action, item_path: String, worked: bool) -> void:
-	if multiplayer.get_remote_sender_id() != 1 or !parent.is_local:
-		return
-	var item := load(item_path) as ItemData if ResourceLoader.exists(item_path) else null
-	if !worked:
-		_give_back(action, item)
-	elif item:
-		inventory.add_or_drop(item, 1)
+func _take_food(cooking: CookingComponent, item_path: String) -> bool:
+	for item: ItemData in cooking.slots:
+		if item and item.resource_path == item_path:
+			return inventory.get_available_space_for(item) > 0 and cooking.take(item) and inventory.add_item(item) == 0
+	return false

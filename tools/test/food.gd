@@ -163,13 +163,13 @@ func host() -> void:
 	var id: int = multiplayer.get_peers()[0]; await w(7.0)
 	var c := P(id); var u := U(c); var h := H(c)
 	u._set_exact(42.0); await w(0.3); ok("the owner is told its hunger", (await ask(id, "hunger")) == 42)
-	cgive.rpc_id(id, ["zombie_meat", 3]); await w(0.4); chold.rpc_id(id, "block", 1.9); await w(2.4)
+	cgive(id, ["zombie_meat", 3]); await w(0.4); chold.rpc_id(id, "block", 1.9); await w(2.4)
 	ok("client eats: server has %d hunger, %d health" % [u.hunger, h.health], u.hunger == 57 and h.health == 95 and (await ask(id, "hunger")) == 57 and (await ask(id, "zombie_meat")) == 2)
 	EatComponent.find_in(c)._last_eaten_msec = Time.get_ticks_msec() + 60000
 	chold.rpc_id(id, "block", 1.9); await w(2.4); ok("refused: the food comes back", u.hunger == 57 and (await ask(id, "zombie_meat")) == 2)
 	EatComponent.find_in(c)._last_eaten_msec = 0
 	var at := await find_spot(P()); cgo.rpc_id(id, at); await w(2.0)
-	cgive.rpc_id(id, ["stone", 8, "log", 20]); await w(0.3); cplace.rpc_id(id, at); await w(1.5)
+	cgive(id, ["stone", 8, "log", 20]); await w(0.3); cplace.rpc_id(id, at); await w(1.5)
 	var f := fire(); ok("client placed a campfire", f != null and (await ask(id, "stone")) == 4 and (await ask(id, "log")) == 18)
 	if f == null: get_tree().quit(); return
 	ok("it is on the client too", (await ask(id, "fires")) == 1)
@@ -177,7 +177,7 @@ func host() -> void:
 	ok("refused placing gives the materials back", (await ask(id, "stone")) == 4 and (await ask(id, "log")) == 18); BuildComponent.find_in(c).server_reach = 9.0
 	ctap.rpc_id(id, 3, 1.9); await w(2.8); ok("client built the stand", S(f).is_built and (await ask(id, "log")) == 15 and (await ask(id, "stand")) == 1)
 	var left := F(f).time_left; ctap.rpc_id(id, 3, 0.1); await w(1.2); ok("client adds fuel", F(f).time_left > left + 115.0 and absf((await ask(id, "fuel")) - F(f).time_left) < 0.5)
-	cgive.rpc_id(id, ["zombie_meat", 4]); await w(0.4)
+	cgive(id, ["zombie_meat", 4]); await w(0.4)
 	for i in 2: ctap.rpc_id(id, 2, 0.1); await w(1.2)
 	ok("client hangs two", K(f).slots.count(RAW) == 2 and (await ask(id, "zombie_meat")) == 2 and (await ask(id, "hanging_raw")) == 2)
 	K(f)._cooked_for[0] = 29.9; await w(0.8); ok("cooked for the client too", K(f).slots.count(COOKED) == 1 and (await ask(id, "hanging_cooked")) == 1)
@@ -211,20 +211,21 @@ func ask(id: int, what: String):
 		_: r = have(p, load(D + what + ".tres"))
 	reply.rpc_id(1, r)
 @rpc("any_peer") func reply(value): answer = value
-@rpc("any_peer") func cgive(list: Array):
+func cgive(id: int, list: Array):
 	var l := []
 	for i in range(0, list.size(), 2): l.append([load(D + list[i] + ".tres"), list[i + 1]])
-	give(me(), l)
+	give(P(id), l); cselect.rpc_id(id, 2)
+@rpc("any_peer") func cselect(slot: int): I(me()).select_hotbar_slot(slot)
 @rpc("any_peer") func chold(a: String, t: float): press(a, t)
 @rpc("any_peer") func cgo(at: Vector3): stand_by(me(), at)
 @rpc("any_peer") func cplace(at: Vector3, force := false):
 	if force:
-		var b := BuildComponent.find_in(me()); I(me()).take_items(b.builds[0].costs); b._request_place.rpc_id(1, 0, at + Vector3(5, 0, 0), 0.0); return
+		InventorySyncComponent.find_in(me()).request(&"build", [0, at + Vector3(5, 0, 0), 0.0]); return
 	await look(me(), at); await press("build"); await w(0.3); await press("attack")
 @rpc("any_peer") func ctap(slot: int, t: float):
 	await look(me(), fire().global_position + Vector3.UP * 0.35); await pick(me(), slot); await press("interact", t)
 @rpc("any_peer") func ctake():
-	var cu := CampfireUseComponent.find_in(me()); for i in 2: cu._request_use.rpc_id(1, fire().get_path(), CampfireUseComponent.Action.TAKE, COOKED.resource_path)
+	for i in 2: InventorySyncComponent.find_in(me()).request(&"campfire", [fire().get_path(), CampfireUseComponent.Action.TAKE, 0, COOKED.resource_path])
 func snap(n: String) -> void:
 	for i in 4: await get_tree().process_frame
 	await RenderingServer.frame_post_draw
