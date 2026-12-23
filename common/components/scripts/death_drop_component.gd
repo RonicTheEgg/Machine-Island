@@ -1,7 +1,6 @@
 class_name DeathDropComponent extends Node
 ## Scatters the player's items around its body when it dies, unless the host
-## keeps inventories. Owning peer, because only it knows its inventory; each
-## stack goes through the normal drop, which the server spawns.
+## keeps inventories. Server and singleplayer.
 
 @export var parent: Player
 @export var death: DeathComponent
@@ -22,7 +21,7 @@ func _ready() -> void:
 	if !parent or !death or !inventory:
 		push_error("death drop component is missing a reference")
 		return
-	if parent.is_local:
+	if !NetworkHandler.using_multiplayer or multiplayer.is_server():
 		death.died.connect(_on_died)
 
 # Goes on after a quick respawn, at the place where the body was.
@@ -36,7 +35,8 @@ func _process(delta: float) -> void:
 	var stack: InventorySlot = _stacks.pop_front()
 	var direction := Vector3.FORWARD.rotated(Vector3.UP, randf() * TAU)
 	var velocity := direction * throw_speed * randf_range(0.5, 1.0) + Vector3.UP * throw_up
-	inventory.drop_at(stack.item_data, stack.quantity, stack.durability, _body_position + Vector3.UP * drop_height, velocity)
+	parent.entity_spawner.spawn_dropped_item(stack.item_data.world_scene_path, _body_position + Vector3.UP * drop_height,
+		velocity, stack.quantity, stack.durability)
 	set_process(!_stacks.is_empty())
 
 static func find_in(node: Node) -> DeathDropComponent:

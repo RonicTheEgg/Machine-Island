@@ -3,6 +3,7 @@ class_name InventorySlotUI extends PanelContainer
 ## the key that selects it. Looks come from ui_theme.tres (InventorySlot...).
 
 signal slot_clicked(slot_index: int, button_index: MouseButton)
+signal slot_double_clicked(slot_index: int)
 signal hover_changed(slot_index: int, is_hovered: bool)
 
 var slot_index: int = -1
@@ -25,7 +26,10 @@ func _ready() -> void:
 
 func _gui_input(event: InputEvent) -> void:
 	if event is InputEventMouseButton and event.pressed:
-		if event.button_index == MOUSE_BUTTON_LEFT or event.button_index == MOUSE_BUTTON_RIGHT:
+		if event.button_index == MOUSE_BUTTON_LEFT and event.double_click:
+			slot_double_clicked.emit(slot_index)
+			accept_event()
+		elif event.button_index == MOUSE_BUTTON_LEFT or event.button_index == MOUSE_BUTTON_RIGHT:
 			slot_clicked.emit(slot_index, event.button_index)
 			accept_event()
 

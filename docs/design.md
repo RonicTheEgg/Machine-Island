@@ -1,6 +1,6 @@
 # Machine Island design
 
-Version 0.34.0-dev (versioning rules in `architecture.md`).
+Version 0.35.0-dev (versioning rules in `architecture.md`).
 
 Co-op multiplayer survival game made with Godot 4.8. The core loop is not finalized; this file records what is decided and what is open.
 
@@ -9,13 +9,15 @@ Co-op multiplayer survival game made with Godot 4.8. The core loop is not finali
 - Co-op, no player limit per world. Friendly fire is a switch the host sets before pressing Play, off by default.
 - Flow: players join a lobby, the host starts the game, then an intro cutscene plays (story context, and it can mask loading).
 - Islands are procedurally generated.
-- Story-driven, with progression and an ending. World saving is undecided, so do not assume persistence.
+- Story-driven, with progression and an ending. A playthrough takes a long time, so worlds will be saved and loaded (planned, see World persistence).
 - Art: Kenney asset packs. Player animations are Kenney plus Mixamo. No other custom assets.
 - Guns are confirmed, see Guns.
 - Inventory: 9 hotbar slots (keys 1-9) and 27 main slots.
-- While the inventory is open, a line under it shows what a right click does at the mouse: take half, take, place one or drop one.
+- While the inventory is open, a line under it shows what a right click (take half, take, place one or drop one) and Q (drop one, hold for more) do at the mouse.
 - With a stack on the cursor, clicking outside the inventory drops it: left click the whole stack, right click one item.
-- Planned (todo 107): Q over a hovered slot drops one item, holding Q keeps dropping after a short wait, and holding right click with a stack on the cursor puts one item in each slot the mouse passes over, for as long as it is held. Double left click on an item takes all of that item from the whole inventory, hotbar included, into the held stack.
+- Q drops one item: from the stack on the cursor, else from the slot under the mouse, else from the hand. After 0.5 seconds of holding it keeps dropping, 10 items a second, also with the inventory closed. It stops with the stack or when the mouse moves to another slot, so it never empties the next one.
+- Holding right click with a stack on the cursor puts one item in each slot the mouse passes over, once per drag. Double left click on an item takes all of that item from the whole inventory, hotbar included, into the held stack, up to the stack size.
+- Items react at once for the player who uses them. If the host refuses something, it silently goes back.
 - Items dropped in the sea float.
 - Players and zombies push dropped items out of their way when they walk into them.
 - A dropped stack shows its item count above it. Single items show nothing.
@@ -179,6 +181,12 @@ Co-op multiplayer survival game made with Godot 4.8. The core loop is not finali
 - Each gun has its own blueprint, and blueprints are rare. They are super rare in barrels, and a bit more common in the rare chests on isolated islands.
 - More details when guns are built.
 
+## World persistence (planned, todo 135)
+- Worlds are saved and loaded, because the game has an ending but takes long to play through.
+- Players are recognized when they rejoin and get back their items, position, health, hunger, and the knocked or dead state.
+- Someone who leaves while knocked or dying keeps the items, also with keep inventory off.
+- Until then a player who leaves loses everything they carry.
+
 ## Isolated islands (planned, todo 112)
 - Small islands away from the main one, with chests that hold rare loot, blueprints among it.
 
@@ -194,7 +202,7 @@ Co-op multiplayer survival game made with Godot 4.8. The core loop is not finali
 ## Open questions
 - Whether sleeping skips the night.
 - Core loop and progression structure.
-- World saving.
+- World saving: when it saves, how many worlds, and whether clients can host a copy.
 - Currency details.
 - Fishing minigame design.
 - Guns: which ones, ammo, recipes.

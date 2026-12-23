@@ -1,0 +1,6 @@
+[gd_scene format=3 uid="uid://qh3um7nmgovx"]
+
+[ext_resource type="Script" uid="uid://dbu54m3pqdbxi" path="res://common/components/scripts/inventory_sync_component.gd" id="1_sync"]
+
+[node name="InventorySyncComponent" type="Node"]
+script = ExtResource("1_sync")

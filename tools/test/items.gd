@@ -57,7 +57,7 @@ func sp() -> void:
 	ok("stacks stop at 64, nothing lost %s" % [stacks("Stone")], total("Stone") == 93 and stacks("Stone").max() <= 64 and stacks("Stone").size() == 2)
 	var inv := InventoryComponent.find_in(p); inv.add_item(load(DATA + "stone.tres"), 64)
 	var slot := inv.slots.find_custom(func(s): return !s.is_empty() and s.item_data.item_name == "Stone")
-	for i in 64: inv.drop_item(slot, 1); await w(0.05)
+	for i in 64: InventoryActionsComponent.find_in(p).drop(slot); await w(0.05)
 	await w(5.0); ok("64 dropped one by one: nothing lost %s" % [stacks("Stone")], total("Stone") == 157 and stacks("Stone").size() <= 6)
 	# The right click line under the inventory.
 	var ui: InventoryUI = get_tree().current_scene.get_node("HudLayer/HudRoot/Inventory")
@@ -67,9 +67,9 @@ func sp() -> void:
 	ui._hovered_index = stone; await w(0.1)
 	ok("hint: take half, under the panel", ui.inventory_hint.visible and ui.inventory_hint.hint_label.text == "Take half" and ui.inventory_hint.position.y > ui.inventory_panel.get_global_rect().end.y)
 	ui._hovered_index = 0; await w(0.1); ok("hint: take a single item", ui.inventory_hint.hint_label.text == "Take")
-	inv.handle_slot_right_click(stone)
+	inv.click_right(stone)
 	ui._hovered_index = empty; await w(0.1); ok("hint: place one", ui.inventory_hint.hint_label.text == "Place one")
-	ui._hovered_index = 0; await w(0.1); ok("hint: nothing on another item", !ui.inventory_hint.visible)
+	ui._hovered_index = 0; await w(0.1); ok("hint: only the drop key on another item", !ui.inventory_hint.right_click.visible and ui.inventory_hint.drop.visible)
 	ui._hovered_index = -1
 	ok("hint: drop one outside the panels", ui._get_right_click_text() == ("Drop one" if ui._is_mouse_outside_panels() else ""))
 	ui._set_inventory_open(false); await w(0.1); ok("hint: hidden when closed", !ui.inventory_hint.visible)
@@ -90,7 +90,8 @@ func host() -> void:
 	ok("level items match: %s" % same(world(), await ask(c, "world")), same(world(), await ask(c, "world")) == "" and world().size() == 4)
 	# Both players drop 64 stones one by one, as fast as they can.
 	for p in [me, them]: p.rotation.y = 0.0
-	InventoryComponent.find_in(me).add_item(load(DATA + "stone.tres"), 64); await ask(c, "give", ["stone", 64])
+	for p in [me, them]: InventoryComponent.find_in(p).add_item(load(DATA + "stone.tres"), 64)
+	await w(0.5)
 	sim.reset(); flood.rpc_id(c); await flood(); await w(1.0)
 	say("2 x 64 dropped in 3 s: " + sim.line(c, 4.2))
 	ok("far below the relay's limit, nothing dropped", sim.stat(c).peak < 6000 and sim.stat(c).dropped == 0 and !sim.stat(c).dead)
@@ -131,7 +132,7 @@ func host() -> void:
 @rpc("any_peer", "call_remote", "reliable") func flood() -> void:
 	var inv := InventoryComponent.find_in(P(multiplayer.get_unique_id()))
 	var slot := inv.slots.find_custom(func(s): return !s.is_empty() and s.item_data.item_name == "Stone")
-	for i in 64: inv.drop_item(slot, 1); await w(0.05)
+	for i in 64: InventoryActionsComponent.find_in(P(multiplayer.get_unique_id())).drop(slot); await w(0.05)
 func client() -> void:
 	var e := ENetMultiplayerPeer.new(); e.create_client("127.0.0.1", 7799); multiplayer.multiplayer_peer = e
 	await w(0.1)
@@ -139,9 +140,8 @@ func client() -> void:
 	var me := P(multiplayer.get_unique_id()); var out: Variant = true
 	match what:
 		"world": out = world()
-		"give": InventoryComponent.find_in(me).add_item(load(DATA + args[0] + ".tres"), args[1])
 		"pick":
-			InteractionController.find_in(me)._request_pickup_item.rpc_id(1, NodePath(str(root().get_path()) + "/" + args[0]), 64); await w(0.8)
+			InventorySyncComponent.find_in(me).request(&"pickup", [NodePath(str(root().get_path()) + "/" + args[0])]); await w(0.8)
 		"watch": watch()
 		"bye": _answer.rpc_id(1, true); await w(0.3); get_tree().quit(); return
 	_answer.rpc_id(1, out)

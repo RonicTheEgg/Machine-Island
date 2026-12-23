@@ -1,6 +1,6 @@
 class_name InteractionController extends Node
 ## Local player: checks what the player looks at, shows it on the reticle and
-## picks items up. The pickup RPCs run on the server and the owning client.
+## asks to pick items up. Server: puts them into the inventory.
 
 ## Emitted for the local player when something went into its inventory.
 signal item_picked_up(item: ItemData)
@@ -9,6 +9,7 @@ signal item_picked_up(item: ItemData)
 @export var interaction_raycast: RayCast3D
 @export var reticle: Reticle
 @export var inventory: InventoryComponent
+@export var inventory_sync: InventorySyncComponent
 @export var harvest: HarvestComponent
 @export var loot: LootComponent
 @export var revive: ReviveComponent
@@ -32,14 +33,16 @@ func _ready() -> void:
 	if !parent:
 		push_error("No parent found in interaction controller")
 		return
+	if !inventory or !inventory_sync:
+		push_error("No inventory or inventory sync component found in interaction controller")
+		return
+	inventory_sync.register(&"pickup", [TYPE_NODE_PATH], _predict_pickup, _perform_pickup)
 	if !parent.is_local:
 		return
 	if !interaction_raycast:
 		push_error("No interaction raycast found in interaction controller")
 	if !reticle:
 		push_error("No reticle found in interaction controller")
-	if !inventory:
-		push_error("No inventory component found in interaction controller")
 	if !harvest:
 		push_error("No harvest component found in interaction controller")
 	if !loot:
@@ -186,53 +189,40 @@ func _on_item_collected(item: Node) -> void:
 		push_warning("Collected item is missing ItemData: ", item)
 		return
 
-	# Singleplayer or host
-	if !NetworkHandler.using_multiplayer or multiplayer.is_server():
-		var leftover := inventory.add_item(item_comp.item_data, item_comp.quantity, item_comp.durability)
-		if leftover < item_comp.quantity:
-			item_picked_up.emit(item_comp.item_data)
-		if leftover == 0:
-			parent.entity_spawner.remove_world_item(item)
-		else:
-			item_comp.quantity = leftover
-		return
+	if inventory.get_available_space_for(item_comp.item_data) > 0:
+		inventory_sync.request(&"pickup", [item.get_path()])
 
-	# Client: ask the host
-	var available_space := inventory.get_available_space_for(item_comp.item_data)
-	if available_space > 0:
-		_request_pickup_item.rpc_id(1, item.get_path(), available_space)
+# Another player may be faster, so it only shows once the server has decided.
+func _predict_pickup(_item_path: NodePath) -> bool:
+	return true
 
-@rpc("any_peer", "call_remote", "reliable")
-func _request_pickup_item(item_path: NodePath, max_amount: int) -> void:
-	if !NetworkHandler.using_multiplayer or !multiplayer.is_server():
-		return
-	var sender_id := multiplayer.get_remote_sender_id()
-	# Only the player's owner may pick up with it, and only what is in reach.
-	if sender_id != parent.get_multiplayer_authority() or !parent.has_free_hands():
-		return
-
-	var item := get_node_or_null(item_path) as Node3D
-	if !item or item.global_position.distance_to(parent.global_position) > server_reach:
-		return
+# Server and singleplayer. What doesn't fit stays in the world.
+func _perform_pickup(item_path: NodePath) -> bool:
+	var item := get_node_or_null(item_path) as RigidBody3D
+	if !item or !parent.has_free_hands() or item.global_position.distance_to(parent.global_position) > server_reach:
+		return false
+	# Taken or merged into another one a moment ago.
+	if !parent.entity_spawner.get_world_items().has(item):
+		return false
 	var item_comp := InteractionComponent.find_in(item)
 	if !item_comp or !item_comp.item_data:
-		return
-
-	var taken := mini(max_amount, item_comp.quantity)
-	if taken <= 0:
-		return
-
-	item_comp.quantity -= taken
-	_confirm_pickup_item.rpc_id(sender_id, item_comp.item_data.resource_path, taken, item_comp.durability)
-
-	if item_comp.quantity <= 0:
+		return false
+	var data := item_comp.item_data
+	var leftover := inventory.add_item(data, item_comp.quantity, item_comp.durability)
+	if leftover == item_comp.quantity:
+		return false
+	if leftover == 0:
 		parent.entity_spawner.remove_world_item(item)
-
-@rpc("any_peer", "call_remote", "reliable")
-func _confirm_pickup_item(item_path: String, amount: int, durability: int) -> void:
-	if multiplayer.get_remote_sender_id() != 1 or !parent.is_local:
-		return
-	var data := load(item_path) as ItemData
-	if data and inventory:
-		inventory.add_or_drop(data, amount, durability)
+	else:
+		item_comp.quantity = leftover
+	if parent.is_local:
 		item_picked_up.emit(data)
+	else:
+		_show_pickup.rpc_id(parent.get_multiplayer_authority(), data.resource_path)
+	return true
+
+# Owning client. Only for the sound, so a lost packet skips one.
+@rpc("any_peer", "call_remote", "unreliable")
+func _show_pickup(item_path: String) -> void:
+	if multiplayer.get_remote_sender_id() == 1 and parent.is_local:
+		item_picked_up.emit(load(item_path) as ItemData)

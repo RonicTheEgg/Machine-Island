@@ -60,6 +60,9 @@ func _on_node_added(node: Node) -> void:
 		node.mouse_entered.connect(_on_button_hovered.bind(node))
 	elif node is InventorySlotUI:
 		node.slot_clicked.connect(_on_slot_clicked)
+		node.slot_double_clicked.connect(_play.bind(slot_click).unbind(1))
+	elif node is InventoryUI:
+		node.item_spread.connect(_play.bind(slot_click))
 
 func _play_click() -> void:
 	_play(click)
@@ -86,7 +89,9 @@ func _on_local_player_ready(local_player: Player) -> void:
 		_hotbar_index = inventory.selected_hotbar_index
 		inventory.hotbar_selection_changed.connect(_on_hotbar_selection_changed)
 		inventory.item_broke.connect(_on_item_broke)
-		inventory.item_dropped.connect(_on_item_dropped)
+	var actions := InventoryActionsComponent.find_in(local_player)
+	if actions:
+		actions.item_dropped.connect(_on_item_dropped)
 	var interaction := InteractionController.find_in(local_player)
 	if interaction:
 		interaction.item_picked_up.connect(_on_item_picked_up)

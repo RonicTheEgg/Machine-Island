@@ -12,6 +12,7 @@ prints PASS / FAIL lines.
     python tools/test/run.py swim
     python tools/test/run.py block
     python tools/test/run.py items
+    python tools/test/run.py inventory
     python tools/test/run.py daynight
     python tools/test/run.py food
     python tools/test/run.py shots          # knocked screenshots, needs a renderer
@@ -84,6 +85,16 @@ SUITES = {
         roles=[("sp", 0, 60), ("host", 0, 110), ("client", 6, 100)],
         late=("late", "late joiner window", 30),
     ),
+    "inventory": dict(
+        script="inventory.gd", headless=True, extra=["relay_sim.gd"],
+        roles=[("sp", 0, 90), ("host", 0, 110), ("client", 6, 100)],
+        late=None, report_only={"client"},
+    ),
+    "inventory-shots": dict(
+        script="inventory.gd", headless=False,
+        roles=[("shot", 0, 200)],
+        late=None, report_only={"shot"},
+    ),
     "block": dict(
         script="block.gd", headless=True,
         roles=[("sp", 0, 90), ("host", 0, 90), ("client", 6, 80)],
@@ -112,6 +123,16 @@ SUITES = {
     "food-shots": dict(
         script="food.gd", headless=False,
         roles=[("shot", 0, 400)],
+        late=None, report_only={"shot"},
+    ),
+    "settings": dict(
+        script="settings.gd", headless=True,
+        roles=[("sp", 0, 90)],
+        late=None,
+    ),
+    "settings-shots": dict(
+        script="settings.gd", headless=False,
+        roles=[("shot", 0, 280)],
         late=None, report_only={"shot"},
     ),
     "shots": dict(

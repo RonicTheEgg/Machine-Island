@@ -17,6 +17,7 @@ python tools/test/run.py stamina        # sprint drain, refill, exhaustion, bar,
 python tools/test/run.py swim           # floating, swimming, the underwater filter, drowning, the current, floating items, knocked and towed players
 python tools/test/run.py block          # blocking, parrying, guard break, counter hit, right click shared with carrying
 python tools/test/run.py items          # merging, item sync, lost batches, late joiner, traffic under simulated relay limits
+python tools/test/run.py inventory      # double click, dragging, held drop key, host authority, refused and forged actions, lost packets, races, traffic
 python tools/test/run.py daynight       # clock, sun and moon light, night glow, day label, same time on every peer, late joiner
 python tools/test/run.py food           # hunger, starving, eating, placing a campfire, fuel, the stand, cooking, breaking, refused requests, late joiner
 python tools/test/run.py zombies        # graves, night count, emerging, hearing, chase, attacks and blocks, tools, drops, burrowing, swimming and drowning in deep water, pushing items, every peer, late joiner
@@ -26,6 +27,7 @@ python tools/test/run.py stamina-shots  # stamina bar screenshots (full, half, e
 python tools/test/run.py swim-shots     # swimming screenshots, first and third person
 python tools/test/run.py block-shots    # first-person guard and parry screenshots
 python tools/test/run.py food-shots     # ghost, campfire, stand, night, eating screenshots
+python tools/test/run.py inventory-shots # the hint under the inventory and a dragged stack
 python tools/test/run.py settings       # graphics presets, the level and lights following them, the config file
 python tools/test/run.py settings-shots # Low, Medium and High screenshots
 python tools/test/run.py perf           # what each script costs in a heavy scene (own scratch copy, every _process timed)
@@ -48,12 +50,12 @@ The real project is never modified.
 
 ## Adding a check
 
-Edit `tools/test/knock.gd`, `death.gd`, `stamina.gd`, `swim.gd`, `block.gd`, `daynight.gd`, `food.gd`, `settings.gd`, `perf.gd` or `zombies.gd`. `ok(name, condition)` prints PASS or FAIL, `w(seconds)` waits, `hold(action, pressed)` and `press(action)` send input (always through `parse_input_event`). The host drives the other peers through `@rpc("any_peer")` helpers at the bottom of the file. A new suite is a new `.gd` file plus an entry in `SUITES` in `run.py`.
+Edit `tools/test/knock.gd`, `death.gd`, `stamina.gd`, `swim.gd`, `block.gd`, `inventory.gd`, `daynight.gd`, `food.gd`, `settings.gd`, `perf.gd` or `zombies.gd`. `ok(name, condition)` prints PASS or FAIL, `w(seconds)` waits, `hold(action, pressed)` and `press(action)` send input (always through `parse_input_event`). The host drives the other peers through `@rpc("any_peer")` helpers at the bottom of the file. A new suite is a new `.gd` file plus an entry in `SUITES` in `run.py`.
 
 The test scripts are quick scratch code and are not held to the game's typed-GDScript and component rules.
 
 ## Not covered
 
-- The real NodeTunnel relay: latency and packet loss (todo 73, 106). Only direct ENet is tested; `items` adds the relay's bandwidth limits (`relay_sim.gd`).
+- The real NodeTunnel relay: latency and packet loss (todo 73, 106). Only direct ENet is tested; `items` and `inventory` add the relay's bandwidth limits (`relay_sim.gd`).
 - How anything feels in hand: camera, animation timing, sound. Rendered runs reach about 1 fps in software.
 - The runner was written and tested on Linux. It has not been run on Windows yet.

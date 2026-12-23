@@ -171,7 +171,6 @@ func _change_state(new_state: State) -> void:
 
 func _pay_for_block(cost: float) -> void:
 	stamina.drain(cost)
-	tool_component.wear_held_tool()
 	if stamina.stamina <= 0.0 and is_guarding():
 		_wants_guard = false
 		_change_state(State.STAGGERED)
@@ -217,6 +216,7 @@ func _send_state(new_state: State) -> void:
 
 func _send_block(cost: float) -> void:
 	hit_blocked.emit()
+	tool_component.wear_held_tool()
 	if parent.is_local:
 		_pay_for_block(cost)
 	if !NetworkHandler.using_multiplayer:

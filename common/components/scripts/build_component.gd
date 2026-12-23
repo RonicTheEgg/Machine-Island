@@ -1,8 +1,8 @@
 class_name BuildComponent extends Node
 ## Places structures: the build key shows a ghost on the ground ahead, attack
 ## places it and the block key cancels.
-## Owning peer: the ghost, the checks for the prompt, and taking the materials.
-## Server: checks the spot again and spawns the structure, or returns the materials.
+## Owning peer: the ghost and the checks for the prompt.
+## Server: checks the spot again, takes the materials and spawns the structure.
 
 const _GHOST_OK: Color = Color(0.35, 0.8, 1.0, 0.6)
 const _GHOST_BAD: Color = Color(1.0, 0.3, 0.25, 0.6)
@@ -11,6 +11,7 @@ const _MESSAGE_TIME: float = 2.5
 
 @export var parent: Player
 @export var inventory: InventoryComponent
+@export var inventory_sync: InventorySyncComponent
 @export var camera: Camera3D
 ## What can be built. The ghost shows the first one until there is a choice. The
 ## server is told the number in this list.
@@ -37,9 +38,10 @@ var _message_left: float = 0.0
 func _ready() -> void:
 	set_process(false)
 	set_physics_process(false)
-	if !parent or !inventory or !camera or builds.is_empty():
+	if !parent or !inventory or !inventory_sync or !camera or builds.is_empty():
 		push_error("build component is missing a reference")
 		return
+	inventory_sync.register(&"build", [TYPE_INT, TYPE_VECTOR3, TYPE_FLOAT], _predict_place, _perform_place)
 	set_process(parent.is_local)
 	set_physics_process(parent.is_local)
 
@@ -136,18 +138,19 @@ func _try_place() -> void:
 	if !problem.is_empty() or !inventory.has_items(build.costs):
 		_play_invalid()
 		return
-	inventory.take_items(build.costs)
-	var yaw := parent.rotation.y
-	var at := _spot
 	_stop()
-	if NetworkHandler.using_multiplayer and !multiplayer.is_server():
-		_request_place.rpc_id(1, builds.find(build), at, yaw)
-	elif !_place(build, at, yaw):
-		_give_back(build)
+	inventory_sync.request(&"build", [builds.find(build), _spot, parent.rotation.y])
 
-func _give_back(build: BuildData) -> void:
-	for cost: ItemCost in build.costs:
-		inventory.add_or_drop(cost.item, cost.amount)
+func _predict_place(index: int, _at: Vector3, _yaw: float) -> bool:
+	return inventory.take_items(builds[index].costs)
+
+# Server and singleplayer.
+func _perform_place(index: int, at: Vector3, yaw: float) -> bool:
+	if index < 0 or index >= builds.size() or !at.is_finite() or !is_finite(yaw) or !parent.can_use_tools():
+		return false
+	if !inventory.has_items(builds[index].costs) or !_place(builds[index], at, yaw):
+		return false
+	return inventory.take_items(builds[index].costs)
 
 func _play_invalid() -> void:
 	OneShotSound.play_at(invalid_sound, parent, camera.global_position)
@@ -207,23 +210,6 @@ func _place(build: BuildData, at: Vector3, yaw: float) -> bool:
 func _show_placed(build: BuildData, at: Vector3) -> void:
 	OneShotSound.play_at(place_sound, parent, at)
 	OneShotSound.play_at(build.place_sound, parent, at + Vector3.UP * 0.3)
-
-# Server. Only the player's owner may build with it.
-@rpc("any_peer", "call_remote", "reliable")
-func _request_place(index: int, at: Vector3, yaw: float) -> void:
-	if !multiplayer.is_server() or multiplayer.get_remote_sender_id() != parent.get_multiplayer_authority():
-		return
-	if index < 0 or index >= builds.size():
-		return
-	if !at.is_finite() or !is_finite(yaw) or !parent.can_use_tools() or !_place(builds[index], at, yaw):
-		_refuse_place.rpc_id(multiplayer.get_remote_sender_id(), index)
-
-# Owning client. The spot was no good for the server, so the materials come back.
-@rpc("any_peer", "call_remote", "reliable")
-func _refuse_place(index: int) -> void:
-	if multiplayer.get_remote_sender_id() == 1 and parent.is_local:
-		_give_back(builds[index])
-		_play_invalid()
 
 # Other peers. Only a sound, so a lost packet skips one.
 @rpc("any_peer", "call_remote", "unreliable")
