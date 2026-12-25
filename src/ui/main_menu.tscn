@@ -2,6 +2,7 @@
 
 [ext_resource type="Script" uid="uid://0ntlf4830yhw" path="res://src/ui/main_menu.gd" id="1_qkuje"]
 [ext_resource type="Resource" uid="uid://211srnuphit4" path="res://src/resources/game_rules.tres" id="2_rules"]
+[ext_resource type="PackedScene" uid="uid://epiewfqbmsd7" path="res://src/ui/profile_picker.tscn" id="3_ppick"]
 
 [sub_resource type="LabelSettings" id="LabelSettings_ojnr2"]
 font_size = 64
@@ -39,6 +40,10 @@ text = "Machine Island"
 label_settings = SubResource("LabelSettings_ojnr2")
 horizontal_alignment = 1
 vertical_alignment = 1
+
+[node name="ProfilePicker" parent="VBoxContainer" instance=ExtResource("3_ppick")]
+unique_name_in_owner = true
+layout_mode = 2
 
 [node name="Host" type="Button" parent="VBoxContainer" unique_id=1960810902]
 unique_name_in_owner = true
@@ -97,6 +102,14 @@ expand_to_text_length = true
 layout_mode = 2
 theme_override_font_sizes/font_size = 32
 text = "COPY"
+
+[node name="WorldSeed" type="LineEdit" parent="VBoxContainer/RoomInfo"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_font_sizes/font_size = 24
+placeholder_text = "World seed (empty = random)"
+alignment = 1
+max_length = 32
 
 [node name="FriendlyFire" type="CheckButton" parent="VBoxContainer/RoomInfo"]
 unique_name_in_owner = true

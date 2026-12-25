@@ -6,8 +6,11 @@ extends Node
 signal relay_authenticated
 ## Emitted on the hosting peer once its NodeTunnel room is open.
 signal room_hosted(room_id : String)
-## Emitted on the hosting peer when it presses Play, to join its own game.
+## Emitted on the hosting peer when it presses Play, to start the world.
 signal host_play_requested
+## Emitted on every peer when its world starts: the seed is known and the level is
+## about to be built.
+signal world_started
 ## Emitted on a joining peer once it is connected to the host's room.
 signal room_joined(room_id : String)
 ## Emitted on this peer when the relay reports an error (failed auth, host or join).
@@ -28,5 +31,7 @@ signal local_player_knocked
 signal local_player_revived
 ## Emitted on this peer when the inventory screen opens or closes.
 signal inventory_toggled(is_open : bool)
+## Emitted on this peer when the chat's text field opens or closes.
+signal chat_toggled(is_open : bool)
 ## Emitted on this peer when the pause menu opens or closes.
 signal pause_toggled(is_paused : bool)

@@ -2,7 +2,7 @@
 class_name Terrain extends MeshInstance3D
 ## Procedural island: noise-displaced terrain mesh with trimesh collision, an
 ## ocean plane, and trees and grass streamed in chunks around the camera.
-## Editor and every peer; generated from a fixed seed, so nothing is synced.
+## Editor and every peer; generated from the world seed, so nothing else is synced.
 
 ## The terrain got a new shape, so everything standing on it has to move.
 signal shape_changed

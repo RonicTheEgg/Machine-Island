@@ -1,7 +1,7 @@
 @tool
 class_name RockFieldComponent extends Node
 ## Places clusters of rocks on the island and builds the ones near the camera.
-## Editor and every peer; generated from a fixed seed, so nothing is synced.
+## Editor and every peer; generated from the world seed, so nothing is synced.
 
 ## A rock was added to the world. Emitted again whenever its chunk is rebuilt.
 signal rock_built(id: Vector3i, rock: Node3D)

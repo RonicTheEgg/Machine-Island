@@ -6,8 +6,9 @@ class_name PauseMenu extends Control
 func _ready() -> void:
 	visible = menu_on
 
-func _process(_delta: float) -> void:
-	if Input.is_action_just_pressed("pause"):
+# Not polled, so the key does nothing here while a text field takes it.
+func _unhandled_input(event: InputEvent) -> void:
+	if event.is_action_pressed("pause"):
 		set_pause(!menu_on)
 
 

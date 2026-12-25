@@ -16,6 +16,8 @@ prints PASS / FAIL lines.
     python tools/test/run.py daynight
     python tools/test/run.py food
     python tools/test/run.py loot
+    python tools/test/run.py seed
+    python tools/test/run.py chat
     python tools/test/run.py shots          # knocked screenshots, needs a renderer
     python tools/test/run.py preview --anims fall/lying,crawling/crawl
     python tools/test/run.py sync           # only refresh the scratch copy
@@ -43,7 +45,8 @@ SKIP_DIRS = {".git", ".godot", "tools", TEST_FOLDER, "__pycache__"}
 RESCAN_EXT = {".gd", ".tscn", ".tres", ".res", ".import", ".gdshader", ".shader",
               ".glb", ".gltf", ".fbx", ".png", ".jpg", ".wav", ".ogg", ".mp3"}
 NOISE = ("relay", "NodeTunnel", "nodetunnel error", "Supplied", "leaked", "still in use",
-         "Pages in use", "ObjectDB", "status < 0", "multiplayer instance isn't")
+         "Pages in use", "ObjectDB", "status < 0", "multiplayer instance isn't",
+         "Unable to send packet on channel")     # ENet only: a kicked peer is closing
 CHECK = re.compile(r"^\[(\w+)\]\s+(?:[\d.]+\s+)?(PASS|FAIL) (.*)")
 ERROR = re.compile(r"^(ERROR|SCRIPT ERROR|USER ERROR)")
 
@@ -136,10 +139,30 @@ SUITES = {
         roles=[("shot", 0, 280)],
         late=None, report_only={"shot"},
     ),
+    "seed": dict(
+        script="seed.gd", spawn="found", headless=True,
+        roles=[("sp", 0, 240), ("host", 0, 100), ("client", 6, 90)],
+        late=("late", "late joiner window", 30), report_only={"client"},
+    ),
+    "seed-shots": dict(
+        script="seed.gd", spawn="found", headless=False,
+        roles=[("shot", 0, 400)],
+        late=None, report_only={"shot"},
+    ),
     "loot": dict(
         script="loot.gd", headless=True,
         roles=[("sp", 0, 90), ("host", 0, 100), ("client", 6, 90)],
         late=("late", "late joiner window", 30), report_only={"client"},
+    ),
+    "chat": dict(
+        script="chat.gd", headless=True,
+        roles=[("sp", 0, 60), ("host", 0, 110), ("client", 6, 100)],
+        late=("late", "late joiner window", 40), report_only={"client"},
+    ),
+    "chat-shots": dict(
+        script="chat.gd", headless=False,
+        roles=[("shost", 0, 280), ("client", 8, 270)],
+        late=None, report_only={"shost", "client"},
     ),
     "loot-shots": dict(
         script="loot.gd", headless=False,
@@ -241,7 +264,15 @@ def patch_overlay(dest: Path, copied: set[str]) -> None:
         # and never connect to the real relay when a test ends a session
         text = text.replace("func _connect_to_relay() -> void:\n", "func _connect_to_relay() -> void:\n\tif OS.get_environment(\"T_ROLE\") != \"\":\n\t\treturn\n")
         nh.write_text(text)
-    # 3. headless has no captured mouse: the mouse-captured gate is off in the copy only
+    # 3. the suites were written for the editor's island and its spawn point
+    spawn = next(dest.rglob("spawn_point_component.gd"), None)
+    if spawn and not _has(spawn, "T_SPAWN"):
+        spawn.write_text(spawn.read_text().replace(
+            "\t_place()\n", '\tif OS.get_environment("T_SPAWN") != "level":\n\t\t_place()\n', 1))
+    rules = dest / "src" / "resources" / "game_rules.tres"
+    if rules.exists() and not _has(rules, "world_seed"):
+        rules.write_text(rules.read_text().rstrip() + '\nworld_seed = "0"\n')
+    # 4. headless has no captured mouse: the mouse-captured gate is off in the copy only
     for name in ("revive_component.gd", "carry_component.gd", "knock_controls_component.gd", "block_component.gd",
                  "eat_component.gd", "build_component.gd", "campfire_use_component.gd"):
         for f in dest.rglob(name):
@@ -299,7 +330,7 @@ def run_suite(name: str, godot: str, dest: Path, out: Path, verbose: bool) -> in
     prefix, extra = render_prefix(suite["headless"])
     if not suite["headless"] and prefix:
         fast_sky(dest)
-    env_base = dict(os.environ, T_OUT=str(out))
+    env_base = dict(os.environ, T_OUT=str(out), T_SPAWN=suite.get("spawn", "level"))
 
     def start(role: str, timeout: int):
         logf = out / f"{role}.log"

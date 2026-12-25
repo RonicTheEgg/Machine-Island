@@ -5,6 +5,8 @@ class_name Player extends CharacterBody3D
 
 var is_local : bool = false
 var is_inventory_open : bool = false
+## The local player types in the chat, so its keys are letters.
+var is_typing : bool = false
 ## Set on every peer by DeathComponent. Components ignore input while it is true.
 var is_dead : bool = false
 ## Set on every peer by KnockComponent: down at 0 health, or still getting up.
@@ -43,6 +45,7 @@ func _ready() -> void:
 	if level_manager == null or entity_spawner == null:
 		push_error("player spawned without level_manager or entity_spawner")
 	Events.inventory_toggled.connect(_on_inventory_toggled)
+	Events.chat_toggled.connect(_on_chat_toggled)
 	# Deferred so HUD scenes later in the tree are ready to receive it.
 	Events.local_player_ready.emit.call_deferred(self)
 	if NetworkHandler.using_multiplayer:
@@ -74,3 +77,6 @@ func _place_at_spawn_when_ready() -> void:
 
 func _on_inventory_toggled(is_open : bool) -> void:
 	is_inventory_open = is_open
+
+func _on_chat_toggled(is_open : bool) -> void:
+	is_typing = is_open

@@ -1,0 +1,6 @@
+[gd_scene format=3 uid="uid://lbu3ohwie1ig"]
+
+[ext_resource type="Script" uid="uid://cv1bhqhvxwq2f" path="res://common/components/scripts/forced_move_component.gd" id="1_scrpt"]
+
+[node name="ForcedMoveComponent" type="Node"]
+script = ExtResource("1_scrpt")

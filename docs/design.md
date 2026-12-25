@@ -1,6 +1,6 @@
 # Machine Island design
 
-Version 0.37.0-dev (versioning rules in `architecture.md`).
+Version 0.39.0-dev (versioning rules in `architecture.md`).
 
 Co-op multiplayer survival game made with Godot 4.8. The core loop is not finalized; this file records what is decided and what is open.
 
@@ -8,7 +8,11 @@ Co-op multiplayer survival game made with Godot 4.8. The core loop is not finali
 - First-person camera.
 - Co-op, up to 16 players, the host sets the maximum per world. Friendly fire is a switch the host sets before pressing Play, off by default.
 - Flow: main menu, lobby, loading screen, then the intro cutscene, see Menus and lobby.
-- Islands are procedurally generated.
+- Islands are procedurally generated from one world seed. The host can type a number or any text before Play; empty is random. The same seed always gives the same island.
+- Every island has the same size and style; only the shape and what stands where change.
+- Players start on flat land near the middle of the island, picked by the seed.
+- The seed is not shown during a game for now.
+- The world is built when the host presses Play. Whoever joined before waits in the menu.
 - Story-driven (see Story), with progression and an ending. A playthrough takes a long time, so worlds will be saved and loaded (planned, see World persistence).
 - Art: Kenney asset packs. Player animations are Kenney plus Mixamo. No other custom assets.
 - Guns are confirmed, see Guns.
@@ -253,6 +257,18 @@ Co-op multiplayer survival game made with Godot 4.8. The core loop is not finali
 - Start shows the loading screen (progress bar, gameplay tips, helicopter animation) while everyone generates the island. Once all have loaded, the helicopter cutscene plays. Players can vote to skip it.
 - Opening an existing multiplayer world goes to the lobby first, without the cutscene. A solo world goes straight to loading.
 - Players can join anytime after the start. New players pick a skin first.
+
+## Names, chat and commands
+- Every player types a name (16 characters at most) and picks one of 10 colors in the main menu. An empty name becomes Player 1, 2 and so on. A name that is taken gets a number, like Sam (2).
+- Name tags float above other players in their color, within about 25 m and through walls. The tag is red while the player is knocked and hidden while dead. You never see your own.
+- A list of everyone is always in the top right corner in multiplayer, with a label for the host and operators.
+- `/` opens an empty chat, Enter sends, Escape closes. The player can't move or act while typing. Lines fade after 8 seconds and come back while the chat is open.
+- What a player says also pops up above its head and fades. A new message, and later an emote, replaces the old one. You never see your own.
+- The chat says who joined, left, was knocked down, died, was kicked or was banned.
+- Commands begin with `/` in the chat, so `/` twice. The host and the players it promotes with `/op` can use them; everyone has `/help` and `/list`. Only the host can promote, and operators can't throw out each other or the host.
+- `/kick`, `/ban`, `/unban`, `/op`, `/deop`, `/time`, `/day`, `/friendlyfire`, `/keepinventory`, `/give`, `/heal`, `/tp`, `/kill`, `/god`, `/fling`, `/spawn zombie`, `/killall zombies`. They work in singleplayer too, except the first five.
+- Bans and operators last until the room closes. A ban follows the game install, not the name.
+- A flung player takes normal fall damage when it lands, unless it has `/god`.
 
 ## Weather and blood moon (planned, todo 146 and 147)
 - Rain: zombies hear less, visibility is lower, and open fires burn out faster.

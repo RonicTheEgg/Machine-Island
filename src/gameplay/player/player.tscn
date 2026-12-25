@@ -98,6 +98,8 @@
 [ext_resource type="PackedScene" uid="uid://gh3wmuya2v8l" path="res://common/components/scenes/swim_sound_component.tscn" id="s_swim_sound"]
 [ext_resource type="PackedScene" uid="uid://eo538ttsvh2i" path="res://common/components/scenes/underwater_sound_component.tscn" id="s_underwater"]
 [ext_resource type="PackedScene" uid="uid://jfy6q3jh1njg" path="res://common/components/scenes/voice_component.tscn" id="s_voice"]
+[ext_resource type="PackedScene" uid="uid://lbu3ohwie1ig" path="res://common/components/scenes/forced_move_component.tscn" id="50_fmove"]
+[ext_resource type="PackedScene" uid="uid://dtsungrni28xl" path="res://common/components/scenes/overhead_component.tscn" id="51_ovrhd"]
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_ce5xn"]
 resource_name = "skin"
@@ -1331,6 +1333,14 @@ right_anchor = NodePath("../../CameraRoot/Camera3D/ItemSway/GuardRight")
 left_anchor = NodePath("../../CameraRoot/Camera3D/ItemSway/GuardLeft")
 right_ik = NodePath("../../Root/Skeleton3D/GuardRightIK")
 left_ik = NodePath("../../Root/Skeleton3D/GuardLeftIK")
+
+[node name="ForcedMoveComponent" parent="Components" node_paths=PackedStringArray("parent", "knock") instance=ExtResource("50_fmove")]
+parent = NodePath("../..")
+knock = NodePath("../KnockComponent")
+
+[node name="OverheadComponent" parent="Components" node_paths=PackedStringArray("parent", "visual") instance=ExtResource("51_ovrhd")]
+parent = NodePath("../..")
+visual = NodePath("../../Root")
 
 [node name="AnimationPlayer" type="AnimationPlayer" parent="." unique_id=851640121]
 libraries/attack = ExtResource("5_nor3r")

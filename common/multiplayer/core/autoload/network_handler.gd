@@ -26,6 +26,9 @@ const _MAX_BEAT_DELTA : float = 0.25
 
 var peer : NodeTunnelPeer
 var state : State = State.OFFLINE
+## Server. Clients that have built the level. Nodes of the level only send to
+## these, because the others don't have them yet. WorldStarter fills it.
+var world_peers : Array[int] = []
 
 # Why the last session ended; read once by the main menu after the reload.
 var _disconnect_reason : String = ""
@@ -71,6 +74,11 @@ func start_client(room_id : String) -> void:
 	print("joining room...")
 	peer.join_room(room_id)
 
+## Leaves the room on purpose. The main menu shows the reason.
+func leave_session(reason : String) -> void:
+	_request_end_session(reason)
+
+## Host only. The kicked peer isn't told why; use PlayerRoster.kick() for players.
 func kick_peer(id : int) -> void:
 	multiplayer.multiplayer_peer.disconnect_peer(id)
 

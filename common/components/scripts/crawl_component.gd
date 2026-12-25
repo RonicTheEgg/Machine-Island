@@ -27,7 +27,7 @@ func _physics_process(delta: float) -> void:
 		parent.velocity.y -= MovementComponent.GRAVITY * delta
 	var input_dir := Vector2.ZERO
 	# Lying still while being revived or standing up.
-	if knock.is_down() and !knock.is_paused and !parent.is_inventory_open:
+	if knock.is_down() and !knock.is_paused and !parent.is_inventory_open and !parent.is_typing:
 		input_dir = Input.get_vector("move_right", "move_left", "move_backward", "move_forward")
 	# Forward is where the camera looks; the camera sits behind its focus.
 	var look := Basis(Vector3.UP, knock_camera.yaw)

@@ -67,7 +67,7 @@ func apply_hit(id: Vector3i, tool: ToolData, hitter_id: int, from: Vector3, poin
 		_share_damage(id)
 	if NetworkHandler.using_multiplayer:
 		var strong := data.is_best_tool(tool)
-		for peer_id: int in multiplayer.get_peers():
+		for peer_id: int in NetworkHandler.world_peers:
 			if peer_id != hitter_id:
 				_show_hit.rpc_id(peer_id, id, point, strong)
 		if hitter_id != multiplayer.get_unique_id():
@@ -83,8 +83,8 @@ func _harvest(id: Vector3i, from: Vector3, size: float, spawner: EntitySpawner) 
 	var base := _get_base(id)
 	# Away from whoever cut it.
 	var angle := atan2(base.x - from.x, base.z - from.z)
-	if NetworkHandler.using_multiplayer:
-		_show_harvested.rpc(id, angle)
+	for peer_id: int in NetworkHandler.world_peers:
+		_show_harvested.rpc_id(peer_id, id, angle)
 	if RockFieldComponent.is_rock_id(id):
 		_break_rock(id)
 		_spawn_rock_drops(base, angle, rock_data.get_drop_count(size), spawner)
@@ -122,8 +122,8 @@ func _share_damage(id: Vector3i) -> void:
 	if !RockFieldComponent.is_rock_id(id):
 		return
 	_show_rock_damage(id, true)
-	if NetworkHandler.using_multiplayer:
-		_receive_damage.rpc(id, _damage[id])
+	for peer_id: int in NetworkHandler.world_peers:
+		_receive_damage.rpc_id(peer_id, id, _damage[id])
 
 # Every peer.
 func _show_rock_damage(id: Vector3i, animate: bool) -> void:

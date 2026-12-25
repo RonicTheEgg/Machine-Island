@@ -1,0 +1,6 @@
+[gd_scene format=3 uid="uid://c6wb33aqu3m"]
+
+[ext_resource type="Script" uid="uid://fy0mb3wq7yuy" path="res://common/components/scripts/world_seed_component.gd" id="1_scrpt"]
+
+[node name="WorldSeedComponent" type="Node"]
+script = ExtResource("1_scrpt")

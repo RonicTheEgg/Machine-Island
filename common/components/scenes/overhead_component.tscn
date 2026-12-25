@@ -1,0 +1,44 @@
+[gd_scene format=3 uid="uid://dtsungrni28xl"]
+
+[ext_resource type="Script" uid="uid://b0c25y8ea2xxo" path="res://common/components/scripts/overhead_component.gd" id="1_ovrhd"]
+[ext_resource type="Script" uid="uid://dgp4cwj2jfg10" path="res://common/components/scripts/name_tag_component.gd" id="2_ntag"]
+[ext_resource type="Script" uid="uid://c8swafsaojy0f" path="res://common/components/scripts/head_popup_component.gd" id="3_popup"]
+[ext_resource type="FontFile" uid="uid://bv2k7j31slif7" path="res://assets/models/ui/fonts/ui/Kenney Future.ttf" id="4_font"]
+
+[node name="OverheadComponent" type="Node3D"]
+script = ExtResource("1_ovrhd")
+
+[node name="NameTagComponent" type="Label3D" parent="." node_paths=PackedStringArray("overhead")]
+visibility_range_end = 25.0
+visibility_range_end_margin = 5.0
+visibility_range_fade_mode = 1
+pixel_size = 0.004
+billboard = 1
+no_depth_test = true
+render_priority = 2
+outline_render_priority = 1
+font = ExtResource("4_font")
+font_size = 56
+outline_size = 18
+script = ExtResource("2_ntag")
+overhead = NodePath("..")
+
+[node name="HeadPopupComponent" type="Label3D" parent="." node_paths=PackedStringArray("overhead")]
+visible = false
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.22, 0)
+visibility_range_end = 25.0
+visibility_range_end_margin = 5.0
+visibility_range_fade_mode = 1
+pixel_size = 0.004
+billboard = 1
+no_depth_test = true
+render_priority = 2
+outline_render_priority = 1
+font = ExtResource("4_font")
+font_size = 48
+outline_size = 16
+vertical_alignment = 2
+autowrap_mode = 3
+width = 600.0
+script = ExtResource("3_popup")
+overhead = NodePath("..")

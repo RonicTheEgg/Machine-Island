@@ -47,12 +47,13 @@ func _physics_process(delta : float) -> void:
 	if not parent.is_on_floor() and !is_swimming:
 		parent.velocity.y -= GRAVITY * delta
 	
-	var is_busy : bool = parent.is_dead or parent.is_reviving
+	var is_busy : bool = parent.is_dead or parent.is_reviving or parent.is_typing
 	if !is_busy and !is_swimming and Input.is_action_just_pressed("jump") and parent.is_on_floor():
 		parent.velocity.y = jump_velocity
 	
 	var input_dir := Input.get_vector("move_right", "move_left", "move_backward", "move_forward")
-	# A dead body still falls, but ignores the keys. So does a kneeling reviver.
+	# A dead body still falls, but ignores the keys. So does a kneeling reviver,
+	# and the keys are letters while the player types in the chat.
 	if is_busy:
 		input_dir = Vector2.ZERO
 	direction = (parent.transform.basis * Vector3(input_dir.x, 0, input_dir.y)).normalized()

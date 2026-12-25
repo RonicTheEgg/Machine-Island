@@ -1,0 +1,6 @@
+[gd_scene format=3 uid="uid://fxdnw1bxuj81"]
+
+[ext_resource type="Script" uid="uid://wq1081v3erx" path="res://common/components/scripts/spawn_point_component.gd" id="1_scrpt"]
+
+[node name="SpawnPointComponent" type="Node"]
+script = ExtResource("1_scrpt")

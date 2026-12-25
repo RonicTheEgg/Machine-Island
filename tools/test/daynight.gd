@@ -55,14 +55,14 @@ func host() -> void:
 	var e := ENetMultiplayerPeer.new(); e.create_server(7799); multiplayer.multiplayer_peer = e
 	await w(3.0)
 	get_tree().current_scene.get_node("Systems/ZombieSpawner").set_process(false)
-	var c := clock(); ok("waits for Play", c.get_time() == c.start_time)
+	ok("no clock before Play", clock() == null)
 	while multiplayer.get_peers().is_empty(): await w(0.2)
 	var id: int = multiplayer.get_peers()[0]
 	await w(5.0)
-	ok("the client waits with it", near(await ask(id), c.start_time, 0.001))
 	Events.host_play_requested.emit(); await w(5.0)
+	var c := clock()
 	var theirs: float = await ask(id)
-	ok("client has the host's time after Play (%.2f, %.2f)" % [theirs, c.get_time()], c.get_time() > c.start_time + 4.0 and near(theirs, c.get_time(), 0.3))
+	ok("client has the host's time after Play (%.2f, %.2f)" % [theirs, c.get_time()], c.get_time() > c.start_time + 2.0 and near(theirs, c.get_time(), 0.3))
 	clisten.rpc_id(id); await w(0.5)
 	c.set_time(c.day_length - 2.0); await w(4.0)
 	var got = await ask(id, true)

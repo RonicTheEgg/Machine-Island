@@ -1,5 +1,6 @@
 extends Node
-## The player's own settings, saved in user://settings.cfg. Only graphics so far.
+## The player's own settings, saved in user://settings.cfg: graphics, and the name
+## and color others see.
 ## Applies what belongs to the whole game (window, upscaling, anti-aliasing, shadow
 ## maps); GraphicsLevelComponent applies the rest to each level. Local, never synced.
 ## For testing without a menu: start the game with `-- --graphics=low` (or medium,
@@ -10,14 +11,18 @@ signal graphics_changed
 
 const PATH: String = "user://settings.cfg"
 const GRAPHICS_SECTION: String = "graphics"
+const PLAYER_SECTION: String = "player"
 
 ## Change values, then call apply_graphics() and save().
 var graphics: GraphicsSettings = GraphicsSettings.new()
+## Change values, then call save(). PlayerRoster sends them when a session starts.
+var player: PlayerProfile = PlayerProfile.new()
 
 func _ready() -> void:
 	var config := ConfigFile.new()
 	if config.load(PATH) == OK:
 		graphics.load_from(config, GRAPHICS_SECTION)
+	player.load_from(config, PLAYER_SECTION)
 	for argument: String in OS.get_cmdline_user_args():
 		if argument.begins_with("--graphics="):
 			graphics.apply_preset(GraphicsSettings.preset_from_name(argument.get_slice("=", 1)))
@@ -48,5 +53,6 @@ func save() -> void:
 	var config := ConfigFile.new()
 	config.load(PATH)
 	graphics.save_to(config, GRAPHICS_SECTION)
+	player.save_to(config, PLAYER_SECTION)
 	if config.save(PATH) != OK:
 		push_error("settings: could not save %s" % PATH)

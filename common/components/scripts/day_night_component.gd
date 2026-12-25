@@ -31,7 +31,7 @@ const _BRIGHT_HEIGHT: float = 0.12
 var _time: float = 0.0
 # Every peer. The last announced phase: two per day, the day and then its night.
 var _phase: int = -1
-# The host's clock waits for Play, a client's for the host's time.
+# The server's clock runs from the start, a client's waits for the server's time.
 var _is_running: bool = false
 var _sync_left: float = 0.0
 var _ask_left: float = 0.0
@@ -41,10 +41,8 @@ func _enter_tree() -> void:
 
 func _ready() -> void:
 	_time = start_time
-	if NetworkHandler.using_multiplayer:
-		Events.host_play_requested.connect(_on_host_play_requested)
-	else:
-		_is_running = true
+	# The level only exists once the world has started.
+	_is_running = !NetworkHandler.using_multiplayer or multiplayer.is_server()
 
 func _process(delta: float) -> void:
 	if !_is_running:
@@ -56,7 +54,8 @@ func _process(delta: float) -> void:
 		_sync_left -= delta
 		if _sync_left <= 0.0:
 			_sync_left = sync_interval
-			_correct_time.rpc(_time)
+			for id: int in NetworkHandler.world_peers:
+				_correct_time.rpc_id(id, _time)
 
 static func find_in(node: Node) -> DayNightComponent:
 	return ComponentFinder.find(node, DayNightComponent) as DayNightComponent
@@ -98,8 +97,8 @@ func set_time(time: float) -> void:
 	if NetworkHandler.using_multiplayer and !multiplayer.is_server():
 		return
 	_start(time)
-	if NetworkHandler.using_multiplayer:
-		_receive_time.rpc(time)
+	for id: int in NetworkHandler.world_peers:
+		_receive_time.rpc_id(id, time)
 
 func _get_cycle_length() -> float:
 	return day_length + night_length
@@ -120,8 +119,7 @@ func _announce_phase() -> void:
 	_phase = phase
 	phase_changed.emit(get_day(), is_night())
 
-# Client. Repeats until the host answers, because the relay can drop packets and
-# the host may still be in its menu.
+# Client. Repeats until the host answers, because the relay can drop packets.
 func _ask_for_time(delta: float) -> void:
 	_ask_left -= delta
 	if _ask_left > 0.0 or !NetworkHandler.using_multiplayer:
@@ -129,11 +127,6 @@ func _ask_for_time(delta: float) -> void:
 	_ask_left = _ASK_INTERVAL
 	if multiplayer.has_multiplayer_peer() and multiplayer.get_peers().has(1):
 		_request_time.rpc_id(1)
-
-# Host.
-func _on_host_play_requested() -> void:
-	if !_is_running:
-		_start(start_time)
 
 # Server.
 @rpc("any_peer", "call_remote", "reliable")

@@ -22,6 +22,12 @@
 [ext_resource type="Script" uid="uid://dp6alp63mixqa" path="res://common/multiplayer/scripts/item_merger.gd" id="21_imerg"]
 [ext_resource type="PackedScene" uid="uid://bcp72f5o3cgxl" path="res://src/gameplay/enemies/zombie.tscn" id="22_zomb"]
 [ext_resource type="PackedScene" uid="uid://mcy6g34ihx5" path="res://common/components/scenes/zombie_spawner_component.tscn" id="23_zspwn"]
+[ext_resource type="Script" uid="uid://jfsqjdfl8b51" path="res://common/multiplayer/scripts/world_starter.gd" id="24_wstrt"]
+[ext_resource type="Resource" uid="uid://211srnuphit4" path="res://src/resources/game_rules.tres" id="25_rules"]
+[ext_resource type="Script" uid="uid://usbfpdgrdnqv" path="res://common/multiplayer/scripts/player_roster.gd" id="24_rostr"]
+[ext_resource type="PackedScene" uid="uid://dmmpxnubej3yb" path="res://src/core/chat/chat_system.tscn" id="25_chat"]
+[ext_resource type="PackedScene" uid="uid://xnq2hbqrlmsv" path="res://src/ui/chat_box.tscn" id="26_cbox"]
+[ext_resource type="PackedScene" uid="uid://dr425gwrm5yae" path="res://src/ui/player_list.tscn" id="27_plist"]
 
 [node name="MainGame" type="Node" unique_id=1306677945]
 process_mode = 3
@@ -55,6 +61,21 @@ item_sync = NodePath("../ItemSync")
 [node name="ZombieSpawner" parent="Systems" unique_id=981310188 node_paths=PackedStringArray("entity_spawner", "level_manager") instance=ExtResource("23_zspwn")]
 entity_spawner = NodePath("../MultiplayerSpawner")
 level_manager = NodePath("../LevelManager")
+
+[node name="WorldStarter" type="Node" parent="Systems" node_paths=PackedStringArray("level_manager", "entity_spawner")]
+script = ExtResource("24_wstrt")
+level_manager = NodePath("../LevelManager")
+entity_spawner = NodePath("../MultiplayerSpawner")
+rules = ExtResource("25_rules")
+
+[node name="PlayerRoster" type="Node" parent="Systems" node_paths=PackedStringArray("entity_root")]
+script = ExtResource("24_rostr")
+entity_root = NodePath("../../World/EntityRoot")
+
+[node name="ChatSystem" parent="Systems" node_paths=PackedStringArray("roster", "entity_spawner", "zombie_spawner") instance=ExtResource("25_chat")]
+roster = NodePath("../PlayerRoster")
+entity_spawner = NodePath("../MultiplayerSpawner")
+zombie_spawner = NodePath("../ZombieSpawner")
 
 [node name="UiSoundPlayer" parent="Systems" unique_id=1321976569 instance=ExtResource("9_uisnd")]
 
@@ -103,6 +124,9 @@ layout_mode = 1
 [node name="DayLabel" parent="HudLayer/HudRoot" unique_id=1228758470 instance=ExtResource("15_dlabl")]
 layout_mode = 1
 
+[node name="PlayerList" parent="HudLayer/HudRoot" instance=ExtResource("27_plist")]
+layout_mode = 1
+
 [node name="KnockedHud" parent="HudLayer/HudRoot" unique_id=1425055430 instance=ExtResource("13_khud")]
 visible = false
 layout_mode = 1
@@ -112,6 +136,9 @@ layout_mode = 1
 
 [node name="DeathScreen" parent="HudLayer/HudRoot" unique_id=1442138094 instance=ExtResource("12_death")]
 visible = false
+layout_mode = 1
+
+[node name="ChatBox" parent="HudLayer/HudRoot" instance=ExtResource("26_cbox")]
 layout_mode = 1
 
 [node name="MainMenu" parent="HudLayer/HudRoot" unique_id=890210766 instance=ExtResource("3_ibp4d")]

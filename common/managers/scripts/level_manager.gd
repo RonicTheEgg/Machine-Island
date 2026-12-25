@@ -15,7 +15,8 @@ const TEST_LEVEL_01 : String = "uid://cct58u775whft"
 
 var player : Player = null
 
-var _to_load : String = MAP
+# Kept in memory, so starting a world only has to build it.
+var _map : PackedScene = null
 var _current_level : BaseLevel = null
 
 @onready var level_root: Node3D = %LevelRoot
@@ -31,10 +32,11 @@ func _ready() -> void:
 	if !NetworkHandler.using_multiplayer:
 		print("not using multiplayer")
 		_init_player()
-	load_level(_to_load)
+	_map = ResourceLoader.load(MAP, "PackedScene") as PackedScene
 
-func load_level(level_scene : String) -> void:
-	_deferred_load_level.call_deferred(level_scene)
+## Every peer. WorldStarter calls it with the same seed everywhere.
+func load_level(level_scene : String, world_seed : int) -> void:
+	_deferred_load_level.call_deferred(level_scene, world_seed)
 
 ## True once a level is loaded and in the tree.
 func has_level() -> bool:
@@ -81,7 +83,7 @@ func _init_player() -> void:
 		push_error("LevelManager has no entity_spawner assigned")
 	entity_root.add_child(player)
 
-func _deferred_load_level(level_scene_uid : String) -> void:
+func _deferred_load_level(level_scene_uid : String, world_seed : int) -> void:
 	if is_instance_valid(_current_level):
 		level_unloading.emit()
 		_current_level.queue_free()
@@ -104,6 +106,10 @@ func _deferred_load_level(level_scene_uid : String) -> void:
 		push_error("Loaded level does not extend BaseLevel or DNE")
 		return
 	
+	# Before it enters the tree, so everything is generated only once.
+	var seed_component := WorldSeedComponent.find_in(new_level)
+	if seed_component:
+		seed_component.apply(world_seed)
 	_current_level = new_level as BaseLevel
 	level_root.add_child(_current_level)
 	level_loaded.emit()

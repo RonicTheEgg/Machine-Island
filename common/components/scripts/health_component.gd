@@ -30,6 +30,8 @@ enum DamageKind {
 
 ## Read only. Use apply_damage(), heal() and restore() to change it.
 var health: int = 0
+## Server and singleplayer. Damage does nothing while it is true.
+var is_invulnerable: bool = false
 
 var _is_dead: bool = false
 
@@ -45,7 +47,7 @@ static func find_in(node: Node) -> HealthComponent:
 
 ## Server and singleplayer. Returns the health that was lost.
 func apply_damage(amount: int, kind: DamageKind = DamageKind.HIT) -> int:
-	if !_is_in_charge() or amount <= 0:
+	if !_is_in_charge() or amount <= 0 or is_invulnerable:
 		return 0
 	if _is_dead:
 		hit_at_zero.emit(amount)

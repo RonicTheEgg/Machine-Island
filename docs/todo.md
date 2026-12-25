@@ -1,11 +1,10 @@
 # Machine Island todo
 
-Version 0.37.0-dev (versioning rules in `architecture.md`). Each finished patch or feature bumps it.
+Version 0.39.0-dev (versioning rules in `architecture.md`). Each finished patch or feature bumps it.
 
-Work top to bottom, one item per branch. Finished items are deleted (how they work is in `architecture.md`, what was decided in `design.md`). Numbers are never reused; the next free one is 169.
+Work top to bottom, one item per branch. Finished items are deleted (how they work is in `architecture.md`, what was decided in `design.md`). Numbers are never reused; the next free one is 171.
 
 ## 1. World foundation
-142. [ ] feature: one world seed drives all random generation (terrain, islands, trees, rocks, boxes, barrels, graves); every peer gets it before generating
 139. [ ] feature: bigger main island with chunking
 112. [ ] feature: isolated islands with chests that hold rare loot, some with statues (reached by swimming, within about 80 m of shore; the current should only act at the map edge, it starts 200 m from the middle now; `chest_open` and `chest_close` sounds are ready)
 167. [ ] feature: raft and paddles (up to 4 players, one paddle each, more paddles go faster; check the relay budget for a moving synced raft)
@@ -39,10 +38,9 @@ Work top to bottom, one item per branch. Finished items are deleted (how they wo
 43. [ ] feature: the Criminal boss fight in his underground bunker (Cyborg waves, then him) and the ending (artifact, radio call with `Radio.fbx`, flare, vote to stay or go home)
 
 ## 5. Saving, menus and game start
-135. [ ] feature: multiplayer world persistence: save and load the world (several named worlds; saves at sunrise, on a timer, on quit and by button; clients get a copy when they leave and can host it; the game has an ending, but a playthrough takes long), and a rejoin system that recognizes players (needs an identity that survives a restart, maybe with 31) and gives back their items, position, health, hunger, and the knocked or dead state. Whoever leaves while knocked or dying keeps the items. `InventoryComponent.get_stacks()` and `set_stacks()` read and write an inventory; it is lost when the player leaves now
-31. [ ] feature: player names (typed in the main menu, sent to the host and synced to everyone)
+135. [ ] feature: multiplayer world persistence: save and load the world (several named worlds; saves at sunrise, on a timer, on quit and by button; clients get a copy when they leave and can host it; the game has an ending, but a playthrough takes long), and a rejoin system that recognizes players (`Settings.player.install_id` survives a restart, and `PlayerRoster` already sends it to the host) and gives back their items, position, health, hunger, and the knocked or dead state. Whoever leaves while knocked or dying keeps the items. `InventoryComponent.get_stacks()` and `set_stacks()` read and write an inventory; it is lost when the player leaves now
 141. [ ] feature: main menu (Play, Settings, Credits, Quit, over a live island flyover; world list with Create New World, join by room code and a public server list; needs 135; check NodeTunnel can list public rooms)
-143. [ ] feature: campfire lobby (night scene, players left, buttons right, skin picker; host sets seed, max players up to 16, difficulty, friendly fire and keep inventory; with 95)
+143. [ ] feature: campfire lobby (night scene, players left, buttons right, skin picker; host sets seed (the field is in the main menu now), max players up to 16, difficulty, friendly fire and keep inventory; with 95)
 95. [ ] patch: pick the voice with the skin (male or female `VoiceData` on `VoiceComponent`, synced; needs the skin choice)
 145. [ ] feature: toggle a world between solo and multiplayer (other players' characters are kept; with 135)
 144. [ ] feature: loading screen (progress bar, gameplay tips, helicopter animation; waits for all players)
@@ -62,15 +60,11 @@ Work top to bottom, one item per branch. Finished items are deleted (how they wo
 147. [ ] feature: blood moon (stronger zombies, after each statue and rarely at random; with 138)
 148. [ ] feature: compass and player markers (middle click, seen by everyone)
 149. [ ] feature: popup hints for new players
-32. [ ] feature: player name tags above the player model in multiplayer (not shown on your own player; needs player names)
-33. [ ] feature: chatbox (open with a key, messages go through the host to all players, shows names)
-34. [ ] feature: runnable commands in the chatbox (`/` prefix, host decides what is allowed; command list not designed yet)
-152. [ ] feature: host can kick and ban (`NetworkHandler.kick_peer()` exists, nothing calls it)
-153. [ ] feature: emotes (the 30 emote bubbles in `assets/models/ui/emotes`: faces, hearts, question, sleep and so on; how to pick one, where it shows and for how long is not designed yet)
+153. [ ] feature: emotes (the 30 emote bubbles in `assets/models/ui/emotes`: faces, hearts, question, sleep and so on; they show above the head in `HeadPopupComponent` and replace the last popup or emote; how to pick one and for how long is not designed yet)
 
 ## 7. Bugs
 136. [ ] patch: script error when a player leaves the game during a zombie's attack: `EnemyAttackComponent._hit()` passes the freed player to `_can_reach()`, whose typed argument refuses it (check `is_instance_valid(_target)` first)
-159. [ ] patch: the `knock` test suite fails its two late joiner checks (sees the carry, sees the carried pose), also before 0.36.0; find out if the game or the test is wrong. The `items` suite failed two checks once in four runs too (stack count after dropping 64, a pile 0.44 m off)
+159. [ ] patch: the `items` test suite failed two checks once in four runs (stack count after dropping 64, a pile 0.44 m off); find out if the game or the test is wrong. The two late joiner checks of `knock` mostly pass since 0.38.0 (players now appear after their level is built), but failed once in three runs in 0.39.0: the late joiner checks after a fixed 4 s, which is too early when it builds slowly
 131. [ ] patch: update the `zombies` test suite to the tuned zombies: it expects a player 14 m behind not being noticed, the water attack check fails now and then, and the host script uses a freed zombie; "drops 1 meat" fails now and then too
 137. [ ] patch: `tools/README.md` lists the `perf` suite, but `tools/test/run.py` has no entry for it (`perf.gd` is there; the part of the runner that times every `_process` is missing)
 86. [ ] patch: late joiners don't see a revive that is already running (the reviver stands until the revive ends); `ReviveComponent` has no `request_state()` yet
@@ -81,7 +75,7 @@ Work top to bottom, one item per branch. Finished items are deleted (how they wo
 63. [ ] patch: show the room id in the pause menu while hosting (after Play the host can't see or copy it anymore)
 66. [ ] patch: use `screen_relative` instead of `relative` for mouse look in `camera_component.gd` (`relative` is scaled by the window stretch, so sensitivity changes with the window size)
 46. [ ] patch: pause menu "Leave game" button that calls `MainGame.return_to_menu()` and closes the room (Quit closes the whole game; the host leaving should also be handled cleanly for clients)
-50. [ ] patch: level changes in multiplayer: tell clients to load the new level, clear dropped items and structures in `EntityRoot`, start the new level's clock (`DayNightComponent` waits for `host_play_requested`)
+50. [ ] patch: level changes in multiplayer: tell clients to load the new level, clear dropped items and structures in `EntityRoot` and spawn players only when they have it (`WorldStarter` starts one level per game)
 49. [ ] patch: sync the cloud time offset so all players see the same clouds (they drift from each peer's own `TIME` now; `DayNightComponent.get_time()` is the same on every peer and could replace it)
 98. [ ] patch: a pickaxe or any other wrong tool on a tree plays the punch sound (`tree_punch` is the weak hit sound)
 
@@ -106,12 +100,14 @@ Work top to bottom, one item per branch. Finished items are deleted (how they wo
 132. [ ] patch: tune hunger, the food values, the eating pose (`_MOUTH_OFFSET` in `HeldItemComponent`) and the fire's light and flames by playing
 163. [ ] patch: tune potions by playing: the health and `heal_time` in `health_potion_small.tres` and `health_potion_large.tres`, their chances in `barrel.tres` and `cardboard_box.tres`, the grip (`held_position`) and the drinking pose (`_DRINK_OFFSET`, `_DRINK_TURN` and `_GULP_TURN` in `HeldItemComponent`); they land with the stone sound until there is a glass sound file
 158. [ ] patch: tune crystals by playing: the drop rates (`bonus_drops` in `barrel.tres` and `cardboard_box.tres`), the glow (`emission_energy_multiplier` in `crystal_material.tres`) and the grip (`held_position` and `held_scale` in `crystal.tres`); they land with the stone sound until there is a sound file of their own
+170. [ ] patch: tune the chat and names by playing: size and heights of the name tag and popup (`overhead_component.tscn`), how long lines and popups stay (`ChatLine`, `HeadPopupComponent`), the fling (`FLING_SPEED` in `player_commands.gd`), and test names, chat, kick and ban over the real relay
 108. [ ] patch: tune day and night by eye (colours and energies on `SkyLightComponent` in `map.tscn`, the glow on `night_glow_component.tscn`; built without seeing it in the engine), and check how the moving sun's shadows look
 73. [ ] patch: test tree chopping, rock mining, opening boxes and barrels, health, stamina, friendly fire, dying and respawning, swimming, drowning and towing, blocking and parrying (is the 0.4 s window fair with relay lag?), zombies (10 Hz sync for up to 40, attacks and parries with lag), the time of day for clients and late joiners, the knocked state, reviving, carrying, dropped item sync, the inventory (moving stacks fast, holding Q, refused actions), sounds, the stack label, eating and campfires (placing, stand, fuel, cooking, late joiners) over the real NodeTunnel relay (so far only tested with direct ENet host and client processes)
 106. [ ] patch: test dropping, merging and joining late over the real relay (so far only against a simulation of its limits), and what happens when the host itself gets dropped by the relay
 75. [ ] patch: remove the `TestResources` node from `map.tscn` once the resources can be gathered (the stone and scrap metal are already gone, meat comes from animals with 157, fish with 40; planks with 35)
 
 ## 9. Cleanup
+169. [ ] patch: `map.tscn` stores the generated terrain mesh and collision (3.8 MB), but both are built again from the seed at every start; keep them out of the file
 51. [ ] patch: remove the leftover `.tscn*.tmp` files in `src/ui` and `src/core/main_game`
 54. [ ] patch: report to NodeTunnel `relay-server` that reliable packets are acknowledged and then dropped under its rate limit
 97. [ ] patch: delete `src/resources/sounds/player_hurt.tres`, `tree_cut.tres` and `tree_land.tres` (no longer used)

@@ -1,0 +1,34 @@
+[gd_scene format=3 uid="uid://dmmpxnubej3yb"]
+
+[ext_resource type="Script" uid="uid://dxoqyfa5m50s0" path="res://src/core/chat/chat_system.gd" id="1_chat"]
+[ext_resource type="Resource" uid="uid://211srnuphit4" path="res://src/resources/game_rules.tres" id="2_rules"]
+[ext_resource type="Script" uid="uid://cpragdt8okuir" path="res://src/core/chat/chat_announcer.gd" id="3_annc"]
+[ext_resource type="Script" uid="uid://ck6um07223llq" path="res://src/core/chat/chat_commands.gd" id="4_cmds"]
+[ext_resource type="Script" uid="uid://35q138ghg0qw" path="res://src/core/chat/moderation_commands.gd" id="5_modr"]
+[ext_resource type="Script" uid="uid://8hl3vw2g3uvm" path="res://src/core/chat/world_commands.gd" id="6_world"]
+[ext_resource type="Script" uid="uid://0yccps8i8kkf" path="res://src/core/chat/player_commands.gd" id="7_plyr"]
+
+[node name="ChatSystem" type="Node" node_paths=PackedStringArray("commands")]
+script = ExtResource("1_chat")
+rules = ExtResource("2_rules")
+commands = NodePath("ChatCommands")
+
+[node name="ChatAnnouncer" type="Node" parent="." node_paths=PackedStringArray("chat")]
+script = ExtResource("3_annc")
+chat = NodePath("..")
+
+[node name="ChatCommands" type="Node" parent="." node_paths=PackedStringArray("chat")]
+script = ExtResource("4_cmds")
+chat = NodePath("..")
+
+[node name="ModerationCommands" type="Node" parent="ChatCommands" node_paths=PackedStringArray("commands")]
+script = ExtResource("5_modr")
+commands = NodePath("..")
+
+[node name="WorldCommands" type="Node" parent="ChatCommands" node_paths=PackedStringArray("commands")]
+script = ExtResource("6_world")
+commands = NodePath("..")
+
+[node name="PlayerCommands" type="Node" parent="ChatCommands" node_paths=PackedStringArray("commands")]
+script = ExtResource("7_plyr")
+commands = NodePath("..")

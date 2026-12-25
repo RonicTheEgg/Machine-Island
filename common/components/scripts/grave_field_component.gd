@@ -2,7 +2,7 @@
 class_name GraveFieldComponent extends Node
 ## Places small graveyards and lone graves on the island, builds the ones near the
 ## camera, and finds where zombies come out of the ground. Editor and every peer;
-## generated from a fixed seed, so nothing is synced.
+## generated from the world seed, so nothing is synced.
 
 const GROUP: StringName = &"grave_field"
 const CHUNK_ROOT: String = "GraveChunks"

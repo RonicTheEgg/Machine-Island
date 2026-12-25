@@ -63,7 +63,7 @@ static func find_in(node: Node) -> InventoryControlsComponent:
 	return ComponentFinder.find(node, InventoryControlsComponent) as InventoryControlsComponent
 
 func _can_act() -> bool:
-	return !parent.is_dead and !parent.is_knocked
+	return !parent.is_dead and !parent.is_knocked and !parent.is_typing
 
 func _select(index: int) -> void:
 	inventory.select_hotbar_slot(index)

@@ -1,7 +1,7 @@
 @tool
 class_name LootFieldComponent extends Node
 ## Places loot containers in small camps and on the beach, and builds the ones
-## near the camera. Editor and every peer; generated from a fixed seed, so
+## near the camera. Editor and every peer; generated from the world seed, so
 ## nothing is synced.
 
 ## A container was added to the world. Emitted again whenever its chunk is rebuilt.

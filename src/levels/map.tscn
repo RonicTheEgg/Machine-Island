@@ -41,6 +41,8 @@
 [ext_resource type="PackedScene" uid="uid://rkbfjf7ev3ee" path="res://assets/models/world/props/gravestone-wide.glb" id="30_gravestone-wide"]
 [ext_resource type="PackedScene" uid="uid://bdd4xy5hwld8r" path="res://common/components/scenes/grave_field_component.tscn" id="30_gravf"]
 [ext_resource type="PackedScene" uid="uid://d5jt7hufrkno" path="res://common/components/scenes/graphics_level_component.tscn" id="31_gfxlv"]
+[ext_resource type="PackedScene" uid="uid://c6wb33aqu3m" path="res://common/components/scenes/world_seed_component.tscn" id="32_wseed"]
+[ext_resource type="PackedScene" uid="uid://fxdnw1bxuj81" path="res://common/components/scenes/spawn_point_component.tscn" id="33_spawn"]
 
 [sub_resource type="Gradient" id="Gradient_yjaey"]
 offsets = PackedFloat32Array(0.25247526, 0.35148516, 0.7079208)
@@ -197,6 +199,17 @@ world_environment = NodePath("../WorldEnvironment")
 world_environment = NodePath("../WorldEnvironment")
 light = NodePath("../DirectionalLight3D")
 terrain = NodePath("../Terrain")
+
+[node name="WorldSeedComponent" parent="." node_paths=PackedStringArray("terrain", "rock_field", "loot_field", "grave_field") instance=ExtResource("32_wseed")]
+terrain = NodePath("../Terrain")
+rock_field = NodePath("../Terrain/RockFieldComponent")
+loot_field = NodePath("../Terrain/LootFieldComponent")
+grave_field = NodePath("../Terrain/GraveFieldComponent")
+
+[node name="SpawnPointComponent" parent="." node_paths=PackedStringArray("terrain", "marker", "followers") instance=ExtResource("33_spawn")]
+terrain = NodePath("../Terrain")
+marker = NodePath("../PlayerSpawn")
+followers = NodePath("../TestResources")
 
 [node name="TestResources" type="Node3D" parent="." unique_id=2059325590]
 

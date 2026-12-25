@@ -40,7 +40,7 @@ func _ready() -> void:
 	Events.local_player_died.connect(_stop)
 
 func _input(event: InputEvent) -> void:
-	if !is_processing() or _paused or parent.is_inventory_open:
+	if !is_processing() or _paused or parent.is_inventory_open or parent.is_typing:
 		return
 	if event is InputEventMouseMotion:
 		var motion := event as InputEventMouseMotion

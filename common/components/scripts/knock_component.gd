@@ -105,6 +105,11 @@ func revive() -> void:
 	health.restore(revive_health)
 	_send(State.GETTING_UP, 0.0, false, null)
 
+## Server. Ends the knock with the death.
+func bleed_out() -> void:
+	if _is_server() and is_down():
+		_bleed_out()
+
 ## Server. Pauses the bleed while someone revives this player.
 func set_paused(paused: bool) -> void:
 	if _is_server() and is_down() and paused != is_paused:
@@ -127,7 +132,7 @@ func request_give_up() -> void:
 	if !parent.is_local or !is_down():
 		return
 	if _is_server():
-		_give_up()
+		bleed_out()
 	else:
 		_request_give_up.rpc_id(1)
 
@@ -158,11 +163,6 @@ func _struggle_free() -> void:
 	if NetworkHandler.using_multiplayer:
 		_receive_broke_free.rpc()
 	set_carrier(null)
-
-# Server.
-func _give_up() -> void:
-	if is_down():
-		_bleed_out()
 
 # Server.
 func _bleed_out() -> void:
@@ -253,7 +253,7 @@ func _set_state(new_state: State) -> void:
 @rpc("any_peer", "call_remote", "reliable")
 func _request_give_up() -> void:
 	if multiplayer.is_server() and multiplayer.get_remote_sender_id() == parent.get_multiplayer_authority():
-		_give_up()
+		bleed_out()
 
 @rpc("any_peer", "call_remote", "reliable")
 func _request_struggle() -> void:

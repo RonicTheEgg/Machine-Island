@@ -41,8 +41,8 @@ func open(id: int, opener_id: int, spawner: EntitySpawner) -> bool:
 		return false
 	var items := field.get_data(id).roll_items()
 	_mark_open(id, true, items.size())
-	if NetworkHandler.using_multiplayer:
-		_show_open.rpc(id, items.size())
+	for peer_id: int in NetworkHandler.world_peers:
+		_show_open.rpc_id(peer_id, id, items.size())
 	_drop_loot(id, items, spawner)
 	return true
 

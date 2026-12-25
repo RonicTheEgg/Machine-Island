@@ -16,8 +16,6 @@ func _ready() -> void:
 	if !main_game:
 		push_error("main game not found in multiplayer spawner")
 	spawn_function = _spawn_entity
-	multiplayer.peer_connected.connect(spawn_player)
-	Events.host_play_requested.connect(_on_host_play_requested)
 	multiplayer.peer_disconnected.connect(_on_peer_disconnected)
 	if !level_manager or !item_sync:
 		push_error("level manager or item sync not found in multiplayer spawner")
@@ -29,18 +27,18 @@ func _on_peer_disconnected(id: int) -> void:
 	if player:
 		player.queue_free()
 
+## Server. Puts a peer's player into the world, once. WorldStarter calls it when
+## that peer has built the level.
 func spawn_player(id : int) -> void:
-	if !multiplayer.is_server():
+	if !multiplayer.is_server() or has_player(id):
 		return
 	var player := spawn({"type": "player", "id": id}) as Player
 	if player:
 		level_manager.place_player_at_level_spawn.call_deferred(player)
 
-# peer_connected only fires for remote peers, so the host spawns its own player.
-func _on_host_play_requested() -> void:
-	var id := multiplayer.get_unique_id()
-	if !get_entity_root().has_node(str(id)):
-		spawn_player(id)
+## Every peer. True if this peer's player is in the world here.
+func has_player(id : int) -> bool:
+	return get_entity_root().has_node(str(id))
 
 ## The node spawned entities are added to (EntityRoot).
 func get_entity_root() -> Node:

@@ -1,6 +1,6 @@
 # Machine Island architecture
 
-Godot 4.8 (Forward+, D3D12), GDScript. Version 0.37.0-dev. Last updated: 2026-12-25.
+Godot 4.8 (Forward+, D3D12), GDScript. Version 0.39.0-dev. Last updated: 2026-12-25.
 
 When this file disagrees with the code, the code wins. Add a short section here after each finished system. Known issues live in `todo.md`, design decisions in `design.md`.
 
@@ -43,17 +43,19 @@ common
 - multiplayer
   - core
     - autoload   (network_handler.gd, network_handler.tscn)
-  - scripts      (multiplayer_spawner.gd)
+  - scripts      (multiplayer_spawner.gd, world_starter.gd, item_sync.gd, item_merger.gd, player_roster.gd, player_info.gd)
 - scripts     (terrain.gd, sound_data.gd, one_shot_sound.gd)
 - importers   (mixamo_import.gd, editor only)
 ```
 
 | What                                                                                                                                                              | Location                                         |
 | ----------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------ |
-| Components (`AnimationComponent`, `BlockComponent`, `BlockPoseComponent`, `BlockSoundComponent`, `BlockViewComponent`, `BodyTurnComponent`, `BuildComponent`, `CameraComponent`, `CampfireStandComponent`, `CampfireUseComponent`, `CarriedFollowComponent`, `CarryComponent`, `CarryPoseComponent`, `CookingComponent`, `CookingViewComponent`, `CrawlComponent`, `DamageShrinkComponent`, `DayNightComponent`, `DeathCameraComponent`, `DeathComponent`, `DeathDropComponent`, `DeathPoseComponent`, `DrownComponent`, `EatComponent`, `FallDamageComponent`, `FallRecoveryComponent`, `FallWindComponent`, `FireViewComponent`, `FloatComponent`, `FootstepComponent`, `FuelComponent`, `GraphicsLevelComponent`, `HandIKModifier`, `HarvestComponent`, `HarvestEffectsComponent`, `HarvestRegistryComponent`, `HarvestableComponent`, `HealOverTimeComponent`, `HealthComponent`, `HealthRegenComponent`, `HeartbeatComponent`, `HeldItemComponent`, `HungerComponent`, `HurtEffectsComponent`, `ImpactSoundComponent`, `InteractionComponent`, `InteractionController`, `InventoryActionsComponent`, `InventoryComponent`, `InventoryControlsComponent`, `InventorySyncComponent`, `KnockCameraComponent`, `KnockComponent`, `KnockControlsComponent`, `KnockHitboxComponent`, `KnockPoseComponent`, `KnockShapeComponent`, `LookModifier`, `LootComponent`, `LootFieldComponent`, `LootRegistryComponent`, `LootableComponent`, `LureComponent`, `MeleeComponent`, `MovementComponent`, `NightGlowComponent`, `RespawnComponent`, `ReviveComponent`, `RevivePoseComponent`, `RockFieldComponent`, `SettleComponent`, `SkinComponent`, `SkyLightComponent`, `StackLabelComponent`, `StaminaComponent`, `StateSoundComponent`, `StructureBreakComponent`, `SwimComponent`, `SwimPoseComponent`, `SwimSoundComponent`, `ToolComponent`, `UnderwaterSoundComponent`, `ViewMotionComponent`, `VisualSmoothingComponent`, `VoiceComponent`, `WaterComponent`; enemies: `BodyVariationComponent`, `EnemyAttackComponent`, `GraveFieldComponent`, `ItemPusherComponent`, `LootDropComponent`, `NoiseMakerComponent`, `SensesComponent`, `StepSoundComponent`, `WalkerComponent`, `WeaponHolderComponent`, `ZombieAnimationComponent`, `ZombieBrainComponent`, `ZombieDrownComponent`, `ZombieSpawnerComponent`, `ZombieSwimComponent`, `ZombieVoiceComponent`) | `res://common/components/scenes/` and `scripts/` |
+| Components (`AnimationComponent`, `BlockComponent`, `BlockPoseComponent`, `BlockSoundComponent`, `BlockViewComponent`, `BodyTurnComponent`, `BuildComponent`, `CameraComponent`, `CampfireStandComponent`, `CampfireUseComponent`, `CarriedFollowComponent`, `CarryComponent`, `CarryPoseComponent`, `CookingComponent`, `CookingViewComponent`, `CrawlComponent`, `DamageShrinkComponent`, `DayNightComponent`, `DeathCameraComponent`, `DeathComponent`, `DeathDropComponent`, `DeathPoseComponent`, `DrownComponent`, `EatComponent`, `FallDamageComponent`, `FallRecoveryComponent`, `FallWindComponent`, `FireViewComponent`, `FloatComponent`, `FootstepComponent`, `FuelComponent`, `GraphicsLevelComponent`, `HandIKModifier`, `HarvestComponent`, `HarvestEffectsComponent`, `HarvestRegistryComponent`, `HarvestableComponent`, `HealOverTimeComponent`, `HealthComponent`, `HealthRegenComponent`, `HeartbeatComponent`, `HeldItemComponent`, `HungerComponent`, `HurtEffectsComponent`, `ImpactSoundComponent`, `InteractionComponent`, `InteractionController`, `InventoryActionsComponent`, `InventoryComponent`, `InventoryControlsComponent`, `InventorySyncComponent`, `KnockCameraComponent`, `KnockComponent`, `KnockControlsComponent`, `KnockHitboxComponent`, `KnockPoseComponent`, `KnockShapeComponent`, `LookModifier`, `LootComponent`, `LootFieldComponent`, `LootRegistryComponent`, `LootableComponent`, `LureComponent`, `MeleeComponent`, `MovementComponent`, `NightGlowComponent`, `RespawnComponent`, `ReviveComponent`, `RevivePoseComponent`, `RockFieldComponent`, `SettleComponent`, `SkinComponent`, `SkyLightComponent`, `SpawnPointComponent`, `StackLabelComponent`, `StaminaComponent`, `StateSoundComponent`, `StructureBreakComponent`, `SwimComponent`, `SwimPoseComponent`, `SwimSoundComponent`, `ToolComponent`, `UnderwaterSoundComponent`, `ViewMotionComponent`, `VisualSmoothingComponent`, `VoiceComponent`, `WaterComponent`, `WorldSeedComponent`; enemies: `BodyVariationComponent`, `EnemyAttackComponent`, `GraveFieldComponent`, `ItemPusherComponent`, `LootDropComponent`, `NoiseMakerComponent`, `SensesComponent`, `StepSoundComponent`, `WalkerComponent`, `WeaponHolderComponent`, `ZombieAnimationComponent`, `ZombieBrainComponent`, `ZombieDrownComponent`, `ZombieSpawnerComponent`, `ZombieSwimComponent`, `ZombieVoiceComponent`) | `res://common/components/scenes/` and `scripts/` |
 | Managers (`LevelManager`)                                                                                                                                         | `res://common/managers/scenes/` and `scripts/`   |
 | `NetworkHandler` (autoload)                                                                                                                                       | `res://common/multiplayer/core/autoload/`        |
-| `multiplayer_spawner.gd`                                                                                                                                          | `res://common/multiplayer/scripts/`              |
+| `multiplayer_spawner.gd`, `world_starter.gd`                                                                                                                                          | `res://common/multiplayer/scripts/`              |
+| Chat and commands (`chat_system.tscn`) | `res://src/core/chat/` |
+| Player profile (`player_profile.gd`) | `res://src/resources/settings/` |
 | Terrain script                                                                                                                                                    | `res://common/scripts/terrain.gd`                |
 | Player script and scene                                                                                                                                           | `res://src/gameplay/player/`                     |
 | Interactables (one `.tscn` per item, named like its `.tres`)                                                                                                                    | `res://src/gameplay/interactables/`              |
@@ -82,7 +84,7 @@ common
 
 - Multiplayer runs over the NodeTunnel relay (`NodeTunnelPeer`, addon `1.2.0_beta`). One code path serves singleplayer and multiplayer; scripts check `NetworkHandler.using_multiplayer` before using multiplayer APIs.
 - `MultiplayerSpawner` (`multiplayer_spawner.gd`, `class_name EntitySpawner`, in `Systems`) uses a custom `spawn_function` (`_spawn_entity`) for players and zombies (`spawn_zombie()`, which adds the zombie directly in singleplayer). Items go through `ItemSync`. Spawn Path is `EntityRoot`, Spawn Limit 0. Its one Auto Spawn List entry is the player scene. `get_entity_root()` returns the spawn path node (`EntityRoot`).
-- The host spawns a player for each client on `peer_connected` and frees it on disconnect. `peer_connected` only fires for remote peers, so the host gets its own player (id 1) when it presses Play in the main menu: `Events.host_play_requested` makes `EntitySpawner` spawn it, once. Clients can join before or after that.
+- `WorldStarter` starts the world and spawns each player once its peer has built the level, see World start and seed. `EntitySpawner` frees a player on disconnect. Clients can join before or after Play.
 - World items are kept the same by `ItemSync`, see World item sync. `EntitySpawner.spawn_dropped_item()` and `remove_world_item()` pass on to it.
 - Player authority comes from the node name (the peer id). `Player` sets `is_local` from it.
 - No script looks up `MainGame/...` by absolute path. A spawned player can't have exported references to scene nodes, so whoever spawns it injects them before it enters the tree: `EntitySpawner._spawn_entity` (multiplayer, every peer) and `LevelManager._init_player` (singleplayer, using its exported `entity_spawner`) set `Player.level_manager` and `Player.entity_spawner`. Components reach the spawner through `parent.entity_spawner`.
@@ -105,6 +107,17 @@ Read from the NodeTunnel plugin and `relay-server` source (Dec 2026). The hosted
   - Every new synced entity adds to every peer's budget. Check the rates before adding one, and prefer one RPC per event over syncing state every frame.
 - `disconnect_peer()` (used by `NetworkHandler.kick_peer()`) asks the relay to kick the peer and only works on the host.
 
+### World start and seed
+
+One seed decides the terrain, coast, trees, grass, rocks, containers, graves and the spawn point. In multiplayer no level exists before the host presses Play; singleplayer starts right away.
+
+- `GameRules.world_seed` is the text the host typed. `pick_seed()` turns it into a number from 0 to `MAX_SEED` (31 bits): a number stays itself, other text is hashed, empty is random. Singleplayer has no field yet, so it is random. The seed is printed to the console ("world seed: ...") and shown nowhere else.
+- `WorldStarter` (in `Systems`, every peer): on `Events.host_play_requested` the host picks the seed, sends it to everyone and loads the level with it. A client asks for the seed every 2 s until the host answers, builds the level, then reports that it is ready until its player appears. The host spawns a player only then, once per peer. `Events.world_started` fires on every peer just before building, which freezes the game for a moment.
+- `NetworkHandler.world_peers` (server): the clients that have built the level. **Nodes of the level send to these with `rpc_id()`, never with `.rpc()`**, because a peer that is still building doesn't have the node. What such a peer missed it asks for with `request_state()`.
+- `WorldSeedComponent` (in the level): `LevelManager` calls `apply(seed)` before the level enters the tree, so everything is built once. A new generator needs its seed set there. Seed 0 is the island the editor shows.
+- `SpawnPointComponent` (in the level, every peer): moves `PlayerSpawn` to flat land near the middle (up to 43 m from it on 60 tested islands), 5 m clear of trees. Rocks, loot and graves then keep clear of the marker, so it may use the terrain and trees but not them. `followers` moves the test items along (todo 75).
+- Islands have 13 to 30 graves and 50 to 55 containers, depending on how much flat ground there is.
+
 ### NetworkHandler
 
 `network_handler.gd` (`extends Node`) is the connection layer between the game and the NodeTunnel relay. It is an autoload, registered from `network_handler.tscn`, and it is not placed in `MainGame`. It runs on every peer. It only opens and manages the connection and reports results through `Events`. Spawning and despawning players is handled by `MultiplayerSpawner`.
@@ -117,7 +130,8 @@ Read from the NodeTunnel plugin and `relay-server` source (Dec 2026). The hosted
 - Mid-game disconnects end the session: NodeTunnel `forced_disconnect` (the relay kicks everyone when the host leaves), `multiplayer.server_disconnected` (clients), or the peer status reading `CONNECTION_DISCONNECTED` while `IN_ROOM` (checked in `_process`, since NodeTunnel has no signal for a dropped relay connection; covers the host too). Each goes through `_request_end_session(reason)`, which is guarded by `_ending` so it runs once and is deferred so the peer is never closed inside its own callback. `_end_session()` closes the peer, emits `Events.session_ended(reason)` (or `network_error` if no room was open yet), and reconnects to the relay with a fresh peer. The reason is kept for `take_disconnect_reason()`.
 - `MainGame` listens for `Events.session_ended` and calls `return_to_menu()`: unpauses, frees the mouse and reloads the game scene, so the world and every player are rebuilt from scratch and the main menu shows again.
 - The host and its clients send each other one small unreliable beat per second. After 10 s of silence the session ends, because the relay can drop a peer without telling it. An error while in a room ends the session too: the relay only sends one right before it drops the peer.
-- `kick_peer(id)` asks the relay to kick a peer (host only, NodeTunnel 1.2.0). Nothing calls it yet.
+- `leave_session(reason)` leaves the room on purpose and shows the reason in the menu.
+- `kick_peer(id)` asks the relay to kick a peer (host only, NodeTunnel 1.2.0). It doesn't tell the peer why, so use `PlayerRoster.kick()` for players.
 - `peer` stays null in singleplayer, so `start_server()` and `start_client()` must only be called when `using_multiplayer` is true. The main menu hides itself otherwise.
 
 ## Scene structure
@@ -130,6 +144,9 @@ MainGame
   - ItemSync
   - ItemMerger
   - ZombieSpawner   (ZombieSpawnerComponent)
+  - WorldStarter
+  - PlayerRoster
+  - ChatSystem      (ChatAnnouncer, ChatCommands with ModerationCommands, WorldCommands, PlayerCommands)
   - UiSoundPlayer
 - World
   - LevelRoot
@@ -143,8 +160,10 @@ MainGame
     - HungerBar
     - StaminaBar
     - DayLabel
+    - PlayerList
     - Inventory
     - DeathScreen
+    - ChatBox
     - MainMenu
 - PauseLayer
   - PauseRoot
@@ -176,6 +195,9 @@ Map
 - DirectionalLight3D     (the sun and the moon)
 - DayNightComponent
 - SkyLightComponent
+- GraphicsLevelComponent
+- WorldSeedComponent
+- SpawnPointComponent
 ```
 
 The terrain script also creates nodes at runtime without an owner, so they are not saved into the scene: `Water`, `TreeChunks/chunk_X_Z`, `RockChunks/chunk_X_Z`, `LootChunks/chunk_X_Z`, `GraveChunks/chunk_X_Z`, and `GrassChunks/chunk_X_Z`.
@@ -203,7 +225,8 @@ Player (CharacterBody3D, in EntityRoot)
                           HeartbeatComponent, FallWindComponent, UnderwaterSoundComponent,
                           BlockComponent, BlockPoseComponent, BlockSoundComponent, BlockViewComponent,
                           NoiseMakerComponent, ItemPusherComponent, HungerComponent, EatComponent,
-                          BuildComponent, CampfireUseComponent)
+                          BuildComponent, CampfireUseComponent, ForcedMoveComponent,
+                          OverheadComponent (+ NameTagComponent, HeadPopupComponent))
 - AnimationPlayer
 - CameraRoot             (yaw/pitch pivot)
   - Camera3D
@@ -507,7 +530,7 @@ Only events are sent. A campfire costs nothing while it burns.
 - `ItemTooltip` (`item_tooltip.tscn`, under `Inventory`): the name of the hovered item, shown while the inventory is open and the cursor holds nothing. `InventorySlotUI` emits `hover_changed(index, is_hovered)` and `InventoryUI` decides what to show. It is placed above the slot, not at the mouse, so controller focus can use it too. Local only, nothing is synced.
 - Left click picks up, places, merges or swaps a stack. Right click takes half or places one. A double click gathers every stack of that item onto the cursor (`slot_double_clicked`). Dragging with the right button and a stack on the cursor puts one item into every slot the mouse passes, once per drag: `InventoryUI._drag()` looks for the slots itself, because controls get no mouse events while a button is held on another one.
 - `InventoryHint` (`inventory_hint.tscn`, under `Inventory`): the line under the panel that says what a right click and the drop key do at the mouse, each with its icon. `InventoryUI._get_right_click_text()` and `_get_drop_text()` pick the texts; change them together with `InventoryComponent.click_right()` and `InventoryControlsComponent`.
-- `MainMenu` (`Control`, `src/ui/main_menu.gd`, under `HudRoot`): hides itself when `using_multiplayer` is false. Host and Join stay disabled, with a `Status` label, until `Events.relay_authenticated`. Host and Join disable both buttons while in progress. On `Events.room_hosted` it swaps to `RoomInfo`: the room id in a read-only `LineEdit`, Copy (clipboard), switches for friendly fire and keep inventory (write to `GameRules`) and Play (hides the menu and emits `Events.host_play_requested`, so the host joins its own game). Join warns if the room id is empty, and the menu hides on `Events.room_joined`. On `Events.network_error` it shows the message in `Warning` and re-enables the buttons if a retry is possible. After a session ends it shows `NetworkHandler.take_disconnect_reason()` in `Warning` while the relay reconnects.
+- `MainMenu` (`Control`, `src/ui/main_menu.gd`, under `HudRoot`): has the name and color (`ProfilePicker`) on top. Hides itself when `using_multiplayer` is false. Host and Join stay disabled, with a `Status` label, until `Events.relay_authenticated`. Host and Join disable both buttons while in progress. On `Events.room_hosted` it swaps to `RoomInfo`: the room id in a read-only `LineEdit`, Copy (clipboard), the world seed, switches for friendly fire and keep inventory (write to `GameRules`) and Play (emits `Events.host_play_requested`, which starts the world). Join warns if the room id is empty, and on `Events.room_joined` it says that it waits for the host. `Events.world_started` shows "Building the island...", and the menu hides on `Events.local_player_ready`. On `Events.network_error` it shows the message in `Warning` and re-enables the buttons if a retry is possible. After a session ends it shows `NetworkHandler.take_disconnect_reason()` in `Warning` while the relay reconnects.
 - `Reticle` (`Control`, `class_name Reticle`, `reticle.tscn`): lives under `Player/GUI`, hidden for players that are not local. `change_reticle()` swaps its texture.
 - `PauseMenu` (`Control`, `src/ui/pause_menu.gd`, under `PauseRoot`): toggles with the `pause` action, frees or captures the mouse, pauses the tree in singleplayer only, and emits `Events.pause_toggled`. Quit closes the game.
 
@@ -563,7 +586,7 @@ Measured with `python tools/test/run.py perf` (headless, so CPU only): night, a 
 
 ## Terrain and world (`terrain.gd`)
 
-`terrain.gd` (`class_name Terrain`) is a `@tool` script. The island is generated from noise with a fixed seed per map; a new island per game session is not done yet.
+`terrain.gd` (`class_name Terrain`) is a `@tool` script. The island is generated from noise with the world seed, see World start and seed.
 
 - **Mesh:** a `PlaneMesh` (`MAP_SIZE` 512, exported `resolution`) displaced by `FastNoiseLite`, with normals and tangents from noise gradients.
 - **Two heights:** `get_height()` is the smooth noise, `get_surface_height()` the flat triangles of the mesh. Use the second one for anything that stands on the ground.
@@ -583,7 +606,7 @@ The clock is synced, everything that shows it is worked out from it on each peer
 
 - `DayNightComponent` (in the level, every peer): one number, the seconds since the first sunrise. `get_day()`, `is_night()`, `get_sun_direction()` and `get_daylight()` (1 by day, 0 at night) come from it. Find it with `DayNightComponent.find_for(node)` and null-check it; a level without one has no day and night. Lengths and `start_time` are exported; set `start_time` to about 400 in `map.tscn` to look at sunset and night.
 - `phase_changed(day, is_night)` fires on every peer at sunset and sunrise, once each, and once when the clock starts. Server code (zombies) listens to it there. A correction that goes back over sunset doesn't repeat it.
-- The host's clock starts with `Events.host_play_requested`. A client asks for the time every 2 s until the host answers (reliable), then counts by itself. The host sends its time every 10 s (unreliable), which corrects drift and lost packets. That is one small packet per peer. Network delay is not compensated.
+- The host's clock starts with the level, which is built when the host presses Play. A client asks for the time every 2 s until the host answers (reliable), then counts by itself. The host sends its time every 10 s (unreliable), which corrects drift and lost packets. That is one small packet per peer. Network delay is not compensated.
 - `set_time()` (server) moves the clock for everyone, for tests and for sleeping later. It announces the phase again.
 - It stands still while a singleplayer game is paused.
 - `SkyLightComponent` (in the level, visual): one `DirectionalLight3D` is the sun and then the moon. They swap while the light is faded out at the horizon. At night the ambient light comes mostly from `night_ambient_color` instead of the sky, which is nearly black; raise `night_ambient_energy` for brighter nights.
@@ -640,9 +663,22 @@ Zombie (CharacterBody3D, zombie.gd, layer 3 "Enemy", mask 1 and 3)
 - The cloud light comes from `light_direction`, `light_tint` and `light_strength`, set every frame by `SkyLightComponent`. The material is shared, so don't use it in a level without one unless its defaults (a fixed day) are fine.
 - Clouds are not drawn below the horizon; the ocean covers that part of the sky, and water reflections pick up the clouds through the sky radiance and SSR.
 
+## Names, chat and commands
+
+- `Settings.player` (`PlayerProfile`): the name, color index and install id of this computer, saved in `user://settings.cfg`. `ProfilePicker` in the main menu edits it and saves on Host or Join. The install id is random, made once, and only sent to the host. Two game windows on one PC share it, so a ban hits both.
+- `PlayerRoster` (in `Systems`, group `player_roster`, `find_for(node)`): who is in the session. A client sends its profile to the server every 2 s until it is on the list. The server cleans the name, makes it unique and sends the whole list to everyone on every change, so the next one fixes a lost one. `changed` comes on every peer, `player_joined` and `player_left` only on the server. `get_info(id)` and `get_body(id)` work on every peer, also in singleplayer (id 1).
+- Kick and ban: the server takes the player off the list, tells the client why (it leaves by itself through `NetworkHandler.leave_session()`), and asks the relay to kick it if it is still there after 1 s.
+- `ChatSystem` (`chat_system.tscn`, in `Systems`, group `chat_system`): `send(text)` on any peer. The server cleans it, allows 5 messages at once and then 1 per second for each client, and sends one RPC per message. `announce()` tells everyone, `reply()` one player. Every peer gets `message_received(sender, text)` and `notice_received(text)`.
+- `ChatAnnouncer` (server, multiplayer): joined, left, knocked down and died.
+- `ChatCommands` (server) checks and runs commands. To add one, call `commands.add(ChatCommand.new(name, usage, description, action, access))` in one of the nodes under it, or in a new node there. The action takes `CommandArguments` and returns the answer for the caller: an empty text shows the usage, `ANNOUNCED` nothing. `take_player()` handles names with spaces, `me` and the beginning of a name; `take_players()` also `all`.
+- Commands go through the same components as the game. `/god` is `HealthComponent.is_invulnerable` (server only). `/tp` and `/fling` use `ForcedMoveComponent`, which asks the owning peer to move, because it controls its own position. `/spawn` uses `ZombieSpawnerComponent.spawn_near()` and never goes over its `total_cap`.
+- `ChatBox` (under `HudRoot`): opens with the `chat` action, shows the mouse and emits `Events.chat_toggled`, which sets `Player.is_typing` on the local player. Input that is polled (`Input.is_action_pressed()`) sees keys that a text field takes, so every component that polls keys must check `is_typing` or the captured mouse. The pause and quit keys are read in `_unhandled_input()` for the same reason.
+- `OverheadComponent` follows the visual model's head on the other peers, lower while the player lies down. `NameTagComponent` and `HeadPopupComponent` (`Label3D`, no depth test, fade out at 25 m) hang under it. `HeadPopupComponent.show_text()` replaces what was there.
+- Tests: `python tools/test/run.py chat`, screenshots with `chat-shots`.
+
 ## Testing without the editor
 
-Used to check systems before they are committed. Not part of the game. The scripts live in `tools/` (see `tools/README.md`): `python tools/test/run.py knock` (knocked state, revive, carry, late join), `death` (death, drops, respawn, packet budget), `stamina` (sprint drain, refill, exhaustion), `swim` (swimming, drowning, the current, floating items, towing), `block` (blocking, parrying, guard break, counter hit, the shared right click), `items` (merging, item sync, lost batches, late joiners, against a simulation of the relay's limits in `relay_sim.gd`), `inventory` (double click, dragging, the held drop key, the same inventory on both sides, refused and forged actions, lost packets, races, wear, death, traffic), `daynight` (the clock, the light, the glow, the day label, late joiners), `food` (hunger, starving, eating, potions, placing, fuel, the stand, cooking, breaking, refused requests, late joiners), `loot` (what containers and zombies drop, crystals as items, opened and picked up by a client, late joiners), `settings` (presets, the level and lights following them, the config file), `perf` (what scripts cost in a heavy scene), `zombies` (graves, the night count, emerging, hearing, chase, attacks and blocks, tools, drops, burrowing, pushing items, every peer, late joiners), `shots` (knocked screenshots) and `preview` (animation contact sheets). Needs Python 3.9+ and a Godot 4.8 binary (`--godot` or `GODOT`).
+Used to check systems before they are committed. Not part of the game. The scripts live in `tools/` (see `tools/README.md`): `python tools/test/run.py knock` (knocked state, revive, carry, late join), `death` (death, drops, respawn, packet budget), `stamina` (sprint drain, refill, exhaustion), `swim` (swimming, drowning, the current, floating items, towing), `block` (blocking, parrying, guard break, counter hit, the shared right click), `items` (merging, item sync, lost batches, late joiners, against a simulation of the relay's limits in `relay_sim.gd`), `inventory` (double click, dragging, the held drop key, the same inventory on both sides, refused and forged actions, lost packets, races, wear, death, traffic), `daynight` (the clock, the light, the glow, the day label, late joiners), `food` (hunger, starving, eating, potions, placing, fuel, the stand, cooking, breaking, refused requests, late joiners), `loot` (what containers and zombies drop, crystals as items, opened and picked up by a client, late joiners), `chat` (names, player list, name tags, typing without acting, popups, every command, permissions, kick and ban), `settings` (presets, the level and lights following them, the config file), `perf` (what scripts cost in a heavy scene), `zombies` (graves, the night count, emerging, hearing, chase, attacks and blocks, tools, drops, burrowing, pushing items, every peer, late joiners), `shots` (knocked screenshots) and `preview` (animation contact sheets). Needs Python 3.9+ and a Godot 4.8 binary (`--godot` or `GODOT`).
 
 - The runner copies the project to a scratch folder and adds a test-only overlay there, never in the real project: a test autoload (`res://_test/suite.gd`), `NetworkHandler` skipping the relay, and the mouse-captured checks of the revive, carry and give-up components switched off. A suite runs as several Godot processes (singleplayer, host, client, late joiner) on direct ENet and prints PASS and FAIL lines. This does not use the NodeTunnel relay, so relay bandwidth limits are not covered (todo 73).
 - To test a new system, add checks to a suite (or a new suite file and an entry in `SUITES` in `run.py`). Run a scene with an autoload, not a `-s` script: `-s` scripts get no autoloads (`Events`, `NetworkHandler`). Only `preview` uses `--script`, because it needs none.
