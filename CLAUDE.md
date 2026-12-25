@@ -25,6 +25,11 @@ Co-op multiplayer survival game. Godot 4.8, GDScript. Read docs/architecture.md,
 - Order: annotations, class_name/extends, doc comment, signals, enums, constants, @export, public vars, private vars, @onready, \_init, \_enter_tree, \_ready, other built-ins, public methods, private methods.
 - Typed GDScript everywhere.
 
+## Shared skill guides
+
+- Before writing code, read the matching guide listed in E:\GameDev\skills\README.md (only the one the task needs). If that folder isn't connected to the chat, ask for it.
+- This file and docs/ win over the guides. In particular: networking is NodeTunnel (not the guides' ENet), in-level sends use `rpc_id()` to `NetworkHandler.world_peers`, the relay limits apply, and testing is `tools/test/run.py` (not the guides' own test scripts).
+
 ## Git
 
 - Never commit to main. Branch prefixes: feature/, patch/, asset/. One task per branch, small commits, pull request to main.

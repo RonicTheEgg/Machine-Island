@@ -586,12 +586,12 @@ Only events are sent. A campfire costs nothing while it burns.
 - Landing sounds: `item_land_wood` (logs, planks), `item_land_stone`, `item_land_metal` (axe, scrap metal) and `item_land_soft` (fish, meat).
 - `ImpactSoundComponent` (world items): hits above 1.5 m/s, at most 4 per second, on every peer by itself.
 - `HarvestEffectsComponent` plays the hit sounds and the fall of trees, and the hit and break sounds of rocks (`rock_mine`, `rock_dull` for the wrong tool, `rock_break`), with the effects it already shows. Trees: `tree_chop` with the axe, `tree_punch` (the punch hits) otherwise, `tree_leaves` with every hit (`extra_hit_sound`), and one `tree_fall` sound for the whole fall instead of a cut and a landing sound. `fall_sound` starts `fall_time - fall_impact_time` after the cut (0.68 s), so its crash at 0.82 s lines up with the landing.
-- `LootableComponent` plays `box_open` or `barrel_open` when a container opens, on every peer that has it built, then `loot_pop` once per item that comes out. The server rolls the items first and sends their count with the open.
+- `LootableComponent` plays `box_open`, `barrel_open` or `chest_open` (rare chests) when a container opens, on every peer that has it built, then `loot_pop` once per item that comes out. The server rolls the items first and sends their count with the open.
 - Zombies: `zombie_groan` now and then, `zombie_alert` when one spots a player and `zombie_death` (`ZombieVoiceComponent`), the player's grass footsteps (`StepSoundComponent`), and `swing_punch` and `punch_hit` for bare-handed hits (`EnemyData`), or the held tool's sounds.
 - Pitch: every one-shot plays through an `AudioStreamRandomizer` with `random_pitch` (a factor up and down): 1.02 to 1.04 for voices, 1.03 to 1.05 for UI sounds, 1.04 to 1.12 for world sounds (the higher, the more often it repeats in a row). Loops have none.
 - Campfire and food (0.34.0): `campfire_start` when a campfire is placed (`BuildData.place_sound`, with `build_place`) and when a log lights it again (`FireViewComponent.start_sound`), `fire_crackle` while it burns, `meat_cooked` at the piece each time one is done (`CookingViewComponent`, every peer, not for a late joiner), `bite` with every bite of eating.
 - Potions (0.37.0): `drink` with every gulp, on every peer like `bite`. Its three variants are the three gulps of one file.
-- Made but not used yet: `cloth_rustle`, `slow_breathing`, `metal_clink` (no place decided), `block_hit_metal` (for metal tools), and `chest_open`, `chest_close`, `door_open`, `door_close`. Plank and metal building pieces use the existing material sounds.
+- Made but not used yet: `cloth_rustle`, `slow_breathing`, `metal_clink` (no place decided), `block_hit_metal` (for metal tools), and `chest_close`, `door_open`, `door_close`. Plank and metal building pieces use the existing material sounds.
 
 ## Graphics settings
 
