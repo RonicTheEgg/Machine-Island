@@ -1,6 +1,6 @@
 # Machine Island todo
 
-Version 0.43.0-dev (versioning rules in `architecture.md`). Each finished patch or feature bumps it.
+Version 0.43.1-dev (versioning rules in `architecture.md`). Each finished patch or feature bumps it.
 
 Work top to bottom, one item per branch. Finished items are deleted (how they work is in `architecture.md`, what was decided in `design.md`). Numbers are never reused; the next free one is 184.
 

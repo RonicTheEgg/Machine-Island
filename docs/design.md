@@ -1,6 +1,6 @@
 # Machine Island design
 
-Version 0.43.0-dev (versioning rules in `architecture.md`).
+Version 0.43.1-dev (versioning rules in `architecture.md`).
 
 Co-op multiplayer survival game made with Godot 4.8. The core loop is not finalized; this file records what is decided and what is open.
 
