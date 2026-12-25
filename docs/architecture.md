@@ -1,6 +1,6 @@
 # Machine Island architecture
 
-Godot 4.8 (Forward+, D3D12), GDScript. Version 0.39.0-dev. Last updated: 2026-12-25.
+Godot 4.8 (Forward+, D3D12), GDScript. Version 0.40.0-dev. Last updated: 2026-12-25.
 
 When this file disagrees with the code, the code wins. Add a short section here after each finished system. Known issues live in `todo.md`, design decisions in `design.md`.
 
@@ -50,13 +50,14 @@ common
 
 | What                                                                                                                                                              | Location                                         |
 | ----------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------ |
-| Components (`AnimationComponent`, `BlockComponent`, `BlockPoseComponent`, `BlockSoundComponent`, `BlockViewComponent`, `BodyTurnComponent`, `BuildComponent`, `CameraComponent`, `CampfireStandComponent`, `CampfireUseComponent`, `CarriedFollowComponent`, `CarryComponent`, `CarryPoseComponent`, `CookingComponent`, `CookingViewComponent`, `CrawlComponent`, `DamageShrinkComponent`, `DayNightComponent`, `DeathCameraComponent`, `DeathComponent`, `DeathDropComponent`, `DeathPoseComponent`, `DrownComponent`, `EatComponent`, `FallDamageComponent`, `FallRecoveryComponent`, `FallWindComponent`, `FireViewComponent`, `FloatComponent`, `FootstepComponent`, `FuelComponent`, `GraphicsLevelComponent`, `HandIKModifier`, `HarvestComponent`, `HarvestEffectsComponent`, `HarvestRegistryComponent`, `HarvestableComponent`, `HealOverTimeComponent`, `HealthComponent`, `HealthRegenComponent`, `HeartbeatComponent`, `HeldItemComponent`, `HungerComponent`, `HurtEffectsComponent`, `ImpactSoundComponent`, `InteractionComponent`, `InteractionController`, `InventoryActionsComponent`, `InventoryComponent`, `InventoryControlsComponent`, `InventorySyncComponent`, `KnockCameraComponent`, `KnockComponent`, `KnockControlsComponent`, `KnockHitboxComponent`, `KnockPoseComponent`, `KnockShapeComponent`, `LookModifier`, `LootComponent`, `LootFieldComponent`, `LootRegistryComponent`, `LootableComponent`, `LureComponent`, `MeleeComponent`, `MovementComponent`, `NightGlowComponent`, `RespawnComponent`, `ReviveComponent`, `RevivePoseComponent`, `RockFieldComponent`, `SettleComponent`, `SkinComponent`, `SkyLightComponent`, `SpawnPointComponent`, `StackLabelComponent`, `StaminaComponent`, `StateSoundComponent`, `StructureBreakComponent`, `SwimComponent`, `SwimPoseComponent`, `SwimSoundComponent`, `ToolComponent`, `UnderwaterSoundComponent`, `ViewMotionComponent`, `VisualSmoothingComponent`, `VoiceComponent`, `WaterComponent`, `WorldSeedComponent`; enemies: `BodyVariationComponent`, `EnemyAttackComponent`, `GraveFieldComponent`, `ItemPusherComponent`, `LootDropComponent`, `NoiseMakerComponent`, `SensesComponent`, `StepSoundComponent`, `WalkerComponent`, `WeaponHolderComponent`, `ZombieAnimationComponent`, `ZombieBrainComponent`, `ZombieDrownComponent`, `ZombieSpawnerComponent`, `ZombieSwimComponent`, `ZombieVoiceComponent`) | `res://common/components/scenes/` and `scripts/` |
+| Components (`AnimationComponent`, `BlockComponent`, `BlockPoseComponent`, `BlockSoundComponent`, `BlockViewComponent`, `BodyTurnComponent`, `BuildComponent`, `CameraComponent`, `CampfireStandComponent`, `CampfireUseComponent`, `CarriedFollowComponent`, `CarryComponent`, `CarryPoseComponent`, `ChunkAnchorComponent`, `CookingComponent`, `CookingViewComponent`, `CrawlComponent`, `DamageShrinkComponent`, `DayNightComponent`, `DeathCameraComponent`, `DeathComponent`, `DeathDropComponent`, `DeathPoseComponent`, `DrownComponent`, `EatComponent`, `FallDamageComponent`, `FallRecoveryComponent`, `FallWindComponent`, `FarTreesComponent`, `FireViewComponent`, `FloatComponent`, `FootstepComponent`, `FuelComponent`, `GraphicsLevelComponent`, `HandIKModifier`, `HarvestComponent`, `HarvestEffectsComponent`, `HarvestRegistryComponent`, `HarvestableComponent`, `HealOverTimeComponent`, `HealthComponent`, `HealthRegenComponent`, `HeartbeatComponent`, `HeldItemComponent`, `HungerComponent`, `HurtEffectsComponent`, `ImpactSoundComponent`, `InteractionComponent`, `InteractionController`, `InventoryActionsComponent`, `InventoryComponent`, `InventoryControlsComponent`, `InventorySyncComponent`, `KnockCameraComponent`, `KnockComponent`, `KnockControlsComponent`, `KnockHitboxComponent`, `KnockPoseComponent`, `KnockShapeComponent`, `LookModifier`, `LootComponent`, `LootFieldComponent`, `LootRegistryComponent`, `LootableComponent`, `LureComponent`, `MeleeComponent`, `MovementComponent`, `NightGlowComponent`, `RespawnComponent`, `ReviveComponent`, `RevivePoseComponent`, `RockFieldComponent`, `SettleComponent`, `SkinComponent`, `SkyLightComponent`, `SpawnPointComponent`, `StackLabelComponent`, `StaminaComponent`, `StateSoundComponent`, `StructureBreakComponent`, `SwimComponent`, `SwimPoseComponent`, `SwimSoundComponent`, `ToolComponent`, `UnderwaterSoundComponent`, `ViewMotionComponent`, `VisualSmoothingComponent`, `VoiceComponent`, `WaterComponent`, `WorldSeedComponent`; enemies: `BodyVariationComponent`, `EnemyAttackComponent`, `GraveFieldComponent`, `ItemPusherComponent`, `LootDropComponent`, `NoiseMakerComponent`, `SensesComponent`, `StepSoundComponent`, `WalkerComponent`, `WeaponHolderComponent`, `ZombieAnimationComponent`, `ZombieBrainComponent`, `ZombieDrownComponent`, `ZombieSpawnerComponent`, `ZombieSwimComponent`, `ZombieVoiceComponent`) | `res://common/components/scenes/` and `scripts/` |
 | Managers (`LevelManager`)                                                                                                                                         | `res://common/managers/scenes/` and `scripts/`   |
 | `NetworkHandler` (autoload)                                                                                                                                       | `res://common/multiplayer/core/autoload/`        |
 | `multiplayer_spawner.gd`, `world_starter.gd`                                                                                                                                          | `res://common/multiplayer/scripts/`              |
 | Chat and commands (`chat_system.tscn`) | `res://src/core/chat/` |
 | Player profile (`player_profile.gd`) | `res://src/resources/settings/` |
 | Terrain script                                                                                                                                                    | `res://common/scripts/terrain.gd`                |
+| Island shape (`island_shape.gd`, `main_island.tres`) | `res://common/scripts/`, `res://src/resources/island_definitions/` |
 | Player script and scene                                                                                                                                           | `res://src/gameplay/player/`                     |
 | Interactables (one `.tscn` per item, named like its `.tres`)                                                                                                                    | `res://src/gameplay/interactables/`              |
 | Inventory UI, slot UI, inventory hint, reticle, health bar, hunger bar, stamina bar, day label, underwater filter, damage flash, death screen, knocked HUD, main menu, pause menu                                                                                                             | `res://src/ui/`                                  |
@@ -115,8 +116,8 @@ One seed decides the terrain, coast, trees, grass, rocks, containers, graves and
 - `WorldStarter` (in `Systems`, every peer): on `Events.host_play_requested` the host picks the seed, sends it to everyone and loads the level with it. A client asks for the seed every 2 s until the host answers, builds the level, then reports that it is ready until its player appears. The host spawns a player only then, once per peer. `Events.world_started` fires on every peer just before building, which freezes the game for a moment.
 - `NetworkHandler.world_peers` (server): the clients that have built the level. **Nodes of the level send to these with `rpc_id()`, never with `.rpc()`**, because a peer that is still building doesn't have the node. What such a peer missed it asks for with `request_state()`.
 - `WorldSeedComponent` (in the level): `LevelManager` calls `apply(seed)` before the level enters the tree, so everything is built once. A new generator needs its seed set there. Seed 0 is the island the editor shows.
-- `SpawnPointComponent` (in the level, every peer): moves `PlayerSpawn` to flat land near the middle (up to 43 m from it on 60 tested islands), 5 m clear of trees. Rocks, loot and graves then keep clear of the marker, so it may use the terrain and trees but not them. `followers` moves the test items along (todo 75).
-- Islands have 13 to 30 graves and 50 to 55 containers, depending on how much flat ground there is.
+- `SpawnPointComponent` (in the level, every peer): moves `PlayerSpawn` to flat land near the middle (up to 40 m from it on 60 tested islands), 5 m clear of trees. Rocks, loot and graves then keep clear of the marker, so it may use the terrain and trees but not them. `followers` moves the test items along (todo 75).
+- Islands have about 60 to 90 graves, 107 to 110 containers and 500 rocks, depending on how much flat ground there is.
 
 ### NetworkHandler
 
@@ -182,15 +183,15 @@ Map scene (loaded under `LevelRoot`):
 ```
 Map
 - PlayerSpawn
-- Terrain               (MeshInstance3D, terrain.gd, @tool)
-  - StaticBody3D
-    - CollisionShape3D  (shape assigned by the script)
+- Terrain               (Node3D, terrain.gd, @tool)
+  - StaticBody3D        (the script adds the CollisionShape3D)
   - HarvestRegistryComponent
   - RockFieldComponent
   - LootFieldComponent
   - LootRegistryComponent
   - GraveFieldComponent
   - WaterComponent
+  - FarTreesComponent
 - WorldEnvironment
 - DirectionalLight3D     (the sun and the moon)
 - DayNightComponent
@@ -200,7 +201,7 @@ Map
 - SpawnPointComponent
 ```
 
-The terrain script also creates nodes at runtime without an owner, so they are not saved into the scene: `Water`, `TreeChunks/chunk_X_Z`, `RockChunks/chunk_X_Z`, `LootChunks/chunk_X_Z`, `GraveChunks/chunk_X_Z`, and `GrassChunks/chunk_X_Z`.
+The terrain script also creates nodes at runtime without an owner, so they are not saved into the scene: `Water`, `GroundChunks/chunk_X_Z`, `FarTreeChunks/chunk_X_Z`, `TreeChunks/chunk_X_Z`, `RockChunks/chunk_X_Z`, `LootChunks/chunk_X_Z`, `GraveChunks/chunk_X_Z`, and `GrassChunks/chunk_X_Z`.
 
 ## Player and components
 
@@ -468,13 +469,13 @@ Trees only exist near each peer's own camera, so everything goes by id. An id is
 - `HarvestData` (`tree.tres`): best tool, hits (4 to 7 by size), `wrong_tool_factor` (3, also used for punching) and drops (2 to 4 logs).
 - Nothing is synced per frame. Cost per hit is one small RPC to each peer; a fallen tree adds up to 4 synced logs.
 - `EntitySpawner.spawn_dropped_item()` now also works in singleplayer, so everything that drops items uses it.
-- Changing `tree_count`, `tree_seed`, the noise or the placement rules changes which tree an id means, so all players need the same build.
+- Changing `trees_per_hectare`, `tree_seed`, the island shape or the placement rules changes which tree an id means, so all players need the same build.
 
 ### Mining (rocks)
 
 Rocks use the same path as trees (swing, hit request, `HarvestRegistryComponent`). What differs:
 
-- `RockFieldComponent` (under `Terrain`, editor and every peer) places all rocks once from `rock_seed`, about 15 ms, and streams the near ones through `Terrain.stream_chunks()`. Nothing is synced. `rock_count` is the real number on the island, while `tree_count` is spread over the whole map, sea included.
+- `RockFieldComponent` (under `Terrain`, editor and every peer) places all rocks once from `rock_seed`, about 30 ms, and streams the near ones through `Terrain.stream_chunks()`. Nothing is synced. `rock_count` is the real number on the island, while trees are counted per hectare of forest. Nothing is placed on ground too steep to walk on (`MIN_FLATNESS`).
 - Each cluster belongs to a zone: steep (`steep_share`, steeper than `tree_min_flatness`), high ground (`high_share`, above `high_ground`), or anywhere trees can grow. Rocks keep clear of tree trunks, each other and the player spawn, and lie along the slope.
 - A rock id is `Vector3i(cluster, 0, 512 + rock in cluster)`. Tree ids stay below 512 in z, so one registry holds both; `RockFieldComponent.is_rock_id()` tells them apart.
 - `rock.tres` sets `needs_best_tool`: other tools do no damage and don't wear. The reticle then shows `needs_tool_text` without an input icon (`blocked`).
@@ -488,7 +489,7 @@ Built like the rocks: placed from a seed on every peer, streamed near the camera
 
 - `LootData` (`cardboard_box.tres`, `barrel.tres`): scenes, count on the island, hold time, number of items a weighted list of `LootEntry`, and `bonus_drops`. A new kind of container is a new `LootData` in `LootFieldComponent.containers`, plus a scene copied from `barrel.tscn`.
 - `BonusDrop` (`bonus_drop.gd`): an item, a chance and an amount that come on top of the normal loot. `LootData` and `EnemyData` both have a list of them (`bonus_drops`), rolled by the server. Crystals and potions use it.
-- `LootFieldComponent` (under `Terrain`, editor and every peer) places everything in about 8 ms. Groups are camps of 3 to 5 on flat land, or 1 to 2 on the beach (`beach_share`). They keep clear of each other, the player spawn, and rocks and tree trunks (`RockFieldComponent.is_clear()`). They stand on `Terrain.get_surface_height()`, the height of the real mesh, because `get_height()` can be more than a metre off.
+- `LootFieldComponent` (under `Terrain`, editor and every peer) places everything in about 8 ms. Groups are camps of 3 to 5 on flat land, or 1 to 2 on the beach (`beach_share`). They keep clear of each other, the player spawn, and rocks and tree trunks (`RockFieldComponent.is_clear()`).
 - `LootComponent` (Player). Owning peer: runs the hold and has `target` and `progress` for the reticle. The key has to be pressed on the container itself. When the hold is done it sends `_request_open(id)`. Server: checks the owner, the distance (`server_reach`) and the time since this player's last container (half the hold time, because lag can bunch requests). The hold itself is not verified.
 - `LootRegistryComponent` (under `Terrain`): the open containers on every peer. The server opens each one once, sends one reliable `_show_open(id)`, rolls the items and spawns them with `EntitySpawner`, so the first of two players gets it open and the loot is for anyone. If a client missed the message, its next try makes the host send it again. Late joiners call `request_state()`.
 - `LootableComponent` (under the container's `StaticBody3D`) holds the id and data, swaps the closed and open model and plays the sound.
@@ -563,18 +564,18 @@ Only events are sent. A campfire costs nothing while it burns.
 
 Local to each player, never synced. High is the game as it was made; a settings menu (todo 59) only has to change values and call two functions.
 
-- `GraphicsSettings` (`src/resources/settings/graphics_settings.gd`, a `Resource`): every option (vsync, fps limit, render scale and upscaler, anti-aliasing, shadow quality and distance, SSAO, SSIL, SSR, glow, volumetric fog, cloud quality, light distance, grass density and distance, tree distance) and `apply_preset()` for Low, Medium, High and Ultra. `save_to()` and `load_from()` use a `ConfigFile` section; a value with the wrong type is ignored, a missing one keeps its default.
+- `GraphicsSettings` (`src/resources/settings/graphics_settings.gd`, a `Resource`): every option (vsync, fps limit, render scale and upscaler, anti-aliasing, shadow quality and distance, SSAO, SSIL, SSR, glow, volumetric fog, cloud quality, light distance, grass density and distance, tree distance, far tree distance) and `apply_preset()` for Low, Medium, High and Ultra. `save_to()` and `load_from()` use a `ConfigFile` section; a value with the wrong type is ignored, a missing one keeps its default.
 - `Settings` (autoload, `src/core/autoload/settings.gd`): holds `graphics`, loads `user://settings.cfg` at start, applies what belongs to the whole game (viewport anti-aliasing and scaling, vsync, `Engine.max_fps`, the shadow map size and filter) in `apply_graphics()`, then emits `graphics_changed`. `save()` writes the file. A menu changes `Settings.graphics`, then calls `apply_graphics()` and `save()`. To try a preset without a menu, start the game with `-- --graphics=low` (medium, high, ultra).
 - `GraphicsLevelComponent` (in the level, every peer): on `graphics_changed` it sets the `WorldEnvironment` effects, the sun's shadow (on, 2 or 4 splits, distance), the clouds' march steps and the sky's radiance size, and the terrain's grass density (times the level's own), grass and tree distance. The terrain rebuilds those chunks when a value changes, so it only sets changed ones.
 - Lights follow `light_distance`: `NightGlowComponent` fades out over its last third, a campfire's light from 1.5 times as far.
 - New graphics options: add the value to `GraphicsSettings` (and to the presets), apply it in `Settings` if it is global or in `GraphicsLevelComponent` if it belongs to the level.
 
-| Preset | Render scale, AA | Shadows | SSAO, SSIL, SSR, fog | Clouds | Lights, grass, trees |
+| Preset | Render scale, AA | Shadows | SSAO, SSIL, SSR, fog | Clouds | Lights, grass, trees, far trees |
 | --- | --- | --- | --- | --- | --- |
-| Low | 0.75 FSR1, FXAA | 1024, 2 splits, 50 m | off, off, off, no volumetric | 24 steps, 64 radiance | 30 m, 0.5x 50 m, 110 m |
-| Medium | 1.0, FXAA | 2048, 2 splits, 80 m | off, off, on, no volumetric | 36 steps, 128 | 45 m, 0.75x 65 m, 140 m |
-| High | 1.0, MSAA 2x | 4096, 4 splits, 100 m | off, on, on, volumetric | 48 steps, 256 | 60 m, 1x 80 m, 160 m |
-| Ultra | 1.0, MSAA 4x | 8192, 4 splits, 150 m | on, on, on, volumetric | 64 steps, 256 | 90 m, 1.5x 110 m, 220 m |
+| Low | 0.75 FSR1, FXAA | 1024, 2 splits, 50 m | off, off, off, no volumetric | 24 steps, 64 radiance | 30 m, 0.5x 50 m, 110 m, 400 m |
+| Medium | 1.0, FXAA | 2048, 2 splits, 80 m | off, off, on, no volumetric | 36 steps, 128 | 45 m, 0.75x 65 m, 140 m, 700 m |
+| High | 1.0, MSAA 2x | 4096, 4 splits, 100 m | off, on, on, volumetric | 48 steps, 256 | 60 m, 1x 80 m, 160 m, 1300 m |
+| Ultra | 1.0, MSAA 4x | 8192, 4 splits, 150 m | on, on, on, volumetric | 64 steps, 256 | 90 m, 1.5x 110 m, 220 m, 1300 m |
 
 ## Performance
 
@@ -586,19 +587,25 @@ Measured with `python tools/test/run.py perf` (headless, so CPU only): night, a 
 
 ## Terrain and world (`terrain.gd`)
 
-`terrain.gd` (`class_name Terrain`) is a `@tool` script. The island is generated from noise with the world seed, see World start and seed.
+Two parts: `IslandShape` says how high the ground is and where forests are, `Terrain` builds it. Editor and every peer, all from the world seed, see World start and seed.
 
-- **Mesh:** a `PlaneMesh` (`MAP_SIZE` 512, exported `resolution`) displaced by `FastNoiseLite`, with normals and tangents from noise gradients.
-- **Two heights:** `get_height()` is the smooth noise, `get_surface_height()` the flat triangles of the mesh. Use the second one for anything that stands on the ground.
-- **Collision:** `update_collision()` builds a trimesh shape on `StaticBody3D/CollisionShape3D`, found with `get_node_or_null`. The shape has no owner, so it is regenerated on load instead of saved into the `.tscn`.
-- **Island:** `get_height()` blends the noise down to a sea floor with a smoothstep mask. The coastline is perturbed by the noise (`island_irregularity`), and a hard edge mask guarantees sea floor at the map border.
-- **Ocean:** `update_water()` creates a large plane at `sea_level` using `water_material` (`water.gdshader`: depth-based color, shoreline foam, ripples; uses the Godot 4.3+ reversed-Z depth formula).
-- **Streaming:** `_process` runs every 0.1 s. Trees (32 m chunks) and grass (16 m chunks) are built only near the camera, a few per update, nearest first; far chunks are freed. Chunks are seeded by cell and seed, so they regenerate identically.
-- `shape_changed` is emitted when the mesh is rebuilt, so `RockFieldComponent` can place its rocks again. `get_stream_center()` is the point chunks are built around.
-- **Placement rules:** height range, minimum flatness, and `sea_level + beach_height` so the beach stays bare.
+- **`IslandShape`** (`common/scripts/island_shape.gd`, a `Resource`; the island is `src/resources/island_definitions/main_island.tres`): only math, no nodes. `get_height()` is metres above the sea, `get_tree_share()` is 1 in a forest and `meadow_trees` in a meadow, `get_mountains()` and `get_lakes()` give middles and radii. Everything comes from `island_seed`: the coast (distance from the middle bent by noise), hills, 2 mountains (42 to 70 m, ridges make the cliffs) and up to 3 lakes. Mountains and lakes keep clear of the middle, the shore and each other. The isolated islands (todo 112) can be more of these.
+- **Size:** the map is 1280 m (`Terrain.MAP_SIZE`), the island about 800 m across (45 to 52 ha). Land reached 536 m from the middle at most on 60 islands, the current starts at 560 m and is strongest at 620 m (`WaterComponent`).
+- **Heights:** `Terrain` works out the grid once (4 m squares, 321 x 321 corners) and everything reads it. `get_height()` is the ground as it is drawn and stood on, `get_normal()` its direction. There is no second, smoother height anymore.
+- **Ground:** 100 chunks of 128 m, always all there, so the engine only draws the visible ones. `terrain.gdshader` paints steep and high ground as rock. Not saved into `map.tscn`.
+- **Collision:** one `HeightMapShape3D` for the whole island.
+- **Ocean:** `update_water()` creates a large plane at `sea_level` using `water_material` (`water.gdshader`: depth-based color, shoreline foam, ripples; uses the Godot 4.3+ reversed-Z depth formula). It is also the water of the lakes.
+- **Streaming:** `_process` runs every 0.1 s. Trees (32 m chunks) and grass (16 m chunks) are built only near the camera, a few per update, nearest first; far chunks are freed. Chunks are seeded by cell and seed, so they regenerate identically. `stream_chunks()` does this for rocks, loot and graves too.
+- **Around other players:** solid chunks (all but grass) are also built on the server within 64 m of every other player, because it moves the zombies and items there. `ChunkAnchorComponent` on the player marks the spot. About 12 chunks of each kind per far away player.
+- **Far trees:** `FarTreesComponent` draws every tree without a real chunk as a `MultiMesh` per 32 m cell, with the tree's own model at its lowest detail, no shadows and no collision. It follows `tree_chunk_built`, `tree_chunk_freed` and `tree_removed`, so a cell shows one or the other and cut trees are gone in the distance too (without a stump). All cells are built once, 16 a frame.
+- `shape_changed` is emitted when the ground is rebuilt, so `RockFieldComponent` can place its rocks again, `trees_changed` when other trees grow. `get_stream_center()` is the point chunks are built around.
+- **Placement rules:** height range (trees and grass stop at 38 m), minimum flatness, and `sea_level + beach_height` so the beach stays bare.
 - **Grass:** `grass.gdshader` (cull disabled, color gradient along UV.y, per-tuft variation, wind sway, matte lighting). Tuft mesh is built in code (3 blades of 3 triangles).
-- **Trees:** scene instances of `Tree` (`Node3D`, `tree.gd`, `class_name TreeObject`, child `MeshInstance3D`) so scripts and collision can be added. Origin must be at the base of the trunk.
-- **Options:** `terrain_casts_shadow` (off by default), `grass_density`, `grass_view_distance`, `tree_count` (whole map), `tree_view_distance`.
+- **Trees:** scene instances of `Tree` (`Node3D`, `tree.gd`, `class_name TreeObject`, child `MeshInstance3D`) so scripts and collision can be added. Origin must be at the base of the trunk. `get_tree_transforms()` is remembered per cell; don't change the array it returns.
+- **Options:** `terrain_casts_shadow` (off by default), `grass_density`, `grass_view_distance`, `trees_per_hectare` (of forest), `tree_view_distance`.
+- **Cost:** building the island takes about 0.25 s on the 2-core test machine, all placing together about 0.1 s.
+- The fog density in `map.tscn` is 0.002 (it was the default 0.01, which hid everything beyond about 300 m).
+- Changing the shape changes the island of every seed, so all players need the same build.
 
 ## Day and night
 
@@ -634,7 +641,7 @@ Zombie (CharacterBody3D, zombie.gd, layer 3 "Enemy", mask 1 and 3)
 - `SensesComponent` (server): every 0.3 s, the player it can see (30 m, 70 degrees to each side, nothing on layer 1 in between) or feel (4 m all around). Noises come from `NoiseMakerComponent` on the player (server): an accepted swing or getting hurt carries 30 m, sprinting faster than 6.5 m/s 15 m (`SensesComponent.make_noise()`). It forgets a target after 8 s without seeing or hearing it. Knocked and dead players are ignored.
 - `ZombieBrainComponent` (server decides, one reliable RPC per change of `state` to every peer, late joiners ask): `EMERGING` (the burrow-up clip), `WANDER` (shambles at 1.6 m/s, goes to noises and to tools within 8 m), `ALERT` (the scream, at most every 20 s), `CHASE` (runs at 6.5 m/s), `ATTACK`, `STAGGER` (1.2 s after a parry), `BURROW` (the burrow-up clip backwards, then it is freed) and `DEAD` (no collision, the body goes after 8 s). After sunrise each one burrows at a random moment within 60 s, but only once it chases nobody. A dead or burrowing zombie drops its tool.
 - `WalkerComponent` (server): walks straight to a point with gravity, turns at 6 rad/s, steps aside for a second when it is stuck, and stops at water deeper than 1 m, unless `can_swim` is set (the brain sets it while chasing or attacking) or it already swims. No pathfinding. While `ZombieSwimComponent` says it swims, the velocity comes from there and the speed is capped at `EnemyData.swim_speed`.
-- `ZombieSwimComponent` (every peer sets `Zombie.is_swimming` from the synced position, like `SwimComponent`; the server asks for the velocity): floats the feet 2.1 m below the surface (0.3 m for a dead body), rises at up to 3 m/s, drags like the player's, and adds `WaterComponent.get_current()` so the current pushes a living zombie back from 200 m out (it swims at 2.5 m/s, the current is 7 m/s at full strength). `get_shore_point()` is a point 8 m towards the island; a swimming zombie that chases nobody walks to it (`ZombieBrainComponent._wander`). It never goes into deep water unless it chases, and doesn't burrow while it swims. Nothing new is synced.
+- `ZombieSwimComponent` (every peer sets `Zombie.is_swimming` from the synced position, like `SwimComponent`; the server asks for the velocity): floats the feet 2.1 m below the surface (0.3 m for a dead body), rises at up to 3 m/s, drags like the player's, and adds `WaterComponent.get_current()` so the current pushes a living zombie back from 560 m out (it swims at 2.5 m/s, the current is 7 m/s at full strength). `get_shore_point()` is a point 8 m towards the island; a swimming zombie that chases nobody walks to it (`ZombieBrainComponent._wander`). It never goes into deep water unless it chases, and doesn't burrow while it swims. Nothing new is synced.
 - `ZombieDrownComponent` (server): deep water for `EnemyData.drown_time` (30 s) kills it with `DamageKind.DROWN` (so it doesn't flinch); the time runs out twice as fast on land. It drops its loot and its tool like any death, and the body floats.
 - `EnemyAttackComponent` (server): within 2.6 m it plays a random `MeleeMove` (`EnemyData.moves`: animation, hit times, damage factor, speed). Every hit time it checks the target is still in reach (+0.8 m) and in front, calls `BlockComponent.receive_hit()`, then `apply_damage()`. The damage is the zombie's own or the held tool's, whichever is higher, times the move's factor (moves with 2 or 3 hits do 0.6 or 0.4 each). A parry ends the move and staggers the zombie. In the water the move is `swim_attack_speed` (0.6) as fast and does `swim_damage_factor` (0.5) of the damage; `move_started` carries the speed scale for the animation. Every peer gets the move (reliable) for the animation and the swing sounds, and an unreliable RPC for the hit sound.
 - `WeaponHolderComponent` (server takes and drops through `EntitySpawner`, every peer shows): holds one item with `ToolData` (not bare hands) at `HandAnchor`, placed with the item's `held_*` values like a player holds it. The tool keeps its durability: zombie hits don't wear it, and it drops with the wear it had.
@@ -646,7 +653,7 @@ Zombie (CharacterBody3D, zombie.gd, layer 3 "Enemy", mask 1 and 3)
 
 ### Graves
 
-- `GraveFieldComponent` (under `Terrain`, editor and every peer, `@tool`, like the loot field): 5 graveyards of 4 to 10 graves in rows (up to 4 a row, 3.2 by 5.2 m, a little disorder) and 12 lone graves, on flat land above the beach, clear of rocks, trees, containers and 25 m around the player spawn. Every grave is `grave.tscn` (a StaticBody3D whose box is fitted to the stone) with a random headstone and, for most, a bed or a bordered bed in front, all at 3x scale. Players walk over the beds. Streamed in chunks of 32 m.
+- `GraveFieldComponent` (under `Terrain`, editor and every peer, `@tool`, like the loot field): 10 graveyards of 4 to 10 graves in rows (up to 4 a row, 3.2 by 5.2 m, a little disorder) and 24 lone graves, on flat land above the beach, clear of rocks, trees, containers and 25 m around the player spawn. Every grave is `grave.tscn` (a StaticBody3D whose box is fitted to the stone) with a random headstone and, for most, a bed or a bordered bed in front, all at 3x scale. Players walk over the beds. Streamed in chunks of 32 m.
 - `find_spawn_spot()` and `get_grave_transform()` work everywhere, also where no chunk is built. Zombies come out of the middle of the bed.
 - Changing the grave, loot, rock, tree or terrain settings changes where graves are, so all players need the same build.
 
@@ -689,7 +696,8 @@ Used to check systems before they are committed. Not part of the game. The scrip
 
 ## Decisions
 
-- Terrain trimesh collision is the starting point; fall back to `HeightMapShape3D` (resolution + 1 samples, shape scaled by `size / resolution`) if it gets slow.
+- The ground collides as one `HeightMapShape3D`, scaled evenly by the grid size. Tested against the drawn triangles: no difference. It replaced a trimesh, which had to be saved or built triangle by triangle.
+- Lakes are dug below the sea level, so the one sea plane is their water and swimming, drowning and floating items work without anything extra. A lake above the sea would need its own water.
 - Chunk-streamed trees and grass instead of one big node, because a single `MultiMesh` could not be culled. Trees are scene instances, not a `MultiMesh`.
 - Overflow items are never destroyed: a pickup leaves what doesn't fit in the world, and closing the inventory drops what the cursor can't put back.
 - The host validates pickups, and removal has one path.

@@ -75,7 +75,7 @@ func sp() -> void:
 	for i in 500: plain = plain and (load(LOOT + "barrel.tres") as LootData).roll_items().filter(func(x): return x.item_name != "Crystal" and !x.item_name.ends_with("Potion")).size() in [3, 4, 5]
 	ok("the normal loot of a barrel stays 3 to 5", plain)
 	# A real barrel.
-	var barrels := containers("barrel"); ok("barrels and boxes are there (%d, %d)" % [barrels.size(), containers("box").size()], barrels.size() == 15 and containers("box").size() == 40)
+	var barrels := containers("barrel"); ok("barrels and boxes are there (%d, %d)" % [barrels.size(), containers("box").size()], barrels.size() == 30 and containers("box").size() == 80)
 	registry().open(barrels[0], 1, spawner()); await w(3.0)
 	var out := lying("Crystal")
 	ok("an opened barrel drops %d crystals" % out, out >= 1 and out <= 3)
@@ -104,7 +104,7 @@ func sp() -> void:
 	await w(4.0)
 	ok("three crystals slide into one stack (%d)" % sync().get_items().size(), sync().get_items().size() == 1 and lying("Crystal") == 3)
 	var item := first("Crystal")
-	var ground: float = p.level_manager.get_level().find_children("*", "Terrain", true, false)[0].get_surface_height(item.global_position.x, item.global_position.z)
+	var ground: float = p.level_manager.get_level().find_children("*", "Terrain", true, false)[0].get_height(item.global_position.x, item.global_position.z)
 	ok("lies on the ground (%.2f m above)" % (item.global_position.y - ground), absf(item.global_position.y - ground) < 0.35)
 	var mesh := item.find_children("*", "MeshInstance3D", true, false)[0] as MeshInstance3D
 	var material := mesh.get_active_material(0) as StandardMaterial3D

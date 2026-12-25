@@ -70,8 +70,8 @@ func find_spot(p: Player, skip := 0) -> Vector3:
 	for r in range(6, 90, 3):
 		for a in 12:
 			var o := Vector2.from_angle(a * TAU / 12) * r; var l := t.to_local(p.global_position) + Vector3(o.x, 0, o.y)
-			var at := t.to_global(Vector3(l.x, t.get_surface_height(l.x, l.z), l.z)); var q := at + Vector3(0, 0, -3)
-			q.y = t.to_global(Vector3(0, t.get_surface_height(t.to_local(q).x, t.to_local(q).z), 0)).y
+			var at := t.to_global(Vector3(l.x, t.get_height(l.x, l.z), l.z)); var q := at + Vector3(0, 0, -3)
+			q.y = t.to_global(Vector3(0, t.get_height(t.to_local(q).x, t.to_local(q).z), 0)).y
 			if b._get_problem(b.builds[0], at).is_empty() and b._get_problem(b.builds[0], q).is_empty():
 				if skip <= 0: return at
 				skip -= 1
@@ -159,7 +159,7 @@ func sp() -> void:
 	ok("took one", have(p, COOKED) == 1 and K(f).slots.count(COOKED) == 5)
 	# Zombies
 	clock().set_time(clock().day_length + 20.0)
-	var zat := f.global_position + Vector3(0, 0.5, 25); var t := WaterComponent.find_for(self).terrain; var zl := t.to_local(zat); zat.y = t.to_global(Vector3(0, t.get_surface_height(zl.x, zl.z), 0)).y + 0.1
+	var zat := f.global_position + Vector3(0, 0.5, 25); var t := WaterComponent.find_for(self).terrain; var zl := t.to_local(zat); zat.y = t.to_global(Vector3(0, t.get_height(zl.x, zl.z), 0)).y + 0.1
 	var z := spawner().spawn_zombie(zat, 5); SensesComponent.find_in(z).set_physics_process(false)
 	var away := z.global_position.distance_to(f.global_position); await w(16.0)
 	ok("a zombie walks to the fire at night (%.1f m to %.1f m)" % [away, z.global_position.distance_to(f.global_position)], z.global_position.distance_to(f.global_position) < away - 5.0 and ZombieBrainComponent.find_in(z).state == ZombieBrainComponent.State.WANDER)

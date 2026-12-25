@@ -34,10 +34,10 @@ func until(check: Callable, limit: float) -> float:
 	return t
 func steps(t: float) -> void: await until(func(): return false, t)
 func flat(a: Vector3, b: Vector3) -> float: return Vector2(a.x - b.x, a.z - b.z).length()
-# The surface over deep water, r metres from the middle, with a shore further in. Sea level is -1.
-func sea(r: float = 185.0) -> Vector3:
+# The surface over deep water, outside of the current, with a shore further in. Sea level is -1.
+func sea() -> Vector3:
 	var t: Terrain = W().terrain
-	for a in 360:
+	for r in range(400, 540, 10): for a in 360:
 		var d := Vector2.from_angle(deg_to_rad(a))
 		if t.get_height(d.x * r, d.y * r) < -9.0 and t.get_height(d.x * (r - 25), d.y * (r - 25)) < -6.0 and t.get_height(d.x * (r + 12), d.y * (r + 12)) < -8.0: return Vector3(d.x * r, t.sea_level, d.y * r)
 	return Vector3.INF
@@ -85,10 +85,10 @@ func sp() -> void:
 	ok("every item floats, also from below (off by %.3f m)" % worst, worst < 0.05)
 	ok("floating items come to rest", items.all(func(i): return i.freeze))
 	# the current
-	p.global_position = o.normalized() * 0.0 + Vector3(o.x, 0, o.z).normalized() * 225.0 + Vector3.DOWN * 3.1; face(p, o); hold("move_forward", true); hold("sprint", true)
+	p.global_position = o.normalized() * 0.0 + Vector3(o.x, 0, o.z).normalized() * (W().current_start + 25.0) + Vector3.DOWN * 3.1; face(p, o); hold("move_forward", true); hold("sprint", true)
 	var far := 0.0
 	for i in 600: await get_tree().physics_frame; s.restore(); far = maxf(far, flat(p.global_position, Vector3.ZERO))
-	ok("the current stops a sprinting swimmer (%.0f m out)" % far, far < 245.0 and p.is_swimming)
+	ok("the current stops a sprinting swimmer (%.0f m out)" % far, far < W().current_end - 5.0 and p.is_swimming)
 	hold("sprint", false); hold("move_forward", false); a = p.global_position; await steps(3.0)
 	ok("and carries it back (%.1f m)" % flat(a, p.global_position), flat(p.global_position, Vector3.ZERO) < flat(a, Vector3.ZERO) - 3.0)
 	# drowning

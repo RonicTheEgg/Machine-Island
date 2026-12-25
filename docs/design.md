@@ -1,6 +1,6 @@
 # Machine Island design
 
-Version 0.39.0-dev (versioning rules in `architecture.md`).
+Version 0.40.0-dev (versioning rules in `architecture.md`).
 
 Co-op multiplayer survival game made with Godot 4.8. The core loop is not finalized; this file records what is decided and what is open.
 
@@ -9,7 +9,9 @@ Co-op multiplayer survival game made with Godot 4.8. The core loop is not finali
 - Co-op, up to 16 players, the host sets the maximum per world. Friendly fire is a switch the host sets before pressing Play, off by default.
 - Flow: main menu, lobby, loading screen, then the intro cutscene, see Menus and lobby.
 - Islands are procedurally generated from one world seed. The host can type a number or any text before Play; empty is random. The same seed always gives the same island.
-- Every island has the same size and style; only the shape and what stands where change.
+- Every main island has the same size and style; only the shape and what stands where change. It is about 800 m across, about 2.5 minutes on foot.
+- Every island has two mountains (one about 70 m high, one about 40 m, with cliffs that are too steep to climb in places), up to three lakes to swim in, dense forests with open meadows between them, and a coast with bays and peninsulas.
+- Forests can be seen from across the island as simple trees. Trees do not grow on the peaks.
 - Players start on flat land near the middle of the island, picked by the seed.
 - The seed is not shown during a game for now.
 - The world is built when the host presses Play. Whoever joined before waits in the menu.
@@ -62,7 +64,6 @@ Co-op multiplayer survival game made with Godot 4.8. The core loop is not finali
 - A statue has a prompt to challenge a Cyborg swarm. Beating it gives that statue's key part.
 - If everyone dies or is knocked, progress is kept: killed Cyborgs stay dead.
 - The 4 key parts together make the key to the bunker.
-- The main island will be big, with chunking for optimization at some point.
 
 ## Day and night
 - A day lasts 7 minutes and a night 3. A new day starts at sunrise.
@@ -121,7 +122,7 @@ Co-op multiplayer survival game made with Godot 4.8. The core loop is not finali
 - Swimmers can pick up and loot, but not swing or hold their item.
 - Falling into deep water never hurts.
 - A knocked player floats and keeps bleeding, but doesn't drown. Others can tow them at normal swim speed; reviving needs solid ground under the helper.
-- A current pushes swimmers back towards the island. It starts 200 m from the middle and is stronger than anyone can swim at 250 m.
+- A current pushes swimmers back towards the island. It starts 560 m from the middle, past the farthest shore, and is stronger than anyone can swim at 620 m. Lakes have no current.
 
 ## Knocked state
 - Multiplayer only. At 0 health a player is knocked instead of dying. In singleplayer the player just dies.
@@ -155,7 +156,7 @@ Co-op multiplayer survival game made with Godot 4.8. The core loop is not finali
 - A box gives 1 to 2 items, a barrel 3 to 5: scrap metal and planks, and rarely a spare starter axe or pickaxe. The loot pops out on the ground, for anyone to pick up.
 - On top of that a barrel always gives 1 to 3 crystals, and one box in four gives 1.
 - Healing potions are rarer: a barrel has a small one in 25% and a large one in 10% of the cases, a box a small one in 8%.
-- About 40 boxes and 15 barrels per island, in small camps and washed up on the beach. They stay open and empty, and do not refill during a session.
+- About 80 boxes and 30 barrels per island (half as dense as on the old, smaller island, so exploring matters), in small camps and washed up on the beach. They stay open and empty, and do not refill during a session.
 - Fish come in two sizes, raw fish and large raw fish.
 - Catch fish in water with a bucket (minigame idea, not designed).
 
@@ -209,7 +210,7 @@ Co-op multiplayer survival game made with Godot 4.8. The core loop is not finali
 ## Weapons before guns, and repair (planned, todo 165 and 36)
 - A knife. Tools work as weapons too.
 - Worn tools and weapons are repaired at the anvil.
-- Healing items (potions) come from loot only.
+- Healing items (potions) come from loot and brewing.
 
 ## Light (planned, todo 166)
 - A wooden torch is lit at a campfire and runs out.
@@ -278,6 +279,17 @@ Co-op multiplayer survival game made with Godot 4.8. The core loop is not finali
 - A compass. Middle click places a marker that everyone sees on it.
 - Popup hints teach new players.
 
+## Plants, farming and brewing (planned, todo 171 to 173)
+- Bushes and general foliage grow on the islands. Wild plants give food and seeds.
+- Farming: till soil, plant seeds and water the crops. Rain waters them.
+- Brewing uses mushrooms and makes healing potions, buff potions, and poisons or throwables.
+- More cooking comes later (todo 174).
+
+## Atmosphere and UI (planned, todo 67, 150 and 175)
+- Fireflies and ambient particles such as falling leaves.
+- Ambient noises on the island.
+- The UI is reworked with the pack in `assets/models/ui/interface`, before any new screen is built.
+
 ## Audio (planned, todo 150)
 - Island ambience, menu music and boss music. Files come from the user.
 
@@ -311,7 +323,9 @@ Co-op multiplayer survival game made with Godot 4.8. The core loop is not finali
 - Torch burn time, flashlight battery life, and how a raft and paddles are made.
 - Fishing minigame design.
 - Zombies swim after players, so the water is no longer a way out. Should they get a splash sound and a ripple when they enter the water?
-- Other potion effects beyond healing.
+- Brewing: the recipes, the buffs, and what the poisons and throwables do.
+- Farming: how crops are watered without rain, growth times, and whether animals or zombies ruin crops.
+- Cooking: the recipes.
 - The 16 player maximum is not measured over the relay, which caps traffic to each peer at 64 KiB/s; the host receives every client's sync. See `architecture.md`, NodeTunnel transport and relay limits.
 - Blood moon: how much stronger zombies get, and how rare the random ones are.
 - Backpacks, armor and traps: designed when it is their turn.

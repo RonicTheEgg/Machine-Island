@@ -30,7 +30,7 @@ func hold(a: String, on: bool) -> void:
 	var e := InputEventAction.new(); e.action = a; e.pressed = on; Input.parse_input_event(e)
 func ground(at: Vector3) -> Vector3:
 	var t := graves().terrain; var l := t.to_local(at)
-	return t.to_global(Vector3(l.x, t.get_surface_height(l.x, l.z), l.z))
+	return t.to_global(Vector3(l.x, t.get_height(l.x, l.z), l.z))
 func flat(v: Vector3) -> float: return Vector2(v.x, v.z).length()
 func items_near(at: Vector3, what: String, r := 4.0) -> int:
 	var n := 0
@@ -145,7 +145,7 @@ func sp() -> void:
 	# Deep water: a zombie swims after the player, slower than a player, and drowns after a while.
 	water = WaterComponent.find_for(self)
 	var edge := Vector3.INF; var deep := Vector3.INF
-	for r in range(40, 240, 2):
+	for r in range(300, 560, 2):
 		var sea_at := water.get_center() + Vector3(r, 0, 0)
 		var sea_depth := water.get_depth(ground(sea_at))
 		if sea_depth < 0.3: edge = sea_at

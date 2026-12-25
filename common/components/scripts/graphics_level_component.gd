@@ -7,6 +7,8 @@ class_name GraphicsLevelComponent extends Node
 @export var light: DirectionalLight3D
 ## Optional. Without it there is no grass or trees to set.
 @export var terrain: Terrain
+## Optional. Draws the trees in the distance.
+@export var far_trees: FarTreesComponent
 
 # The level's own grass density, which the setting multiplies.
 var _grass_density: float = 1.0
@@ -38,6 +40,8 @@ func apply() -> void:
 	_apply_clouds(environment.sky, graphics.cloud_quality)
 	if terrain:
 		_apply_terrain(graphics)
+	if far_trees:
+		far_trees.view_distance = graphics.far_tree_distance
 
 func _apply_clouds(sky: Sky, quality: GraphicsSettings.Quality) -> void:
 	if !sky:

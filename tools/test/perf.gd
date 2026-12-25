@@ -13,7 +13,7 @@ func root() -> Node: return main().get_node("World/EntityRoot")
 func spawner() -> EntitySpawner: return main().get_node("Systems/MultiplayerSpawner")
 func ground(at: Vector3) -> Vector3:
 	var t := WaterComponent.find_for(self).terrain; var l := t.to_local(at)
-	return t.to_global(Vector3(l.x, t.get_surface_height(l.x, l.z), l.z))
+	return t.to_global(Vector3(l.x, t.get_height(l.x, l.z), l.z))
 # Process plus physics time per frame over a while, in milliseconds.
 func measure(seconds: float) -> float:
 	var total := 0.0; var n := 0; var end := Time.get_ticks_msec() + seconds * 1000.0

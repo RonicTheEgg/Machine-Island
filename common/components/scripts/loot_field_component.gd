@@ -86,11 +86,10 @@ func _ready() -> void:
 
 func _process(delta: float) -> void:
 	_update_timer += delta
-	if _update_timer < UPDATE_INTERVAL or !terrain.noise:
+	if _update_timer < UPDATE_INTERVAL or !terrain.shape:
 		return
 	_update_timer = 0.0
-	terrain.stream_chunks(CHUNK_ROOT, CHUNK_SIZE, view_distance, CHUNKS_PER_UPDATE,
-		terrain.get_stream_center(), _build_chunk)
+	terrain.stream_chunks(CHUNK_ROOT, CHUNK_SIZE, view_distance, CHUNKS_PER_UPDATE, _build_chunk)
 
 static func find_in(node: Node) -> LootFieldComponent:
 	return ComponentFinder.find(node, LootFieldComponent) as LootFieldComponent
@@ -170,7 +169,7 @@ func _generate() -> void:
 	_kinds.clear()
 	_scenes.clear()
 	_ids_by_cell.clear()
-	if !terrain or !terrain.noise or !rock_field:
+	if !terrain or !terrain.shape or !rock_field:
 		return
 	var order := _get_shuffled_kinds()
 	var centers: Array[Vector2] = []
@@ -216,7 +215,7 @@ func _find_group_center(rng: RandomNumberGenerator, centers: Array[Vector2], on_
 	return Vector2.INF
 
 func _is_ground_ok(at: Vector2, on_beach: bool) -> bool:
-	var height := terrain.get_surface_height(at.x, at.y)
+	var height := terrain.get_height(at.x, at.y)
 	var is_beach := height < terrain.get_land_floor()
 	if is_beach != on_beach or height < terrain.sea_level + water_clearance:
 		return false
@@ -226,9 +225,9 @@ func _is_ground_ok(at: Vector2, on_beach: bool) -> bool:
 func _get_slope(at: Vector2) -> Vector3:
 	var s := SLOPE_SAMPLE
 	return Vector3(
-		terrain.get_surface_height(at.x - s, at.y) - terrain.get_surface_height(at.x + s, at.y),
+		terrain.get_height(at.x - s, at.y) - terrain.get_height(at.x + s, at.y),
 		2.0 * s,
-		terrain.get_surface_height(at.x, at.y - s) - terrain.get_surface_height(at.x, at.y + s),
+		terrain.get_height(at.x, at.y - s) - terrain.get_height(at.x, at.y + s),
 	).normalized()
 
 func _is_far_from(at: Vector2, others: Array[Vector2], distance: float) -> bool:
@@ -267,7 +266,7 @@ func _is_free(at: Vector2, radius: float, placed: Array[Vector3]) -> bool:
 func _add_container(id: int, at: Vector2, yaw: float, kind: LootData, scene: PackedScene) -> void:
 	# Lies flat on the slope and a little in the ground, so no edge floats.
 	var up := _get_slope(at)
-	var origin := Vector3(at.x, terrain.get_surface_height(at.x, at.y), at.y) - up * 0.05
+	var origin := Vector3(at.x, terrain.get_height(at.x, at.y), at.y) - up * 0.05
 	_transforms[id] = Transform3D(Basis(Quaternion(Vector3.UP, up)) * Basis(Vector3.UP, yaw), origin)
 	_kinds[id] = kind
 	_scenes[id] = scene

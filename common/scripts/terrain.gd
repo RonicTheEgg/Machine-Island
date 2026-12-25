@@ -1,106 +1,80 @@
 @tool
-class_name Terrain extends MeshInstance3D
-## Procedural island: noise-displaced terrain mesh with trimesh collision, an
-## ocean plane, and trees and grass streamed in chunks around the camera.
-## Editor and every peer; generated from the world seed, so nothing else is synced.
+class_name Terrain extends Node3D
+## Builds the island that its shape describes: the ground in chunks with one
+## collision shape, an ocean plane, and trees and grass streamed around the camera.
+## Editor and every peer; the shape comes from the world seed, so nothing else is
+## synced.
 
 ## The terrain got a new shape, so everything standing on it has to move.
 signal shape_changed
+## Other trees grow now, or in other places.
+signal trees_changed
+## The real trees of a cell exist now, or are gone again because it is far away.
+signal tree_chunk_built(cell : Vector2i)
+signal tree_chunk_freed(cell : Vector2i)
+## A tree was cut down.
+signal tree_removed(id : Vector3i)
 
-# Map size in meters. Cost depends on `resolution`, not on this, so keep
-# resolution around MAP_SIZE / 4 (for example 128 for a 512 map).
-const MAP_SIZE : float = 512.0
+## Map size in meters, sea included. Has to be a multiple of every chunk size.
+const MAP_SIZE : float = 1280.0
+## The ground is a grid of squares of this size, each made of two flat triangles.
+const CELL_SIZE : float = 4.0
 
-# Trees and grass are split into square chunks that are built around the
-# camera as it moves, and removed again when they are far away. Only chunks
-# near the camera ever exist, so a bigger map doesn't cost more per frame.
+# The ground always exists as a whole, in chunks so that only the visible ones are
+# drawn. Trees and grass are split into smaller chunks that are built around the
+# camera as it moves, and removed again when they are far away.
+const GROUND_ROOT : String = "GroundChunks"
 const GRASS_ROOT : String = "GrassChunks"
 const TREE_ROOT : String = "TreeChunks"
+const GROUND_CHUNK_SIZE : float = 128.0
 const GRASS_CHUNK_SIZE : float = 16.0
 const TREE_CHUNK_SIZE : float = 32.0
 const GRASS_FADE_MARGIN : float = 10.0
 const CHUNK_UPDATE_INTERVAL : float = 0.1
 const GRASS_CHUNKS_PER_UPDATE : int = 4
 const TREE_CHUNKS_PER_UPDATE : int = 2
+# The ground's normal map repeats after this many meters.
+const GROUND_TEXTURE_SIZE : float = 512.0
 
-@export_range(4, 256, 4) var resolution : int = 128:
-	set(new_resolution):
-		resolution = new_resolution
-		if is_node_ready():
-			update_mesh()
+## Coast, hills, mountains, lakes and forests.
+@export var shape : IslandShape:
+	set(new_shape):
+		if shape and shape.changed.is_connected(_on_shape_edited):
+			shape.changed.disconnect(_on_shape_edited)
+		shape = new_shape
+		if shape:
+			shape.changed.connect(_on_shape_edited)
+		_on_shape_edited()
 
-@export var noise : FastNoiseLite:
-	set(new_noise):
-		if noise and noise.changed.is_connected(update_mesh):
-			noise.changed.disconnect(update_mesh)
-		noise = new_noise
-		if noise:
-			noise.changed.connect(update_mesh)
-		if is_node_ready():
-			update_mesh()
-
-@export_range(4.0, 128.0, 4.0) var height : float = 64:
-	set(new_height):
-		height = new_height
-		_apply_shader_height()
-		if is_node_ready():
-			update_mesh()
-
-@export_group("Performance")
+## A ShaderMaterial that uses terrain.gdshader.
+@export var ground_material : Material:
+	set(new_material):
+		ground_material = new_material
+		for chunk : MeshInstance3D in _get_ground_chunks():
+			chunk.material_override = ground_material
 
 ## Shadows from the terrain itself are expensive on a big map and rarely
 ## visible. Trees and grass still cast shadows onto the terrain either way.
 @export var terrain_casts_shadow : bool = false:
 	set(new_value):
 		terrain_casts_shadow = new_value
-		apply_terrain_shadow()
+		for chunk : MeshInstance3D in _get_ground_chunks():
+			chunk.cast_shadow = _get_ground_shadow()
 
-@export_group("Island")
+@export_group("Water")
 
-## Fades the terrain down to the sea floor towards the edges and adds an
-## ocean. Turn off for the original square terrain with no water.
-@export var island_enabled : bool = true:
-	set(new_enabled):
-		island_enabled = new_enabled
-		if is_node_ready():
-			update_mesh()
-
-## How far from the center (0 = center, 1 = map edge) the land starts to
-## slope down. Lower values give a smaller, rounder island.
-@export_range(0.05, 0.95, 0.05) var island_falloff_start : float = 0.4:
-	set(new_start):
-		island_falloff_start = new_start
-		if is_node_ready():
-			update_mesh()
-
-## Makes the coastline follow the terrain noise instead of a perfect circle.
-@export_range(0.0, 0.5, 0.01) var island_irregularity : float = 0.12:
-	set(new_irregularity):
-		island_irregularity = new_irregularity
-		if is_node_ready():
-			update_mesh()
-
-## Height of the water. Lower it for more land, raise it for more water.
+## Height of the water. The shape's heights are measured from here.
 @export var sea_level : float = 0.0:
 	set(new_level):
 		sea_level = new_level
-		if is_node_ready():
-			update_mesh()
-
-## How far below sea level the sea floor is at the edge of the map.
-@export_range(1.0, 100.0, 1.0) var island_seabed_depth : float = 20.0:
-	set(new_depth):
-		island_seabed_depth = new_depth
-		if is_node_ready():
-			update_mesh()
+		_on_shape_edited()
 
 ## Trees and grass stay at least this far above sea level (keeps the beach bare).
 @export var beach_height : float = 1.5:
 	set(new_height):
 		beach_height = new_height
-		if is_node_ready():
-			clear_trees()
-			clear_grass()
+		_forget_trees()
+		clear_grass()
 
 ## A ShaderMaterial that uses water.gdshader.
 @export var water_material : Material:
@@ -123,23 +97,19 @@ const TREE_CHUNKS_PER_UPDATE : int = 2
 @export var tree_scene : PackedScene:
 	set(new_scene):
 		tree_scene = new_scene
-		if is_node_ready():
-			clear_trees()
+		_forget_trees()
 
-## Total trees across the whole map. Only the ones near the camera are
-## actually created, so this is cheap to raise.
-@export_range(0, 20000, 50) var tree_count : int = 1200:
+## Trees on 100 x 100 m of forest. Meadows have fewer, see the shape.
+@export_range(0, 400, 5) var trees_per_hectare : int = 120:
 	set(new_count):
-		tree_count = new_count
-		if is_node_ready():
-			clear_trees()
+		trees_per_hectare = new_count
+		_forget_trees()
 
-## How far from the camera trees exist, in meters.
+## How far from the camera trees exist, in meters. FarTreesComponent draws the rest.
 @export_range(40.0, 500.0, 10.0) var tree_view_distance : float = 160.0:
 	set(new_distance):
 		tree_view_distance = new_distance
-		if is_node_ready():
-			clear_trees()
+		clear_trees()
 
 ## Left behind by a tree that was cut down. Scaled like the tree.
 @export var stump_scene : PackedScene
@@ -147,34 +117,29 @@ const TREE_CHUNKS_PER_UPDATE : int = 2
 @export var tree_seed : int = 0:
 	set(new_seed):
 		tree_seed = new_seed
-		if is_node_ready():
-			clear_trees()
+		_forget_trees()
 
 ## Trees only spawn between these two heights.
 @export var tree_min_height : float = -128.0:
 	set(new_min):
 		tree_min_height = new_min
-		if is_node_ready():
-			clear_trees()
+		_forget_trees()
 
-@export var tree_max_height : float = 128.0:
+@export var tree_max_height : float = 38.0:
 	set(new_max):
 		tree_max_height = new_max
-		if is_node_ready():
-			clear_trees()
+		_forget_trees()
 
 ## 1.0 = only perfectly flat ground, lower values allow steeper slopes.
 @export_range(0.0, 1.0, 0.01) var tree_min_flatness : float = 0.85:
 	set(new_flatness):
 		tree_min_flatness = new_flatness
-		if is_node_ready():
-			clear_trees()
+		_forget_trees()
 
 @export var tree_scale_range : Vector2 = Vector2(0.8, 1.3):
 	set(new_range):
 		tree_scale_range = new_range
-		if is_node_ready():
-			clear_trees()
+		_forget_trees()
 
 @export_group("Grass")
 
@@ -192,57 +157,53 @@ const TREE_CHUNKS_PER_UPDATE : int = 2
 @export_range(0.1, 6.0, 0.1) var grass_density : float = 1.5:
 	set(new_density):
 		grass_density = new_density
-		if is_node_ready():
-			clear_grass()
+		clear_grass()
 
 ## How far from the camera grass is drawn, in meters.
 @export_range(20.0, 200.0, 5.0) var grass_view_distance : float = 80.0:
 	set(new_distance):
 		grass_view_distance = new_distance
-		if is_node_ready():
-			clear_grass()
+		clear_grass()
 
 @export var grass_seed : int = 0:
 	set(new_seed):
 		grass_seed = new_seed
-		if is_node_ready():
-			clear_grass()
+		clear_grass()
 
 ## Grass only spawns between these two heights.
 @export var grass_min_height : float = -128.0:
 	set(new_min):
 		grass_min_height = new_min
-		if is_node_ready():
-			clear_grass()
+		clear_grass()
 
-@export var grass_max_height : float = 128.0:
+@export var grass_max_height : float = 38.0:
 	set(new_max):
 		grass_max_height = new_max
-		if is_node_ready():
-			clear_grass()
+		clear_grass()
 
 ## 1.0 = only perfectly flat ground, lower values allow steeper slopes.
 @export_range(0.0, 1.0, 0.01) var grass_min_flatness : float = 0.8:
 	set(new_flatness):
 		grass_min_flatness = new_flatness
-		if is_node_ready():
-			clear_grass()
+		clear_grass()
 
 @export var grass_scale_range : Vector2 = Vector2(0.6, 1.2):
 	set(new_range):
 		grass_scale_range = new_range
-		if is_node_ready():
-			clear_grass()
+		clear_grass()
 
 var _chunk_timer : float = 0.0
 var _grass_tuft_mesh : ArrayMesh
+# Height of every corner of the grid, row by row. Empty until it is needed.
+var _heights : PackedFloat32Array = PackedFloat32Array()
+var _is_rebuild_queued : bool = false
+# Filled when a cell is needed. Everyone gets the same array, so don't change it.
+var _trees_by_cell : Dictionary[Vector2i, Array] = {}
 # Ids of trees that were cut down. Filled at runtime by HarvestRegistryComponent.
 var _removed_trees : Dictionary[Vector3i, bool] = {}
 
 func _ready() -> void:
-	_apply_shader_height()
-	apply_terrain_shadow()
-	update_mesh()
+	rebuild()
 
 func _process(delta : float) -> void:
 	_chunk_timer += delta
@@ -251,95 +212,154 @@ func _process(delta : float) -> void:
 	_chunk_timer = 0.0
 	update_chunks()
 
-func apply_terrain_shadow() -> void:
-	if terrain_casts_shadow:
-		cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON
-	else:
-		cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-
-func get_height(x : float, y : float) -> float:
-	var n : float = noise.get_noise_2d(x, y)
-	var h : float = n * height
-	if island_enabled:
-		# Distance from the center: 0 in the middle, 1 at the edge of the map.
-		var d : float = Vector2(x, y).length() / (MAP_SIZE * 0.5)
-		# Always reach the sea floor by the very edge, whatever the noise says.
-		var edge : float = 1.0 - smoothstep(0.85, 1.0, d)
-		# High ground pushes the coast outward, so it isn't a perfect circle.
-		d -= n * island_irregularity
-		var mask : float = (1.0 - smoothstep(island_falloff_start, 1.0, d)) * edge
-		h = lerpf(sea_level - island_seabed_depth, h, mask)
-	return h
-
-func get_normal(x : float, y : float) -> Vector3:
-	var epsilon : float = MAP_SIZE / resolution
-	var normal : Vector3 = Vector3(
-		(get_height(x + epsilon, y) - get_height(x - epsilon, y)) / (2.0 * epsilon),
-		1.0,
-		(get_height(x, y + epsilon) - get_height(x, y - epsilon)) / (2.0 * epsilon),
-	)
-	return normal.normalized()
-
-## Height of the mesh itself, which is what things stand on. The mesh is a grid of
-## flat triangles, so it can be a metre away from get_height() where the ground
-## bends sharply. Use this for objects with a flat bottom.
-func get_surface_height(x : float, y : float) -> float:
-	var step : float = MAP_SIZE / (resolution + 1)
-	var grid := (Vector2(x, y) + Vector2.ONE * MAP_SIZE / 2.0) / step
-	var corner := grid.floor()
-	var part := grid - corner
-	var from := corner * step - Vector2.ONE * MAP_SIZE / 2.0
-	var to := from + Vector2.ONE * step
-	var right : float = get_height(to.x, from.y)
-	var below : float = get_height(from.x, to.y)
+## Height of the ground, as it is drawn and stood on.
+func get_height(x : float, z : float) -> float:
+	_prepare_heights()
+	if _heights.is_empty():
+		return 0.0
+	var side : int = _get_corner_count()
+	var grid_x : float = clampf((x + MAP_SIZE * 0.5) / CELL_SIZE, 0.0, side - 1.001)
+	var grid_z : float = clampf((z + MAP_SIZE * 0.5) / CELL_SIZE, 0.0, side - 1.001)
+	var column : int = int(grid_x)
+	var row : int = int(grid_z)
+	var part_x : float = grid_x - column
+	var part_z : float = grid_z - row
+	var corner : int = row * side + column
+	var right : float = _heights[corner + 1]
+	var below : float = _heights[corner + side]
 	# Every square of the grid is two triangles that share the edge right-below.
-	if part.x + part.y <= 1.0:
-		var near : float = get_height(from.x, from.y)
-		return near + (right - near) * part.x + (below - near) * part.y
-	var far : float = get_height(to.x, to.y)
-	return far + (below - far) * (1.0 - part.x) + (right - far) * (1.0 - part.y)
+	if part_x + part_z <= 1.0:
+		var near : float = _heights[corner]
+		return near + (right - near) * part_x + (below - near) * part_z
+	var far : float = _heights[corner + side + 1]
+	return far + (below - far) * (1.0 - part_x) + (right - far) * (1.0 - part_z)
 
-# Trees and grass must be above this height.
+## Up direction of the ground, evened out over the squares around the position.
+func get_normal(x : float, z : float) -> Vector3:
+	return Vector3(
+		get_height(x - CELL_SIZE, z) - get_height(x + CELL_SIZE, z),
+		2.0 * CELL_SIZE,
+		get_height(x, z - CELL_SIZE) - get_height(x, z + CELL_SIZE),
+	).normalized()
+
+## Trees and grass must be above this height.
 func get_land_floor() -> float:
-	return (sea_level + beach_height) if island_enabled else -INF
+	return sea_level + beach_height
 
-func update_mesh() -> void:
-	var plane : PlaneMesh = PlaneMesh.new()
-	plane.subdivide_depth = resolution
-	plane.subdivide_width = resolution
-	plane.size = Vector2(MAP_SIZE, MAP_SIZE)
-	
-	var plane_arrays := plane.get_mesh_arrays()
-	var vertex_array : PackedVector3Array = plane_arrays[ArrayMesh.ARRAY_VERTEX]
-	var normal_array : PackedVector3Array = plane_arrays[ArrayMesh.ARRAY_NORMAL]
-	var tangent_array : PackedFloat32Array = plane_arrays[ArrayMesh.ARRAY_TANGENT]
-	
-	for i : int in vertex_array.size():
-		var vertex := vertex_array[i]
-		var normal : Vector3 = Vector3.UP
-		var tangent : Vector3 = Vector3.RIGHT
-		if noise:
-			vertex.y = get_height(vertex.x, vertex.z)
-			normal = get_normal(vertex.x, vertex.z)
-			tangent = normal.cross(Vector3.UP)
-		vertex_array[i] = vertex
-		normal_array[i] = normal
-		tangent_array[4 * i] = tangent.x
-		tangent_array[4 * i + 1] = tangent.y
-		tangent_array[4 * i + 2] = tangent.z
-	
-	var array_mesh : ArrayMesh = ArrayMesh.new()
-	array_mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, plane_arrays)
-	mesh = array_mesh
-	update_collision()
+## Builds the whole island again.
+func rebuild() -> void:
+	_is_rebuild_queued = false
+	_build_ground()
+	_update_collision()
 	update_water()
 	# The terrain shape changed, so drop the trees and grass. update_chunks()
 	# rebuilds them around the camera a few chunks at a time.
-	clear_trees()
+	_forget_trees()
 	clear_grass()
 	shape_changed.emit()
 
-func update_collision() -> void:
+func _on_shape_edited() -> void:
+	_heights.clear()
+	_trees_by_cell.clear()
+	# Several values can change at once.
+	if is_node_ready() and not _is_rebuild_queued:
+		_is_rebuild_queued = true
+		rebuild.call_deferred()
+
+func _get_corner_count() -> int:
+	return int(MAP_SIZE / CELL_SIZE) + 1
+
+func _prepare_heights() -> void:
+	if not _heights.is_empty() or not shape:
+		return
+	var side : int = _get_corner_count()
+	_heights.resize(side * side)
+	for row : int in side:
+		var z : float = row * CELL_SIZE - MAP_SIZE * 0.5
+		for column : int in side:
+			_heights[row * side + column] = sea_level + shape.get_height(column * CELL_SIZE - MAP_SIZE * 0.5, z)
+
+func _get_ground_shadow() -> GeometryInstance3D.ShadowCastingSetting:
+	if terrain_casts_shadow:
+		return GeometryInstance3D.SHADOW_CASTING_SETTING_ON
+	return GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+
+func _get_ground_chunks() -> Array[Node]:
+	var root : Node = get_node_or_null(GROUND_ROOT)
+	return root.get_children() if root else []
+
+# Created in code with no owner, like all chunks, so it isn't saved into the scene.
+func _build_ground() -> void:
+	clear_chunks(GROUND_ROOT)
+	_prepare_heights()
+	if _heights.is_empty():
+		return
+	var root := Node3D.new()
+	root.name = GROUND_ROOT
+	add_child(root)
+	var squares : int = int(GROUND_CHUNK_SIZE / CELL_SIZE)
+	var triangles : PackedInt32Array = _get_chunk_triangles(squares)
+	var chunks : int = int(MAP_SIZE / GROUND_CHUNK_SIZE)
+	for chunk_z : int in chunks:
+		for chunk_x : int in chunks:
+			var chunk := MeshInstance3D.new()
+			chunk.name = "chunk_%d_%d" % [chunk_x, chunk_z]
+			chunk.mesh = _build_ground_mesh(chunk_x * squares, chunk_z * squares, squares, triangles)
+			chunk.material_override = ground_material
+			chunk.cast_shadow = _get_ground_shadow()
+			root.add_child(chunk)
+
+func _build_ground_mesh(first_column : int, first_row : int, squares : int, triangles : PackedInt32Array) -> ArrayMesh:
+	var side : int = _get_corner_count()
+	var count : int = (squares + 1) * (squares + 1)
+	var vertices := PackedVector3Array()
+	var normals := PackedVector3Array()
+	var uvs := PackedVector2Array()
+	var tangents := PackedFloat32Array()
+	vertices.resize(count)
+	normals.resize(count)
+	uvs.resize(count)
+	tangents.resize(count * 4)
+	var i : int = 0
+	for row : int in range(first_row, first_row + squares + 1):
+		var above : int = maxi(row - 1, 0) * side
+		var below : int = mini(row + 1, side - 1) * side
+		var z : float = row * CELL_SIZE - MAP_SIZE * 0.5
+		for column : int in range(first_column, first_column + squares + 1):
+			var x : float = column * CELL_SIZE - MAP_SIZE * 0.5
+			var slope_x : float = _heights[row * side + maxi(column - 1, 0)] - _heights[row * side + mini(column + 1, side - 1)]
+			var slope_z : float = _heights[above + column] - _heights[below + column]
+			vertices[i] = Vector3(x, _heights[row * side + column], z)
+			normals[i] = Vector3(slope_x, 2.0 * CELL_SIZE, slope_z).normalized()
+			var tangent : Vector3 = Vector3(2.0 * CELL_SIZE, -slope_x, 0.0).normalized()
+			tangents[4 * i] = tangent.x
+			tangents[4 * i + 1] = tangent.y
+			tangents[4 * i + 2] = tangent.z
+			tangents[4 * i + 3] = 1.0
+			uvs[i] = Vector2(x, z) / GROUND_TEXTURE_SIZE
+			i += 1
+	var arrays : Array = []
+	arrays.resize(Mesh.ARRAY_MAX)
+	arrays[Mesh.ARRAY_VERTEX] = vertices
+	arrays[Mesh.ARRAY_NORMAL] = normals
+	arrays[Mesh.ARRAY_TANGENT] = tangents
+	arrays[Mesh.ARRAY_TEX_UV] = uvs
+	arrays[Mesh.ARRAY_INDEX] = triangles
+	var chunk_mesh := ArrayMesh.new()
+	chunk_mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
+	return chunk_mesh
+
+# The same for every chunk. get_height() depends on where the squares are split.
+func _get_chunk_triangles(squares : int) -> PackedInt32Array:
+	var triangles := PackedInt32Array()
+	for row : int in squares:
+		for column : int in squares:
+			var near : int = row * (squares + 1) + column
+			var below : int = near + squares + 1
+			triangles.append_array([near, near + 1, below, near + 1, below + 1, below])
+	return triangles
+
+func _update_collision() -> void:
 	var body : StaticBody3D = get_node_or_null("StaticBody3D")
 	if not body:
 		push_error("no static body found in terrain")
@@ -349,17 +369,22 @@ func update_collision() -> void:
 		col = CollisionShape3D.new()
 		col.name = "CollisionShape3D"
 		body.add_child(col)
-	col.shape = mesh.create_trimesh_shape()
+	if _heights.is_empty():
+		col.shape = null
+		return
+	# A height map has a point every meter, so it is scaled up, heights included.
+	var map := HeightMapShape3D.new()
+	map.map_width = _get_corner_count()
+	map.map_depth = _get_corner_count()
+	var data : PackedFloat32Array = _heights.duplicate()
+	for i : int in data.size():
+		data[i] /= CELL_SIZE
+	map.map_data = data
+	col.shape = map
+	col.scale = Vector3.ONE * CELL_SIZE
 
 func update_water() -> void:
 	var water : MeshInstance3D = get_node_or_null("Water")
-	
-	if not island_enabled:
-		if water:
-			remove_child(water)
-			water.queue_free()
-		return
-	
 	# Created in code with no owner, so it isn't saved into the scene file.
 	if not water:
 		water = MeshInstance3D.new()
@@ -382,8 +407,15 @@ func clear_chunks(root_name : String) -> void:
 		remove_child(root)
 		root.queue_free()
 
+## Drops the trees around the camera. They are built again in the same places.
 func clear_trees() -> void:
 	clear_chunks(TREE_ROOT)
+
+# Works out again where trees grow.
+func _forget_trees() -> void:
+	_trees_by_cell.clear()
+	clear_trees()
+	trees_changed.emit()
 
 func clear_grass() -> void:
 	clear_chunks(GRASS_ROOT)
@@ -396,16 +428,14 @@ func chunk_center(cell : Vector2i, chunk_size : float) -> Vector2:
 
 # Runs a few times per second for both trees and grass.
 func update_chunks() -> void:
-	if not noise or not mesh:
+	if not shape:
 		return
-	
-	var center_xz : Vector2 = get_stream_center()
 	if grass_density > 0.0:
 		stream_chunks(GRASS_ROOT, GRASS_CHUNK_SIZE, grass_view_distance + GRASS_FADE_MARGIN,
-			GRASS_CHUNKS_PER_UPDATE, center_xz, build_grass_chunk)
-	if tree_scene and tree_count > 0:
+			GRASS_CHUNKS_PER_UPDATE, build_grass_chunk, false)
+	if tree_scene and trees_per_hectare > 0:
 		stream_chunks(TREE_ROOT, TREE_CHUNK_SIZE, tree_view_distance,
-			TREE_CHUNKS_PER_UPDATE, center_xz, build_tree_chunk)
+			TREE_CHUNKS_PER_UPDATE, build_tree_chunk)
 
 ## Where chunks are built around: the game camera. The editor has no game camera,
 ## so there everything is built around the middle of the map instead.
@@ -416,48 +446,61 @@ func get_stream_center() -> Vector2:
 	var local_cam : Vector3 = to_local(cam.global_position)
 	return Vector2(local_cam.x, local_cam.z)
 
-# Removes chunks that are too far from the center, then builds the nearest
-# missing ones (a few per call, so there are no frame spikes).
+## Removes chunks that are too far away, then builds the nearest missing ones (a few
+## per call, so there are no frame spikes). is_solid is for chunks with collision:
+## the server also builds those around the other players.
 func stream_chunks(root_name : String, chunk_size : float, build_distance : float,
-		max_builds : int, center_xz : Vector2, builder : Callable) -> void:
+		max_builds : int, builder : Callable, is_solid : bool = true) -> void:
 	var root : Node3D = get_node_or_null(root_name)
 	if not root:
 		root = Node3D.new()
 		root.name = root_name
 		add_child(root)
 	
+	# x and y are the middle of an area, z is its radius.
+	var camera_xz : Vector2 = get_stream_center()
+	var areas : Array[Vector3] = [Vector3(camera_xz.x, camera_xz.y, build_distance)]
+	# Component scripts don't run in the editor.
+	if is_solid and not Engine.is_editor_hint():
+		for anchor : ChunkAnchorComponent in ChunkAnchorComponent.get_active(get_tree()):
+			var at : Vector3 = to_local(anchor.parent.global_position)
+			areas.append(Vector3(at.x, at.z, minf(anchor.distance, build_distance)))
+	
 	# Remove chunks that are now far away.
-	var free_distance : float = build_distance + chunk_size
 	for chunk : Node3D in root.get_children():
-		var chunk_xz := Vector2(chunk.position.x, chunk.position.z)
-		if chunk_xz.distance_to(center_xz) > free_distance:
+		if _get_distance_to_areas(Vector2(chunk.position.x, chunk.position.z), areas) > chunk_size:
 			root.remove_child(chunk)
 			chunk.queue_free()
 	
-	# Find chunks inside the build radius that don't exist yet.
-	var cells : int = int(MAP_SIZE / chunk_size)
-	var half : float = MAP_SIZE / 2.0
-	var min_x : int = maxi(0, floori((center_xz.x - build_distance + half) / chunk_size))
-	var max_x : int = mini(cells - 1, floori((center_xz.x + build_distance + half) / chunk_size))
-	var min_z : int = maxi(0, floori((center_xz.y - build_distance + half) / chunk_size))
-	var max_z : int = mini(cells - 1, floori((center_xz.y + build_distance + half) / chunk_size))
-	
-	var missing : Array[Vector2i] = []
-	for cz : int in range(min_z, max_z + 1):
-		for cx : int in range(min_x, max_x + 1):
-			var cell := Vector2i(cx, cz)
-			if chunk_center(cell, chunk_size).distance_to(center_xz) > build_distance:
-				continue
-			if root.has_node("chunk_%d_%d" % [cx, cz]):
-				continue
-			missing.append(cell)
+	# Find chunks inside the areas that don't exist yet, with their distance.
+	var last : int = int(MAP_SIZE / chunk_size) - 1
+	var missing : Dictionary[Vector2i, float] = {}
+	for area : Vector3 in areas:
+		var middle := Vector2(area.x, area.y)
+		var reach : Vector2 = Vector2.ONE * area.z
+		var from := Vector2i(((middle - reach + Vector2.ONE * MAP_SIZE * 0.5) / chunk_size).floor()).clampi(0, last)
+		var to := Vector2i(((middle + reach + Vector2.ONE * MAP_SIZE * 0.5) / chunk_size).floor()).clampi(0, last)
+		for cz : int in range(from.y, to.y + 1):
+			for cx : int in range(from.x, to.x + 1):
+				var cell := Vector2i(cx, cz)
+				var distance : float = chunk_center(cell, chunk_size).distance_to(middle)
+				if distance > area.z or root.has_node("chunk_%d_%d" % [cx, cz]):
+					continue
+				missing[cell] = minf(distance, missing.get(cell, INF))
 	
 	# Nearest first.
-	missing.sort_custom(func(a : Vector2i, b : Vector2i) -> bool:
-		return chunk_center(a, chunk_size).distance_squared_to(center_xz) \
-			< chunk_center(b, chunk_size).distance_squared_to(center_xz))
-	for i : int in mini(missing.size(), max_builds):
-		builder.call(root, missing[i])
+	var cells : Array[Vector2i] = missing.keys()
+	cells.sort_custom(func(a : Vector2i, b : Vector2i) -> bool:
+		return missing[a] < missing[b])
+	for i : int in mini(cells.size(), max_builds):
+		builder.call(root, cells[i])
+
+# How far a position is outside of the nearest area. Negative inside.
+func _get_distance_to_areas(at : Vector2, areas : Array[Vector3]) -> float:
+	var nearest : float = INF
+	for area : Vector3 in areas:
+		nearest = minf(nearest, at.distance_to(Vector2(area.x, area.y)) - area.z)
+	return nearest
 
 # ---------------------------------------------------------------- trees ----
 
@@ -492,11 +535,19 @@ func get_tree_node(id : Vector3i) -> Node3D:
 ## Returns the standing tree if there is one; the caller has to free it.
 func remove_tree(id : Vector3i) -> Node3D:
 	_removed_trees[id] = true
+	tree_removed.emit(id)
 	var tree_node : Node3D = get_tree_node(id)
 	if tree_node:
 		tree_node.name = "fallen_tree_%d" % id.z
 		_add_stump(tree_node.get_parent(), tree_node.transform)
 	return tree_node
+
+func is_tree_removed(id : Vector3i) -> bool:
+	return _removed_trees.has(id)
+
+## True while the real trees of a cell exist here.
+func has_tree_chunk(cell : Vector2i) -> bool:
+	return has_node("%s/chunk_%d_%d" % [TREE_ROOT, cell.x, cell.y])
 
 ## Height of the ground under a global position.
 func get_ground_height(at : Vector3) -> float:
@@ -528,28 +579,32 @@ func build_tree_chunk(root : Node3D, cell : Vector2i) -> void:
 				harvestable.id = id
 	
 	root.add_child(chunk)
+	chunk.tree_exiting.connect(tree_chunk_freed.emit.bind(cell))
+	tree_chunk_built.emit(cell)
 
-# Where a chunk's trees are, relative to the chunk node, which sits at the
-# chunk's center. Always the same for the same cell and settings.
+## Where a chunk's trees are, relative to the chunk node, which sits at the
+## chunk's center. Always the same for the same cell and settings.
 func get_tree_transforms(cell : Vector2i) -> Array[Transform3D]:
+	if not _trees_by_cell.has(cell):
+		_trees_by_cell[cell] = _place_trees(cell)
+	return _trees_by_cell[cell]
+
+func _place_trees(cell : Vector2i) -> Array[Transform3D]:
+	var transforms : Array[Transform3D] = []
+	if not shape:
+		return transforms
 	var center : Vector2 = chunk_center(cell, TREE_CHUNK_SIZE)
 	
-	# Seeded from the chunk's position, so a chunk always grows the same
-	# trees even after being removed and rebuilt.
+	# Seeded from the chunk's position, so a chunk always grows the same trees.
 	var rng := RandomNumberGenerator.new()
 	rng.seed = hash(Vector3i(cell.x, cell.y, tree_seed))
 	
-	# tree_count is for the whole map, so each chunk gets its share.
-	var expected : float = tree_count * (TREE_CHUNK_SIZE * TREE_CHUNK_SIZE) / (MAP_SIZE * MAP_SIZE)
-	var target : int = int(expected + rng.randf())
-	
+	var expected : float = trees_per_hectare * TREE_CHUNK_SIZE * TREE_CHUNK_SIZE / 10000.0
 	var half_chunk : float = TREE_CHUNK_SIZE / 2.0
 	var min_y : float = maxf(tree_min_height, get_land_floor())
 	
-	var transforms : Array[Transform3D] = []
-	var attempts : int = 0
-	while transforms.size() < target and attempts < target * 10:
-		attempts += 1
+	# Every spot gets one try, so slopes, beaches and meadows end up with fewer.
+	for i : int in int(expected + rng.randf()):
 		var x : float = center.x + rng.randf_range(-half_chunk, half_chunk)
 		var z : float = center.y + rng.randf_range(-half_chunk, half_chunk)
 		var y : float = get_height(x, z)
@@ -557,6 +612,8 @@ func get_tree_transforms(cell : Vector2i) -> Array[Transform3D]:
 		if y < min_y or y > tree_max_height:
 			continue
 		if get_normal(x, z).y < tree_min_flatness:
+			continue
+		if rng.randf() > shape.get_tree_share(x, z):
 			continue
 		
 		var s : float = rng.randf_range(tree_scale_range.x, tree_scale_range.y)
@@ -648,11 +705,3 @@ func get_grass_tuft_mesh() -> ArrayMesh:
 	st.generate_normals()
 	_grass_tuft_mesh = st.commit()
 	return _grass_tuft_mesh
-
-# Only a ShaderMaterial has shader parameters. Any other material (or none)
-# is left alone, so the setter is safe during scene load and in the editor.
-func _apply_shader_height() -> void:
-	var shader_material : ShaderMaterial = material_override as ShaderMaterial
-	if shader_material == null:
-		return
-	shader_material.set_shader_parameter("height", height * 2.0)

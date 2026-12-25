@@ -13,13 +13,13 @@ static func find_in(node: Node) -> WorldSeedComponent:
 
 ## Every peer. Must be the same number everywhere, from 0 to GameRules.MAX_SEED.
 func apply(world_seed: int) -> void:
-	if !terrain or !terrain.noise or !rock_field or !loot_field or !grave_field:
+	if !terrain or !terrain.shape or !rock_field or !loot_field or !grave_field:
 		push_error("world seed component is missing a reference")
 		return
-	# A copy, because the level's scene file keeps the original.
-	var noise := terrain.noise.duplicate() as FastNoiseLite
-	noise.seed = world_seed
-	terrain.noise = noise
+	# A copy, because the shape's file keeps the original.
+	var shape := terrain.shape.duplicate() as IslandShape
+	shape.island_seed = world_seed
+	terrain.shape = shape
 	terrain.tree_seed = world_seed
 	terrain.grass_seed = world_seed
 	rock_field.rock_seed = world_seed

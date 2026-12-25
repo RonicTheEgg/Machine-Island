@@ -1,0 +1,6 @@
+[gd_scene format=3 uid="uid://8td4ug4x8ksh"]
+
+[ext_resource type="Script" uid="uid://c0ko1atfurjmk" path="res://common/components/scripts/chunk_anchor_component.gd" id="1_scrpt"]
+
+[node name="ChunkAnchorComponent" type="Node"]
+script = ExtResource("1_scrpt")

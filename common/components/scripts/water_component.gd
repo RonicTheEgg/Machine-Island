@@ -7,9 +7,9 @@ const GROUP: StringName = &"water"
 
 @export var terrain: Terrain
 ## Distance from the middle of the island where the current starts, in metres.
-@export var current_start: float = 200.0
+@export var current_start: float = 560.0
 ## Distance where the current is at full strength. Keep it inside the map.
-@export var current_end: float = 250.0
+@export var current_end: float = 620.0
 ## Full strength, back towards the island. Faster than anyone can swim, so
 ## nobody gets past it.
 @export_range(0.0, 20.0, 0.5, "suffix:m/s") var current_speed: float = 7.0
@@ -33,7 +33,7 @@ static func find_for(node: Node) -> WaterComponent:
 
 ## Metres below the surface. Negative above it.
 func get_depth(position: Vector3) -> float:
-	if !terrain or !terrain.island_enabled:
+	if !terrain:
 		return -INF
 	return terrain.global_position.y + terrain.sea_level - position.y
 

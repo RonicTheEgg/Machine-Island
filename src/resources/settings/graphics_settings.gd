@@ -69,21 +69,24 @@ enum Upscaler {
 ## Times the level's own grass density.
 @export_range(0.1, 3.0, 0.05) var grass_density: float = 1.0
 @export_range(20.0, 200.0, 5.0, "suffix:m") var grass_distance: float = 80.0
+## Real trees up to here, simple ones without shadows beyond it.
 @export_range(60.0, 400.0, 10.0, "suffix:m") var tree_distance: float = 160.0
+## No trees at all beyond this.
+@export_range(200.0, 1500.0, 50.0, "suffix:m") var far_tree_distance: float = 1300.0
 
 ## Sets every value to a preset. CUSTOM keeps the values as they are.
 func apply_preset(new_preset: Preset) -> void:
 	preset = new_preset
 	match new_preset:
 		Preset.LOW:
-			_set_values(0.75, AntiAliasing.FXAA, Quality.LOW, 50.0, false, false, false, Quality.LOW, 30.0, 0.5, 50.0, 110.0)
+			_set_values(0.75, AntiAliasing.FXAA, Quality.LOW, 50.0, false, false, false, Quality.LOW, 30.0, 0.5, 50.0, 110.0, 400.0)
 		Preset.MEDIUM:
-			_set_values(1.0, AntiAliasing.FXAA, Quality.MEDIUM, 80.0, false, false, true, Quality.MEDIUM, 45.0, 0.75, 65.0, 140.0)
+			_set_values(1.0, AntiAliasing.FXAA, Quality.MEDIUM, 80.0, false, false, true, Quality.MEDIUM, 45.0, 0.75, 65.0, 140.0, 700.0)
 		Preset.HIGH:
-			_set_values(1.0, AntiAliasing.MSAA_2X, Quality.HIGH, 100.0, false, true, true, Quality.HIGH, 60.0, 1.0, 80.0, 160.0)
+			_set_values(1.0, AntiAliasing.MSAA_2X, Quality.HIGH, 100.0, false, true, true, Quality.HIGH, 60.0, 1.0, 80.0, 160.0, 1300.0)
 			indirect_light = true
 		Preset.ULTRA:
-			_set_values(1.0, AntiAliasing.MSAA_4X, Quality.ULTRA, 150.0, true, true, true, Quality.ULTRA, 90.0, 1.5, 110.0, 220.0)
+			_set_values(1.0, AntiAliasing.MSAA_4X, Quality.ULTRA, 150.0, true, true, true, Quality.ULTRA, 90.0, 1.5, 110.0, 220.0, 1300.0)
 			indirect_light = true
 
 ## Writes every value into a config file section.
@@ -104,7 +107,7 @@ static func preset_from_name(preset_name: String) -> Preset:
 	return Preset.values()[index] if index >= 0 else Preset.CUSTOM
 
 func _set_values(scale: float, aa: AntiAliasing, shadows: Quality, shadow_metres: float, ao: bool, fog: bool,
-		ssr: bool, clouds: Quality, lights: float, grass: float, grass_metres: float, tree_metres: float) -> void:
+		ssr: bool, clouds: Quality, lights: float, grass: float, grass_metres: float, tree_metres: float, far_tree_metres: float) -> void:
 	render_scale = scale
 	anti_aliasing = aa
 	shadow_quality = shadows
@@ -119,6 +122,7 @@ func _set_values(scale: float, aa: AntiAliasing, shadows: Quality, shadow_metres
 	grass_density = grass
 	grass_distance = grass_metres
 	tree_distance = tree_metres
+	far_tree_distance = far_tree_metres
 
 func _get_values() -> Array[Dictionary]:
 	var values: Array[Dictionary] = []

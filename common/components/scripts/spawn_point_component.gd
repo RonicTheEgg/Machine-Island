@@ -46,12 +46,12 @@ func _place() -> void:
 		var follower := child as Node3D
 		if follower:
 			var at := terrain.to_local(follower.global_position - old + marker.global_position)
-			at.y = terrain.get_surface_height(at.x, at.z) + 0.5
+			at.y = terrain.get_height(at.x, at.z) + 0.5
 			follower.global_position = terrain.to_global(at)
 
 # Relative to the terrain. The flattest place found if none is good enough.
 func _find_spot() -> Vector2:
-	if !terrain.noise:
+	if !terrain.shape:
 		return Vector2.INF
 	var rng := RandomNumberGenerator.new()
 	rng.seed = hash(Vector2i(terrain.tree_seed, _SALT))
@@ -70,12 +70,12 @@ func _find_spot() -> Vector2:
 
 # How uneven the ground around a spot is. INF if a part of it is beach or sea.
 func _get_step(at: Vector2) -> float:
-	var middle := terrain.get_surface_height(at.x, at.y)
+	var middle := terrain.get_height(at.x, at.y)
 	if middle < terrain.get_land_floor():
 		return INF
 	var step := 0.0
 	for around: Vector2 in _get_ring(at):
-		var height := terrain.get_surface_height(around.x, around.y)
+		var height := terrain.get_height(around.x, around.y)
 		if height < terrain.get_land_floor():
 			return INF
 		step = maxf(step, absf(height - middle))
@@ -83,9 +83,9 @@ func _get_step(at: Vector2) -> float:
 
 # So nobody appears inside the ground on a slope.
 func _get_highest(at: Vector2) -> float:
-	var highest := terrain.get_surface_height(at.x, at.y)
+	var highest := terrain.get_height(at.x, at.y)
 	for around: Vector2 in _get_ring(at):
-		highest = maxf(highest, terrain.get_surface_height(around.x, around.y))
+		highest = maxf(highest, terrain.get_height(around.x, around.y))
 	return highest
 
 func _get_ring(at: Vector2) -> PackedVector2Array:

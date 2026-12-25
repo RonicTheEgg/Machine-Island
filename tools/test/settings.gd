@@ -27,6 +27,7 @@ func sp() -> void:
 	set_preset(GraphicsSettings.Preset.LOW); await w(1.5)
 	ok("Low turns the costly effects off", !e.ssr_enabled and !e.ssil_enabled and !e.volumetric_fog_enabled and e.glow_enabled and sun().directional_shadow_mode == DirectionalLight3D.SHADOW_PARALLEL_2_SPLITS and is_equal_approx(sun().directional_shadow_max_distance, 50.0))
 	ok("Low: cheaper clouds, less grass, nearer trees (%s, %.2f, %.0f)" % [sky().get_shader_parameter("march_steps"), terrain().grass_density, terrain().tree_view_distance], sky().get_shader_parameter("march_steps") == 24 and is_equal_approx(terrain().grass_density, 0.75) and is_equal_approx(terrain().tree_view_distance, 110.0) and e.sky.radiance_size == Sky.RADIANCE_SIZE_64)
+	ok("Low: far trees end nearer", is_equal_approx(FarTreesComponent.find_in(terrain()).view_distance, 400.0))
 	ok("Low: render scale and FXAA", is_equal_approx(get_viewport().scaling_3d_scale, 0.75) and get_viewport().screen_space_aa == Viewport.SCREEN_SPACE_AA_FXAA and get_viewport().msaa_3d == Viewport.MSAA_DISABLED)
 	ok("levels were told once", heard[0] == 1)
 	var glow := NightGlowComponent.find_in(main().get_node("World/EntityRoot").get_children().filter(func(n): return n is Player)[0])

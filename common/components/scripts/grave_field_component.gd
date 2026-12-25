@@ -115,11 +115,10 @@ func _ready() -> void:
 
 func _process(delta: float) -> void:
 	_update_timer += delta
-	if _update_timer < UPDATE_INTERVAL or !terrain.noise:
+	if _update_timer < UPDATE_INTERVAL or !terrain.shape:
 		return
 	_update_timer = 0.0
-	terrain.stream_chunks(CHUNK_ROOT, CHUNK_SIZE, view_distance, CHUNKS_PER_UPDATE,
-		terrain.get_stream_center(), _build_chunk)
+	terrain.stream_chunks(CHUNK_ROOT, CHUNK_SIZE, view_distance, CHUNKS_PER_UPDATE, _build_chunk)
 
 static func find_in(node: Node) -> GraveFieldComponent:
 	return ComponentFinder.find(node, GraveFieldComponent) as GraveFieldComponent
@@ -170,7 +169,7 @@ func find_spawn_spot(around: Vector3, min_distance: float, max_distance: float, 
 		if absf(at.x) > half or absf(at.y) > half:
 			continue
 		if _is_ground_ok(at, spawn_flatness) and rock_field.is_clear(at, 1.0) and loot_field.is_clear(at, 1.0):
-			return terrain.to_global(Vector3(at.x, terrain.get_surface_height(at.x, at.y), at.y))
+			return terrain.to_global(Vector3(at.x, terrain.get_height(at.x, at.y), at.y))
 	return Vector3.INF
 
 func _get_cell(at: Vector3) -> Vector2i:
@@ -242,7 +241,7 @@ func _generate() -> void:
 	_stones.clear()
 	_beds.clear()
 	_ids_by_cell.clear()
-	if !terrain or !terrain.noise or !rock_field or !loot_field or stone_scenes.is_empty():
+	if !terrain or !terrain.shape or !rock_field or !loot_field or stone_scenes.is_empty():
 		return
 	var sites: Array[Vector2] = []
 	for yard: int in graveyard_count:
@@ -298,7 +297,7 @@ func _is_free(at: Vector2) -> bool:
 	return rock_field.is_clear(at, GRAVE_RADIUS) and loot_field.is_clear(at, GRAVE_RADIUS)
 
 func _is_ground_ok(at: Vector2, flatness: float) -> bool:
-	var height := terrain.get_surface_height(at.x, at.y)
+	var height := terrain.get_height(at.x, at.y)
 	if height < terrain.get_land_floor() + beach_clearance:
 		return false
 	return _get_slope(at).y >= flatness
@@ -307,9 +306,9 @@ func _is_ground_ok(at: Vector2, flatness: float) -> bool:
 func _get_slope(at: Vector2) -> Vector3:
 	var s := SLOPE_SAMPLE
 	return Vector3(
-		terrain.get_surface_height(at.x - s, at.y) - terrain.get_surface_height(at.x + s, at.y),
+		terrain.get_height(at.x - s, at.y) - terrain.get_height(at.x + s, at.y),
 		2.0 * s,
-		terrain.get_surface_height(at.x, at.y - s) - terrain.get_surface_height(at.x, at.y + s),
+		terrain.get_height(at.x, at.y - s) - terrain.get_height(at.x, at.y + s),
 	).normalized()
 
 func _is_far_from(at: Vector2, others: Array[Vector2], distance: float) -> bool:
@@ -321,7 +320,7 @@ func _is_far_from(at: Vector2, others: Array[Vector2], distance: float) -> bool:
 func _add_grave(at: Vector2, yaw: float, rng: RandomNumberGenerator) -> void:
 	# Lies on the slope and a little in the ground, so no edge floats.
 	var up := _get_slope(at)
-	var origin := Vector3(at.x, terrain.get_surface_height(at.x, at.y), at.y) - up * 0.05
+	var origin := Vector3(at.x, terrain.get_height(at.x, at.y), at.y) - up * 0.05
 	_transforms.append(Transform3D(Basis(Quaternion(Vector3.UP, up)) * Basis(Vector3.UP, yaw), origin))
 	_stones.append(rng.randi() % stone_scenes.size())
 	var has_bed := !bed_scenes.is_empty() and rng.randf() < bed_share

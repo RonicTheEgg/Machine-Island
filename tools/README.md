@@ -21,7 +21,7 @@ python tools/test/run.py inventory      # double click, dragging, held drop key,
 python tools/test/run.py daynight       # clock, sun and moon light, night glow, day label, same time on every peer, late joiner
 python tools/test/run.py food           # hunger, starving, eating, potions, placing a campfire, fuel, the stand, cooking, breaking, refused requests, late joiner
 python tools/test/run.py loot           # container and zombie drops, crystals, opened and picked up by a client, death, late joiner
-python tools/test/run.py seed           # typed and random seeds, spawn point on 60 islands, nothing before Play, the same island on every peer, late joiner
+python tools/test/run.py seed           # typed and random seeds, spawn point, mountains and lakes on 60 islands, collision, far trees, solid chunks around far players, nothing before Play, the same island on every peer, late joiner
 python tools/test/run.py chat           # names, player list, name tags, typing, popups, commands, permissions, kick and ban
 python tools/test/run.py zombies        # graves, night count, emerging, hearing, chase, attacks and blocks, tools, drops, burrowing, swimming and drowning in deep water, pushing items, every peer, late joiner
 python tools/test/run.py shots          # knocked-state screenshots (host + client)
@@ -65,7 +65,9 @@ The test scripts are quick scratch code and are not held to the game's typed-GDS
 Worked in Dec 2026, when the shell can't reach the computer:
 
 - Godot: `https://github.com/godotengine/godot/releases/download/4.8-stable/Godot_v4.8-stable_linux.x86_64.zip`.
-- Clone the public GitHub repo with `GIT_LFS_SKIP_SMUDGE=1`, then copy in files that are newer in the folder. LFS files can't be downloaded there: copy the `.glb` and `.fbx` files that scenes and resources refer to (about 80) from the folder, and replace the other pointer files with a tiny `.png` and a silent `.ogg`. Screenshots then show shapes, not textures.
+- Clone the public GitHub repo with `GIT_LFS_SKIP_SMUDGE=1`, then copy in files that are newer in the folder. LFS files can't be downloaded there: copy the `.glb` and `.fbx` files that scenes and resources refer to (about 80, the ones in `assets/**/*.tscn` too, such as `crystal.fbx`) from the folder, delete the other `.glb`, `.fbx` and `.gltf` pointers with their `.import` files, and replace the other pointer files with a tiny `.png` and a silent `.ogg`. Screenshots then show shapes, not textures.
+- Headless Godot keeps no `MultiMesh` transforms, so the check that a cut tree disappears from the far trees is in `seed-shots`.
+- Run a suite on the unchanged code first: some checks fail now and then (todo 131, 136, 159). `knock` and `items` need open, flat ground around the `PlayerSpawn` in `map.tscn` (seed 0), so move the marker to such a spot when the island changes.
 - One suite at a time, they share port 7799. Each takes 1 to 4 minutes, so split them over several commands.
 
 ## Not covered

@@ -1,0 +1,6 @@
+[gd_scene format=3 uid="uid://dperheto1kexg"]
+
+[ext_resource type="Script" uid="uid://dwh84vwiq55aw" path="res://common/components/scripts/far_trees_component.gd" id="1_scrpt"]
+
+[node name="FarTreesComponent" type="Node"]
+script = ExtResource("1_scrpt")

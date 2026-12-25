@@ -17,6 +17,8 @@ const CHUNKS_PER_UPDATE: int = 2
 ## Tries per cluster. Only a small part of the map is land, less is steep.
 const CLUSTER_ATTEMPTS: int = 3000
 const ROCK_ATTEMPTS: int = 12
+## Steeper ground than this can't be walked on, so nobody could mine there.
+const MIN_FLATNESS: float = 0.72
 ## The models are about 0.8 wide before scaling.
 const ROCK_RADIUS: float = 0.4
 
@@ -99,11 +101,10 @@ func _ready() -> void:
 
 func _process(delta: float) -> void:
 	_update_timer += delta
-	if _update_timer < UPDATE_INTERVAL or !terrain.noise:
+	if _update_timer < UPDATE_INTERVAL or !terrain.shape:
 		return
 	_update_timer = 0.0
-	terrain.stream_chunks(CHUNK_ROOT, CHUNK_SIZE, view_distance, CHUNKS_PER_UPDATE,
-		terrain.get_stream_center(), _build_chunk)
+	terrain.stream_chunks(CHUNK_ROOT, CHUNK_SIZE, view_distance, CHUNKS_PER_UPDATE, _build_chunk)
 
 static func find_in(node: Node) -> RockFieldComponent:
 	return ComponentFinder.find(node, RockFieldComponent) as RockFieldComponent
@@ -206,7 +207,7 @@ func _generate() -> void:
 	_scenes.clear()
 	_ids_by_cell.clear()
 	_tree_spots.clear()
-	if !terrain or !terrain.noise or rock_scenes.is_empty():
+	if !terrain or !terrain.shape or rock_scenes.is_empty():
 		return
 	var centers: Array[Vector2] = []
 	# Every cluster places at least one rock, unless the island is full.
@@ -239,12 +240,15 @@ func _is_in_zone(at: Vector2, zone: Zone) -> bool:
 	var height := terrain.get_height(at.x, at.y)
 	if height < terrain.get_land_floor():
 		return false
+	var flatness := terrain.get_normal(at.x, at.y).y
+	if flatness < MIN_FLATNESS:
+		return false
 	match zone:
 		Zone.HIGH:
 			return height >= high_ground
 		Zone.STEEP:
-			return terrain.get_normal(at.x, at.y).y < terrain.tree_min_flatness
-	return terrain.get_normal(at.x, at.y).y >= terrain.tree_min_flatness
+			return flatness < terrain.tree_min_flatness
+	return flatness >= terrain.tree_min_flatness
 
 func _is_far_from(at: Vector2, others: Array[Vector2], distance: float) -> bool:
 	for other: Vector2 in others:

@@ -100,6 +100,7 @@
 [ext_resource type="PackedScene" uid="uid://jfy6q3jh1njg" path="res://common/components/scenes/voice_component.tscn" id="s_voice"]
 [ext_resource type="PackedScene" uid="uid://lbu3ohwie1ig" path="res://common/components/scenes/forced_move_component.tscn" id="50_fmove"]
 [ext_resource type="PackedScene" uid="uid://dtsungrni28xl" path="res://common/components/scenes/overhead_component.tscn" id="51_ovrhd"]
+[ext_resource type="PackedScene" uid="uid://8td4ug4x8ksh" path="res://common/components/scenes/chunk_anchor_component.tscn" id="52_ancho"]
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_ce5xn"]
 resource_name = "skin"
@@ -1341,6 +1342,9 @@ knock = NodePath("../KnockComponent")
 [node name="OverheadComponent" parent="Components" node_paths=PackedStringArray("parent", "visual") instance=ExtResource("51_ovrhd")]
 parent = NodePath("../..")
 visual = NodePath("../../Root")
+
+[node name="ChunkAnchorComponent" parent="Components" node_paths=PackedStringArray("parent") instance=ExtResource("52_ancho")]
+parent = NodePath("../..")
 
 [node name="AnimationPlayer" type="AnimationPlayer" parent="." unique_id=851640121]
 libraries/attack = ExtResource("5_nor3r")

@@ -1,22 +1,25 @@
 # Machine Island todo
 
-Version 0.39.0-dev (versioning rules in `architecture.md`). Each finished patch or feature bumps it.
+Version 0.40.0-dev (versioning rules in `architecture.md`). Each finished patch or feature bumps it.
 
-Work top to bottom, one item per branch. Finished items are deleted (how they work is in `architecture.md`, what was decided in `design.md`). Numbers are never reused; the next free one is 171.
+Work top to bottom, one item per branch. Finished items are deleted (how they work is in `architecture.md`, what was decided in `design.md`). Numbers are never reused; the next free one is 178.
 
 ## 1. World foundation
-139. [ ] feature: bigger main island with chunking
-112. [ ] feature: isolated islands with chests that hold rare loot, some with statues (reached by swimming, within about 80 m of shore; the current should only act at the map edge, it starts 200 m from the middle now; `chest_open` and `chest_close` sounds are ready)
+171. [ ] feature: bushes and general foliage from `assets/models/world/foliage` (placed from the world seed; wild plants and bushes give food and seeds; use `IslandShape.get_tree_share()` to tell forest from meadow; check draw cost and the relay budget for harvested plants)
+112. [ ] feature: isolated islands with chests that hold rare loot, some with statues (reached by swimming, within about 80 m of shore; the current starts 560 m from the middle and the main island reaches up to 540 m, so the map or the current has to grow for them; each can be an `IslandShape` of its own; `chest_open` and `chest_close` sounds are ready)
 167. [ ] feature: raft and paddles (up to 4 players, one paddle each, more paddles go faster; check the relay budget for a moving synced raft)
+67. [ ] feature: rework the UI with the new pack in `assets/models/ui/interface` (menus, inventory, hotbar, pause menu; build on `src/ui/ui_theme.tres`; before any new screen)
 
 ## 2. Food and animals
-119. [ ] patch: only sync zombies near each player (`MultiplayerSynchronizer` visibility filters), and measure the zombie traffic over the real relay
+119. [ ] patch: only sync zombies near each player (`MultiplayerSynchronizer` visibility filters), and measure the zombie traffic over the real relay; matters more on the big island, where players are often far apart
 157. [ ] feature: animals and hunting (bull, cow, deer, stag, fox, wolf, donkey, horse, white horse, husky from the user's pack; some fight back; slow respawn; all drop raw meat; check the relay budget before syncing them)
+172. [ ] feature: farming (till soil, plant seeds, water crops, rain waters them; crop models in `assets/models/world/foliage`; synced and saved; needs 171)
 161. [ ] patch: zombies drop nothing (remove the meat and crystal drops from `zombie.tres`, rename zombie meat to raw meat, update the `zombies` and `food` tests; with 157, or meat has no source until then)
 40. [ ] feature: fishing with a bucket (minigame not designed)
 
 ## 3. Crafting and base
 35. [ ] feature: processing stations: construction bench (general crafting and buildings), grinder (refining), anvil (make tools); basic recipes known from the start, the rest need blueprints
+173. [ ] feature: brewing with mushrooms (healing potions, buff potions, poisons or throwables; needs 171 and 35)
 165. [ ] feature: knife (`Knife.fbx`; a weapon before guns, made at a station)
 166. [ ] feature: wooden torch and flashlight (torch lit at a campfire and runs out; `Flashlight.fbx` with batteries from loot, the Adventurer and crafting; needed for the bunker)
 37. [ ] feature: building system with the hammer (fence perimeter, wood frames, plank walls, walls, beds, tents, chests, canvas roof (`structure-canvas`); grow it out of `BuildComponent`, which places the campfire with B now, and tell players about the key; pieces snap to a grid and zombies can damage them at night)
@@ -54,6 +57,7 @@ Work top to bottom, one item per branch. Finished items are deleted (how they wo
 ## 6. More features (not needed to finish a run)
 160. [ ] feature: taming and riding (feed donkeys, horses and huskies; ride donkeys and horses; husky follows or stays, attacks your target, warns of zombies, carries a small bag; tamed animals are knocked and revived; with 157)
 162. [ ] feature: fox theft (a fast fox now and then steals any item from a player chest; drops it if hit or killed; burrows and takes it once no player sees it; model `assets/models/world/animals/Fox.gltf`; needs the chests of 37 and 157)
+174. [ ] feature: more cooking (recipes from crops and other food; needs 172; not designed yet)
 156. [ ] feature: traps and base defenses (bear trap, open and closed models in `assets/models/world/props`; with 37)
 155. [ ] feature: backpacks and armor (backpack model added)
 146. [ ] feature: rain (zombies hear less, lower visibility, open fires burn out faster)
@@ -70,7 +74,6 @@ Work top to bottom, one item per branch. Finished items are deleted (how they wo
 86. [ ] patch: late joiners don't see a revive that is already running (the reviver stands until the revive ends); `ReviveComponent` has no `request_state()` yet
 88. [ ] patch: a carried player has no collision, so it passes through trees and walls in its carrier's arms (it is put down in front of the carrier, never inside a wall)
 85. [ ] patch: items lying on a rock or tree that gets harvested may hang in the air (only a removed item wakes the items around it, `SettleComponent.wake()`)
-80. [ ] patch: some rocks and trees float above or sink into the ground (about 50 rocks and 65 trees are more than 0.3 m too high, up to 1.3 m): they are placed with `Terrain.get_height()`, but the mesh is coarser. Use `get_surface_height()`, like the boxes and barrels do
 64. [ ] patch: ignore the pause key while the main menu is open (closing the pause menu there captures the mouse)
 63. [ ] patch: show the room id in the pause menu while hosting (after Play the host can't see or copy it anymore)
 66. [ ] patch: use `screen_relative` instead of `relative` for mouse look in `camera_component.gd` (`relative` is scaled by the window stretch, so sensitivity changes with the window size)
@@ -80,8 +83,8 @@ Work top to bottom, one item per branch. Finished items are deleted (how they wo
 98. [ ] patch: a pickaxe or any other wrong tool on a tree plays the punch sound (`tree_punch` is the weak hit sound)
 
 ## 8. Polish, tuning and testing
-150. [ ] feature: island ambience, menu music and boss music (needs the files)
-67. [ ] feature: remaster the UI elements (menus, inventory, hotbar, pause menu) with the Kenney UI pack in `assets/models/ui/general`; build on `src/ui/ui_theme.tres`, which already sets the Kenney font
+150. [ ] feature: ambient noises for the island, menu music and boss music (needs the files)
+175. [ ] feature: fireflies and ambient particles such as falling leaves (local to each player, nothing synced)
 45. [ ] patch: sand color near the shoreline in the terrain shader (then also use different footsteps on sand, see `FootstepComponent`)
 111. [ ] feature: beaches (with 45)
 47. [ ] patch: raise the arm while holding an item, as other players see it (the grip is right since 0.12.1, but the arm hangs down in idle; the local arm is already raised into view)
@@ -99,6 +102,8 @@ Work top to bottom, one item per branch. Finished items are deleted (how they wo
 117. [ ] patch: tune zombies in the editor: the hit times, damage factors and speeds of the moves in `zombie.tres` (found from the arm swings in the clips, not seen), `emerge_speed`, `alert_speed` and the walk and run clip speeds on `ZombieAnimationComponent`, the glow, and whether `burrow_up` looks like coming out of the ground (it starts lying flat 1.2 m ahead; a sink into the ground may be needed)
 132. [ ] patch: tune hunger, the food values, the eating pose (`_MOUTH_OFFSET` in `HeldItemComponent`) and the fire's light and flames by playing
 163. [ ] patch: tune potions by playing: the health and `heal_time` in `health_potion_small.tres` and `health_potion_large.tres`, their chances in `barrel.tres` and `cardboard_box.tres`, the grip (`held_position`) and the drinking pose (`_DRINK_OFFSET`, `_DRINK_TURN` and `_GULP_TURN` in `HeldItemComponent`); they land with the stone sound until there is a glass sound file
+176. [ ] patch: tune the big island by playing, in `src/resources/island_definitions/main_island.tres` (mountains, lakes, coast, forest size) and `map.tscn` (`trees_per_hectare`, rock and grave counts, `fog_density`, the rock color and heights in the ground material), and check the frame rate in a dense forest and from a peak
+177. [ ] patch: the far trees swap to real ones at once at the tree distance; fade them if it is noticeable, and check they aren't too bright at night
 158. [ ] patch: tune crystals by playing: the drop rates (`bonus_drops` in `barrel.tres` and `cardboard_box.tres`), the glow (`emission_energy_multiplier` in `crystal_material.tres`) and the grip (`held_position` and `held_scale` in `crystal.tres`); they land with the stone sound until there is a sound file of their own
 170. [ ] patch: tune the chat and names by playing: size and heights of the name tag and popup (`overhead_component.tscn`), how long lines and popups stay (`ChatLine`, `HeadPopupComponent`), the fling (`FLING_SPEED` in `player_commands.gd`), and test names, chat, kick and ban over the real relay
 108. [ ] patch: tune day and night by eye (colours and energies on `SkyLightComponent` in `map.tscn`, the glow on `night_glow_component.tscn`; built without seeing it in the engine), and check how the moving sun's shadows look
@@ -107,14 +112,13 @@ Work top to bottom, one item per branch. Finished items are deleted (how they wo
 75. [ ] patch: remove the `TestResources` node from `map.tscn` once the resources can be gathered (the stone and scrap metal are already gone, meat comes from animals with 157, fish with 40; planks with 35)
 
 ## 9. Cleanup
-169. [ ] patch: `map.tscn` stores the generated terrain mesh and collision (3.8 MB), but both are built again from the seed at every start; keep them out of the file
 51. [ ] patch: remove the leftover `.tscn*.tmp` files in `src/ui` and `src/core/main_game`
 54. [ ] patch: report to NodeTunnel `relay-server` that reliable packets are acknowledged and then dropped under its rate limit
 97. [ ] patch: delete `src/resources/sounds/player_hurt.tres`, `tree_cut.tres` and `tree_land.tres` (no longer used)
 125. [ ] asset: rename the player hit clips to snake_case like the others (`Big Hit To Head.fbx` and so on) in the FileSystem dock, and update `source_file` in `player_retarget.tres` to match
 121. [ ] patch: `zombie.tscn` carries its own copy of the player's model and skeleton (147 KB); move the model into one scene both use
 122. [ ] patch: delete `assets/models/characters/characterMedium.fbx` if nothing else will use it (zombies use the player's model)
-123. [ ] patch: the project instructions call layer 2 "Player", but players are on layer 1 with the world; only the knocked hitbox is on 2 (zombies are on 3)
+123. [ ] patch: the project settings call layer 2 "Player", but players are on layer 1 with the world; only the knocked hitbox is on 2 (zombies are on 3)
 109. [ ] patch: delete or shrink the source of `night_sky.png` if the repo gets heavy (43 MB, 16384 x 8192; the game imports it at 8192 x 4096)
 
 ## 10. Platforms and local play
