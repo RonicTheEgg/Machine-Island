@@ -1,0 +1,24 @@
+[gd_resource type="Resource" script_class="ItemData" format=3 uid="uid://blaxbqmrdguy"]
+
+[ext_resource type="Script" uid="uid://dqycjdmclb2kh" path="res://src/resources/item_definitions/item_data.gd" id="1_itemda"]
+[ext_resource type="PackedScene" uid="uid://b81s2h6sfnax" path="res://assets/models/world/foliage/berries_model.tscn" id="2_berrie"]
+[ext_resource type="Texture2D" uid="uid://ds3rnx6gsaig" path="res://assets/models/ui/icons/inventory/berries.png" id="3_berrie"]
+[ext_resource type="Script" uid="uid://b7otwgxgxixf" path="res://src/resources/item_definitions/food_data.gd" id="4_foodda"]
+
+[sub_resource type="Resource" id="Resource_food"]
+script = ExtResource("4_foodda")
+hunger = 5
+eat_time = 1.0
+
+[resource]
+script = ExtResource("1_itemda")
+item_name = "Berries"
+item_type = 3
+icon = ExtResource("3_berrie")
+world_scene_path = "uid://d7cm8j42v3e6"
+held_scene = ExtResource("2_berrie")
+held_position = Vector3(-0.216, 0.160, -0.204)
+held_rotation = Vector3(0, 0, 90)
+held_scale = 1.15
+view_scale = 0.85
+food_data = SubResource("Resource_food")

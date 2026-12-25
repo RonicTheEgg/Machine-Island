@@ -1,0 +1,6 @@
+[gd_scene format=3 uid="uid://bxmb45x7rp2k"]
+
+[ext_resource type="Script" uid="uid://btgr6pictsrd" path="res://common/components/scripts/forageable_component.gd" id="1_forage"]
+
+[node name="ForageableComponent" type="Node"]
+script = ExtResource("1_forage")

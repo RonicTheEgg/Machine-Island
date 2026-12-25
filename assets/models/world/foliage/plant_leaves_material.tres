@@ -1,0 +1,10 @@
+[gd_resource type="ShaderMaterial" format=3 uid="uid://cabrjtkljp1l"]
+
+[ext_resource type="Shader" uid="uid://bpfr1x51dvby" path="res://src/shaders/plant_sway.gdshader" id="1_plants"]
+
+[resource]
+render_priority = 0
+shader = ExtResource("1_plants")
+shader_parameter/albedo = Color(0.23529, 0.64706, 0.47451, 1)
+shader_parameter/sway_speed = 1.0
+shader_parameter/wind_direction = Vector2(1, 0.3)

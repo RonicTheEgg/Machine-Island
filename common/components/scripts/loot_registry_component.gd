@@ -30,8 +30,8 @@ func get_distance(id: int, from: Vector3) -> float:
 	return Vector2(base.x - from.x, base.z - from.z).length()
 
 ## Server and singleplayer. Opens a container once and drops what is in it.
-## Returns false if it was open already.
-func open(id: int, opener_id: int, spawner: EntitySpawner) -> bool:
+## Returns false if it was open already. luck is the opener's, 0 is none.
+func open(id: int, opener_id: int, spawner: EntitySpawner, luck: float = 0.0) -> bool:
 	if !field.has_container(id):
 		return false
 	if _opened.has(id):
@@ -39,7 +39,7 @@ func open(id: int, opener_id: int, spawner: EntitySpawner) -> bool:
 		if NetworkHandler.using_multiplayer and opener_id != multiplayer.get_unique_id():
 			_receive_state.rpc_id(opener_id, PackedInt32Array([id]))
 		return false
-	var items := field.get_data(id).roll_items()
+	var items := field.get_data(id).roll_items(luck)
 	_mark_open(id, true, items.size())
 	for peer_id: int in NetworkHandler.world_peers:
 		_show_open.rpc_id(peer_id, id, items.size())

@@ -14,6 +14,8 @@ const SIDE_STEP_TIME: float = 1.0
 @export var parent: CharacterBody3D
 ## Floats it in deep water. Without one it never goes in.
 @export var swim: ZombieSwimComponent
+## Bushes slow it down. Optional.
+@export var undergrowth: UndergrowthComponent
 ## Water deeper than this ahead stops it, in metres.
 @export_range(0.0, 10.0, 0.1, "suffix:m") var max_wade_depth: float = 1.0
 ## How far ahead it looks for water, in metres.
@@ -58,7 +60,7 @@ func _physics_process(delta: float) -> void:
 		if _is_water_ahead(direction):
 			is_blocked = true
 		else:
-			wanted = direction * (swim.limit_speed(_speed) if swimming else _speed)
+			wanted = direction * (swim.limit_speed(_speed) if swimming else _speed * _get_speed_factor())
 	elif _face_point.is_finite():
 		var to_face := _flat(_face_point - parent.global_position)
 		if !to_face.is_zero_approx():
@@ -91,6 +93,9 @@ func stop(point: Vector3 = Vector3.INF) -> void:
 ## Server. True once it stands at its goal, or has none.
 func has_arrived() -> bool:
 	return !_goal.is_finite() or _flat(_goal - parent.global_position).length() <= ARRIVE_DISTANCE
+
+func _get_speed_factor() -> float:
+	return undergrowth.get_speed_factor() if undergrowth else 1.0
 
 func _turn_toward(direction: Vector3, delta: float) -> void:
 	var yaw := atan2(direction.x, direction.z)

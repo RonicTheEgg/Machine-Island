@@ -7,13 +7,14 @@ class_name WorldSeedComponent extends Node
 @export var rock_field: RockFieldComponent
 @export var loot_field: LootFieldComponent
 @export var grave_field: GraveFieldComponent
+@export var forage_field: ForageFieldComponent
 
 static func find_in(node: Node) -> WorldSeedComponent:
 	return ComponentFinder.find(node, WorldSeedComponent) as WorldSeedComponent
 
 ## Every peer. Must be the same number everywhere, from 0 to GameRules.MAX_SEED.
 func apply(world_seed: int) -> void:
-	if !terrain or !terrain.shape or !rock_field or !loot_field or !grave_field:
+	if !terrain or !terrain.shape or !rock_field or !loot_field or !grave_field or !forage_field:
 		push_error("world seed component is missing a reference")
 		return
 	# A copy, because the shape's file keeps the original.
@@ -25,3 +26,4 @@ func apply(world_seed: int) -> void:
 	rock_field.rock_seed = world_seed
 	loot_field.loot_seed = world_seed
 	grave_field.grave_seed = world_seed
+	forage_field.forage_seed = world_seed

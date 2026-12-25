@@ -1,6 +1,6 @@
 # Machine Island design
 
-Version 0.40.0-dev (versioning rules in `architecture.md`).
+Version 0.41.0-dev (versioning rules in `architecture.md`).
 
 Co-op multiplayer survival game made with Godot 4.8. The core loop is not finalized; this file records what is decided and what is open.
 
@@ -87,7 +87,7 @@ Co-op multiplayer survival game made with Godot 4.8. The core loop is not finali
 - They have a faint glow at night, fainter than players.
 
 ## Health
-- Players have 100 health. Your own is shown in a bar above the hotbar.
+- Players have 100 health. Your own is shown in a bar above the hotbar. Lost health stays white for a moment, health that comes back shows green first.
 - Falling hurts from about 6 m and kills from about 25 m. Normal jumps are free.
 - A hit takes 5 health with bare hands, 15 with the starter pickaxe and 20 with the starter axe. Hitting a player wears the tool.
 - After 8 seconds without damage, 1 health comes back every 3 seconds, but only up to half. The rest needs food or potions.
@@ -151,6 +151,7 @@ Co-op multiplayer survival game made with Godot 4.8. The core loop is not finali
 - Rocks come in clusters of 2 to 4: among the trees, on high ground and on steep slopes, never on the beach. They shrink with every hit, then burst, and do not grow back during a session.
 - Metal comes from scrap metal, found in barrels and cardboard boxes. There is no ore.
 - Kill animals for meat, see Animals. Zombies drop nothing.
+- Pick wild plants, see Wild plants.
 - Potions give positive effects. For now they only heal, see Survival.
 - Loot cardboard boxes (meh loot) and barrels (good loot). Hold interact to open: 1 second for a box, 2 for a barrel.
 - A box gives 1 to 2 items, a barrel 3 to 5: scrap metal and planks, and rarely a spare starter axe or pickaxe. The loot pops out on the ground, for anyone to pick up.
@@ -159,6 +160,26 @@ Co-op multiplayer survival game made with Godot 4.8. The core loop is not finali
 - About 80 boxes and 30 barrels per island (half as dense as on the old, smaller island, so exploring matters), in small camps and washed up on the beach. They stay open and empty, and do not refill during a session.
 - Fish come in two sizes, raw fish and large raw fish.
 - Catch fish in water with a bucket (minigame idea, not designed).
+
+## Wild plants
+- Press E to pick. It goes into the inventory at once, and what doesn't fit falls to the ground.
+- Berry bushes grow everywhere (about 260) and give 2 to 4 berries. Walking through one slows players and zombies to 60%.
+- Mushrooms are rarer (about 90) and grow in forests.
+- Carrots, beets and wheat grow in patches of 4 to 9, about 10 patches each. Wheat is only in meadows.
+- Apple trees (about 30) stand in meadows and give 2 to 4 apples. They can't be chopped for now.
+- Bamboo is rare and grows on beaches, a few clumps at a time. It is a resource for later recipes.
+- Bushes, mushrooms and apple trees are ripe again after 2 days. Carrots, beets, wheat and bamboo are gone for good, so farming has a purpose.
+- Every plant has its own seed item, which sometimes comes on top (15 to 35%). Seeds have no use until farming.
+- Bushes and apple trees have the same green as the other trees. Bamboo, wheat and apple trees sway in the wind like them. There are no flowers.
+- Raw: berries 5 hunger, carrots and beets 10, apples 12, mushrooms 4. They don't hurt. Wheat can't be eaten.
+
+## Mushrooms and effects
+- Every mushroom is a "??? Mushroom". Its type is random and nobody can see it. It is decided when it is eaten, brewed or identified.
+- An item that identifies mushrooms comes later, traded by the Adventurer (todo 178). Brewing gives the full effect (todo 173).
+- Eaten raw it has a weak effect: healing (8 health in 8 s), poison (10 health in 10 s), speed (15% for 30 s), stamina (sprinting costs 35% less for 30 s) or luck (1 minute).
+- Poison can knock or kill. Being knocked or dying ends all effects.
+- Luck makes the rare things in boxes and barrels, and seeds, more likely.
+- The player sees what it feels and how long it lasts, above the health bar.
 
 ## Processing
 - Basic recipes are known from the start, the rest need blueprints.
@@ -264,7 +285,7 @@ Co-op multiplayer survival game made with Godot 4.8. The core loop is not finali
 - Name tags float above other players in their color, within about 25 m and through walls. The tag is red while the player is knocked and hidden while dead. You never see your own.
 - A list of everyone is always in the top right corner in multiplayer, with a label for the host and operators.
 - `/` opens an empty chat, Enter sends, Escape closes. The player can't move or act while typing. Lines fade after 8 seconds and come back while the chat is open.
-- What a player says also pops up above its head and fades. A new message, and later an emote, replaces the old one. You never see your own.
+- What a player says also pops up in a speech bubble above its head and fades. A new message, and later an emote, replaces the old one. You never see your own.
 - The chat says who joined, left, was knocked down, died, was kicked or was banned.
 - Commands begin with `/` in the chat, so `/` twice. The host and the players it promotes with `/op` can use them; everyone has `/help` and `/list`. Only the host can promote, and operators can't throw out each other or the host.
 - `/kick`, `/ban`, `/unban`, `/op`, `/deop`, `/time`, `/day`, `/friendlyfire`, `/keepinventory`, `/give`, `/heal`, `/tp`, `/kill`, `/god`, `/fling`, `/spawn zombie`, `/killall zombies`. They work in singleplayer too, except the first five.
@@ -279,16 +300,20 @@ Co-op multiplayer survival game made with Godot 4.8. The core loop is not finali
 - A compass. Middle click places a marker that everyone sees on it.
 - Popup hints teach new players.
 
-## Plants, farming and brewing (planned, todo 171 to 173)
-- Bushes and general foliage grow on the islands. Wild plants give food and seeds.
+## Farming and brewing (planned, todo 172 and 173)
 - Farming: till soil, plant seeds and water the crops. Rain waters them.
-- Brewing uses mushrooms and makes healing potions, buff potions, and poisons or throwables.
+- Brewing uses mushrooms (see Mushrooms and effects) and makes healing potions, buff potions, and poisons or throwables.
 - More cooking comes later (todo 174).
 
 ## Atmosphere and UI (planned, todo 67, 150 and 175)
 - Fireflies and ambient particles such as falling leaves.
 - Ambient noises on the island.
 - The UI is reworked with the pack in `assets/models/ui/interface`, before any new screen is built.
+
+## Local couch co-op (planned, todo 69 and 70)
+- Split screen for up to 4 players, offline only.
+- Keyboard and mouse plus controllers.
+- Built early: controller support and split screen come before new screens, so every new screen works with both.
 
 ## Audio (planned, todo 150)
 - Island ambience, menu music and boss music. Files come from the user.
@@ -307,6 +332,7 @@ Co-op multiplayer survival game made with Godot 4.8. The core loop is not finali
 - Some fight back. The bull is neutral unless attacked. Wolves are sometimes hostile and can't be tamed. A husky attacks if provoked.
 - Donkeys, horses and huskies are tamed by feeding them. Donkeys and horses can be ridden. The white horse is faster than the donkey but harder to tame.
 - A tamed husky follows or stays, attacks your target, warns of zombies and carries a small bag.
+- Horses eat apples and wheat, donkeys eat wheat. Huskies only eat meat; now and then they hunt other animals, and killing zombies feeds them too.
 - Tamed animals don't die: they are knocked and can be revived.
 - Killed animals slowly respawn, so meat never runs out.
 - Foxes are fast and now and then steal any item from a player's chest. A fox drops it if hit or killed. Once no player can see it, it burrows into the ground and the item is gone.

@@ -13,6 +13,8 @@ class_name EatComponent extends Node
 ## Health that arrives bit by bit, like from potions.
 @export var heal_over_time: HealOverTimeComponent
 @export var hunger: HungerComponent
+## For food that does something for a while.
+@export var effects: StatusEffectComponent
 ## The same key carries knocked players, which goes first.
 @export var carry: CarryComponent
 ## Played with every bite, on every peer. Optional.
@@ -34,7 +36,7 @@ var _last_eaten_msec: int = -100000
 
 func _ready() -> void:
 	set_process(false)
-	if !parent or !inventory or !inventory_sync or !held_item or !tool_component or !health or !heal_over_time or !hunger or !carry:
+	if !parent or !inventory or !inventory_sync or !held_item or !tool_component or !health or !heal_over_time or !hunger or !effects or !carry:
 		push_error("eat component is missing a reference")
 		return
 	inventory_sync.register(&"eat", [TYPE_INT], _predict_eat, _perform_eat)
@@ -71,7 +73,7 @@ func get_food() -> FoodData:
 ## Owning peer. False if the food in hand would do nothing.
 func is_useful() -> bool:
 	var food := get_food()
-	return food != null and ((food.hunger > 0 and hunger.hunger < hunger.max_hunger) or (food.health > 0 and health.health < health.max_health))
+	return food != null and (!food.random_effects.is_empty() or (food.hunger > 0 and hunger.hunger < hunger.max_hunger) or (food.health > 0 and health.health < health.max_health))
 
 ## Owning peer. True if holding the key would eat now.
 func can_eat() -> bool:
@@ -115,6 +117,8 @@ func _eat(food: FoodData) -> void:
 	else:
 		# Never takes the last health.
 		health.apply_damage(mini(-food.health, health.health - 1), HealthComponent.DamageKind.HUNGER)
+	if !food.random_effects.is_empty():
+		effects.add(food.random_effects.pick_random())
 
 # Owning peer. The teeth close halfway through each bite of the hold.
 func _play_due_bites() -> void:

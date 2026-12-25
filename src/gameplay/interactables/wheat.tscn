@@ -1,0 +1,45 @@
+[gd_scene format=3 uid="uid://dxtwvmfh2t3q"]
+
+[ext_resource type="PackedScene" uid="uid://dg5mlkh866qqi" path="res://common/components/scenes/interaction_component.tscn" id="1_intera"]
+[ext_resource type="Resource" uid="uid://ckkoix8xe7yi" path="res://src/resources/item_definitions/wheat.tres" id="2_wheatt"]
+[ext_resource type="PackedScene" uid="uid://dthukcpb75dc" path="res://assets/models/world/foliage/wheat_model.tscn" id="3_wheatm"]
+[ext_resource type="PackedScene" uid="uid://btf04crwnem0l" path="res://common/components/scenes/fall_recovery_component.tscn" id="4_fallre"]
+[ext_resource type="PackedScene" uid="uid://bdxho3tfwceu0" path="res://common/components/scenes/impact_sound_component.tscn" id="5_impact"]
+[ext_resource type="Resource" uid="uid://dkx3mvdntaby" path="res://src/resources/sounds/item_land_soft.tres" id="6_itemla"]
+[ext_resource type="PackedScene" uid="uid://w4o46vjltk0x" path="res://common/components/scenes/stack_label_component.tscn" id="7_stackl"]
+[ext_resource type="PackedScene" uid="uid://4mnieh6f5tns" path="res://common/components/scenes/settle_component.tscn" id="8_settle"]
+[ext_resource type="PackedScene" uid="uid://cq40qmpvbuf3e" path="res://common/components/scenes/float_component.tscn" id="9_floatc"]
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_body"]
+size = Vector3(0.833, 0.187, 0.187)
+
+[node name="Wheat" type="RigidBody3D"]
+continuous_cd = true
+angular_damp = 8.0
+
+[node name="InteractionComponent" parent="." node_paths=PackedStringArray("parent") instance=ExtResource("1_intera")]
+parent = NodePath("..")
+item_data = ExtResource("2_wheatt")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="."]
+shape = SubResource("BoxShape3D_body")
+
+[node name="Model" parent="." instance=ExtResource("3_wheatm")]
+transform = Transform3D(0, -0.85, 0, 0.85, 0, 0, 0, 0, 0.85, 0.3995, 0, 0)
+
+[node name="FallRecoveryComponent" parent="." node_paths=PackedStringArray("parent") instance=ExtResource("4_fallre")]
+parent = NodePath("..")
+
+[node name="ImpactSoundComponent" parent="." node_paths=PackedStringArray("parent") instance=ExtResource("5_impact")]
+parent = NodePath("..")
+sound = ExtResource("6_itemla")
+
+[node name="StackLabelComponent" parent="." node_paths=PackedStringArray("parent", "interaction") instance=ExtResource("7_stackl")]
+parent = NodePath("..")
+interaction = NodePath("../InteractionComponent")
+
+[node name="SettleComponent" parent="." node_paths=PackedStringArray("parent") instance=ExtResource("8_settle")]
+parent = NodePath("..")
+
+[node name="FloatComponent" parent="." node_paths=PackedStringArray("parent") instance=ExtResource("9_floatc")]
+parent = NodePath("..")

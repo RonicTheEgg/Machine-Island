@@ -23,6 +23,10 @@ const GRAVITY : float = 9.8
 @export var guard_stamina_cost : float = 4.0
 ## Moves the body in deep water. Leave empty for a body that never swims.
 @export var swim : SwimComponent
+## Bushes slow the body down. Leave empty for a body that ignores them.
+@export var undergrowth : UndergrowthComponent
+## Speed and stamina effects, like from mushrooms. Optional.
+@export var effects : StatusEffectComponent
 
 var sprinting : bool = false
 var air : bool = false
@@ -75,9 +79,12 @@ func _physics_process(delta : float) -> void:
 	elif sprinting:
 		speed = sprint_speed
 		if stamina:
-			stamina.drain(sprint_stamina_cost * delta)
+			var saved : float = effects.get_strength(StatusEffectData.Kind.STAMINA) if effects else 0.0
+			stamina.drain(sprint_stamina_cost * (1.0 - saved) * delta)
 	else:
 		speed = walk_speed
+	if !is_swimming:
+		speed *= _get_speed_factor()
 	
 	if is_swimming:
 		parent.velocity = swim.get_velocity(parent.velocity, direction * speed, delta)
@@ -100,3 +107,9 @@ func _physics_process(delta : float) -> void:
 
 static func find_in(node: Node) -> MovementComponent:
 	return ComponentFinder.find(node, MovementComponent) as MovementComponent
+
+func _get_speed_factor() -> float:
+	var factor : float = undergrowth.get_speed_factor() if undergrowth else 1.0
+	if effects:
+		factor *= 1.0 + effects.get_strength(StatusEffectData.Kind.SPEED)
+	return factor

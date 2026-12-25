@@ -1,0 +1,11 @@
+[gd_scene format=3 uid="uid://ddaa8d0xaayd"]
+
+[ext_resource type="PackedScene" uid="uid://civwtrsvf67c6" path="res://assets/models/world/foliage/Wheat_4.fbx" id="1_wheat4"]
+[ext_resource type="Material" uid="uid://bvdaspxkouiu" path="res://assets/models/world/foliage/plant_wheat_material.tres" id="2_plantw"]
+
+[node name="WheatStalkModel" instance=ExtResource("1_wheat4")]
+
+[node name="Wheat_4" parent="." index="0"]
+instance_shader_parameters/sway_strength = 0.14
+instance_shader_parameters/plant_height = 1.6
+surface_material_override/0 = ExtResource("2_plantw")

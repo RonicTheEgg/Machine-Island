@@ -21,8 +21,24 @@ corner_radius_top_right = 8
 corner_radius_bottom_right = 8
 corner_radius_bottom_left = 8
 
+[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_health_front"]
+
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_health_fill"]
 bg_color = Color(0.82, 0.22, 0.22, 1)
+corner_radius_top_left = 8
+corner_radius_top_right = 8
+corner_radius_bottom_right = 8
+corner_radius_bottom_left = 8
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_health_gain"]
+bg_color = Color(0.36, 0.85, 0.4, 1)
+corner_radius_top_left = 8
+corner_radius_top_right = 8
+corner_radius_bottom_right = 8
+corner_radius_bottom_left = 8
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_health_loss"]
+bg_color = Color(0.96, 0.96, 0.96, 1)
 corner_radius_top_left = 8
 corner_radius_top_right = 8
 corner_radius_bottom_right = 8
@@ -111,9 +127,15 @@ default_font = ExtResource("1_kfont")
 BleedBar/base_type = &"ProgressBar"
 BleedBar/styles/background = SubResource("StyleBoxFlat_health_bg")
 BleedBar/styles/fill = SubResource("StyleBoxFlat_bleed_fill")
-HealthBar/base_type = &"ProgressBar"
-HealthBar/styles/background = SubResource("StyleBoxFlat_health_bg")
-HealthBar/styles/fill = SubResource("StyleBoxFlat_health_fill")
+HealthBarFront/base_type = &"ProgressBar"
+HealthBarFront/styles/background = SubResource("StyleBoxEmpty_health_front")
+HealthBarFront/styles/fill = SubResource("StyleBoxFlat_health_fill")
+HealthBarGain/base_type = &"ProgressBar"
+HealthBarGain/styles/background = SubResource("StyleBoxFlat_health_bg")
+HealthBarGain/styles/fill = SubResource("StyleBoxFlat_health_gain")
+HealthBarLoss/base_type = &"ProgressBar"
+HealthBarLoss/styles/background = SubResource("StyleBoxFlat_health_bg")
+HealthBarLoss/styles/fill = SubResource("StyleBoxFlat_health_loss")
 HungerBar/base_type = &"ProgressBar"
 HungerBar/styles/background = SubResource("StyleBoxFlat_health_bg")
 HungerBar/styles/fill = SubResource("StyleBoxFlat_hunger_fill")

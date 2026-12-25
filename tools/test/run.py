@@ -16,6 +16,7 @@ prints PASS / FAIL lines.
     python tools/test/run.py daynight
     python tools/test/run.py food
     python tools/test/run.py loot
+    python tools/test/run.py forage
     python tools/test/run.py seed
     python tools/test/run.py chat
     python tools/test/run.py shots          # knocked screenshots, needs a renderer
@@ -153,6 +154,16 @@ SUITES = {
         script="loot.gd", headless=True,
         roles=[("sp", 0, 90), ("host", 0, 100), ("client", 6, 90)],
         late=("late", "late joiner window", 30), report_only={"client"},
+    ),
+    "forage": dict(
+        script="forage.gd", headless=True,
+        roles=[("sp", 0, 200), ("host", 0, 130), ("client", 6, 120)],
+        late=("late", "late joiner window", 50), report_only={"client"},
+    ),
+    "forage-shots": dict(
+        script="forage.gd", headless=False,
+        roles=[("shot", 0, 500)],
+        late=None, report_only={"shot"},
     ),
     "chat": dict(
         script="chat.gd", headless=True,

@@ -1,0 +1,15 @@
+[gd_scene format=3 uid="uid://d82j575old2v"]
+
+[ext_resource type="PackedScene" uid="uid://dmbk6yj437jn0" path="res://assets/models/world/foliage/Apple_Harvested.fbx" id="1_appleh"]
+[ext_resource type="Material" uid="uid://b6ffabxqwinf" path="res://assets/models/world/foliage/plant_wood_material.tres" id="2_plantw"]
+[ext_resource type="Material" uid="uid://cabrjtkljp1l" path="res://assets/models/world/foliage/plant_leaves_material.tres" id="3_plantl"]
+[ext_resource type="Material" uid="uid://buvg76doo378" path="res://assets/models/world/foliage/plant_leaves_dark_material.tres" id="4_plantl"]
+
+[node name="AppleTreePickedModel" instance=ExtResource("1_appleh")]
+
+[node name="Apple_Harvested" parent="." index="0"]
+instance_shader_parameters/sway_strength = 0.3
+instance_shader_parameters/plant_height = 6.0
+surface_material_override/0 = ExtResource("2_plantw")
+surface_material_override/1 = ExtResource("3_plantl")
+surface_material_override/2 = ExtResource("4_plantl")

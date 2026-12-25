@@ -1,0 +1,10 @@
+[gd_resource type="Resource" script_class="GroundCoverData" format=3 uid="uid://cd6672aosh2x"]
+
+[ext_resource type="Script" uid="uid://dtolihfi4jna" path="res://src/resources/ground_cover_definitions/ground_cover_data.gd" id="1_ground"]
+[ext_resource type="PackedScene" uid="uid://b863i30abdiuv" path="res://assets/models/world/foliage/Flower_2.fbx" id="2_flower"]
+
+[resource]
+script = ExtResource("1_ground")
+scene = ExtResource("2_flower")
+per_hectare = 200
+scale_range = Vector2(1.3, 1.9)

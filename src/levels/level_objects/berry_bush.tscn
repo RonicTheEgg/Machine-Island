@@ -1,0 +1,31 @@
+[gd_scene format=3 uid="uid://bjuw2bvidc7h"]
+
+[ext_resource type="PackedScene" uid="uid://b5x6gnk78niv" path="res://assets/models/world/foliage/berry_bush_model.tscn" id="1_berryb"]
+[ext_resource type="PackedScene" uid="uid://cu27vjhy0ey5" path="res://assets/models/world/foliage/berry_bush_picked_model.tscn" id="2_berryb"]
+[ext_resource type="PackedScene" uid="uid://bxmb45x7rp2k" path="res://common/components/scenes/forageable_component.tscn" id="3_forage"]
+
+[sub_resource type="CylinderShape3D" id="CylinderShape3D_pick"]
+height = 1.8
+radius = 1.25
+
+[node name="BerryBush" type="Node3D"]
+
+[node name="PickBody" type="StaticBody3D" parent="."]
+collision_layer = 8
+collision_mask = 0
+
+[node name="RipeModel" parent="PickBody" instance=ExtResource("1_berryb")]
+transform = Transform3D(1.5, 0, 0, 0, 1.5, 0, 0, 0, 1.5, 0, 0, 0)
+
+[node name="PickedModel" parent="PickBody" instance=ExtResource("2_berryb")]
+transform = Transform3D(1.5, 0, 0, 0, 1.5, 0, 0, 0, 1.5, 0, 0, 0)
+visible = false
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="PickBody"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.9, 0)
+shape = SubResource("CylinderShape3D_pick")
+
+[node name="ForageableComponent" parent="PickBody" node_paths=PackedStringArray("ripe_model", "picked_model", "pick_shape") instance=ExtResource("3_forage")]
+ripe_model = NodePath("../RipeModel")
+picked_model = NodePath("../PickedModel")
+pick_shape = NodePath("../CollisionShape3D")

@@ -1,0 +1,24 @@
+[gd_resource type="Resource" script_class="ForageData" format=3 uid="uid://byn1jryw72ug"]
+
+[ext_resource type="Script" uid="uid://ckr7v0bbgpl4" path="res://src/resources/forage_definitions/forage_data.gd" id="1_forage"]
+[ext_resource type="PackedScene" uid="uid://bjuw2bvidc7h" path="res://src/levels/level_objects/berry_bush.tscn" id="2_berryb"]
+[ext_resource type="Resource" uid="uid://blaxbqmrdguy" path="res://src/resources/item_definitions/berries.tres" id="3_berrie"]
+[ext_resource type="Resource" uid="uid://c15iiwj3rvmm" path="res://src/resources/item_definitions/berry_seeds.tres" id="4_berrys"]
+[ext_resource type="Resource" uid="uid://b332wjy0drfq" path="res://src/resources/sounds/tree_leaves.tres" id="5_treele"]
+
+[resource]
+script = ExtResource("1_forage")
+plant_name = "Berries"
+scenes = Array[PackedScene]([ExtResource("2_berryb")])
+count = 260
+patch_spacing = 16.0
+scale_range = Vector2(0.85, 1.2)
+radius = 1.2
+slow_radius = 1.2
+item = ExtResource("3_berrie")
+min_amount = 2
+max_amount = 4
+seed_item = ExtResource("4_berrys")
+seed_chance = 0.3
+regrow_days = 2.0
+pick_sound = ExtResource("5_treele")

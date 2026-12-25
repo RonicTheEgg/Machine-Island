@@ -1,25 +1,28 @@
 # Machine Island todo
 
-Version 0.40.0-dev (versioning rules in `architecture.md`). Each finished patch or feature bumps it.
+Version 0.41.0-dev (versioning rules in `architecture.md`). Each finished patch or feature bumps it.
 
-Work top to bottom, one item per branch. Finished items are deleted (how they work is in `architecture.md`, what was decided in `design.md`). Numbers are never reused; the next free one is 178.
+Work top to bottom, one item per branch. Finished items are deleted (how they work is in `architecture.md`, what was decided in `design.md`). Numbers are never reused; the next free one is 181.
 
 ## 1. World foundation
-171. [ ] feature: bushes and general foliage from `assets/models/world/foliage` (placed from the world seed; wild plants and bushes give food and seeds; use `IslandShape.get_tree_share()` to tell forest from meadow; check draw cost and the relay budget for harvested plants)
 112. [ ] feature: isolated islands with chests that hold rare loot, some with statues (reached by swimming, within about 80 m of shore; the current starts 560 m from the middle and the main island reaches up to 540 m, so the map or the current has to grow for them; each can be an `IslandShape` of its own; `chest_open` and `chest_close` sounds are ready)
 167. [ ] feature: raft and paddles (up to 4 players, one paddle each, more paddles go faster; check the relay budget for a moving synced raft)
 67. [ ] feature: rework the UI with the new pack in `assets/models/ui/interface` (menus, inventory, hotbar, pause menu; build on `src/ui/ui_theme.tres`; before any new screen)
+69. [ ] feature: controller and console support (gamepad input map, menus without a mouse, prompt icons and hotbar key numbers that follow the device using the Xbox, PlayStation and generic icons in `assets/models/ui/icons`; console builds also need a developer account and a Godot console port)
+70. [ ] feature: local couch co-op (split screen, up to 4, offline only, keyboard plus controllers; needs 69. `Player.is_local`, the HUD, the mouse and tree streaming all assume one local player and one camera per peer)
+78. [ ] feature: show the item name for controller focus too (`ItemTooltip` is already placed by the slot; needs slot focus, with 69)
+116. [ ] patch: the knocked HUD and the hotbar write their keys as text (Space, Hold E); use input icons there too (with 69)
 
 ## 2. Food and animals
 119. [ ] patch: only sync zombies near each player (`MultiplayerSynchronizer` visibility filters), and measure the zombie traffic over the real relay; matters more on the big island, where players are often far apart
-157. [ ] feature: animals and hunting (bull, cow, deer, stag, fox, wolf, donkey, horse, white horse, husky from the user's pack; some fight back; slow respawn; all drop raw meat; check the relay budget before syncing them)
-172. [ ] feature: farming (till soil, plant seeds, water crops, rain waters them; crop models in `assets/models/world/foliage`; synced and saved; needs 171)
+157. [ ] feature: animals and hunting (bull, cow, deer, stag, fox, wolf, donkey, horse, white horse, husky from the user's pack; some fight back; horses eat apples and wheat, donkeys wheat, huskies meat and now and then other animals; slow respawn; all drop raw meat; check the relay budget before syncing them)
+172. [ ] feature: farming (till soil, plant seeds, water crops, rain waters them; the seed items and the crop models in `assets/models/world/foliage` are ready; synced and saved)
 161. [ ] patch: zombies drop nothing (remove the meat and crystal drops from `zombie.tres`, rename zombie meat to raw meat, update the `zombies` and `food` tests; with 157, or meat has no source until then)
 40. [ ] feature: fishing with a bucket (minigame not designed)
 
 ## 3. Crafting and base
 35. [ ] feature: processing stations: construction bench (general crafting and buildings), grinder (refining), anvil (make tools); basic recipes known from the start, the rest need blueprints
-173. [ ] feature: brewing with mushrooms (healing potions, buff potions, poisons or throwables; needs 171 and 35)
+173. [ ] feature: brewing with mushrooms (healing potions, buff potions, poisons or throwables; stronger `StatusEffectData` than the raw `mushroom_*.tres`, the type is rolled when brewed; needs 35)
 165. [ ] feature: knife (`Knife.fbx`; a weapon before guns, made at a station)
 166. [ ] feature: wooden torch and flashlight (torch lit at a campfire and runs out; `Flashlight.fbx` with batteries from loot, the Adventurer and crafting; needed for the bunker)
 37. [ ] feature: building system with the hammer (fence perimeter, wood frames, plank walls, walls, beds, tents, chests, canvas roof (`structure-canvas`); grow it out of `BuildComponent`, which places the campfire with B now, and tell players about the key; pieces snap to a grid and zombies can damage them at night)
@@ -33,6 +36,7 @@ Work top to bottom, one item per branch. Finished items are deleted (how they wo
 ## 4. Story and progression
 41. [ ] feature: Adventurer trader (takes crystals (`crystal.tres`) through an action registered with `InventorySyncComponent`; sells the 4 map pieces and gives hints; has lost his memory and hints that he knows he is an NPC)
 168. [ ] feature: journal screen and HUD tracker for map pieces, key parts and the next goal (with 138)
+178. [ ] feature: item that identifies mushrooms, traded by the Adventurer (turns a ??? Mushroom into one of a known type, one item per effect; with 41 or 173)
 42. [ ] feature: Cyborg enemy (the Criminal's machine, tougher than zombies, comes in swarms at the statues)
 138. [ ] feature: statues and key parts (4 map pieces lead to 4 statues on the main and isolated islands; a prompt starts a Cyborg swarm, killed ones stay dead after a loss; the 4 key parts open the bunker; needs 41, 42 and 112)
 113. [ ] feature: gun blueprints (each weapon has its own, all rare; super rare in barrels, a bit more common in the rare chests of 112)
@@ -91,7 +95,7 @@ Work top to bottom, one item per branch. Finished items are deleted (how they wo
 48. [ ] patch: stop the first-person held item clipping into walls
 103. [ ] patch: nothing on screen shows that the stronger hit after a parry is ready, or how long it lasts
 129. [ ] patch: other players don't see someone eat or drink (no clip for it)
-130. [ ] patch: grass grows through campfires and later buildings (leave it out around structures in `Terrain.build_grass_chunk()`)
+130. [ ] patch: grass grows through campfires and later buildings (`Terrain.grass_filter` already keeps it off small plants; let it ask the structures too)
 99. [ ] patch: out of breath only plays for the player itself, because stamina isn't synced
 126. [ ] patch: zombies make no sound or effect when they enter or leave the water (a splash like the player's, `SwimSoundComponent`), and they don't hear a swimming player any differently; tune `swim_speed`, `drown_time`, `swim_damage_factor` and `swim_attack_speed` in `zombie.tres` by playing a chase through the water
 124. [ ] patch: the zombie flinch is a full-body clip on the AnimationPlayer, so a running zombie's feet slide for `hit_time` (0.6 s) and it doesn't flinch during an attack or the scream; an AnimationTree with an upper-body one-shot (like the player's) would fix both
@@ -105,9 +109,11 @@ Work top to bottom, one item per branch. Finished items are deleted (how they wo
 176. [ ] patch: tune the big island by playing, in `src/resources/island_definitions/main_island.tres` (mountains, lakes, coast, forest size) and `map.tscn` (`trees_per_hectare`, rock and grave counts, `fog_density`, the rock color and heights in the ground material), and check the frame rate in a dense forest and from a peak
 177. [ ] patch: the far trees swap to real ones at once at the tree distance; fade them if it is noticeable, and check they aren't too bright at night
 158. [ ] patch: tune crystals by playing: the drop rates (`bonus_drops` in `barrel.tres` and `cardboard_box.tres`), the glow (`emission_energy_multiplier` in `crystal_material.tres`) and the grip (`held_position` and `held_scale` in `crystal.tres`); they land with the stone sound until there is a sound file of their own
+179. [ ] patch: tune the plants by playing: counts, patches, slowing and food values (`src/resources/forage_definitions/`), the raw mushroom effects (`effect_definitions/`), the grips of the new items, and check whether plants popping in at 140 m (`view_distance`) is noticeable
+180. [ ] patch: sounds of their own for picking plants, walking through bushes and starting an effect, if wanted (needs the files; picking uses `tree_leaves` and `footstep_grass` now)
 170. [ ] patch: tune the chat and names by playing: size and heights of the name tag and popup (`overhead_component.tscn`), how long lines and popups stay (`ChatLine`, `HeadPopupComponent`), the fling (`FLING_SPEED` in `player_commands.gd`), and test names, chat, kick and ban over the real relay
 108. [ ] patch: tune day and night by eye (colours and energies on `SkyLightComponent` in `map.tscn`, the glow on `night_glow_component.tscn`; built without seeing it in the engine), and check how the moving sun's shadows look
-73. [ ] patch: test tree chopping, rock mining, opening boxes and barrels, health, stamina, friendly fire, dying and respawning, swimming, drowning and towing, blocking and parrying (is the 0.4 s window fair with relay lag?), zombies (10 Hz sync for up to 40, attacks and parries with lag), the time of day for clients and late joiners, the knocked state, reviving, carrying, dropped item sync, the inventory (moving stacks fast, holding Q, refused actions), sounds, the stack label, eating and campfires (placing, stand, fuel, cooking, late joiners) over the real NodeTunnel relay (so far only tested with direct ENet host and client processes)
+73. [ ] patch: test tree chopping, rock mining, opening boxes and barrels, health, stamina, friendly fire, dying and respawning, swimming, drowning and towing, blocking and parrying (is the 0.4 s window fair with relay lag?), zombies (10 Hz sync for up to 40, attacks and parries with lag), the time of day for clients and late joiners, the knocked state, reviving, carrying, dropped item sync, the inventory (moving stacks fast, holding Q, refused actions), sounds, the stack label, picking plants and mushroom effects, eating and campfires (placing, stand, fuel, cooking, late joiners) over the real NodeTunnel relay (so far only tested with direct ENet host and client processes)
 106. [ ] patch: test dropping, merging and joining late over the real relay (so far only against a simulation of its limits), and what happens when the host itself gets dropped by the relay
 75. [ ] patch: remove the `TestResources` node from `map.tscn` once the resources can be gathered (the stone and scrap metal are already gone, meat comes from animals with 157, fish with 40; planks with 35)
 
@@ -120,12 +126,6 @@ Work top to bottom, one item per branch. Finished items are deleted (how they wo
 122. [ ] patch: delete `assets/models/characters/characterMedium.fbx` if nothing else will use it (zombies use the player's model)
 123. [ ] patch: the project settings call layer 2 "Player", but players are on layer 1 with the world; only the knocked hitbox is on 2 (zombies are on 3)
 109. [ ] patch: delete or shrink the source of `night_sky.png` if the repo gets heavy (43 MB, 16384 x 8192; the game imports it at 8192 x 4096)
-
-## 10. Platforms and local play
-69. [ ] feature: controller and console support (gamepad input map, menus without a mouse, prompt icons and hotbar key numbers that follow the device using the Xbox, PlayStation and generic icons in `assets/models/ui/icons`; console builds also need a developer account and a Godot console port)
-78. [ ] feature: show the item name for controller focus too (`ItemTooltip` is already placed by the slot; needs slot focus, with 69)
-116. [ ] patch: the knocked HUD and the hotbar write their keys as text (Space, Hold E); use input icons there too (with 69)
-70. [ ] feature: local co-op (split screen; needs 69. `Player.is_local`, the HUD, the mouse and tree streaming all assume one local player and one camera per peer)
 
 ## Open design questions
 - Core loop is not finalized.

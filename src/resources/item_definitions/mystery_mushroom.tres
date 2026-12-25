@@ -1,0 +1,30 @@
+[gd_resource type="Resource" script_class="ItemData" format=3 uid="uid://d7ca3o148kai"]
+
+[ext_resource type="Script" uid="uid://dqycjdmclb2kh" path="res://src/resources/item_definitions/item_data.gd" id="1_itemda"]
+[ext_resource type="PackedScene" uid="uid://dueuaof3fy0iv" path="res://assets/models/world/foliage/Mushroom_3.fbx" id="2_mushro"]
+[ext_resource type="Texture2D" uid="uid://bp6akbb41ee1" path="res://assets/models/ui/icons/inventory/mystery_mushroom.png" id="3_myster"]
+[ext_resource type="Script" uid="uid://b7otwgxgxixf" path="res://src/resources/item_definitions/food_data.gd" id="4_foodda"]
+[ext_resource type="Resource" uid="uid://duv782wx0t4m" path="res://src/resources/effect_definitions/mushroom_healing.tres" id="5_mushro"]
+[ext_resource type="Resource" uid="uid://c6pgro11cubc" path="res://src/resources/effect_definitions/mushroom_poison.tres" id="6_mushro"]
+[ext_resource type="Resource" uid="uid://d7nn888pipxj" path="res://src/resources/effect_definitions/mushroom_speed.tres" id="7_mushro"]
+[ext_resource type="Resource" uid="uid://d0nk2rvodr7r" path="res://src/resources/effect_definitions/mushroom_stamina.tres" id="8_mushro"]
+[ext_resource type="Resource" uid="uid://boaugdrcep88" path="res://src/resources/effect_definitions/mushroom_luck.tres" id="9_mushro"]
+[ext_resource type="Script" uid="uid://cggbe5dbec1f" path="res://src/resources/effect_definitions/status_effect_data.gd" id="10_status"]
+
+[sub_resource type="Resource" id="Resource_food"]
+script = ExtResource("4_foodda")
+hunger = 4
+random_effects = Array[ExtResource("10_status")]([ExtResource("5_mushro"), ExtResource("6_mushro"), ExtResource("7_mushro"), ExtResource("8_mushro"), ExtResource("9_mushro")])
+
+[resource]
+script = ExtResource("1_itemda")
+item_name = "??? Mushroom"
+item_type = 3
+icon = ExtResource("3_myster")
+world_scene_path = "uid://c8pml02858as"
+held_scene = ExtResource("2_mushro")
+held_position = Vector3(-0.088, 0.160, -0.183)
+held_rotation = Vector3(0, 0, 90)
+held_scale = 1.40
+view_scale = 0.85
+food_data = SubResource("Resource_food")

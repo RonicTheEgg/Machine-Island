@@ -1,0 +1,26 @@
+[gd_scene format=3 uid="uid://d4iu6duia5v8"]
+
+[ext_resource type="Script" uid="uid://dvdu5x167ee4" path="res://src/ui/effect_list.gd" id="1_effect"]
+
+[sub_resource type="LabelSettings" id="LabelSettings_effect"]
+font_size = 18
+outline_size = 6
+outline_color = Color(0, 0, 0, 0.8)
+
+[node name="EffectList" type="VBoxContainer"]
+anchors_preset = 7
+anchor_left = 0.5
+anchor_top = 1.0
+anchor_right = 0.5
+anchor_bottom = 1.0
+offset_left = -520.0
+offset_top = -340.0
+offset_right = -6.0
+offset_bottom = -216.0
+grow_horizontal = 2
+grow_vertical = 0
+mouse_filter = 2
+theme_override_constants/separation = 2
+alignment = 2
+script = ExtResource("1_effect")
+label_settings = SubResource("LabelSettings_effect")

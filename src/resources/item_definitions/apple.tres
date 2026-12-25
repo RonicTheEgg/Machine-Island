@@ -1,0 +1,23 @@
+[gd_resource type="Resource" script_class="ItemData" format=3 uid="uid://d8l2t6e7yr5q"]
+
+[ext_resource type="Script" uid="uid://dqycjdmclb2kh" path="res://src/resources/item_definitions/item_data.gd" id="1_itemda"]
+[ext_resource type="PackedScene" uid="uid://cdn3sfi51cg7n" path="res://assets/models/world/foliage/Apple_Crop.fbx" id="2_applec"]
+[ext_resource type="Texture2D" uid="uid://c4s6l685j0rc" path="res://assets/models/ui/icons/inventory/apple.png" id="3_applep"]
+[ext_resource type="Script" uid="uid://b7otwgxgxixf" path="res://src/resources/item_definitions/food_data.gd" id="4_foodda"]
+
+[sub_resource type="Resource" id="Resource_food"]
+script = ExtResource("4_foodda")
+hunger = 12
+
+[resource]
+script = ExtResource("1_itemda")
+item_name = "Apple"
+item_type = 3
+icon = ExtResource("3_applep")
+world_scene_path = "uid://dfa6dlcx3872"
+held_scene = ExtResource("2_applec")
+held_position = Vector3(-0.256, 0.160, -0.180)
+held_rotation = Vector3(0, 0, 90)
+held_scale = 2.10
+view_scale = 0.85
+food_data = SubResource("Resource_food")

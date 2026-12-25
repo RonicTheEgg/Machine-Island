@@ -1,0 +1,18 @@
+[gd_scene format=3 uid="uid://bgetxtvdbbbn"]
+
+[ext_resource type="PackedScene" uid="uid://b53elia2u1fm" path="res://assets/models/world/foliage/bamboo_stalk_model.tscn" id="1_bamboo"]
+[ext_resource type="PackedScene" uid="uid://bgnilm5qkfcg" path="res://assets/models/world/foliage/bamboo_stalk_small_model.tscn" id="2_bamboo"]
+
+[node name="BambooPlantModel" type="Node3D"]
+
+[node name="Part1" parent="." instance=ExtResource("1_bamboo")]
+transform = Transform3D(0.99863, -0.05234, 0, 0.05234, 0.99863, 0, 0, 0, 1, 0, 0, 0)
+
+[node name="Part2" parent="." instance=ExtResource("1_bamboo")]
+transform = Transform3D(-0.54637, 0.03408, 0.65025, 0, 0.84884, -0.04449, -0.65114, -0.02859, -0.54562, 0.22, 0, 0.14)
+
+[node name="Part3" parent="." instance=ExtResource("1_bamboo")]
+transform = Transform3D(-0.31466, 0.06031, -0.86241, 0, 0.91776, 0.06418, 0.86452, 0.02195, -0.31389, -0.17, 0, 0.2)
+
+[node name="Part4" parent="." instance=ExtResource("2_bamboo")]
+transform = Transform3D(0.4981, 0.04358, 0.86603, -0.08716, 0.99619, 0, -0.86273, -0.07548, 0.5, 0.06, 0, -0.24)

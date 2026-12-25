@@ -25,8 +25,8 @@ static func find_in(node: Node) -> HurtEffectsComponent:
 	return ComponentFinder.find(node, HurtEffectsComponent) as HurtEffectsComponent
 
 func _on_damaged(amount: int, kind: HealthComponent.DamageKind) -> void:
-	# Hunger only shows on the HUD, without a jolt every few seconds.
-	if kind == HealthComponent.DamageKind.HUNGER:
+	# Hunger and poison only show on the HUD, without a jolt every few seconds.
+	if kind == HealthComponent.DamageKind.HUNGER or kind == HealthComponent.DamageKind.POISON:
 		return
 	view_motion.play_hurt(float(amount) / health.max_health)
 	# At 0 the knock or the death plays its own sound. Drowning is silent.

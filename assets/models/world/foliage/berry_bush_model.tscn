@@ -1,0 +1,9 @@
+[gd_scene format=3 uid="uid://b5x6gnk78niv"]
+
+[ext_resource type="PackedScene" uid="uid://bd1g3vodkl7ph" path="res://assets/models/world/foliage/BushBerries_4.fbx" id="1_bushbe"]
+[ext_resource type="Material" uid="uid://cabrjtkljp1l" path="res://assets/models/world/foliage/plant_leaves_material.tres" id="2_plantl"]
+
+[node name="BerryBushModel" instance=ExtResource("1_bushbe")]
+
+[node name="BushBerries_4" parent="." index="0"]
+surface_material_override/0 = ExtResource("2_plantl")

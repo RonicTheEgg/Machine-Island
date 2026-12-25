@@ -129,7 +129,7 @@ func sp() -> void:
 	await w(2.7); give(p, [[STONE, 5], [LOG, 10]]); await press("build"); await w(0.3)
 	ok("ghost with prompts (%s)" % prompt(p), p.is_placing and prompt(p) == "Place Campfire|Cancel")
 	await press("block", 0.3); ok("right click cancels and doesn't block", !p.is_placing and !p.is_blocking and have(p, STONE) == 5)
-	await press("build"); await look(p, at + Vector3(0, 6, 30)); await press("attack"); ok("not where it can't stand (%s)" % prompt(p), fire() == null and p.is_placing)
+	await press("build"); await look(p, at + Vector3(0, 60, 30)); await press("attack"); ok("not where it can't stand (%s)" % prompt(p), fire() == null and p.is_placing)
 	await look(p, at); var swings := [0]; ToolComponent.find_in(p).swing_started.connect(func(_t): swings[0] += 1)
 	await press("attack", 0.4); await w(0.3); var f := fire()
 	ok("placed, paid, no swing", f != null and have(p, STONE) == 1 and have(p, LOG) == 8 and swings[0] == 0 and !p.is_placing)

@@ -1,0 +1,17 @@
+[gd_scene format=3 uid="uid://b81s2h6sfnax"]
+
+[ext_resource type="PackedScene" uid="uid://bhpu6t6acb48y" path="res://assets/models/world/foliage/BushBerries_Crop.fbx" id="1_bushbe"]
+
+[node name="BerriesModel" type="Node3D"]
+
+[node name="Part1" parent="." instance=ExtResource("1_bushbe")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0.06)
+
+[node name="Part2" parent="." instance=ExtResource("1_bushbe")]
+transform = Transform3D(0.30782, 0.28925, 0.79472, 0, 0.84572, -0.30782, -0.84572, 0.10528, 0.28925, 0.1, -0.01, -0.06)
+
+[node name="Part3" parent="." instance=ExtResource("1_bushbe")]
+transform = Transform3D(-0.7125, 0.41136, 0.475, 0.475, 0.82272, 0, -0.41136, 0.2375, -0.82272, -0.09, 0, -0.07)
+
+[node name="Part4" parent="." instance=ExtResource("1_bushbe")]
+transform = Transform3D(-0.64125, 0.11307, -0.54637, 0.1476, 0.83709, 0, 0.53807, -0.09488, -0.65114, 0, 0.1, -0.02)

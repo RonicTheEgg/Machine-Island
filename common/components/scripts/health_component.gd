@@ -21,6 +21,7 @@ enum DamageKind {
 	DROWN,
 	## Starving or raw food.
 	HUNGER,
+	POISON,
 }
 
 @export_range(1, 1000) var max_health: int = 100

@@ -101,6 +101,9 @@
 [ext_resource type="PackedScene" uid="uid://lbu3ohwie1ig" path="res://common/components/scenes/forced_move_component.tscn" id="50_fmove"]
 [ext_resource type="PackedScene" uid="uid://dtsungrni28xl" path="res://common/components/scenes/overhead_component.tscn" id="51_ovrhd"]
 [ext_resource type="PackedScene" uid="uid://8td4ug4x8ksh" path="res://common/components/scenes/chunk_anchor_component.tscn" id="52_ancho"]
+[ext_resource type="PackedScene" uid="uid://cbp27blo7irt" path="res://common/components/scenes/forage_component.tscn" id="53_forag"]
+[ext_resource type="PackedScene" uid="uid://dr1eufjarkdw" path="res://common/components/scenes/status_effect_component.tscn" id="54_efect"]
+[ext_resource type="PackedScene" uid="uid://cj7mur6xyocn" path="res://common/components/scenes/undergrowth_component.tscn" id="55_under"]
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_ce5xn"]
 resource_name = "skin"
@@ -1056,11 +1059,19 @@ parent = NodePath("../..")
 tool_component = NodePath("../ToolComponent")
 raycast = NodePath("../../CameraRoot/Camera3D/InteractionRaycast")
 
-[node name="LootComponent" parent="Components" unique_id=1505748750 node_paths=PackedStringArray("parent", "raycast") instance=ExtResource("27_lootc")]
+[node name="LootComponent" parent="Components" unique_id=1505748750 node_paths=PackedStringArray("parent", "raycast", "effects") instance=ExtResource("27_lootc")]
 parent = NodePath("../..")
 raycast = NodePath("../../CameraRoot/Camera3D/InteractionRaycast")
+effects = NodePath("../StatusEffectComponent")
 
-[node name="InteractionController" parent="Components" unique_id=1009747124 node_paths=PackedStringArray("parent", "interaction_raycast", "reticle", "inventory", "inventory_sync", "harvest", "loot", "revive", "carry", "melee", "build", "campfire", "eat") instance=ExtResource("3_nor3r")]
+[node name="ForageComponent" parent="Components" node_paths=PackedStringArray("parent", "inventory", "inventory_sync", "raycast", "effects") instance=ExtResource("53_forag")]
+parent = NodePath("../..")
+inventory = NodePath("../InventoryComponent")
+inventory_sync = NodePath("../InventorySyncComponent")
+raycast = NodePath("../../CameraRoot/Camera3D/InteractionRaycast")
+effects = NodePath("../StatusEffectComponent")
+
+[node name="InteractionController" parent="Components" unique_id=1009747124 node_paths=PackedStringArray("parent", "interaction_raycast", "reticle", "inventory", "inventory_sync", "harvest", "loot", "forage", "revive", "carry", "melee", "build", "campfire", "eat") instance=ExtResource("3_nor3r")]
 parent = NodePath("../..")
 interaction_raycast = NodePath("../../CameraRoot/Camera3D/InteractionRaycast")
 reticle = NodePath("../../GUI/Reticle")
@@ -1068,6 +1079,7 @@ inventory = NodePath("../InventoryComponent")
 inventory_sync = NodePath("../InventorySyncComponent")
 harvest = NodePath("../HarvestComponent")
 loot = NodePath("../LootComponent")
+forage = NodePath("../ForageComponent")
 revive = NodePath("../ReviveComponent")
 carry = NodePath("../CarryComponent")
 melee = NodePath("../MeleeComponent")
@@ -1085,7 +1097,7 @@ parent = NodePath("../..")
 health = NodePath("../HealthComponent")
 death = NodePath("../DeathComponent")
 
-[node name="EatComponent" parent="Components" node_paths=PackedStringArray("parent", "inventory", "inventory_sync", "held_item", "tool_component", "health", "heal_over_time", "hunger", "carry") instance=ExtResource("43_eat")]
+[node name="EatComponent" parent="Components" node_paths=PackedStringArray("parent", "inventory", "inventory_sync", "held_item", "tool_component", "health", "heal_over_time", "hunger", "effects", "carry") instance=ExtResource("43_eat")]
 parent = NodePath("../..")
 inventory = NodePath("../InventoryComponent")
 inventory_sync = NodePath("../InventorySyncComponent")
@@ -1094,10 +1106,19 @@ tool_component = NodePath("../ToolComponent")
 health = NodePath("../HealthComponent")
 heal_over_time = NodePath("../HealOverTimeComponent")
 hunger = NodePath("../HungerComponent")
+effects = NodePath("../StatusEffectComponent")
 carry = NodePath("../CarryComponent")
 
 [node name="HealOverTimeComponent" parent="Components" node_paths=PackedStringArray("health") instance=ExtResource("46_healt")]
 health = NodePath("../HealthComponent")
+
+[node name="StatusEffectComponent" parent="Components" node_paths=PackedStringArray("parent", "health", "heal_over_time") instance=ExtResource("54_efect")]
+parent = NodePath("../..")
+health = NodePath("../HealthComponent")
+heal_over_time = NodePath("../HealOverTimeComponent")
+
+[node name="UndergrowthComponent" parent="Components" node_paths=PackedStringArray("parent") instance=ExtResource("55_under")]
+parent = NodePath("../..")
 
 [node name="BuildComponent" parent="Components" node_paths=PackedStringArray("parent", "inventory", "inventory_sync", "camera") instance=ExtResource("44_build")]
 parent = NodePath("../..")
@@ -1122,10 +1143,12 @@ movement_component = NodePath("../MovementComponent")
 [node name="CameraComponent" parent="Components" unique_id=2309359 node_paths=PackedStringArray("parent") instance=ExtResource("3_hmrcn")]
 parent = NodePath("../..")
 
-[node name="MovementComponent" parent="Components" unique_id=1567377300 node_paths=PackedStringArray("parent", "stamina", "swim") instance=ExtResource("4_nem4e")]
+[node name="MovementComponent" parent="Components" unique_id=1567377300 node_paths=PackedStringArray("parent", "stamina", "swim", "undergrowth", "effects") instance=ExtResource("4_nem4e")]
 parent = NodePath("../..")
 stamina = NodePath("../StaminaComponent")
 swim = NodePath("../SwimComponent")
+undergrowth = NodePath("../UndergrowthComponent")
+effects = NodePath("../StatusEffectComponent")
 
 [node name="SkinComponent" parent="Components" unique_id=971720041 node_paths=PackedStringArray("mesh") instance=ExtResource("2_64h4j")]
 mesh = NodePath("../../Root/Skeleton3D/characterLargeMale")

@@ -12,6 +12,7 @@ signal item_picked_up(item: ItemData)
 @export var inventory_sync: InventorySyncComponent
 @export var harvest: HarvestComponent
 @export var loot: LootComponent
+@export var forage: ForageComponent
 @export var revive: ReviveComponent
 @export var carry: CarryComponent
 @export var melee: MeleeComponent
@@ -45,8 +46,8 @@ func _ready() -> void:
 		push_error("No reticle found in interaction controller")
 	if !harvest:
 		push_error("No harvest component found in interaction controller")
-	if !loot:
-		push_error("No loot component found in interaction controller")
+	if !loot or !forage:
+		push_error("No loot or forage component found in interaction controller")
 	if !revive or !carry:
 		push_error("No revive or carry component found in interaction controller")
 	if !melee:
@@ -132,6 +133,12 @@ func _process(_delta: float) -> void:
 			reticle.change_reticle("blocked", "Empty")
 		else:
 			reticle.change_reticle("grab", "Hold to open %s" % loot.target.data.container_name, loot.progress)
+		return
+
+	if forage and is_instance_valid(forage.target):
+		reticle.change_reticle("grab", "Pick %s" % forage.target.data.plant_name)
+		if Input.is_action_just_pressed("interact"):
+			forage.pick()
 		return
 
 	var harvest_target := harvest.get_target() if harvest else null

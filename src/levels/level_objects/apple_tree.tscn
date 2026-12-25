@@ -1,0 +1,41 @@
+[gd_scene format=3 uid="uid://dmtqhmqedv1y"]
+
+[ext_resource type="PackedScene" uid="uid://dcssqovuq0tt" path="res://assets/models/world/foliage/apple_tree_model.tscn" id="1_applet"]
+[ext_resource type="PackedScene" uid="uid://d82j575old2v" path="res://assets/models/world/foliage/apple_tree_picked_model.tscn" id="2_applet"]
+[ext_resource type="PackedScene" uid="uid://bxmb45x7rp2k" path="res://common/components/scenes/forageable_component.tscn" id="3_forage"]
+
+[sub_resource type="CylinderShape3D" id="CylinderShape3D_pick"]
+height = 5.5
+radius = 0.8
+
+[sub_resource type="CylinderShape3D" id="CylinderShape3D_trunk"]
+height = 3.0
+radius = 0.25
+
+[node name="AppleTree" type="Node3D"]
+
+[node name="PickBody" type="StaticBody3D" parent="."]
+collision_layer = 8
+collision_mask = 0
+
+[node name="RipeModel" parent="PickBody" instance=ExtResource("1_applet")]
+transform = Transform3D(2.2, 0, 0, 0, 2.2, 0, 0, 0, 2.2, 0, 0, 0)
+
+[node name="PickedModel" parent="PickBody" instance=ExtResource("2_applet")]
+transform = Transform3D(2.2, 0, 0, 0, 2.2, 0, 0, 0, 2.2, 0, 0, 0)
+visible = false
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="PickBody"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.75, 0)
+shape = SubResource("CylinderShape3D_pick")
+
+[node name="Trunk" type="StaticBody3D" parent="."]
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Trunk"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.5, 0)
+shape = SubResource("CylinderShape3D_trunk")
+
+[node name="ForageableComponent" parent="PickBody" node_paths=PackedStringArray("ripe_model", "picked_model", "pick_shape") instance=ExtResource("3_forage")]
+ripe_model = NodePath("../RipeModel")
+picked_model = NodePath("../PickedModel")
+pick_shape = NodePath("../CollisionShape3D")

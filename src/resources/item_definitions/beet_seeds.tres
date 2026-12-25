@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="ItemData" format=3 uid="uid://bxipkrm7jhkx"]
+
+[ext_resource type="Script" uid="uid://dqycjdmclb2kh" path="res://src/resources/item_definitions/item_data.gd" id="1_itemda"]
+[ext_resource type="PackedScene" uid="uid://besv7fjwgs13q" path="res://assets/models/world/foliage/Beet_1.fbx" id="2_beet1f"]
+[ext_resource type="Texture2D" uid="uid://c84voq0cq0nv" path="res://assets/models/ui/icons/inventory/beet_seeds.png" id="3_beetse"]
+
+[resource]
+script = ExtResource("1_itemda")
+item_name = "Beet Seeds"
+icon = ExtResource("3_beetse")
+world_scene_path = "uid://bv3wjrqgf423"
+held_scene = ExtResource("2_beet1f")
+held_position = Vector3(-0.023, 0.157, -0.139)
+held_rotation = Vector3(0, 0, 90)
+held_scale = 0.81
+view_scale = 0.85

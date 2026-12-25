@@ -1,0 +1,6 @@
+[gd_scene format=3 uid="uid://dr1eufjarkdw"]
+
+[ext_resource type="Script" uid="uid://drdx87xt36yq" path="res://common/components/scripts/status_effect_component.gd" id="1_status"]
+
+[node name="StatusEffectComponent" type="Node"]
+script = ExtResource("1_status")

@@ -1,0 +1,23 @@
+[gd_resource type="Resource" script_class="ForageData" format=3 uid="uid://cu8pb46vpkvx"]
+
+[ext_resource type="Script" uid="uid://ckr7v0bbgpl4" path="res://src/resources/forage_definitions/forage_data.gd" id="1_forage"]
+[ext_resource type="PackedScene" uid="uid://b5l6g021uvhb" path="res://src/levels/level_objects/beet_plant.tscn" id="2_beetpl"]
+[ext_resource type="Resource" uid="uid://cfbp0yoes2gg" path="res://src/resources/item_definitions/beet.tres" id="3_beettr"]
+[ext_resource type="Resource" uid="uid://bxipkrm7jhkx" path="res://src/resources/item_definitions/beet_seeds.tres" id="4_beetse"]
+[ext_resource type="Resource" uid="uid://b1i15d4thr66s" path="res://src/resources/sounds/footstep_grass.tres" id="5_footst"]
+
+[resource]
+script = ExtResource("1_forage")
+plant_name = "Beet"
+scenes = Array[PackedScene]([ExtResource("2_beetpl")])
+count = 60
+patch_size = Vector2i(4, 7)
+patch_radius = 3.5
+patch_spacing = 60.0
+scale_range = Vector2(0.85, 1.15)
+radius = 0.6
+grass_gap = 1.1
+item = ExtResource("3_beettr")
+seed_item = ExtResource("4_beetse")
+seed_chance = 0.35
+pick_sound = ExtResource("5_footst")

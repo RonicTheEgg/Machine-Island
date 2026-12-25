@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="StatusEffectData" format=3 uid="uid://d7nn888pipxj"]
+
+[ext_resource type="Script" uid="uid://cggbe5dbec1f" path="res://src/resources/effect_definitions/status_effect_data.gd" id="1_status"]
+
+[resource]
+script = ExtResource("1_status")
+kind = 2
+message = "You feel faster"
+color = Color(0.55, 0.85, 1, 1)
+strength = 0.15
+duration = 30.0

@@ -47,7 +47,7 @@ static func find_in(node: Node) -> NoiseMakerComponent:
 
 # Starving is silent.
 func _on_damaged(_amount: int, kind: HealthComponent.DamageKind) -> void:
-	if kind != HealthComponent.DamageKind.HUNGER:
+	if kind != HealthComponent.DamageKind.HUNGER and kind != HealthComponent.DamageKind.POISON:
 		_make_fight_noise()
 
 func _make_fight_noise() -> void:

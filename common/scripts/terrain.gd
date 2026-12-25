@@ -192,6 +192,10 @@ const GROUND_TEXTURE_SIZE : float = 512.0
 		grass_scale_range = new_range
 		clear_grass()
 
+## Takes a position (x and z, relative to the terrain) and returns false where no
+## grass should grow. ForageFieldComponent keeps small plants visible with it.
+var grass_filter : Callable = Callable()
+
 var _chunk_timer : float = 0.0
 var _grass_tuft_mesh : ArrayMesh
 # Height of every corner of the grid, row by row. Empty until it is needed.
@@ -653,6 +657,8 @@ func build_grass_chunk(root : Node3D, cell : Vector2i) -> void:
 		if y < min_y or y > grass_max_height:
 			continue
 		if get_normal(x, z).y < grass_min_flatness:
+			continue
+		if grass_filter.is_valid() and not grass_filter.call(Vector2(x, z)):
 			continue
 		
 		var s : float = rng.randf_range(grass_scale_range.x, grass_scale_range.y)

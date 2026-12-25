@@ -21,25 +21,27 @@ class_name LootData extends Resource
 @export var bonus_drops: Array[BonusDrop] = []
 
 ## Server and singleplayer. Picks what is in one container, one entry per item,
-## then the bonus drops.
-func roll_items() -> Array[ItemData]:
+## then the bonus drops. luck (0 is none) makes the rare things more likely.
+func roll_items(luck: float = 0.0) -> Array[ItemData]:
 	var items: Array[ItemData] = []
 	for i: int in randi_range(min_items, max_items):
-		var item := _pick_item()
+		var item := _pick_item(luck)
 		if item:
 			items.append(item)
 	for bonus: BonusDrop in bonus_drops:
-		for i: int in bonus.roll():
+		for i: int in bonus.roll(luck):
 			items.append(bonus.item)
 	return items
 
-func _pick_item() -> ItemData:
+# Luck brings the weights closer together, which helps the small ones.
+func _pick_item(luck: float) -> ItemData:
+	var evenness := 1.0 / (1.0 + luck)
 	var total := 0.0
 	for entry: LootEntry in entries:
-		total += entry.weight
+		total += pow(entry.weight, evenness)
 	var roll := randf() * total
 	for entry: LootEntry in entries:
-		roll -= entry.weight
+		roll -= pow(entry.weight, evenness)
 		if roll < 0.0:
 			return entry.item
 	return null

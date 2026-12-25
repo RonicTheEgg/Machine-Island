@@ -5,6 +5,8 @@ class_name LootComponent extends Node
 
 @export var parent: Player
 @export var raycast: RayCast3D
+## The luck for what comes out. Optional.
+@export var effects: StatusEffectComponent
 ## Distance the server accepts, from the player's feet: the raycast's 4 m plus
 ## some for lag.
 @export var server_reach: float = 7.0
@@ -99,7 +101,8 @@ func _open(id: int) -> void:
 	var wait_msec := registry.get_data(id).open_time * 500.0
 	if Time.get_ticks_msec() - _last_open_msec < wait_msec:
 		return
-	if registry.open(id, parent.get_multiplayer_authority(), parent.entity_spawner):
+	var luck := effects.get_strength(StatusEffectData.Kind.LUCK) if effects else 0.0
+	if registry.open(id, parent.get_multiplayer_authority(), parent.entity_spawner, luck):
 		_last_open_msec = Time.get_ticks_msec()
 
 # Server. Only the player's owner may open containers with it.

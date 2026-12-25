@@ -1,0 +1,25 @@
+[gd_scene format=3 uid="uid://dtbe7j2l0l4e"]
+
+[ext_resource type="PackedScene" uid="uid://eajbx5y8y8xr" path="res://assets/models/world/foliage/Carrot_4.fbx" id="1_carrot"]
+[ext_resource type="PackedScene" uid="uid://bxmb45x7rp2k" path="res://common/components/scenes/forageable_component.tscn" id="2_forage"]
+
+[sub_resource type="CylinderShape3D" id="CylinderShape3D_pick"]
+height = 0.9
+radius = 0.5
+
+[node name="CarrotPlant" type="Node3D"]
+
+[node name="PickBody" type="StaticBody3D" parent="."]
+collision_layer = 8
+collision_mask = 0
+
+[node name="RipeModel" parent="PickBody" instance=ExtResource("1_carrot")]
+transform = Transform3D(1.6, 0, 0, 0, 1.6, 0, 0, 0, 1.6, 0, 0, 0)
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="PickBody"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.45, 0)
+shape = SubResource("CylinderShape3D_pick")
+
+[node name="ForageableComponent" parent="PickBody" node_paths=PackedStringArray("ripe_model", "pick_shape") instance=ExtResource("2_forage")]
+ripe_model = NodePath("../RipeModel")
+pick_shape = NodePath("../CollisionShape3D")

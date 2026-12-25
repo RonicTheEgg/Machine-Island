@@ -1,0 +1,13 @@
+[gd_scene format=3 uid="uid://bgnilm5qkfcg"]
+
+[ext_resource type="PackedScene" uid="uid://c65g2bxhfhg0w" path="res://assets/models/world/foliage/Bamboo_3.fbx" id="1_bamboo"]
+[ext_resource type="Material" uid="uid://cxgkyqej3xve" path="res://assets/models/world/foliage/plant_bamboo_material.tres" id="2_plantb"]
+[ext_resource type="Material" uid="uid://daq1gcdnd7nb" path="res://assets/models/world/foliage/plant_bamboo_dark_material.tres" id="3_plantb"]
+
+[node name="BambooStalkSmallModel" instance=ExtResource("1_bamboo")]
+
+[node name="Bamboo_3" parent="." index="0"]
+instance_shader_parameters/sway_strength = 0.17
+instance_shader_parameters/plant_height = 3.4
+surface_material_override/0 = ExtResource("2_plantb")
+surface_material_override/1 = ExtResource("3_plantb")

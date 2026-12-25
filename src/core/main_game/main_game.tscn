@@ -28,6 +28,7 @@
 [ext_resource type="PackedScene" uid="uid://dmmpxnubej3yb" path="res://src/core/chat/chat_system.tscn" id="25_chat"]
 [ext_resource type="PackedScene" uid="uid://xnq2hbqrlmsv" path="res://src/ui/chat_box.tscn" id="26_cbox"]
 [ext_resource type="PackedScene" uid="uid://dr425gwrm5yae" path="res://src/ui/player_list.tscn" id="27_plist"]
+[ext_resource type="PackedScene" uid="uid://d4iu6duia5v8" path="res://src/ui/effect_list.tscn" id="28_effls"]
 
 [node name="MainGame" type="Node" unique_id=1306677945]
 process_mode = 3
@@ -116,6 +117,9 @@ layout_mode = 1
 layout_mode = 1
 
 [node name="HungerBar" parent="HudLayer/HudRoot" unique_id=1766978466 instance=ExtResource("17_hungr")]
+layout_mode = 1
+
+[node name="EffectList" parent="HudLayer/HudRoot" instance=ExtResource("28_effls")]
 layout_mode = 1
 
 [node name="StaminaBar" parent="HudLayer/HudRoot" unique_id=1730582946 instance=ExtResource("14_sbar")]

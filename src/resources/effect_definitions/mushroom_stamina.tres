@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="StatusEffectData" format=3 uid="uid://d0nk2rvodr7r"]
+
+[ext_resource type="Script" uid="uid://cggbe5dbec1f" path="res://src/resources/effect_definitions/status_effect_data.gd" id="1_status"]
+
+[resource]
+script = ExtResource("1_status")
+kind = 3
+message = "You feel tireless"
+color = Color(1, 0.85, 0.4, 1)
+strength = 0.35
+duration = 30.0

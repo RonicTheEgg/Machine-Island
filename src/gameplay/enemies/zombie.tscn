@@ -36,6 +36,7 @@
 [ext_resource type="PackedScene" uid="uid://b5xdymx6yj50u" path="res://common/components/scenes/step_sound_component.tscn" id="c10_step_"]
 [ext_resource type="PackedScene" uid="uid://rb6lm7ylvuhf" path="res://common/components/scenes/zombie_swim_component.tscn" id="c11_swim"]
 [ext_resource type="PackedScene" uid="uid://vfg4fgr3hwd0" path="res://common/components/scenes/zombie_drown_component.tscn" id="c12_drwn"]
+[ext_resource type="PackedScene" uid="uid://cj7mur6xyocn" path="res://common/components/scenes/undergrowth_component.tscn" id="c13_undr"]
 [ext_resource type="PackedScene" uid="uid://bnclfph2b74d" path="res://common/components/scenes/item_pusher_component.tscn" id="c_push"]
 [ext_resource type="Resource" uid="uid://ebuqc0v0h5dn" path="res://src/resources/sounds/zombie_alert.tres" id="s_alert"]
 [ext_resource type="Resource" uid="uid://jxr1ywpefc57" path="res://src/resources/sounds/zombie_death.tres" id="s_death"]
@@ -649,6 +650,9 @@ parent = NodePath("../..")
 [node name="WalkerComponent" parent="Components" unique_id=735223082 node_paths=PackedStringArray("parent", "swim") instance=ExtResource("c3_walke")]
 parent = NodePath("../..")
 swim = NodePath("../ZombieSwimComponent")
+
+[node name="UndergrowthComponent" parent="Components" unique_id=307554528 node_paths=PackedStringArray("parent") instance=ExtResource("c13_undr")]
+parent = NodePath("../..")
 
 [node name="ZombieSwimComponent" parent="Components" unique_id=1590364017 node_paths=PackedStringArray("parent") instance=ExtResource("c11_swim")]
 parent = NodePath("../..")

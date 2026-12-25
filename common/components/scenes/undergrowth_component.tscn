@@ -1,0 +1,6 @@
+[gd_scene format=3 uid="uid://cj7mur6xyocn"]
+
+[ext_resource type="Script" uid="uid://de7aencm1tcx" path="res://common/components/scripts/undergrowth_component.gd" id="1_underg"]
+
+[node name="UndergrowthComponent" type="Node"]
+script = ExtResource("1_underg")

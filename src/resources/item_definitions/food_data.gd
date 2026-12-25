@@ -12,6 +12,9 @@ class_name FoodData extends Resource
 @export_range(0.1, 10.0, 0.1, "suffix:s") var eat_time: float = 1.5
 ## On for bottles: tipped up and gulped instead of bitten.
 @export var is_drink: bool = false
+## One of these starts when it is eaten, picked at random by the server. So nobody
+## can know which one it will be.
+@export var random_effects: Array[StatusEffectData] = []
 
 @export_group("Cooking")
 ## What it becomes on the stand over a campfire. Empty if it can't hang there.
