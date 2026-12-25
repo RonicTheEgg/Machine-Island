@@ -40,8 +40,31 @@ Co-op multiplayer survival game. Godot 4.8, GDScript. Read docs/architecture.md,
   - Every patch, feature or release increments the version: patch Z+1, feature Y+1 (Z resets to 0), release or big update X+1 (Y and Z reset to 0). Example: 0.5.12-alpha.
   - Tag releases vX.Y.Z-stage.
 
-## Working style
+## Workflow
 
-- Tests: `tools/README.md`. Run `python tools/test/run.py knock`, `death`, `block`, `items`, `inventory`, `daynight`, `chat`, `food`, `forage`, `loot`, `seed`, `settings`, `swim` and `zombies` after changing player, health, hunger, death, knock, block, item, building, campfire, loot, plant, status effect, terrain, world start, day and night, zombie or networking code, and say what was and wasn't covered (never the real relay).
-- Ask me a series of questions before a new feature, then start without proposing a plan. Make one system at a time. Show git diff before committing.
-- When a system is finished, add a short summary to docs/architecture.md, delete its item from docs/todo.md (numbers are never reused), add newly noticed fixes there, and bump the version (update the version line at the top of each doc; I set it in project settings and commit).
+Two Claudes work on this folder. The project chat (claude.ai) designs and writes the code. Claude Code on my PC tests, fixes and does git. `docs/handoff.md` (ignored by git) carries the work from one to the other.
+
+### Project chat
+
+- "Work on next feature" means the first open item in docs/todo.md, from the top. Name it and ask your questions about it, then build it without proposing a plan.
+- Before writing, check that the last work is committed and that I'm on an up to date main. If not, tell me.
+- Write the code to my folder. Don't install Godot, run tests or render screenshots.
+- Finish the docs too: a short summary in docs/architecture.md, what was decided in docs/design.md, delete the item from docs/todo.md (numbers are never reused), add newly noticed fixes there, and set the new version in the version lines.
+- Replace docs/handoff.md with: the todo number and name, the branch name, the files changed, what it should do, the test suites that cover it (tools/README.md), new test checks still to write, what I check in game, the version and the commit message.
+- Then give me the steps to do in Claude Code, ready to paste.
+
+### Claude Code
+
+- "Run the handoff": read docs/handoff.md. If I'm on main, create its branch (the uncommitted changes move with it). Write the listed test checks, run only the listed suites, and fix what this change broke. A failure that also happens without the change goes in docs/todo.md, not fixed. Then tell me briefly what passed, what you fixed and what to check in game. Don't ask the design questions again.
+- "Ship it": check that project.godot has the handoff's version (I set it), show me the git diff summary, commit with the handoff's message, push and give me the pull request link. Never commit to main.
+- "Merged": check out main and pull.
+- If a fix changes how something works, update docs/ to match.
+- A bug or small patch that I bring to you directly: do it here, on a patch/ branch, with the same docs and version rules.
+
+### Both
+
+- Make one system at a time.
+- Never generate or synthesize sound effects. Ask me for missing ones.
+- Never leave a debug start_time in map.tscn or a typed world_seed in game_rules.tres. Tell me to reload changed .tscn/.tres in Godot without saving over them.
+- Say what wasn't tested.
+- Answer directly.

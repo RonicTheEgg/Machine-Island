@@ -1,3 +1,6 @@
 # Godot 4+ specific ignores
 .godot/
 /android/
+
+# Passed from the project chat to Claude Code
+docs/handoff.md
