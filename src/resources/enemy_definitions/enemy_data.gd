@@ -66,3 +66,5 @@ class_name EnemyData extends Resource
 @export_file("*.tscn") var drop_scene_path: String = ""
 ## How many of it the smallest and the largest drop.
 @export var drop_range: Vector2i = Vector2i(1, 2)
+## Comes on top of that, each with its own chance.
+@export var bonus_drops: Array[BonusDrop] = []

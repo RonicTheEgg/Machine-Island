@@ -7,6 +7,15 @@
 [ext_resource type="Resource" uid="uid://c7vw73tepmei" path="res://src/resources/item_definitions/scrap_metal.tres" id="4_scrap_metal"]
 [ext_resource type="Resource" uid="uid://dwv8oninlfiqt" path="res://src/resources/item_definitions/starter_axe.tres" id="4_starter_axe"]
 [ext_resource type="Resource" uid="uid://ds7xcpkt7yasp" path="res://src/resources/item_definitions/starter_pickaxe.tres" id="4_starter_pickaxe"]
+[ext_resource type="Script" uid="uid://daiqloiobwnd6" path="res://src/resources/loot_definitions/bonus_drop.gd" id="8_bonus"]
+[ext_resource type="Resource" uid="uid://bpqvvkehcdxxe" path="res://src/resources/item_definitions/crystal.tres" id="9_crystal"]
+[ext_resource type="Resource" uid="uid://bwgsn6kwk47ko" path="res://src/resources/item_definitions/health_potion_small.tres" id="10_potion_small"]
+[ext_resource type="Resource" uid="uid://dsqo8p4ug82jn" path="res://src/resources/item_definitions/health_potion_large.tres" id="11_potion_large"]
+
+[sub_resource type="Resource" id="Resource_crystal"]
+script = ExtResource("8_bonus")
+item = ExtResource("9_crystal")
+max_amount = 3
 
 [sub_resource type="Resource" id="Resource_scrap_metal"]
 script = ExtResource("2_entry")
@@ -28,6 +37,16 @@ script = ExtResource("2_entry")
 item = ExtResource("4_starter_pickaxe")
 weight = 2.0
 
+[sub_resource type="Resource" id="Resource_potion_small"]
+script = ExtResource("8_bonus")
+item = ExtResource("10_potion_small")
+chance = 0.25
+
+[sub_resource type="Resource" id="Resource_potion_large"]
+script = ExtResource("8_bonus")
+item = ExtResource("11_potion_large")
+chance = 0.1
+
 [resource]
 script = ExtResource("1_ldata")
 container_name = "barrel"
@@ -37,3 +56,4 @@ count = 15
 min_items = 3
 max_items = 5
 entries = Array[ExtResource("2_entry")]([SubResource("Resource_scrap_metal"), SubResource("Resource_planks"), SubResource("Resource_starter_axe"), SubResource("Resource_starter_pickaxe")])
+bonus_drops = Array[ExtResource("8_bonus")]([SubResource("Resource_crystal"), SubResource("Resource_potion_small"), SubResource("Resource_potion_large")])

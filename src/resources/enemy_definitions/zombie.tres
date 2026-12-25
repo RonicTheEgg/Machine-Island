@@ -6,6 +6,13 @@
 [ext_resource type="Material" uid="uid://b4pr3s1c5hdva" path="res://assets/models/characters/enemies/zombie_c_material.tres" id="4_skinc"]
 [ext_resource type="Resource" uid="uid://cpo3xdpn5eu1" path="res://src/resources/sounds/swing_punch.tres" id="5_swing"]
 [ext_resource type="Resource" uid="uid://f70vv8248sv4" path="res://src/resources/sounds/punch_hit.tres" id="6_hit"]
+[ext_resource type="Script" uid="uid://daiqloiobwnd6" path="res://src/resources/loot_definitions/bonus_drop.gd" id="8_bonus"]
+[ext_resource type="Resource" uid="uid://bpqvvkehcdxxe" path="res://src/resources/item_definitions/crystal.tres" id="9_crystal"]
+
+[sub_resource type="Resource" id="Resource_crystal"]
+script = ExtResource("8_bonus")
+item = ExtResource("9_crystal")
+chance = 0.5
 
 [sub_resource type="Resource" id="Resource_attack_1"]
 script = ExtResource("2_move")
@@ -35,8 +42,11 @@ hit_times = PackedFloat32Array(0.65)
 [resource]
 script = ExtResource("1_edata")
 enemy_name = "Zombie"
+health_range = Vector2i(90, 140)
+damage_range = Vector2i(14, 20)
 skins = Array[Material]([ExtResource("3_skina"), ExtResource("4_skinc")])
 moves = Array[ExtResource("2_move")]([SubResource("Resource_attack_1"), SubResource("Resource_attack_2"), SubResource("Resource_attack_3"), SubResource("Resource_attack_4")])
 swing_sound = ExtResource("5_swing")
 hit_sound = ExtResource("6_hit")
 drop_scene_path = "uid://b5wm2q3fhp5e"
+bonus_drops = Array[ExtResource("8_bonus")]([SubResource("Resource_crystal")])

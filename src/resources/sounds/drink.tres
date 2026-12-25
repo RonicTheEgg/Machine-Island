@@ -1,0 +1,20 @@
+[gd_resource type="Resource" script_class="SoundData" format=3 uid="uid://mqrjdy6mdsms"]
+
+[ext_resource type="Script" uid="uid://cu8edqk8jvlj" path="res://common/scripts/sound_data.gd" id="1_sdata"]
+[ext_resource type="AudioStream" uid="uid://baolhl650t7y3" path="res://assets/audio/sfx/food/drink_1.ogg" id="2_s0"]
+[ext_resource type="AudioStream" uid="uid://1sc2tghix18v" path="res://assets/audio/sfx/food/drink_2.ogg" id="3_s1"]
+[ext_resource type="AudioStream" uid="uid://dk4acsanb7v42" path="res://assets/audio/sfx/food/drink_3.ogg" id="4_s2"]
+
+[sub_resource type="AudioStreamRandomizer" id="AudioStreamRandomizer_rand"]
+random_pitch = 1.06
+random_volume_offset_db = 1.5
+streams_count = 3
+stream_0/stream = ExtResource("2_s0")
+stream_1/stream = ExtResource("3_s1")
+stream_2/stream = ExtResource("4_s2")
+
+[resource]
+script = ExtResource("1_sdata")
+stream = SubResource("AudioStreamRandomizer_rand")
+volume_db = -10.0
+max_distance = 15.0

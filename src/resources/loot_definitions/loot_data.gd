@@ -17,14 +17,20 @@ class_name LootData extends Resource
 @export var min_items: int = 1
 @export var max_items: int = 2
 @export var entries: Array[LootEntry] = []
+## Comes on top of the items above, each with its own chance.
+@export var bonus_drops: Array[BonusDrop] = []
 
-## Server and singleplayer. Picks what is in one container, one entry per item.
+## Server and singleplayer. Picks what is in one container, one entry per item,
+## then the bonus drops.
 func roll_items() -> Array[ItemData]:
 	var items: Array[ItemData] = []
 	for i: int in randi_range(min_items, max_items):
 		var item := _pick_item()
 		if item:
 			items.append(item)
+	for bonus: BonusDrop in bonus_drops:
+		for i: int in bonus.roll():
+			items.append(bonus.item)
 	return items
 
 func _pick_item() -> ItemData:

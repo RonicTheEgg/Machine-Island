@@ -12,13 +12,13 @@ class_name ZombieSpawnerComponent extends Node
 
 @export_group("Count")
 ## Zombies out at once on the first night, for each player.
-@export_range(0, 100) var first_night: int = 6
+@export_range(0, 100) var first_night: int = 3
 ## More each night after that, for each player.
-@export_range(0, 100) var per_night: int = 3
+@export_range(0, 100) var per_night: int = 1
 ## Most at once, for each player.
-@export_range(0, 100) var per_player_cap: int = 15
+@export_range(0, 100) var per_player_cap: int = 8
 ## Most at once in total, for the relay's bandwidth.
-@export_range(0, 500) var total_cap: int = 60
+@export_range(0, 500) var total_cap: int = 32
 
 @export_group("Timing")
 ## A night's zombies are all out by this part of the night.

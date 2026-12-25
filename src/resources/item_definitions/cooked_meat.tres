@@ -8,7 +8,7 @@
 [sub_resource type="Resource" id="Resource_food"]
 script = ExtResource("4_food")
 hunger = 40
-health = 15
+health = 5
 
 [resource]
 script = ExtResource("1_idata")

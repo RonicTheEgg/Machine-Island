@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="ItemData" format=3 uid="uid://bpqvvkehcdxxe"]
+
+[ext_resource type="Script" uid="uid://dqycjdmclb2kh" path="res://src/resources/item_definitions/item_data.gd" id="1_idata"]
+[ext_resource type="PackedScene" uid="uid://bnbjyhbcfftmq" path="res://assets/models/world/props/crystal_model.tscn" id="2_model"]
+[ext_resource type="Texture2D" uid="uid://dhpwmu6lc3b0k" path="res://assets/models/ui/icons/inventory/crystal.png" id="3_icon"]
+
+[resource]
+script = ExtResource("1_idata")
+item_name = "Crystal"
+icon = ExtResource("3_icon")
+world_scene_path = "uid://df4rqwlh08l5t"
+held_scene = ExtResource("2_model")
+held_position = Vector3(0.02, 0.19, -0.24)
+held_scale = 0.65
+view_scale = 0.85

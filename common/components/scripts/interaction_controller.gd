@@ -75,7 +75,7 @@ func _process(_delta: float) -> void:
 	if eat and eat.progress > 0.0:
 		current_object = null
 		interaction_component = null
-		reticle.change_reticle("default", "", eat.progress, "Hold to eat")
+		reticle.change_reticle("default", "", eat.progress, eat.get_prompt())
 		return
 
 	# Hands full: only the carry key does something.
@@ -145,7 +145,7 @@ func _process(_delta: float) -> void:
 	# With food in hand the block key eats.
 	if eat and eat.get_food():
 		if eat.can_eat():
-			reticle.change_reticle("default", "", 0.0, "Hold to eat")
+			reticle.change_reticle("default", "", 0.0, eat.get_prompt())
 		return
 
 	# Shown without asking for the friendly fire rule, which only the host knows.

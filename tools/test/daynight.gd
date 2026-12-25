@@ -30,7 +30,7 @@ func sp() -> void:
 	get_tree().current_scene.get_node("Systems/ZombieSpawner").set_process(false)
 	var c := clock(); var p := root().get_child(0) as Player; var glow := NightGlowComponent.find_in(p)
 	listen()
-	ok("10 min day, 5 min night", c.day_length == 600.0 and c.night_length == 300.0)
+	ok("7 min day, 3 min night", c.day_length == 420.0 and c.night_length == 180.0)
 	ok("starts in the morning of day 1 (%.1f s)" % c.get_time(), c.get_day() == 1 and !c.is_night() and c.get_time() > c.start_time and c.get_time() < c.start_time + 20.0)
 	ok("label shows day 1", label().visible and label().label.text == "Day 1")
 	ok("no glow by day", !glow.visible)

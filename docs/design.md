@@ -1,15 +1,15 @@
 # Machine Island design
 
-Version 0.35.0-dev (versioning rules in `architecture.md`).
+Version 0.37.0-dev (versioning rules in `architecture.md`).
 
 Co-op multiplayer survival game made with Godot 4.8. The core loop is not finalized; this file records what is decided and what is open.
 
 ## Decisions
 - First-person camera.
-- Co-op, no player limit per world. Friendly fire is a switch the host sets before pressing Play, off by default.
-- Flow: players join a lobby, the host starts the game, then an intro cutscene plays (story context, and it can mask loading).
+- Co-op, up to 16 players, the host sets the maximum per world. Friendly fire is a switch the host sets before pressing Play, off by default.
+- Flow: main menu, lobby, loading screen, then the intro cutscene, see Menus and lobby.
 - Islands are procedurally generated.
-- Story-driven, with progression and an ending. A playthrough takes a long time, so worlds will be saved and loaded (planned, see World persistence).
+- Story-driven (see Story), with progression and an ending. A playthrough takes a long time, so worlds will be saved and loaded (planned, see World persistence).
 - Art: Kenney asset packs. Player animations are Kenney plus Mixamo. No other custom assets.
 - Guns are confirmed, see Guns.
 - Inventory: 9 hotbar slots (keys 1-9) and 27 main slots.
@@ -29,27 +29,39 @@ Co-op multiplayer survival game made with Godot 4.8. The core loop is not finali
 - Other players' heads show where they look: the head, neck and upper chest bend up and down (60 degrees at most), and when turning on the spot the head leads and the body catches up.
 
 ## Core loop (working draft, not final)
-1. Gather: trees, stone, loot, zombie meat.
+1. Gather: trees, stone, loot, meat from animals.
 2. Process: bench, grinder, anvil.
 3. Build and upgrade: base, fences, tool upgrades.
 4. Survive: cook food, drink potions.
 5. Fight: zombies, later the Cyborg.
-6. Trade: currency, then the Adventurer.
-- Progression leads to the finale: the Criminal boss fight and the ending.
+6. Trade: crystals, then the Adventurer.
+- Progression leads to the finale: map pieces, statues, the bunker, the Criminal boss fight and the ending.
 
-## Story (not final)
-- Players are on a helicopter tour. The Criminal shoots the helicopter down.
-- Starting loot is in the back of the helicopter (starting cutscene).
-- The Criminal is the final boss, killed in a boss fight in the finale.
+## Story
+- A group of adult friends (or one player alone) read online about an artifact on an island nicknamed Machine Island. Curious, they borrow a friend's helicopter and fly there. One of the players pilots it (the host).
+- The Criminal shoots the helicopter down and they are stranded. Starting loot is in the back of the helicopter (starting cutscene).
+- The Adventurer gives hints and sells the map pieces that lead to the statues, see Statues and the bunker.
+- The 4 key parts open the Criminal's sealed underground bunker on the main island, where he is fought.
+- The artifact powers his machines. After the fight the players find it next to a radio and call for rescue.
+- Everyone then votes: stay on the island or go home. The run ends when the players are rescued.
 
 ## Characters
-- Criminal: main villain and final boss.
-- Cyborg (feminine): the Criminal's spawn. A tougher enemy than zombies.
-- Zombie: enemy. Comes out of the ground at night, see Zombies.
-- Adventurer: friendly trader.
+- Players: adults, with the current models.
+- Criminal: main villain and final boss. Builds machines.
+- Cyborg (feminine): the Criminal's machine. A tougher enemy than zombies, guards the statues.
+- Zombie: enemy, part of the island itself (the Criminal didn't make them). Comes out of the ground at night, see Zombies.
+- Adventurer: friendly trader. Doesn't remember who he is, breaks the fourth wall by hinting that he knows he is an NPC, and only trades and hints.
+
+## Statues and the bunker (planned, todo 138)
+- 4 map pieces, bought from the Adventurer with crystals, each lead to one statue.
+- The statues are spread over the main island and the isolated islands.
+- A statue has a prompt to challenge a Cyborg swarm. Beating it gives that statue's key part.
+- If everyone dies or is knocked, progress is kept: killed Cyborgs stay dead.
+- The 4 key parts together make the key to the bunker.
+- The main island will be big, with chunking for optimization at some point.
 
 ## Day and night
-- A day lasts 10 minutes and a night 5. A new day starts at sunrise.
+- A day lasts 7 minutes and a night 3. A new day starts at sunrise.
 - A game starts in the morning of day 1.
 - The sun rises in the east, passes over and sets in the west. The sky turns warm around both.
 - Nights are moonlit blue: the ground and shapes nearby stay visible without a light. The moon stands still in the night sky, and dark clouds pass in front of it.
@@ -59,8 +71,8 @@ Co-op multiplayer survival game made with Godot 4.8. The core loop is not finali
 
 ## Zombies
 - They come out of the ground at night, a few at a time through the night, 10 to 30 m from a player, mostly from graves. Graves stand in small graveyards and alone around the island.
-- How many are out at once: 6 per player on the first night, 3 more per player each night after, up to 15 per player and 60 in all. Killed ones are replaced during the night.
-- Each one is different: health 75 to 120 (bigger ones have more), damage 12 to 18 per hit, and one of two looks.
+- How many are out at once: 3 per player on the first night, 1 more per player each night after, up to 8 per player and 32 in all. Killed ones are replaced during the night.
+- Each one is different: health 90 to 140 (bigger ones have more), damage 14 to 20 per hit, and one of two looks.
 - A hit makes them flinch, but it doesn't slow them down or stop an attack.
 - They shamble around slowly, notice players they see within 30 m in front of them, right next to them, or hear: swinging, getting hurt and sprinting make noise. They shriek, then run at 6.5 m/s, so sprinting (8 m/s) gets away and walking (5 m/s) doesn't.
 - Their attacks can be blocked and parried like any hit; a parry staggers them.
@@ -133,23 +145,27 @@ Co-op multiplayer survival game made with Godot 4.8. The core loop is not finali
 - Mine stone deposits with a pickaxe. Nothing else damages them. 5 to 8 starter pickaxe hits and 2 to 4 stone, by size.
 - Rocks come in clusters of 2 to 4: among the trees, on high ground and on steep slopes, never on the beach. They shrink with every hit, then burst, and do not grow back during a session.
 - Metal comes from scrap metal, found in barrels and cardboard boxes. There is no ore.
-- Kill zombies for meat: 1, or 2 from a big one.
-- Potions give positive effects. For now they only heal.
+- Kill animals for meat, see Animals. Zombies drop nothing.
+- Potions give positive effects. For now they only heal, see Survival.
 - Loot cardboard boxes (meh loot) and barrels (good loot). Hold interact to open: 1 second for a box, 2 for a barrel.
 - A box gives 1 to 2 items, a barrel 3 to 5: scrap metal and planks, and rarely a spare starter axe or pickaxe. The loot pops out on the ground, for anyone to pick up.
+- On top of that a barrel always gives 1 to 3 crystals, and one box in four gives 1.
+- Healing potions are rarer: a barrel has a small one in 25% and a large one in 10% of the cases, a box a small one in 8%.
 - About 40 boxes and 15 barrels per island, in small camps and washed up on the beach. They stay open and empty, and do not refill during a session.
 - Fish come in two sizes, raw fish and large raw fish.
 - Catch fish in water with a bucket (minigame idea, not designed).
 
 ## Processing
+- Basic recipes are known from the start, the rest need blueprints.
 - Construction bench: general items and buildings.
 - Grinder: refining resources.
 - Anvil: making and upgrading tools.
 
 ## Building
 - Walls, beds, tents, and chests (chests store items).
-- Bedroll is the respawn point.
-- Use a hammer to build.
+- Bedroll is the respawn point. Sleeping skips the night when most players sleep.
+- Use a hammer to build. Pieces snap to a grid.
+- Zombies can damage buildings at night.
 - Building system:
   - The outside of a base is fences.
   - Frames are wood or metal.
@@ -163,8 +179,10 @@ Co-op multiplayer survival game made with Godot 4.8. The core loop is not finali
 - Below 25 health doesn't come back by itself. At 0 the player loses 2 health every 4 seconds, down to 10. Hunger alone never kills.
 - A respawn fills it up.
 - Hold right click with food in hand to eat, 1.5 seconds. Food can't block.
-- Raw food gives less and takes 5 health, but never the last one. Zombie meat 15, raw fish 10, large raw fish 20.
-- Cooked meat gives 40 hunger and 15 health.
+- Raw food gives less and takes 5 health, but never the last one. Raw meat 15, raw fish 10, large raw fish 20.
+- Cooked meat gives 40 hunger and 5 health.
+- Healing potions: small 20 health, large 80, spread over 5 seconds. Taking damage does not stop it, being knocked or dying does. Drinking another one adds up.
+- Drinking works like eating (hold right click, 1.5 seconds), only below full health. Potions give no hunger and only work on yourself, never on a knocked teammate. They stack to 16 (small) and 8 (large).
 
 ## Campfire
 - B shows where it would go, left click places it, right click cancels. It costs 4 stone and 2 logs, until the building system takes over.
@@ -179,35 +197,106 @@ Co-op multiplayer survival game made with Godot 4.8. The core loop is not finali
 ## Guns (planned, todo 113 and 114)
 - Guns are made at the anvil. They are never found as loot.
 - Each gun has its own blueprint, and blueprints are rare. They are super rare in barrels, and a bit more common in the rare chests on isolated islands.
-- More details when guns are built.
+- Pistol, revolver, shotgun and flare gun, with the models in `assets/models/world/props`. No rifle, sniper, grenade, flashbang or silencers.
+- The model variants are tiers: one is stronger than another (2 pistols, 3 revolvers, 2 shotguns).
+- The flare gun signals friends, lights up an area, scares or burns zombies and is part of the rescue ending.
+- Ammo can be both crafted and found as loot.
+
+## Weapons before guns, and repair (planned, todo 165 and 36)
+- A knife. Tools work as weapons too.
+- Worn tools and weapons are repaired at the anvil.
+- Healing items (potions) come from loot only.
+
+## Light (planned, todo 166)
+- A wooden torch is lit at a campfire and runs out.
+- A flashlight runs on batteries. Batteries come from loot, the Adventurer and crafting.
+
+## Raft (planned, todo 167)
+- Up to 4 players board one raft. One paddle per player, and more paddles make it faster.
+
+## Objectives and the boss fight (planned, todo 168 and 43)
+- A journal screen and a small HUD tracker show map pieces, key parts and the next goal.
+- The boss fight is waves of Cyborgs first, then the Criminal.
 
 ## World persistence (planned, todo 135)
 - Worlds are saved and loaded, because the game has an ending but takes long to play through.
+- Several named worlds.
+- The host's world saves at each sunrise, every few minutes, on quit and with a save button.
+- Clients get a copy of the world when they leave, and can host it themselves.
 - Players are recognized when they rejoin and get back their items, position, health, hunger, and the knocked or dead state.
 - Someone who leaves while knocked or dying keeps the items, also with keep inventory off.
 - Until then a player who leaves loses everything they carry.
 
 ## Isolated islands (planned, todo 112)
-- Small islands away from the main one, with chests that hold rare loot, blueprints among it.
+- Small islands away from the main one, with chests that hold rare loot, blueprints among it. Some have statues.
+- Players swim there. They are close, within about 80 m of shore, so the stamina lasts.
+- The current only pushes back swimmers who leave the map.
 
 ## Upgrades
 - Upgrade tools at the anvil.
 - Fortify with metal panels.
 
 ## Economy
-- Currency is undecided.
-- The Adventurer has items to trade.
-- Currency could be earned from killing zombies or from barrel and box loot.
+- The currency is crystals. They buy the Adventurer's map pieces.
+- A crystal is a normal item: it takes an inventory slot (stacks to 64), can be dropped and given to others, and is picked up with interact.
+- They come from barrels and boxes. When a player dies they follow the keep inventory rule like everything else.
+- They glow softly, so they are easy to find in the grass at night.
+- What else the Adventurer trades is open.
+
+## Menus and lobby (planned, todo 141 to 145)
+- Main menu: Play, Settings, Credits, Quit, over a slow live flyover of the island.
+- Play shows every saved world, a Create New World button, joining by room code and a public server list.
+- A world is single player or multiplayer, and can be toggled. Toggling to solo keeps the other players' characters for later.
+- A new world opens a lobby: players at a campfire at night (no day cycle), characters on the left, buttons on the right. Anyone can change their skin.
+- The host sets the seed, the max players (up to 16), difficulty (Easy, Normal, Hard), friendly fire and keep inventory, and can kick or ban.
+- All random generation follows the one seed: terrain, islands, trees, rocks, boxes, barrels and so on.
+- Start shows the loading screen (progress bar, gameplay tips, helicopter animation) while everyone generates the island. Once all have loaded, the helicopter cutscene plays. Players can vote to skip it.
+- Opening an existing multiplayer world goes to the lobby first, without the cutscene. A solo world goes straight to loading.
+- Players can join anytime after the start. New players pick a skin first.
+
+## Weather and blood moon (planned, todo 146 and 147)
+- Rain: zombies hear less, visibility is lower, and open fires burn out faster.
+- Blood moon: a rare night with stronger zombies. One follows each statue, and they rarely happen at random.
+
+## Navigation and hints (planned, todo 148 and 149)
+- A compass. Middle click places a marker that everyone sees on it.
+- Popup hints teach new players.
+
+## Audio (planned, todo 150)
+- Island ambience, menu music and boss music. Files come from the user.
+
+## Settings (planned, todo 59)
+- Graphics presets, volume sliders, key rebinding, sensitivity, FOV and accessibility options.
+
+## Ending, social and extras (planned)
+- Leaving the island shows a rescue cutscene, run stats (days, kills, deaths) and credits.
+- Emotes.
+- Backpacks, armor, traps and base defenses.
+
+## Animals (planned, todo 157)
+- Meat comes from animals. All of them drop the same raw meat. Zombies drop nothing.
+- From the user's animal asset pack: bull, cow, deer, stag, fox, wolf, donkey, horse, white horse and husky.
+- Some fight back. The bull is neutral unless attacked. Wolves are sometimes hostile and can't be tamed. A husky attacks if provoked.
+- Donkeys, horses and huskies are tamed by feeding them. Donkeys and horses can be ridden. The white horse is faster than the donkey but harder to tame.
+- A tamed husky follows or stays, attacks your target, warns of zombies and carries a small bag.
+- Tamed animals don't die: they are knocked and can be revived.
+- Killed animals slowly respawn, so meat never runs out.
+- Foxes are fast and now and then steal any item from a player's chest. A fox drops it if hit or killed. Once no player can see it, it burrows into the ground and the item is gone.
+- Zombies don't go after animals, but attack back when a tamed husky attacks them.
 
 ## Open questions
-- Whether sleeping skips the night.
+- Animals: how much meat each drops, what goes in the husky bag, and who can ride or command a tamed animal in multiplayer.
 - Core loop and progression structure.
-- World saving: when it saves, how many worlds, and whether clients can host a copy.
-- Currency details.
+- Currency: prices, and what else the Adventurer sells.
+- How often the timed autosave runs.
+- The vote to stay or leave: ties, and what is left to do for those who stay.
+- Cyborg swarms: size, and how a statue fight restarts.
+- Guns: recipes, damage and how much stronger each tier is.
+- Torch burn time, flashlight battery life, and how a raft and paddles are made.
 - Fishing minigame design.
-- Guns: which ones, ammo, recipes.
-- Isolated islands: how players get there.
-- Zombies swim after players now, so the water is no longer a way out. The current pushes swimmers back from 200 m out, and the map ends at 256 m. Should they get a splash sound and a ripple when they enter the water?
+- Zombies swim after players, so the water is no longer a way out. Should they get a splash sound and a ripple when they enter the water?
 - Other potion effects beyond healing.
-- What the Cyborg does in the story, and when the Criminal spawns it.
-- Practical player limit: "no player limit" is bounded by the relay, which caps traffic to each peer at 64 KiB/s, and the host receives every client's sync. Not measured yet; see `architecture.md`, NodeTunnel transport and relay limits.
+- The 16 player maximum is not measured over the relay, which caps traffic to each peer at 64 KiB/s; the host receives every client's sync. See `architecture.md`, NodeTunnel transport and relay limits.
+- Blood moon: how much stronger zombies get, and how rare the random ones are.
+- Backpacks, armor and traps: designed when it is their turn.
+

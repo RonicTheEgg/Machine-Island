@@ -55,7 +55,7 @@ func sp() -> void:
 	var dry := true
 	for i in g.get_grave_count(): if water.get_depth(g.get_grave_transform(i).origin) > -0.3: dry = false
 	ok("graveyards and lone graves (%d graves), all on land" % g.get_grave_count(), g.get_grave_count() >= 20 and dry)
-	ok("night count: 6 per player, +3 a night, 15 each, 60 in all", zs.get_wanted_count(1, 1) == 6 and zs.get_wanted_count(1, 3) == 12 and zs.get_wanted_count(1, 9) == 15 and zs.get_wanted_count(4, 1) == 24 and zs.get_wanted_count(5, 9) == 60 and zs.get_wanted_count(0, 2) == 0)
+	ok("night count: 3 per player, +1 a night, 8 each, 32 in all", zs.get_wanted_count(1, 1) == 3 and zs.get_wanted_count(1, 3) == 5 and zs.get_wanted_count(1, 9) == 8 and zs.get_wanted_count(4, 1) == 12 and zs.get_wanted_count(5, 9) == 32 and zs.get_wanted_count(0, 2) == 0)
 	var rng := RandomNumberGenerator.new(); rng.seed = 5; var far := true; var found := 0
 	for i in 30:
 		var s := g.find_spawn_spot(p.global_position, 10.0, 30.0, 0.75, rng)
@@ -67,7 +67,7 @@ func sp() -> void:
 	var z := spawner().spawn_zombie(at + Vector3.UP * 0.1, 12345); var b := B(z)
 	var v := BodyVariationComponent.find_in(z)
 	ok("comes out of the ground", b.state == ZombieBrainComponent.State.EMERGING and z.get_node("AnimationPlayer").current_animation == "burrow_up/burrow_up")
-	ok("health %d, damage %d, scale %.2f, %d meat" % [H(z).max_health, v.damage, v.body_scale, v.drop_count], H(z).health == H(z).max_health and H(z).max_health >= 75 and H(z).max_health <= 120 and v.damage >= 10 and v.damage <= 15 and v.drop_count in [1, 2])
+	ok("health %d, damage %d, scale %.2f, %d meat" % [H(z).max_health, v.damage, v.body_scale, v.drop_count], H(z).health == H(z).max_health and H(z).max_health >= 90 and H(z).max_health <= 140 and v.damage >= 14 and v.damage <= 20 and v.drop_count in [1, 2])
 	var other := spawner().spawn_zombie(at + Vector3(30, 0, 0), 99); var vo := BodyVariationComponent.find_in(other)
 	ok("another seed, another zombie", H(other).max_health != H(z).max_health or vo.damage != v.damage)
 	other.queue_free()

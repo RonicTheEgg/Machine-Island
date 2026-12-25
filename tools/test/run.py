@@ -15,6 +15,7 @@ prints PASS / FAIL lines.
     python tools/test/run.py inventory
     python tools/test/run.py daynight
     python tools/test/run.py food
+    python tools/test/run.py loot
     python tools/test/run.py shots          # knocked screenshots, needs a renderer
     python tools/test/run.py preview --anims fall/lying,crawling/crawl
     python tools/test/run.py sync           # only refresh the scratch copy
@@ -117,7 +118,7 @@ SUITES = {
     ),
     "food": dict(
         script="food.gd", headless=True,
-        roles=[("sp", 0, 160), ("host", 0, 130), ("client", 6, 120)],
+        roles=[("sp", 0, 200), ("host", 0, 170), ("client", 6, 160)],
         late=("late", "late joiner window", 30), report_only={"client"},
     ),
     "food-shots": dict(
@@ -132,6 +133,16 @@ SUITES = {
     ),
     "settings-shots": dict(
         script="settings.gd", headless=False,
+        roles=[("shot", 0, 280)],
+        late=None, report_only={"shot"},
+    ),
+    "loot": dict(
+        script="loot.gd", headless=True,
+        roles=[("sp", 0, 90), ("host", 0, 100), ("client", 6, 90)],
+        late=("late", "late joiner window", 30), report_only={"client"},
+    ),
+    "loot-shots": dict(
+        script="loot.gd", headless=False,
         roles=[("shot", 0, 280)],
         late=None, report_only={"shot"},
     ),

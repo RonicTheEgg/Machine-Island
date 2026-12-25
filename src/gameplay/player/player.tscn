@@ -6,6 +6,7 @@
 [ext_resource type="PackedScene" uid="uid://d7frxubxw4pp" path="res://common/components/scenes/eat_component.tscn" id="43_eat"]
 [ext_resource type="PackedScene" uid="uid://drdl7nckmcwh" path="res://common/components/scenes/build_component.tscn" id="44_build"]
 [ext_resource type="PackedScene" uid="uid://f0r61nxoaq7r" path="res://common/components/scenes/campfire_use_component.tscn" id="45_cfire"]
+[ext_resource type="PackedScene" uid="uid://cfgvqcdr3t55e" path="res://common/components/scenes/heal_over_time_component.tscn" id="46_healt"]
 [ext_resource type="Script" uid="uid://b25cukuniokvv" path="res://src/gameplay/player/player.gd" id="1_kh5p4"]
 [ext_resource type="PackedScene" uid="uid://csldclcstpbx0" path="res://common/components/scenes/skin_component.tscn" id="2_64h4j"]
 [ext_resource type="Material" uid="uid://bsvvbj7jrjylw" path="res://assets/models/characters/player/skater_masculine_material.tres" id="2_sjr3t"]
@@ -1081,15 +1082,19 @@ parent = NodePath("../..")
 health = NodePath("../HealthComponent")
 death = NodePath("../DeathComponent")
 
-[node name="EatComponent" parent="Components" node_paths=PackedStringArray("parent", "inventory", "inventory_sync", "held_item", "tool_component", "health", "hunger", "carry") instance=ExtResource("43_eat")]
+[node name="EatComponent" parent="Components" node_paths=PackedStringArray("parent", "inventory", "inventory_sync", "held_item", "tool_component", "health", "heal_over_time", "hunger", "carry") instance=ExtResource("43_eat")]
 parent = NodePath("../..")
 inventory = NodePath("../InventoryComponent")
 inventory_sync = NodePath("../InventorySyncComponent")
 held_item = NodePath("../HeldItemComponent")
 tool_component = NodePath("../ToolComponent")
 health = NodePath("../HealthComponent")
+heal_over_time = NodePath("../HealOverTimeComponent")
 hunger = NodePath("../HungerComponent")
 carry = NodePath("../CarryComponent")
+
+[node name="HealOverTimeComponent" parent="Components" node_paths=PackedStringArray("health") instance=ExtResource("46_healt")]
+health = NodePath("../HealthComponent")
 
 [node name="BuildComponent" parent="Components" node_paths=PackedStringArray("parent", "inventory", "inventory_sync", "camera") instance=ExtResource("44_build")]
 parent = NodePath("../..")

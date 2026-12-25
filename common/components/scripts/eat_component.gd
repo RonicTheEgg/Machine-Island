@@ -1,5 +1,5 @@
 class_name EatComponent extends Node
-## Eats the food in hand while the block key is held.
+## Eats or drinks the food in hand while the block key is held.
 ## Owning peer: reads the key and runs the hold. Server: takes the food out of the
 ## inventory and applies what it does. Every peer hears the bites: one unreliable
 ## RPC each, through the server.
@@ -10,11 +10,15 @@ class_name EatComponent extends Node
 @export var held_item: HeldItemComponent
 @export var tool_component: ToolComponent
 @export var health: HealthComponent
+## Health that arrives bit by bit, like from potions.
+@export var heal_over_time: HealOverTimeComponent
 @export var hunger: HungerComponent
 ## The same key carries knocked players, which goes first.
 @export var carry: CarryComponent
 ## Played with every bite, on every peer. Optional.
 @export var bite_sound: SoundData
+## The same for drinks, with every gulp. Optional.
+@export var drink_sound: SoundData
 ## Where the sound plays, above the player's feet, in metres.
 @export var mouth_height: float = 2.8
 
@@ -30,7 +34,7 @@ var _last_eaten_msec: int = -100000
 
 func _ready() -> void:
 	set_process(false)
-	if !parent or !inventory or !inventory_sync or !held_item or !tool_component or !health or !hunger or !carry:
+	if !parent or !inventory or !inventory_sync or !held_item or !tool_component or !health or !heal_over_time or !hunger or !carry:
 		push_error("eat component is missing a reference")
 		return
 	inventory_sync.register(&"eat", [TYPE_INT], _predict_eat, _perform_eat)
@@ -45,7 +49,7 @@ func _process(delta: float) -> void:
 	if _food_item == null:
 		if Input.is_action_just_pressed("block") and !was_carrying and can_eat():
 			_food_item = item
-			held_item.play_eat(item.food_data.eat_time)
+			held_item.play_eat(item.food_data.eat_time, item.food_data.is_drink)
 		return
 	if item != _food_item or !Input.is_action_pressed("block") or !can_eat():
 		_stop()
@@ -67,13 +71,18 @@ func get_food() -> FoodData:
 ## Owning peer. False if the food in hand would do nothing.
 func is_useful() -> bool:
 	var food := get_food()
-	return food != null and (hunger.hunger < hunger.max_hunger or (food.health > 0 and health.health < health.max_health))
+	return food != null and ((food.hunger > 0 and hunger.hunger < hunger.max_hunger) or (food.health > 0 and health.health < health.max_health))
 
 ## Owning peer. True if holding the key would eat now.
 func can_eat() -> bool:
 	if parent.is_inventory_open or parent.is_placing or Input.mouse_mode != Input.MOUSE_MODE_CAPTURED:
 		return false
 	return parent.can_swing() and !tool_component.is_busy() and carry.get_target() == null and is_useful()
+
+## Owning peer. What the reticle says about the food in hand.
+func get_prompt() -> String:
+	var food := get_food()
+	return "Hold to drink" if food and food.is_drink else "Hold to eat"
 
 func _stop() -> void:
 	_bites = 0
@@ -99,7 +108,9 @@ func _perform_eat(slot: int) -> bool:
 func _eat(food: FoodData) -> void:
 	_last_eaten_msec = Time.get_ticks_msec()
 	hunger.feed(food.hunger)
-	if food.health > 0:
+	if food.health > 0 and food.heal_time > 0.0:
+		heal_over_time.add(food.health, food.heal_time)
+	elif food.health > 0:
 		health.heal(food.health)
 	else:
 		# Never takes the last health.
@@ -108,34 +119,35 @@ func _eat(food: FoodData) -> void:
 # Owning peer. The teeth close halfway through each bite of the hold.
 func _play_due_bites() -> void:
 	var duration := _food_item.food_data.eat_time
+	var is_drink := _food_item.food_data.is_drink
 	var bite_time := HeldItemComponent.get_bite_time(duration)
 	while _bites < HeldItemComponent.EAT_BITES and progress * duration >= HeldItemComponent.EAT_MOVE_TIME + (_bites + 0.5) * bite_time:
 		_bites += 1
-		_show_bite()
+		_show_bite(is_drink)
 		if !NetworkHandler.using_multiplayer:
 			continue
 		if multiplayer.is_server():
-			_receive_bite.rpc()
+			_receive_bite.rpc(is_drink)
 		else:
-			_relay_bite.rpc_id(1)
+			_relay_bite.rpc_id(1, is_drink)
 
 # Every peer.
-func _show_bite() -> void:
-	OneShotSound.play_at(bite_sound, parent, parent.global_position + Vector3.UP * mouth_height)
+func _show_bite(is_drink: bool) -> void:
+	OneShotSound.play_at(drink_sound if is_drink else bite_sound, parent, parent.global_position + Vector3.UP * mouth_height)
 
 # Server. Plays a client's bite and passes it on.
 @rpc("any_peer", "call_remote", "unreliable")
-func _relay_bite() -> void:
+func _relay_bite(is_drink: bool) -> void:
 	var sender := multiplayer.get_remote_sender_id()
 	if !multiplayer.is_server() or sender != parent.get_multiplayer_authority():
 		return
-	_show_bite()
+	_show_bite(is_drink)
 	for id: int in multiplayer.get_peers():
 		if id != sender:
-			_receive_bite.rpc_id(id)
+			_receive_bite.rpc_id(id, is_drink)
 
 # Other peers. Only a sound, so a lost packet skips one.
 @rpc("any_peer", "call_remote", "unreliable")
-func _receive_bite() -> void:
+func _receive_bite(is_drink: bool) -> void:
 	if multiplayer.get_remote_sender_id() == 1:
-		_show_bite()
+		_show_bite(is_drink)

@@ -70,6 +70,11 @@ const _PUNCH_RETURN: float = 0.35
 # metres along the camera's axes.
 const _MOUTH_OFFSET: Vector3 = Vector3(-0.3, 0.08, 0.05)
 const _BITE_OFFSET: Vector3 = Vector3(0.0, -0.05, 0.03)
+# Drinking: how far the hand moves up in front of the mouth, and how far the bottle
+# tips back, further with every gulp, in degrees around the camera's right axis.
+const _DRINK_OFFSET: Vector3 = Vector3(-0.35, 0.3, -0.25)
+const _DRINK_TURN: float = 85.0
+const _GULP_TURN: float = 100.0
 ## How long the hand takes to the mouth, in seconds. EatComponent times the bite
 ## sounds with these.
 const EAT_MOVE_TIME: float = 0.25
@@ -160,20 +165,24 @@ func play_swing(duration: float, punch: bool) -> void:
 		_add_swing_pose(_CHOP_OFFSETS[i], _chop_turn(_CHOP_TURNS[i]), duration * _CHOP_STEP, Tween.TRANS_LINEAR, Tween.EASE_IN_OUT)
 	_add_swing_pose(Vector3.ZERO, Basis.IDENTITY, duration * _CHOP_STEP, Tween.TRANS_SINE, Tween.EASE_IN_OUT)
 
-## Local player only: holds the item at the mouth and bites, for duration seconds
-## or until stop_eat().
-func play_eat(duration: float) -> void:
+## Local player only: holds the item at the mouth and bites or gulps, for duration
+## seconds or until stop_eat().
+func play_eat(duration: float, is_drink: bool = false) -> void:
 	if !parent.is_local:
 		return
 	if _swing_tween:
 		_swing_tween.kill()
 	hand_ik.influence = 1.0
 	_swing_tween = create_tween()
-	_add_swing_pose(_MOUTH_OFFSET, Basis.IDENTITY, EAT_MOVE_TIME, Tween.TRANS_SINE, Tween.EASE_OUT)
+	var offset := _DRINK_OFFSET if is_drink else _MOUTH_OFFSET
+	var bite_offset := offset if is_drink else offset + _BITE_OFFSET
+	var turn := _chop_turn(Vector3.RIGHT * _DRINK_TURN) if is_drink else Basis.IDENTITY
+	var bite_turn := _chop_turn(Vector3.RIGHT * _GULP_TURN) if is_drink else Basis.IDENTITY
+	_add_swing_pose(offset, turn, EAT_MOVE_TIME, Tween.TRANS_SINE, Tween.EASE_OUT)
 	var bite := get_bite_time(duration) * 0.5
 	for i: int in EAT_BITES:
-		_add_swing_pose(_MOUTH_OFFSET + _BITE_OFFSET, Basis.IDENTITY, bite, Tween.TRANS_SINE, Tween.EASE_IN_OUT)
-		_add_swing_pose(_MOUTH_OFFSET, Basis.IDENTITY, bite, Tween.TRANS_SINE, Tween.EASE_IN_OUT)
+		_add_swing_pose(bite_offset, bite_turn, bite, Tween.TRANS_SINE, Tween.EASE_IN_OUT)
+		_add_swing_pose(offset, turn, bite, Tween.TRANS_SINE, Tween.EASE_IN_OUT)
 
 ## How long one bite of a meal takes, up and down.
 static func get_bite_time(duration: float) -> float:

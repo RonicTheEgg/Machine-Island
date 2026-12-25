@@ -6,6 +6,8 @@ extends Node
 const D := "res://src/resources/item_definitions/"
 var RAW: ItemData = load(D + "zombie_meat.tres")
 var COOKED: ItemData = load(D + "cooked_meat.tres")
+var SMALL: ItemData = load(D + "health_potion_small.tres")
+var LARGE: ItemData = load(D + "health_potion_large.tres")
 var FISH: ItemData = load(D + "raw_fish.tres")
 var LOG: ItemData = load(D + "log.tres")
 var STONE: ItemData = load(D + "stone.tres")
@@ -101,9 +103,23 @@ func sp() -> void:
 	ok("raw meat: 15 hunger, -5 health (%d, %d)" % [u.hunger, h.health], have(p, RAW) == 1 and u.hunger == 65 and h.health == 55)
 	h.restore(3); await press("block", 1.8); ok("raw meat never kills (%d)" % h.health, h.health == 1 and !p.is_dead)
 	await pick(p, 3); h.restore(50); u._set_exact(40.0); await press("block", 1.8)
-	ok("cooked meat: 40 hunger, 15 health (%d, %d)" % [u.hunger, h.health], have(p, COOKED) == 1 and u.hunger == 80 and h.health == 65)
+	ok("cooked meat: 40 hunger, 5 health (%d, %d)" % [u.hunger, h.health], have(p, COOKED) == 1 and u.hunger == 80 and h.health == 55)
 	u.restore(); h.restore(); await pick(p, 4); await press("block", 1.8)
 	ok("not when full", have(p, FISH) == 1)
+	# Potions
+	give(p, [[SMALL, 3], [LARGE, 3]]); u._set_exact(50.0); await w(0.5)
+	ok("no drinking at full health, also when hungry", prompt(p) == "|"); await press("block", 1.8); ok("nothing drunk", have(p, SMALL) == 3)
+	h.restore(30); await w(0.3); ok("prompt: hold to drink (%s)" % prompt(p), prompt(p) == "|Hold to drink")
+	await press("block", 0.6); ok("letting go early drinks nothing", have(p, SMALL) == 3)
+	await press("block", 1.7); var soon := h.health
+	ok("heals bit by bit (%d at first)" % soon, have(p, SMALL) == 2 and soon < 40 and u.hunger == 50)
+	h.apply_damage(5); await w(5.2); ok("small: 20 health, damage doesn't stop it (%d)" % h.health, h.health == 45)
+	await w(1.0); ok("and no more than that", h.health == 45)
+	h.restore(1); await pick(p, 3); await press("block", 1.7); await pick(p, 2); await press("block", 1.7); await w(5.5)
+	ok("large and small add up to 100, up to the maximum (%d)" % h.health, h.health == 100 and have(p, LARGE) == 2 and have(p, SMALL) == 1)
+	h.restore(5); HealOverTimeComponent.find_in(p).add(20, 5.0); HealOverTimeComponent.find_in(p).add(20, 5.0); await w(5.6); ok("two at once: 40, and a bit of regeneration (%d)" % h.health, h.health in [45, 46, 47])
+	ok("stacks of 16 and 8", SMALL.stack_size == 16 and LARGE.stack_size == 8)
+	give(p, [[RAW, 1]]); await w(0.3)
 	await pick(p, 0); hold("block", true); await w(0.3); ok("an axe still blocks", p.is_blocking); hold("block", false); await w(1.0)
 	# Placing
 	var at := await find_spot(p); ok("found open ground", at.is_finite())
@@ -155,6 +171,8 @@ func sp() -> void:
 	ok("drops half the cost and the food (%d stone, %d log, %d meat)" % [lying(where, STONE), lying(where, LOG), lying(where, COOKED)], lying(where, STONE) == 2 and lying(where, LOG) == 2 and lying(where, COOKED) == 5)
 	u._set_exact(30.0); DeathComponent.find_in(p).kill(); await w(0.5); DeathComponent.find_in(p).revive(); await w(0.2)
 	ok("full again after a respawn", u.hunger == 100)
+	HealOverTimeComponent.find_in(p).add(80, 5.0); h.apply_damage(500); await w(0.3); DeathComponent.find_in(p).revive(); h.restore(50); await w(2.0)
+	ok("dying ends it (%d)" % h.health, h.health == 50)
 	get_tree().quit()
 func host() -> void:
 	var e := ENetMultiplayerPeer.new(); e.create_server(7799); multiplayer.multiplayer_peer = e
@@ -168,6 +186,11 @@ func host() -> void:
 	EatComponent.find_in(c)._last_eaten_msec = Time.get_ticks_msec() + 60000
 	chold.rpc_id(id, "block", 1.9); await w(2.4); ok("refused: the food comes back", u.hunger == 57 and (await ask(id, "zombie_meat")) == 2)
 	EatComponent.find_in(c)._last_eaten_msec = 0
+	h.restore(20); cgive(id, ["health_potion_small", 2]); await w(0.4); chold.rpc_id(id, "block", 1.9); await w(7.5)
+	ok("client drinks: %d health, both sides agree" % h.health, h.health == 40 and (await ask(id, "health")) == 40 and (await ask(id, "health_potion_small")) == 1)
+	HealOverTimeComponent.find_in(c).add(80, 5.0); h.apply_damage(500); await w(3.0)
+	ok("being knocked ends it", c.is_knocked and h.health == 0); KnockComponent.find_in(c)._bleed_out(); await w(5.0)
+	DeathComponent.find_in(c).revive(); await w(1.0); u._set_exact(57.0)
 	var at := await find_spot(P()); cgo.rpc_id(id, at); await w(2.0)
 	cgive(id, ["stone", 8, "log", 20]); await w(0.3); cplace.rpc_id(id, at); await w(1.5)
 	var f := fire(); ok("client placed a campfire", f != null and (await ask(id, "stone")) == 4 and (await ask(id, "log")) == 18)
@@ -203,6 +226,7 @@ func ask(id: int, what: String):
 	var p := me(); var r = -2; var f := fire()
 	match what:
 		"hunger": r = U(p).hunger
+		"health": r = H(p).health
 		"fires": r = root().get_children().filter(func(n): return n is Structure).size()
 		"stand": r = int(S(f).is_built and f.get_node("Stand").visible)
 		"fuel": r = F(f).time_left
@@ -242,4 +266,9 @@ func shot() -> void:
 	clock().set_time(clock().day_length + clock().night_length * 0.5); await w(2.0); await snap("night")
 	clock().set_time(120.0); await look(p, f.global_position + Vector3(1.0, 3.0, 6.0)); await pick(p, 5); await w(1.0); await snap("cooked_held")
 	hold("block", true); await w(0.7); await snap("eating"); hold("block", false)
+	H(p).restore(20); give(p, [[SMALL, 9], [LARGE, 5]]); await w(1.0); await snap("small_held"); await pick(p, 3); await w(1.0); await snap("large_held")
+	hold("block", true); await w(0.9); await snap("drinking"); hold("block", false); await w(0.6)
+	p.position.y += 0.0; await look(p, p.global_position + p.global_basis.z * 2.0)
+	for i in 2: spawner().spawn_dropped_item(([SMALL, LARGE][i] as ItemData).world_scene_path, p.global_position + p.global_basis.z * 2.2 + p.global_basis.x * (i - 0.5) + Vector3.UP, Vector3.ZERO, 1)
+	await w(3.0); await snap("potions_lying")
 	get_tree().quit()

@@ -1,0 +1,6 @@
+[gd_scene format=3 uid="uid://cfgvqcdr3t55e"]
+
+[ext_resource type="Script" uid="uid://bfftnse6ilicg" path="res://common/components/scripts/heal_over_time_component.gd" id="1_scrpt"]
+
+[node name="HealOverTimeComponent" type="Node"]
+script = ExtResource("1_scrpt")

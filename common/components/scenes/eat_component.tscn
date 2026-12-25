@@ -2,7 +2,9 @@
 
 [ext_resource type="Script" uid="uid://gdh52mwhphle" path="res://common/components/scripts/eat_component.gd" id="1_scrpt"]
 [ext_resource type="Resource" uid="uid://gcvwkhxdipun" path="res://src/resources/sounds/bite.tres" id="2_bite"]
+[ext_resource type="Resource" uid="uid://mqrjdy6mdsms" path="res://src/resources/sounds/drink.tres" id="3_drink"]
 
 [node name="EatComponent" type="Node"]
 script = ExtResource("1_scrpt")
 bite_sound = ExtResource("2_bite")
+drink_sound = ExtResource("3_drink")
