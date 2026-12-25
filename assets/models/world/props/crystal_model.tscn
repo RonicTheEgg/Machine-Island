@@ -1,0 +1,9 @@
+[gd_scene format=3 uid="uid://bnbjyhbcfftmq"]
+
+[ext_resource type="PackedScene" uid="uid://bd6hyb8mtycko" path="res://assets/models/world/props/crystal.fbx" id="1_model"]
+[ext_resource type="Material" uid="uid://ckgnnqlfn6ylf" path="res://assets/models/world/props/crystal_material.tres" id="2_mat"]
+
+[node name="CrystalModel" instance=ExtResource("1_model")]
+
+[node name="Crystal5" parent="." index="0"]
+surface_material_override/0 = ExtResource("2_mat")
