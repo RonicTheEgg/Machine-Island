@@ -95,14 +95,4 @@ func _get_ring(at: Vector2) -> PackedVector2Array:
 	return ring
 
 func _is_clear_of_trees(at: Vector2) -> bool:
-	var size := Terrain.TREE_CHUNK_SIZE
-	var corner := at + Vector2.ONE * Terrain.MAP_SIZE / 2.0
-	var from := Vector2i(((corner - Vector2.ONE * tree_clearance) / size).floor())
-	var to := Vector2i(((corner + Vector2.ONE * tree_clearance) / size).floor())
-	for y: int in range(from.y, to.y + 1):
-		for x: int in range(from.x, to.x + 1):
-			var center := terrain.chunk_center(Vector2i(x, y), size)
-			for tree: Transform3D in terrain.get_tree_transforms(Vector2i(x, y)):
-				if at.distance_to(center + Vector2(tree.origin.x, tree.origin.z)) < tree_clearance:
-					return false
-	return true
+	return terrain.is_clear_of_trees(at, tree_clearance)

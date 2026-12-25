@@ -11,6 +11,7 @@ const UPDATE_INTERVAL: float = 0.15
 const CHUNKS_PER_UPDATE: int = 2
 const SITE_ATTEMPTS: int = 3000
 const LONE_ATTEMPTS: int = 300
+const ISLAND_ATTEMPTS: int = 200
 const SPOT_ATTEMPTS: int = 40
 ## Distance between the points that decide how a grave lies, from its middle.
 const SLOPE_SAMPLE: float = 1.0
@@ -75,6 +76,13 @@ const STONE_OFFSET: float = -0.72
 @export_range(0.0, 1.0, 0.05) var bed_share: float = 0.85:
 	set(value):
 		bed_share = value
+		rebuild()
+
+@export_group("Isolated islands")
+## Every isolated island gets a graveyard with this many, on top of the others.
+@export var graves_per_island: Vector2i = Vector2i(2, 5):
+	set(value):
+		graves_per_island = value
 		rebuild()
 
 @export_group("Placement")
@@ -244,13 +252,17 @@ func _generate() -> void:
 	if !terrain or !terrain.shape or !rock_field or !loot_field or stone_scenes.is_empty():
 		return
 	var sites: Array[Vector2] = []
+	for island: Vector3 in terrain.get_isolated_islands():
+		var rng := RandomNumberGenerator.new()
+		rng.seed = hash(Vector3i(sites.size(), grave_seed, 8))
+		sites.append(_place_on_island(island, rng))
 	for yard: int in graveyard_count:
 		var rng := RandomNumberGenerator.new()
 		rng.seed = hash(Vector3i(yard, grave_seed, 3))
 		var center := _find_site(rng, sites, SITE_ATTEMPTS)
 		if center.is_finite():
 			sites.append(center)
-			_place_graveyard(center, rng)
+			_place_graveyard(center, graves_per_graveyard, rng)
 	for lone: int in lone_graves:
 		var rng := RandomNumberGenerator.new()
 		rng.seed = hash(Vector3i(lone, grave_seed, 4))
@@ -272,10 +284,24 @@ func _find_site(rng: RandomNumberGenerator, sites: Array[Vector2], attempts: int
 		return at
 	return Vector2.INF
 
+# Tries spots until at least the first grave fits. Returns where the graveyard is, the
+# middle of the island if it has none.
+func _place_on_island(island: Vector3, rng: RandomNumberGenerator) -> Vector2:
+	var middle := Vector2(island.x, island.y)
+	for attempt: int in ISLAND_ATTEMPTS:
+		var at := middle + Vector2.from_angle(rng.randf() * TAU) * sqrt(rng.randf()) * island.z
+		if !_is_ground_ok(at, min_flatness):
+			continue
+		var before := _transforms.size()
+		_place_graveyard(at, graves_per_island, rng)
+		if _transforms.size() - before >= mini(graves_per_island.x, 2):
+			return at
+	return middle
+
 # Rows of graves that all face the same way, with a little disorder. Graves that
 # don't fit leave a gap.
-func _place_graveyard(center: Vector2, rng: RandomNumberGenerator) -> void:
-	var count := rng.randi_range(graves_per_graveyard.x, graves_per_graveyard.y)
+func _place_graveyard(center: Vector2, amount: Vector2i, rng: RandomNumberGenerator) -> void:
+	var count := rng.randi_range(amount.x, amount.y)
 	var per_row := mini(row_length, count)
 	var rows := ceili(count / float(per_row))
 	var yaw := rng.randf() * TAU

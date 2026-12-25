@@ -1,0 +1,30 @@
+[gd_resource type="Resource" script_class="LootData" format=3 uid="uid://d81856iuskvc"]
+
+[ext_resource type="Script" uid="uid://bwytt6y5b5nnr" path="res://src/resources/loot_definitions/loot_data.gd" id="1_ldata"]
+[ext_resource type="Script" uid="uid://daiqloiobwnd6" path="res://src/resources/loot_definitions/bonus_drop.gd" id="8_bonus"]
+[ext_resource type="Resource" uid="uid://bpqvvkehcdxxe" path="res://src/resources/item_definitions/crystal.tres" id="9_crystal"]
+[ext_resource type="Resource" uid="uid://dsqo8p4ug82jn" path="res://src/resources/item_definitions/health_potion_large.tres" id="11_potion_large"]
+[ext_resource type="PackedScene" uid="uid://dbmbvhou221a" path="res://src/levels/level_objects/rare_chest.tscn" id="3_scen0"]
+
+[sub_resource type="Resource" id="Resource_crystal"]
+script = ExtResource("8_bonus")
+item = ExtResource("9_crystal")
+min_amount = 8
+max_amount = 15
+
+[sub_resource type="Resource" id="Resource_potion_large"]
+script = ExtResource("8_bonus")
+item = ExtResource("11_potion_large")
+max_amount = 2
+
+[resource]
+script = ExtResource("1_ldata")
+container_name = "rare chest"
+open_time = 3.0
+scenes = Array[PackedScene]([ExtResource("3_scen0")])
+count = 0
+radius = 0.9
+min_items = 0
+max_items = 0
+bonus_drops = Array[ExtResource("8_bonus")]([SubResource("Resource_crystal"), SubResource("Resource_potion_large")])
+pile_size = 4

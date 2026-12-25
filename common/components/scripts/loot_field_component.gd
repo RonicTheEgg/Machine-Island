@@ -1,7 +1,7 @@
 @tool
 class_name LootFieldComponent extends Node
-## Places loot containers in small camps and on the beach, and builds the ones
-## near the camera. Editor and every peer; generated from the world seed, so
+## Places loot containers in small camps and on the beach, and the rare chests on the
+## isolated islands. Builds the ones near the camera. Editor and every peer; generated from the world seed, so
 ## nothing is synced.
 
 ## A container was added to the world. Emitted again whenever its chunk is rebuilt.
@@ -14,6 +14,9 @@ const CHUNKS_PER_UPDATE: int = 2
 ## Tries per group. Only a small part of the map is beach.
 const GROUP_ATTEMPTS: int = 3000
 const CONTAINER_ATTEMPTS: int = 60
+const CHEST_ATTEMPTS: int = 600
+## Chest ids start here, so the other counts don't change them.
+const CHEST_ID_START: int = 1000
 ## Distance between the points that decide how a container lies, from its middle.
 const SLOPE_SAMPLE: float = 0.6
 
@@ -54,6 +57,30 @@ const SLOPE_SAMPLE: float = 0.6
 		water_clearance = value
 		rebuild()
 
+@export_group("Isolated islands")
+## The rare chest. Its count is not used.
+@export var chest: LootData:
+	set(value):
+		chest = value
+		rebuild()
+## Islands that reach at least this far from their middle get two chests, the others
+## one.
+@export_range(10.0, 200.0, 1.0, "suffix:m") var two_chests_reach: float = 55.0:
+	set(value):
+		two_chests_reach = value
+		rebuild()
+## Least distance between two chests.
+@export_range(0.0, 100.0, 1.0, "suffix:m") var chest_spacing: float = 25.0:
+	set(value):
+		chest_spacing = value
+		rebuild()
+## Groups of the other containers on each of these islands. They are part of the
+## counts, so there are fewer on the main island.
+@export_range(0, 10) var groups_per_island: int = 1:
+	set(value):
+		groups_per_island = value
+		rebuild()
+
 @export_group("Placement")
 ## Containers need ground at least this flat. 1 is perfectly flat.
 @export_range(0.0, 1.0, 0.01) var min_flatness: float = 0.94:
@@ -75,6 +102,7 @@ var _transforms: Dictionary[int, Transform3D] = {}
 var _kinds: Dictionary[int, LootData] = {}
 var _scenes: Dictionary[int, PackedScene] = {}
 var _ids_by_cell: Dictionary[Vector2i, Array] = {}
+var _chest_ids: Array[int] = []
 var _update_timer: float = 0.0
 
 func _ready() -> void:
@@ -113,6 +141,11 @@ func get_container_transform(id: int) -> Transform3D:
 func get_data(id: int) -> LootData:
 	_generate()
 	return _kinds[id]
+
+## Every rare chest. The ids go on without a gap for a chest that had no room.
+func get_chest_ids() -> Array[int]:
+	_generate()
+	return _chest_ids
 
 ## True if a circle (relative to the terrain) touches no container. For other
 ## things that are placed on the island.
@@ -169,8 +202,11 @@ func _generate() -> void:
 	_kinds.clear()
 	_scenes.clear()
 	_ids_by_cell.clear()
+	_chest_ids.clear()
 	if !terrain or !terrain.shape or !rock_field:
 		return
+	_place_chests()
+	var islands := terrain.get_isolated_islands()
 	var order := _get_shuffled_kinds()
 	var centers: Array[Vector2] = []
 	var next_id := 0
@@ -178,12 +214,16 @@ func _generate() -> void:
 	while next_id < order.size():
 		var rng := RandomNumberGenerator.new()
 		rng.seed = hash(Vector3i(group, loot_seed, 1))
+		# The first groups go to the isolated islands.
+		var island := islands[group % islands.size()] if group < islands.size() * groups_per_island else Vector3.ZERO
 		group += 1
 		var on_beach := rng.randf() < beach_share
 		var limits := per_beach_spot if on_beach else per_camp
 		var size := maxi(rng.randi_range(limits.x, limits.y), 1)
 		size = mini(size, order.size() - next_id)
-		var center := _find_group_center(rng, centers, on_beach)
+		var center := _find_group_center(rng, centers, on_beach, island)
+		if !center.is_finite():
+			center = _find_group_center(rng, centers, on_beach, Vector3.ZERO)
 		if center.is_finite():
 			centers.append(center)
 			_place_group(next_id, order.slice(next_id, next_id + size), center, on_beach, rng)
@@ -206,10 +246,52 @@ func _get_shuffled_kinds() -> Array[LootData]:
 		order[other] = kind
 	return order
 
-func _find_group_center(rng: RandomNumberGenerator, centers: Array[Vector2], on_beach: bool) -> Vector2:
+# Each chest has its own random numbers.
+func _place_chests() -> void:
+	if !chest or chest.scenes.is_empty():
+		return
+	var id := CHEST_ID_START
+	for island: Vector3 in terrain.get_isolated_islands():
+		var spots: Array[Vector2] = []
+		for i: int in 2 if island.z >= two_chests_reach else 1:
+			var rng := RandomNumberGenerator.new()
+			rng.seed = hash(Vector3i(id, loot_seed, 7))
+			var at := _find_chest_spot(rng, island, spots)
+			if at.is_finite():
+				spots.append(at)
+				_chest_ids.append(id)
+				_add_container(id, at, rng.randf() * TAU, chest, chest.scenes[rng.randi() % chest.scenes.size()])
+			id += 1
+
+# Anywhere on the island above the beach. The flattest place found if none is flat
+# enough. INF if there is no room.
+func _find_chest_spot(rng: RandomNumberGenerator, island: Vector3, others: Array[Vector2]) -> Vector2:
+	var nobody: Array[Vector3] = []
+	var spot := Vector2.INF
+	var spot_flatness := 0.0
+	for attempt: int in CHEST_ATTEMPTS:
+		var at := _pick_in(rng, island)
+		var flatness := _get_slope(at).y
+		if flatness <= spot_flatness or terrain.get_height(at.x, at.y) < terrain.get_land_floor():
+			continue
+		if !_is_far_from(at, others, chest_spacing) or !_is_free(at, chest.radius, nobody):
+			continue
+		spot = at
+		spot_flatness = flatness
+		if flatness >= min_flatness:
+			break
+	return spot
+
+# A random position on an island: middle (x and y) and reach (z).
+func _pick_in(rng: RandomNumberGenerator, island: Vector3) -> Vector2:
+	return Vector2(island.x, island.y) + Vector2.from_angle(rng.randf() * TAU) * sqrt(rng.randf()) * island.z
+
+# On one island, or anywhere if its reach is 0.
+func _find_group_center(rng: RandomNumberGenerator, centers: Array[Vector2], on_beach: bool, island: Vector3) -> Vector2:
 	var half := Terrain.MAP_SIZE / 2.0
 	for attempt: int in GROUP_ATTEMPTS:
-		var at := Vector2(rng.randf_range(-half, half), rng.randf_range(-half, half))
+		var at := _pick_in(rng, island) if island.z > 0.0 \
+			else Vector2(rng.randf_range(-half, half), rng.randf_range(-half, half))
 		if _is_ground_ok(at, on_beach) and _is_far_from(at, centers, group_spacing):
 			return at
 	return Vector2.INF
@@ -256,6 +338,10 @@ func _place_group(first_id: int, kinds: Array[LootData], center: Vector2, on_bea
 func _is_free(at: Vector2, radius: float, placed: Array[Vector3]) -> bool:
 	for other: Vector3 in placed:
 		if at.distance_to(Vector2(other.x, other.y)) < radius + other.z:
+			return false
+	for id: int in _chest_ids:
+		var origin := _transforms[id].origin
+		if at.distance_to(Vector2(origin.x, origin.z)) < radius + chest.radius:
 			return false
 	if keep_clear:
 		var clear_at := terrain.to_local(keep_clear.global_position)

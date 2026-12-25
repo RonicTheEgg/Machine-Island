@@ -16,7 +16,7 @@ signal tree_chunk_freed(cell : Vector2i)
 signal tree_removed(id : Vector3i)
 
 ## Map size in meters, sea included. Has to be a multiple of every chunk size.
-const MAP_SIZE : float = 1280.0
+const MAP_SIZE : float = 1536.0
 ## The ground is a grid of squares of this size, each made of two flat triangles.
 const CELL_SIZE : float = 4.0
 
@@ -44,6 +44,16 @@ const GROUND_TEXTURE_SIZE : float = 512.0
 		shape = new_shape
 		if shape:
 			shape.changed.connect(_on_shape_edited)
+		_on_shape_edited()
+
+## The small islands around it. Optional.
+@export var isolated_islands : IsolatedIslands:
+	set(new_islands):
+		if isolated_islands and isolated_islands.changed.is_connected(_on_shape_edited):
+			isolated_islands.changed.disconnect(_on_shape_edited)
+		isolated_islands = new_islands
+		if isolated_islands:
+			isolated_islands.changed.connect(_on_shape_edited)
 		_on_shape_edited()
 
 ## A ShaderMaterial that uses terrain.gdshader.
@@ -246,6 +256,17 @@ func get_normal(x : float, z : float) -> Vector3:
 		get_height(x, z - CELL_SIZE) - get_height(x, z + CELL_SIZE),
 	).normalized()
 
+## Middle (x and y) and reach (z) of every isolated island, the largest one first.
+func get_isolated_islands() -> Array[Vector3]:
+	_prepare_heights()
+	return isolated_islands.get_islands() if isolated_islands else ([] as Array[Vector3])
+
+## Part of the trees that grow here: 1 in a forest, less in a meadow.
+func get_tree_share(x : float, z : float) -> float:
+	_prepare_heights()
+	var share : float = isolated_islands.get_tree_share(x, z) if isolated_islands else -1.0
+	return share if share >= 0.0 else shape.get_tree_share(x, z)
+
 ## Trees and grass must be above this height.
 func get_land_floor() -> float:
 	return sea_level + beach_height
@@ -282,6 +303,23 @@ func _prepare_heights() -> void:
 		var z : float = row * CELL_SIZE - MAP_SIZE * 0.5
 		for column : int in side:
 			_heights[row * side + column] = sea_level + shape.get_height(column * CELL_SIZE - MAP_SIZE * 0.5, z)
+	if isolated_islands:
+		isolated_islands.place_around(shape)
+		for i : int in isolated_islands.get_islands().size():
+			_raise_island(i, side)
+
+# Lifts the sea floor around an isolated island out of the water.
+func _raise_island(index : int, side : int) -> void:
+	var island : Vector3 = isolated_islands.get_islands()[index]
+	var reach : Vector2 = Vector2.ONE * isolated_islands.get_outer_reach(index)
+	var corner : Vector2 = Vector2(island.x, island.y) + Vector2.ONE * MAP_SIZE * 0.5
+	var from := Vector2i(((corner - reach) / CELL_SIZE).floor()).clampi(0, side - 1)
+	var to := Vector2i(((corner + reach) / CELL_SIZE).ceil()).clampi(0, side - 1)
+	for row : int in range(from.y, to.y + 1):
+		for column : int in range(from.x, to.x + 1):
+			var height : float = sea_level + isolated_islands.get_height(index,
+				column * CELL_SIZE - MAP_SIZE * 0.5, row * CELL_SIZE - MAP_SIZE * 0.5)
+			_heights[row * side + column] = maxf(_heights[row * side + column], height)
 
 func _get_ground_shadow() -> GeometryInstance3D.ShadowCastingSetting:
 	if terrain_casts_shadow:
@@ -593,6 +631,20 @@ func get_tree_transforms(cell : Vector2i) -> Array[Transform3D]:
 		_trees_by_cell[cell] = _place_trees(cell)
 	return _trees_by_cell[cell]
 
+## True if no trunk is closer to a position than the distance. Relative to the
+## terrain. Cut trees count too.
+func is_clear_of_trees(at : Vector2, distance : float) -> bool:
+	var corner : Vector2 = at + Vector2.ONE * MAP_SIZE * 0.5
+	var from := Vector2i(((corner - Vector2.ONE * distance) / TREE_CHUNK_SIZE).floor())
+	var to := Vector2i(((corner + Vector2.ONE * distance) / TREE_CHUNK_SIZE).floor())
+	for cell_z : int in range(from.y, to.y + 1):
+		for cell_x : int in range(from.x, to.x + 1):
+			var center : Vector2 = chunk_center(Vector2i(cell_x, cell_z), TREE_CHUNK_SIZE)
+			for tree : Transform3D in get_tree_transforms(Vector2i(cell_x, cell_z)):
+				if at.distance_to(center + Vector2(tree.origin.x, tree.origin.z)) < distance:
+					return false
+	return true
+
 func _place_trees(cell : Vector2i) -> Array[Transform3D]:
 	var transforms : Array[Transform3D] = []
 	if not shape:
@@ -617,7 +669,7 @@ func _place_trees(cell : Vector2i) -> Array[Transform3D]:
 			continue
 		if get_normal(x, z).y < tree_min_flatness:
 			continue
-		if rng.randf() > shape.get_tree_share(x, z):
+		if rng.randf() > get_tree_share(x, z):
 			continue
 		
 		var s : float = rng.randf_range(tree_scale_range.x, tree_scale_range.y)

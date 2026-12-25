@@ -27,11 +27,17 @@ const GRAVITY : float = 9.8
 @export var undergrowth : UndergrowthComponent
 ## Speed and stamina effects, like from mushrooms. Optional.
 @export var effects : StatusEffectComponent
+@export_group("God mode")
+@export var fly_speed : float = 15.0
+@export var fly_sprint_speed : float = 40.0
 
 var sprinting : bool = false
 var air : bool = false
 var speed : float
 var direction : Vector3
+
+# Set after flying, so the drop when god mode ends doesn't count as a fall.
+var _soft_landing : bool = false
 
 func _physics_process(delta : float) -> void:
 	if !parent:
@@ -41,6 +47,9 @@ func _physics_process(delta : float) -> void:
 		return
 	# CrawlComponent moves a knocked player.
 	if parent.is_knocked and !parent.is_dead:
+		return
+	if parent.is_god and !parent.is_dead:
+		_fly()
 		return
 	# A body on the ground stays there. Otherwise the items it drops carry it along.
 	var is_swimming : bool = swim != null and parent.is_swimming
@@ -101,12 +110,29 @@ func _physics_process(delta : float) -> void:
 	var fall_speed : float = -parent.velocity.y
 	parent.move_and_slide()
 	# Deep water breaks the fall, also where the ground is right below.
-	var is_soft : bool = swim != null and swim.is_in_deep_water()
+	var is_soft : bool = _soft_landing or (swim != null and swim.is_in_deep_water())
+	if parent.is_on_floor() or is_swimming:
+		_soft_landing = false
 	if !was_on_floor and parent.is_on_floor() and !is_soft:
 		landed.emit(maxf(fall_speed, 0.0))
 
 static func find_in(node: Node) -> MovementComponent:
 	return ComponentFinder.find(node, MovementComponent) as MovementComponent
+
+# No gravity, and jump and crouch go up and down. It still collides.
+func _fly() -> void:
+	var is_busy : bool = parent.is_reviving or parent.is_typing
+	var input_dir := Vector2.ZERO
+	var rise := 0.0
+	if !is_busy:
+		input_dir = Input.get_vector("move_right", "move_left", "move_backward", "move_forward")
+		rise = Input.get_axis("crouch", "jump")
+	direction = (parent.transform.basis * Vector3(input_dir.x, 0, input_dir.y)).normalized()
+	sprinting = false
+	speed = fly_sprint_speed if !is_busy and Input.is_action_pressed("sprint") else fly_speed
+	parent.velocity = (direction + Vector3.UP * rise) * speed
+	_soft_landing = true
+	parent.move_and_slide()
 
 func _get_speed_factor() -> float:
 	var factor : float = undergrowth.get_speed_factor() if undergrowth else 1.0

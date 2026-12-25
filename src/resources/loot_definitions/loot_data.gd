@@ -20,6 +20,9 @@ class_name LootData extends Resource
 ## Comes on top of the items above, each with its own chance.
 @export var bonus_drops: Array[BonusDrop] = []
 
+## This many of the same item come out as one stack. 1 for each on its own.
+@export_range(1, 64, 1) var pile_size: int = 1
+
 ## Server and singleplayer. Picks what is in one container, one entry per item,
 ## then the bonus drops. luck (0 is none) makes the rare things more likely.
 func roll_items(luck: float = 0.0) -> Array[ItemData]:

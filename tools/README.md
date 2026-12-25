@@ -20,9 +20,9 @@ python tools/test/run.py items          # merging, item sync, lost batches, late
 python tools/test/run.py inventory      # double click, dragging, held drop key, host authority, refused and forged actions, lost packets, races, traffic
 python tools/test/run.py daynight       # clock, sun and moon light, night glow, day label, same time on every peer, late joiner
 python tools/test/run.py food           # hunger, starving, eating, potions, placing a campfire, fuel, the stand, cooking, breaking, refused requests, late joiner
-python tools/test/run.py loot           # container and zombie drops, crystals, opened and picked up by a client, death, late joiner
+python tools/test/run.py loot           # container and zombie drops, rare chests, crystals, opened and picked up by a client, death, late joiner
 python tools/test/run.py forage         # wild plants: where they grow, picking, regrowing, seeds, bushes, mushroom effects, luck, health bar trail, client, late joiner
-python tools/test/run.py seed           # typed and random seeds, spawn point, mountains and lakes on 60 islands, collision, far trees, solid chunks around far players, nothing before Play, the same island on every peer, late joiner
+python tools/test/run.py seed           # typed and random seeds, spawn point, mountains and lakes on 60 islands, isolated islands, statues, collision, far trees, solid chunks around far players, nothing before Play, the same island on every peer, late joiner
 python tools/test/run.py chat           # names, player list, name tags, typing, popups, commands, permissions, kick and ban
 python tools/test/run.py zombies        # graves, night count, emerging, hearing, chase, attacks and blocks, tools, drops, burrowing, swimming and drowning in deep water, pushing items, every peer, late joiner
 python tools/test/run.py shots          # knocked-state screenshots (host + client)
@@ -34,7 +34,7 @@ python tools/test/run.py food-shots     # ghost, campfire, stand, night, eating 
 python tools/test/run.py inventory-shots # the hint under the inventory and a dragged stack
 python tools/test/run.py loot-shots     # crystals by day, by night and in the hand
 python tools/test/run.py forage-shots   # every plant, the items in the hand and on the ground
-python tools/test/run.py seed-shots     # four islands from above and from the spawn
+python tools/test/run.py seed-shots     # isolated islands, statues, rare chests, four islands from above and from the spawn
 python tools/test/run.py chat-shots     # menu, name tag, popup, open chat, knocked tag
 python tools/test/run.py settings       # graphics presets, the level and lights following them, the config file
 python tools/test/run.py settings-shots # Low, Medium and High screenshots

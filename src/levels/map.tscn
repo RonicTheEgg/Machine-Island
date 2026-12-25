@@ -6,6 +6,10 @@
 [ext_resource type="Shader" uid="uid://dqu8b88b24yi2" path="res://src/shaders/water.gdshader" id="4_5e3wd"]
 [ext_resource type="PackedScene" uid="uid://cxsxgskyp3key" path="res://src/levels/level_objects/tree.tscn" id="5_rjsl7"]
 [ext_resource type="Resource" uid="uid://c4b2njvjs17rp" path="res://src/resources/island_definitions/main_island.tres" id="34_shape"]
+[ext_resource type="Resource" uid="uid://cptgdoyar8iv" path="res://src/resources/island_definitions/isolated_islands.tres" id="36_isles"]
+[ext_resource type="PackedScene" uid="uid://bs4wl6vmn0m0" path="res://common/components/scenes/statue_field_component.tscn" id="37_statf"]
+[ext_resource type="PackedScene" uid="uid://drn83cicxgw6" path="res://src/levels/level_objects/statue.tscn" id="38_statu"]
+[ext_resource type="Resource" uid="uid://d81856iuskvc" path="res://src/resources/loot_definitions/rare_chest.tres" id="39_chest"]
 [ext_resource type="PackedScene" uid="uid://dperheto1kexg" path="res://common/components/scenes/far_trees_component.tscn" id="35_fartr"]
 [ext_resource type="Shader" uid="uid://jane053o2xuc" path="res://src/shaders/grass.gdshader" id="5_v0abh"]
 [ext_resource type="Material" uid="uid://j3pkn32cdyv6" path="res://src/resources/environment/sky_clouds_material.tres" id="6_skycl"]
@@ -127,6 +131,7 @@ transform = Transform3D(0.9998208, 0.0016360809, 0.018858887, -0.0024881712, 0.9
 [node name="Terrain" type="Node3D" parent="." unique_id=1988424205]
 script = ExtResource("2_prqen")
 shape = ExtResource("34_shape")
+isolated_islands = ExtResource("36_isles")
 ground_material = SubResource("ShaderMaterial_prqen")
 sea_level = -1.0
 water_material = SubResource("ShaderMaterial_ky0q4")
@@ -145,16 +150,18 @@ tree_data = ExtResource("11_treeh")
 rock_field = NodePath("../RockFieldComponent")
 rock_data = ExtResource("11_rockh")
 
-[node name="RockFieldComponent" parent="Terrain" unique_id=1581359191 node_paths=PackedStringArray("terrain", "keep_clear") instance=ExtResource("12_rockf")]
+[node name="RockFieldComponent" parent="Terrain" unique_id=1581359191 node_paths=PackedStringArray("terrain", "keep_clear", "statue_field") instance=ExtResource("12_rockf")]
 terrain = NodePath("..")
 rock_count = 500
 rock_scenes = Array[PackedScene]([ExtResource("12_rocka"), ExtResource("12_rockb"), ExtResource("12_rockc")])
 keep_clear = NodePath("../../PlayerSpawn")
+statue_field = NodePath("../StatueFieldComponent")
 
 [node name="LootFieldComponent" parent="Terrain" unique_id=597332565 node_paths=PackedStringArray("terrain", "rock_field", "keep_clear") instance=ExtResource("21_lootf")]
 terrain = NodePath("..")
 rock_field = NodePath("../RockFieldComponent")
 containers = Array[ExtResource("21_ldata")]([ExtResource("21_lbox"), ExtResource("21_lbarl")])
+chest = ExtResource("39_chest")
 keep_clear = NodePath("../../PlayerSpawn")
 
 [node name="LootRegistryComponent" parent="Terrain" unique_id=1269616919 node_paths=PackedStringArray("field") instance=ExtResource("21_lootr")]
@@ -170,6 +177,10 @@ grave_scene = ExtResource("30_gbase")
 stone_scenes = Array[PackedScene]([ExtResource("30_gravestone-bevel"), ExtResource("30_gravestone-broken"), ExtResource("30_gravestone-cross"), ExtResource("30_gravestone-cross-large"), ExtResource("30_gravestone-debris"), ExtResource("30_gravestone-decorative"), ExtResource("30_gravestone-roof"), ExtResource("30_gravestone-round"), ExtResource("30_gravestone-wide")])
 bed_scenes = Array[PackedScene]([ExtResource("30_grave"), ExtResource("30_grave-border")])
 keep_clear = NodePath("../../PlayerSpawn")
+
+[node name="StatueFieldComponent" parent="Terrain" node_paths=PackedStringArray("terrain") instance=ExtResource("37_statf")]
+terrain = NodePath("..")
+statue_scene = ExtResource("38_statu")
 
 [node name="WaterComponent" parent="Terrain" unique_id=1604418273 node_paths=PackedStringArray("terrain") instance=ExtResource("22_water")]
 terrain = NodePath("..")
@@ -208,12 +219,13 @@ light = NodePath("../DirectionalLight3D")
 terrain = NodePath("../Terrain")
 far_trees = NodePath("../Terrain/FarTreesComponent")
 
-[node name="WorldSeedComponent" parent="." node_paths=PackedStringArray("terrain", "rock_field", "loot_field", "grave_field", "forage_field") instance=ExtResource("32_wseed")]
+[node name="WorldSeedComponent" parent="." node_paths=PackedStringArray("terrain", "rock_field", "loot_field", "grave_field", "forage_field", "statue_field") instance=ExtResource("32_wseed")]
 terrain = NodePath("../Terrain")
 rock_field = NodePath("../Terrain/RockFieldComponent")
 loot_field = NodePath("../Terrain/LootFieldComponent")
 grave_field = NodePath("../Terrain/GraveFieldComponent")
 forage_field = NodePath("../Terrain/ForageFieldComponent")
+statue_field = NodePath("../Terrain/StatueFieldComponent")
 
 [node name="SpawnPointComponent" parent="." node_paths=PackedStringArray("terrain", "marker", "followers") instance=ExtResource("33_spawn")]
 terrain = NodePath("../Terrain")

@@ -21,6 +21,8 @@ enum Habitat {
 @export var habitat: Habitat = Habitat.ANYWHERE
 ## Smallest and largest number of plants that stand together.
 @export var patch_size: Vector2i = Vector2i.ONE
+## This many patches grow on every isolated island. They are part of the count.
+@export_range(0, 20) var patches_per_island: int = 0
 @export_range(0.0, 20.0, 0.5, "suffix:m") var patch_radius: float = 3.0
 ## Least distance between two patches.
 @export_range(0.0, 200.0, 1.0, "suffix:m") var patch_spacing: float = 10.0

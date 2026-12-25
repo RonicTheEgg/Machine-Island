@@ -30,20 +30,42 @@ func me() -> Player: return root().get_node_or_null(str(multiplayer.get_unique_i
 # Everything the seed decides, as numbers: ground, trees, rocks, containers, graves, spawn.
 func island() -> Array:
 	var t := terrain(); var ground := []; var trees := []; var rocks := []; var loot := []; var graves := []
-	for x in range(-600, 601, 40): for z in range(-600, 601, 40): ground.append(snappedf(t.get_height(x, z), 0.001))
-	for x in 40: for z in 40: for tr in t.get_tree_transforms(Vector2i(x, z)): trees.append(tr.origin.snappedf(0.01))
+	for x in range(-760, 761, 40): for z in range(-760, 761, 40): ground.append(snappedf(t.get_height(x, z), 0.001))
+	for x in 48: for z in 48: for tr in t.get_tree_transforms(Vector2i(x, z)): trees.append(tr.origin.snappedf(0.01))
 	var r := RockFieldComponent.find_in(t); r.has_rock(Vector3i.ZERO)
 	for id in r._transforms: rocks.append(r._transforms[id].origin.snappedf(0.01))
 	var l := LootFieldComponent.find_in(t); l.has_container(0)
 	for id in l._transforms: loot.append(l._transforms[id].origin.snappedf(0.01))
 	var g := GraveFieldComponent.find_in(t)
 	for i in g.get_grave_count(): graves.append(g.get_grave_transform(i).origin.snappedf(0.01))
-	return [hash(ground), hash(trees), hash(rocks), hash(loot), hash(graves), hash(marker().snappedf(0.01)), rocks.size(), loot.size(), graves.size()]
+	var s := StatueFieldComponent.find_in(t); var statues := s.get_statue_ids().map(func(id): return s.get_statue_transform(id).origin.snappedf(0.01))
+	return [hash(ground), hash(trees), hash(rocks), hash(loot), hash(graves), hash(marker().snappedf(0.01)), rocks.size(), loot.size(), graves.size(), hash(t.get_isolated_islands().map(func(i): return i.snappedf(0.01))), hash(statues)]
 func use(world_seed: int) -> void:
 	WorldSeedComponent.find_in(map()).apply(world_seed)
 	SpawnPointComponent.find_in(map())._place()
 func pick(text: String) -> int:
 	var r := GameRules.new(); r.world_seed = text; return r.pick_seed()
+# [islands, chests, statues, fewest graves on one, land that is outside of its circle, chests or statues in the wrong place, shortest and longest way from land to land]
+func isles() -> Array:
+	var t := terrain(); var l := LootFieldComponent.find_in(t); var g := GraveFieldComponent.find_in(t); var s := StatueFieldComponent.find_in(t)
+	var all := t.get_isolated_islands(); var fewest := 99; var out := 0; var wrong := 0; var near := 999.0; var far := 0.0
+	var on := func(at: Vector3, i: Vector3) -> bool: return Vector2(at.x - i.x, at.z - i.y).length() <= i.z and t.get_height(at.x, at.z) >= t.get_land_floor()
+	for i in all:
+		var here := 0
+		for k in g.get_grave_count(): if on.call(g.get_grave_transform(k).origin, i): here += 1
+		fewest = mini(fewest, here)
+		if !l.get_chest_ids().any(func(id): return on.call(l.get_container_transform(id).origin, i)): wrong += 1
+		for a in 36:
+			var d := Vector2.from_angle(TAU * a / 36.0)
+			if t.get_height(i.x + d.x * (i.z + 1), i.y + d.y * (i.z + 1)) > t.sea_level: out += 1
+		# The closest dry land of the main island.
+		var best := 999.0
+		for x in range(-160, 161, 4): for z in range(-160, 161, 4):
+			var at := Vector2(i.x + x, i.y + z); var away := at.distance_to(Vector2(i.x, i.y)) - i.z
+			if away > 1.0 and away < best and t.get_height(at.x, at.y) > t.sea_level and !all.any(func(o): return at.distance_to(Vector2(o.x, o.y)) <= o.z): best = away
+		near = minf(near, best); far = maxf(far, best)
+	for id in s.get_statue_ids(): if id > 0 and !on.call(s.get_statue_transform(id).origin, all[id - 1]): wrong += 1
+	return [all.size(), l.get_chest_ids().size(), s.get_statue_ids().size(), fewest, out, wrong, near, far]
 # Part of the dry land (above the sea) that can be walked to from the spawn.
 func reachable() -> float:
 	var land := {}; var t := terrain(); var step := 8
@@ -66,10 +88,11 @@ func sp() -> void:
 	var p := me()
 	ok("the player stands at the spawn (%.2f m off)" % p.global_position.distance_to(marker()), p.global_position.distance_to(marker()) < 0.6 and p.is_on_floor())
 	var first := island(); use(7); var other := island(); use(pick("hello"))
-	ok("another seed changes everything", range(6).all(func(i): return first[i] != other[i]))
+	ok("another seed changes everything", (range(6) + [9, 10]).all(func(i): return first[i] != other[i]))
 	ok("the same seed gives the same island again", island() == first)
 	var bad := []; var far := 0.0; var fewest := [999, 999, 999]; var least := 1.0
 	var spawns := {}; var slowest := 0; var features := true; var widest := 0.0
+	var amounts := {}; var isles_ok := []; var ways := [999.0, 0.0]
 	for i in 60:
 		var s := i if i < 10 else pick("island %d" % i)
 		var t0 := Time.get_ticks_msec(); use(s); var c := island(); slowest = maxi(slowest, Time.get_ticks_msec() - t0)
@@ -79,15 +102,24 @@ func sp() -> void:
 		far = maxf(far, Vector2(at.x, at.z).length()); spawns[at] = true
 		for k in 3: fewest[k] = mini(fewest[k], c[6 + k])
 		features = features and t.shape.get_mountains().size() == 2 and t.shape.get_lakes().size() >= 2
-		for a in 90: for r in range(480, 640, 8):
+		for a in 90: for r in range(480, 768, 8):
 			var d := Vector2.from_angle(TAU * a / 90.0) * r
 			if t.get_height(d.x, d.y) > t.sea_level: widest = maxf(widest, r)
+		var o := isles(); amounts[o[0]] = true; ways = [minf(ways[0], o[6]), maxf(ways[1], o[7])]
+		if o[0] < 3 or o[0] > 6 or o[1] < o[0] or o[1] > o[0] * 2 or o[2] != 4 or o[3] < 1 or o[4] > 0 or o[5] > 0: isles_ok.append([s, o])
 		var share := reachable(); least = minf(least, share)
 		if share < 0.5: say("seed %d: only %.0f%% of the land in reach" % [s, share * 100])
 	ok("60 islands: good spawn on each %s, at most %.0f m from the middle" % [bad, far], bad.is_empty() and far < 120 and spawns.size() == 60)
 	ok("rocks, containers and graves on each, fewest %s" % [fewest], fewest[0] >= 480 and fewest[1] >= 105 and fewest[2] >= 40)
 	ok("two mountains and at least two lakes on each, land up to %.0f m out (the current starts at %.0f)" % [widest, WaterComponent.find_for(self).current_start], features and widest < WaterComponent.find_for(self).current_start)
+	ok("3 to 6 isolated islands, each with a chest and graves, 4 statues %s" % [isles_ok], isles_ok.is_empty() and amounts.size() == 4)
+	ok("the main island is %.0f to %.0f m away from their circles" % ways, ways[0] > 5.0 and ways[1] < 100.0)
 	await far_trees()
+	var statues := StatueFieldComponent.find_in(terrain())
+	var isle := terrain().get_isolated_islands()[0]; var sea := WaterComponent.find_for(self); var off := Vector3(isle.x, 0, isle.y) * (1.0 + (isle.z + 10.0) / Vector2(isle.x, isle.y).length())
+	ok("who swims off an isolated island finds back to it", sea.get_nearest_island(off).distance_to(Vector3(isle.x, 0, isle.y)) < 0.1 and sea.get_nearest_island(Vector3(200, 0, 0)).length() < 0.1)
+	ok("the statues stand there", statues.get_statue_ids().all(func(id): return statues.get_statue(id) != null and statues.get_statue(id).global_position.is_equal_approx(statues.get_statue_transform(id).origin)))
+	ok("nothing else came with the model", statues.get_statue(0).find_children("*", "Camera3D", true, false).is_empty() and statues.get_statue(0).find_children("*", "Light3D", true, false).is_empty())
 	say("least land in reach %.0f%%, slowest island %d ms" % [least * 100, slowest])
 	get_tree().quit()
 # The ground is one with its collision, and the far trees are exactly where there are no real ones.
@@ -95,7 +127,7 @@ func far_trees() -> void:
 	use(pick("hello")); await w(8.0)
 	var t := terrain(); var far := FarTreesComponent.find_in(t); var worst := 0.0; var body := t.get_node("StaticBody3D")
 	for i in 400:
-		var at := Vector3(randf_range(-600, 600), 150, randf_range(-600, 600)); var skip: Array[RID] = []; var hit := {}
+		var at := Vector3(randf_range(-750, 750), 150, randf_range(-750, 750)); var skip: Array[RID] = []; var hit := {}
 		while true:
 			var q := PhysicsRayQueryParameters3D.create(at, at + Vector3.DOWN * 250, 1); q.exclude = skip; hit = t.get_world_3d().direct_space_state.intersect_ray(q)
 			if hit.is_empty() or hit.collider == body: break
@@ -104,7 +136,7 @@ func far_trees() -> void:
 	ok("the collision is the ground (%.3f m off at most)" % worst, worst < 0.02)
 	ok("every far tree is built", far.is_done())
 	var wrong := 0; var near := 0; var real := Vector2i(-1, -1)
-	for x in 40: for z in 40:
+	for x in 48: for z in 48:
 		var cell := Vector2i(x, z)
 		if t.get_tree_transforms(cell).is_empty(): continue
 		if t.has_tree_chunk(cell): near += 1; real = cell
@@ -133,7 +165,7 @@ func host() -> void:
 	ok("the same items in the same places", theirs[5] == items())
 	# The host builds what is solid around a client that is far away from it.
 	var t := terrain(); var lone := Vector2i(-1, -1)
-	for x in 40: for z in 40:
+	for x in 48: for z in 48:
 		var c := t.chunk_center(Vector2i(x, z), 32.0)
 		if c.distance_to(Vector2(marker().x, marker().z)) > 300.0 and t.get_tree_transforms(Vector2i(x, z)).size() > 2: lone = Vector2i(x, z)
 	var spot := t.get_tree_transform(Vector3i(lone.x, lone.y, 0)).origin + Vector3(2, 2, 0)
@@ -179,8 +211,19 @@ func shot() -> void:
 		terrain().remove_tree(Vector3i(cell.x, cell.y, 0))
 		ok("a cut tree is gone from the far trees too", far._chunks[cell].multimesh.get_instance_transform(0).basis.get_scale().length() < 0.01)
 		break
+	for s in ["0", "hello"]:
+		use(pick(s)); var t := terrain(); var isle := t.get_isolated_islands()[0]; var statues := StatueFieldComponent.find_in(t); var loot := LootFieldComponent.find_in(t); await w(2.0)
+		var at := Vector3(isle.x, 0, isle.y); var home := -at.normalized()
+		cam.make_current(); cam.global_position = at + home * (isle.z + 60) + Vector3.UP * 25; cam.look_at(at); await w(8.0)
+		get_viewport().get_texture().get_image().save_png(out_dir + "/isle_%s.png" % s)
+		at = statues.get_statue_transform(1).origin; cam.global_position = at + home * 16 + Vector3.UP * 4; cam.look_at(at + Vector3.UP * 4); await w(6.0)
+		get_viewport().get_texture().get_image().save_png(out_dir + "/statue_%s.png" % s)
+		var chest := loot.get_container_transform(loot.get_chest_ids()[0]); cam.global_position = chest * Vector3(1.0, 1.8, 2.6); cam.look_at(chest.origin + Vector3.UP * 0.5); await w(6.0)
+		get_viewport().get_texture().get_image().save_png(out_dir + "/chest_%s.png" % s)
+		loot.get_lootable(loot.get_chest_ids()[0]).show_open(false); await w(1.0)
+		get_viewport().get_texture().get_image().save_png(out_dir + "/chest_%s_open.png" % s)
 	for s in ["0", "hello", "machine", "42"]:
-		use(pick(s)); cam.global_position = Vector3(0, 620, 520); cam.look_at(Vector3.ZERO); cam.make_current(); await w(4.0)
+		use(pick(s)); cam.global_position = Vector3(0, 1150, 700); cam.look_at(Vector3.ZERO); cam.make_current(); await w(4.0)
 		get_viewport().get_texture().get_image().save_png(out_dir + "/seed_%s_above.png" % s)
 		cam.global_position = marker() + Vector3(0, 1.7, 0); cam.look_at(marker() + Vector3(10, 1, 0)); await w(6.0)
 		get_viewport().get_texture().get_image().save_png(out_dir + "/seed_%s_spawn.png" % s)

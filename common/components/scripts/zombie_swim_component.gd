@@ -55,14 +55,14 @@ func get_velocity(velocity: Vector3, wanted: Vector3, delta: float) -> Vector3:
 	goal.y = clampf((_get_depth() - _get_goal_depth()) * 3.0, -rise_speed, rise_speed)
 	return velocity.lerp(goal, 1.0 - exp(-drag * delta))
 
-## Server. A point towards the island, where the water gets shallower. INF in a
+## Server. A point towards the closest island, where the water gets shallower. INF in a
 ## level without water.
 func get_shore_point() -> Vector3:
 	if !is_instance_valid(_water):
 		_water = WaterComponent.find_for(self)
 	if _water == null:
 		return Vector3.INF
-	var toward := _water.get_center() - parent.global_position
+	var toward := _water.get_nearest_island(parent.global_position) - parent.global_position
 	toward.y = 0.0
 	return parent.global_position + toward.normalized() * shore_distance
 

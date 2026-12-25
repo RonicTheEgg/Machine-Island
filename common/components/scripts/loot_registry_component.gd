@@ -40,27 +40,46 @@ func open(id: int, opener_id: int, spawner: EntitySpawner, luck: float = 0.0) ->
 			_receive_state.rpc_id(opener_id, PackedInt32Array([id]))
 		return false
 	var items := field.get_data(id).roll_items(luck)
-	_mark_open(id, true, items.size())
+	var piles := _make_piles(items, field.get_data(id).pile_size)
+	_mark_open(id, true, piles.size())
 	for peer_id: int in NetworkHandler.world_peers:
-		_show_open.rpc_id(peer_id, id, items.size())
-	_drop_loot(id, items, spawner)
+		_show_open.rpc_id(peer_id, id, piles.size())
+	_drop_loot(id, piles, spawner)
 	return true
 
 ## Client. Asks the server which containers are already open.
 func request_state() -> void:
 	_request_state.rpc_id(1)
 
-# Server and singleplayer. The items hop out of the top, spread in a ring.
-func _drop_loot(id: int, items: Array[ItemData], spawner: EntitySpawner) -> void:
+# Server and singleplayer. The same items together, up to pile_size, so a lot of
+# loot isn't a lot of synced items.
+func _make_piles(items: Array[ItemData], pile_size: int) -> Array[InventorySlot]:
+	var piles: Array[InventorySlot] = []
+	for item: ItemData in items:
+		var pile: InventorySlot = null
+		for other: InventorySlot in piles:
+			if other.item_data == item and other.quantity < mini(pile_size, item.stack_size):
+				pile = other
+				break
+		if !pile:
+			pile = InventorySlot.new()
+			pile.item_data = item
+			pile.quantity = 0
+			piles.append(pile)
+		pile.quantity += 1
+	return piles
+
+# Server and singleplayer. The piles hop out of the top, spread in a ring.
+func _drop_loot(id: int, piles: Array[InventorySlot], spawner: EntitySpawner) -> void:
 	if !is_instance_valid(spawner):
 		return
 	var base := field.get_container_transform(id).origin
 	var start := randf() * TAU
-	for i: int in items.size():
-		var turn := start + TAU * i / items.size()
+	for i: int in piles.size():
+		var turn := start + TAU * i / piles.size()
 		var outwards := Vector3(sin(turn), 0.0, cos(turn))
-		spawner.spawn_dropped_item(items[i].world_scene_path,
-			base + outwards * 0.4 + Vector3.UP * 1.7, outwards * 1.6 + Vector3.UP * 2.5, 1)
+		spawner.spawn_dropped_item(piles[i].item_data.world_scene_path,
+			base + outwards * 0.4 + Vector3.UP * 1.7, outwards * 1.6 + Vector3.UP * 2.5, piles[i].quantity)
 
 # Every peer.
 func _mark_open(id: int, animate: bool, pops: int = 0) -> void:

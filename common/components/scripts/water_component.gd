@@ -7,9 +7,9 @@ const GROUP: StringName = &"water"
 
 @export var terrain: Terrain
 ## Distance from the middle of the island where the current starts, in metres.
-@export var current_start: float = 560.0
+@export var current_start: float = 710.0
 ## Distance where the current is at full strength. Keep it inside the map.
-@export var current_end: float = 620.0
+@export var current_end: float = 750.0
 ## Full strength, back towards the island. Faster than anyone can swim, so
 ## nobody gets past it.
 @export_range(0.0, 20.0, 0.5, "suffix:m/s") var current_speed: float = 7.0
@@ -40,6 +40,22 @@ func get_depth(position: Vector3) -> float:
 ## The middle of the island, where the current leads.
 func get_center() -> Vector3:
 	return terrain.global_position if terrain else Vector3.ZERO
+
+## The middle of the island whose shore is closest to a position: the main one or an
+## isolated one. For whoever wants to get out of the water.
+func get_nearest_island(position: Vector3) -> Vector3:
+	if !terrain or !terrain.shape:
+		return get_center()
+	var at := terrain.to_local(position)
+	var nearest := Vector2.ZERO
+	var distance := Vector2(at.x, at.z).length() - terrain.shape.radius
+	for island: Vector3 in terrain.get_isolated_islands():
+		var middle := Vector2(island.x, island.y)
+		var to_shore := middle.distance_to(Vector2(at.x, at.z)) - island.z
+		if to_shore < distance:
+			nearest = middle
+			distance = to_shore
+	return terrain.to_global(Vector3(nearest.x, 0.0, nearest.y))
 
 ## Horizontal velocity of the water at a position. Grows with the distance.
 func get_current(position: Vector3) -> Vector3:

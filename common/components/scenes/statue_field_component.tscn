@@ -1,0 +1,6 @@
+[gd_scene format=3 uid="uid://bs4wl6vmn0m0"]
+
+[ext_resource type="Script" uid="uid://dr7nkagpuq8m" path="res://common/components/scripts/statue_field_component.gd" id="1_scrpt"]
+
+[node name="StatueFieldComponent" type="Node"]
+script = ExtResource("1_scrpt")

@@ -1,0 +1,6 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://common/components/scripts/god_mode_component.gd" id="1_scrpt"]
+
+[node name="GodModeComponent" type="Node"]
+script = ExtResource("1_scrpt")

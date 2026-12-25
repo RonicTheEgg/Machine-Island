@@ -1,11 +1,10 @@
 # Machine Island todo
 
-Version 0.41.0-dev (versioning rules in `architecture.md`). Each finished patch or feature bumps it.
+Version 0.43.0-dev (versioning rules in `architecture.md`). Each finished patch or feature bumps it.
 
-Work top to bottom, one item per branch. Finished items are deleted (how they work is in `architecture.md`, what was decided in `design.md`). Numbers are never reused; the next free one is 181.
+Work top to bottom, one item per branch. Finished items are deleted (how they work is in `architecture.md`, what was decided in `design.md`). Numbers are never reused; the next free one is 184.
 
 ## 1. World foundation
-112. [ ] feature: isolated islands with chests that hold rare loot, some with statues (reached by swimming, within about 80 m of shore; the current starts 560 m from the middle and the main island reaches up to 540 m, so the map or the current has to grow for them; each can be an `IslandShape` of its own; `chest_open` and `chest_close` sounds are ready)
 167. [ ] feature: raft and paddles (up to 4 players, one paddle each, more paddles go faster; check the relay budget for a moving synced raft)
 67. [ ] feature: rework the UI with the new pack in `assets/models/ui/interface` (menus, inventory, hotbar, pause menu; build on `src/ui/ui_theme.tres`; before any new screen)
 69. [ ] feature: controller and console support (gamepad input map, menus without a mouse, prompt icons and hotbar key numbers that follow the device using the Xbox, PlayStation and generic icons in `assets/models/ui/icons`; console builds also need a developer account and a Godot console port)
@@ -38,8 +37,8 @@ Work top to bottom, one item per branch. Finished items are deleted (how they wo
 168. [ ] feature: journal screen and HUD tracker for map pieces, key parts and the next goal (with 138)
 178. [ ] feature: item that identifies mushrooms, traded by the Adventurer (turns a ??? Mushroom into one of a known type, one item per effect; with 41 or 173)
 42. [ ] feature: Cyborg enemy (the Criminal's machine, tougher than zombies, comes in swarms at the statues)
-138. [ ] feature: statues and key parts (4 map pieces lead to 4 statues on the main and isolated islands; a prompt starts a Cyborg swarm, killed ones stay dead after a loss; the 4 key parts open the bunker; needs 41, 42 and 112)
-113. [ ] feature: gun blueprints (each weapon has its own, all rare; super rare in barrels, a bit more common in the rare chests of 112)
+138. [ ] feature: statues and key parts (4 map pieces lead to 4 statues on the main and isolated islands; a prompt starts a Cyborg swarm, killed ones stay dead after a loss; the 4 key parts open the bunker; the statues are placed, `StatueFieldComponent`; needs 41 and 42)
+113. [ ] feature: gun blueprints (each weapon has its own, all rare; super rare in barrels, a bit more common in the rare chests, `bonus_drops` in `rare_chest.tres`)
 114. [ ] feature: guns (pistol, revolver, shotgun and flare gun from `assets/models/world/props`, model variants are tiers; the flare gun signals friends, lights an area, scares or burns zombies and is used in the rescue ending; ammo crafted and looted; fabricated at the anvil from their blueprint, never found as loot; needs 35 and 113; zombies must not pick guns up: `WeaponHolderComponent.can_hold()` takes every item with `ToolData` except bare hands, so give guns none or exclude them there)
 140. [ ] feature: the Criminal's sealed underground bunker, opened with the key (before 43)
 43. [ ] feature: the Criminal boss fight in his underground bunker (Cyborg waves, then him) and the ending (artifact, radio call with `Radio.fbx`, flare, vote to stay or go home)
@@ -74,6 +73,8 @@ Work top to bottom, one item per branch. Finished items are deleted (how they wo
 136. [ ] patch: script error when a player leaves the game during a zombie's attack: `EnemyAttackComponent._hit()` passes the freed player to `_can_reach()`, whose typed argument refuses it (check `is_instance_valid(_target)` first)
 159. [ ] patch: the `items` test suite failed two checks once in four runs (stack count after dropping 64, a pile 0.44 m off); find out if the game or the test is wrong. The two late joiner checks of `knock` mostly pass since 0.38.0 (players now appear after their level is built), but failed once in three runs in 0.39.0: the late joiner checks after a fixed 4 s, which is too early when it builds slowly
 131. [ ] patch: update the `zombies` test suite to the tuned zombies: it expects a player 14 m behind not being noticed, the water attack check fails now and then, and the host script uses a freed zombie; "drops 1 meat" fails now and then too. In 0.41.0 "hears a swing and shrieks" failed as well (not compared against the older code)
+182. [ ] patch: the `forage` test "bushes slow zombies too" fails (0.41.0 too): find out if bushes really slow zombies or if the test is wrong
+183. [ ] patch: the `death` test sometimes fails "alive client can't respawn" or "client respawned" (also without god mode): find out if the game or the test is wrong
 137. [ ] patch: `tools/README.md` lists the `perf` suite, but `tools/test/run.py` has no entry for it (`perf.gd` is there; the part of the runner that times every `_process` is missing)
 86. [ ] patch: late joiners don't see a revive that is already running (the reviver stands until the revive ends); `ReviveComponent` has no `request_state()` yet
 88. [ ] patch: a carried player has no collision, so it passes through trees and walls in its carrier's arms (it is put down in front of the carrier, never inside a wall)
@@ -111,6 +112,7 @@ Work top to bottom, one item per branch. Finished items are deleted (how they wo
 158. [ ] patch: tune crystals by playing: the drop rates (`bonus_drops` in `barrel.tres` and `cardboard_box.tres`), the glow (`emission_energy_multiplier` in `crystal_material.tres`) and the grip (`held_position` and `held_scale` in `crystal.tres`); they land with the stone sound until there is a sound file of their own
 179. [ ] patch: tune the plants by playing: counts, patches, slowing and food values (`src/resources/forage_definitions/`), the raw mushroom effects (`effect_definitions/`), the grips of the new items, and check whether plants popping in at 140 m (`view_distance`) is noticeable
 180. [ ] patch: sounds of their own for picking plants, walking through bushes and starting an effect, if wanted (needs the files; picking uses `tree_leaves` and `footstep_grass` now)
+181. [ ] patch: tune the isolated islands by playing: number, size and swim (`isolated_islands.tres`), hills and forest (`isolated_island.tres`), what a rare chest holds (`rare_chest.tres`) and whether the grass hides it, the size and color of the statue (`statue.tscn`)
 170. [ ] patch: tune the chat and names by playing: size and heights of the name tag and popup (`overhead_component.tscn`), how long lines and popups stay (`ChatLine`, `HeadPopupComponent`), the fling (`FLING_SPEED` in `player_commands.gd`), and test names, chat, kick and ban over the real relay
 108. [ ] patch: tune day and night by eye (colours and energies on `SkyLightComponent` in `map.tscn`, the glow on `night_glow_component.tscn`; built without seeing it in the engine), and check how the moving sun's shadows look
 73. [ ] patch: test tree chopping, rock mining, opening boxes and barrels, health, stamina, friendly fire, dying and respawning, swimming, drowning and towing, blocking and parrying (is the 0.4 s window fair with relay lag?), zombies (10 Hz sync for up to 40, attacks and parries with lag), the time of day for clients and late joiners, the knocked state, reviving, carrying, dropped item sync, the inventory (moving stacks fast, holding Q, refused actions), sounds, the stack label, picking plants and mushroom effects, eating and campfires (placing, stand, fuel, cooking, late joiners) over the real NodeTunnel relay (so far only tested with direct ENet host and client processes)

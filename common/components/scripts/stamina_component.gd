@@ -54,7 +54,7 @@ func can_spend() -> bool:
 ## Owning peer only. Takes stamina, down to 0, and restarts the refill delay.
 ## Also works while exhausted, for things that tire the player regardless.
 func drain(amount: float) -> void:
-	if !parent or !parent.is_local or amount <= 0.0:
+	if !parent or !parent.is_local or parent.is_god or amount <= 0.0:
 		return
 	_wait_left = refill_delay
 	_change(stamina - amount)

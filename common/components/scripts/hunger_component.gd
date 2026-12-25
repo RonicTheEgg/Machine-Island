@@ -56,7 +56,7 @@ func _ready() -> void:
 # Server and singleplayer. Stands still while the player is down.
 func _process(delta: float) -> void:
 	_watch_speed(delta)
-	if parent.is_dead or parent.is_knocked:
+	if parent.is_dead or parent.is_knocked or parent.is_god:
 		return
 	var factor := sprint_factor if _is_sprinting else 1.0
 	_set_exact(_exact - max_hunger / full_time * factor * delta)

@@ -17,6 +17,10 @@ const _PLACE_ATTEMPTS: int = 200
 # parts of the radius. The shore ends up at about 1.
 const _SLOPE_START: float = 0.85
 const _SLOPE_END: float = 1.35
+# The shore is looked for from this far out in steps of this size, both as parts of
+# the radius.
+const _SHORE_SEARCH: float = 1.6
+const _SHORE_STEP: float = 0.01
 
 @export var island_seed: int = 0:
 	set(value):
@@ -30,6 +34,15 @@ const _SLOPE_END: float = 1.35
 @export_range(1.0, 100.0, 1.0, "suffix:m") var seabed_depth: float = 20.0:
 	set(value):
 		seabed_depth = value
+		_change()
+
+@export_group("Shore")
+## Width of the shore in metres: on land from the water up to the full height (x),
+## and in the sea down to the sea floor (y). 0 makes it a part of the radius, which
+## is too steep to climb on a small island.
+@export var shore_width: Vector2 = Vector2.ZERO:
+	set(value):
+		shore_width = value
 		_change()
 
 @export_group("Coast")
@@ -135,7 +148,10 @@ func get_height(x: float, z: float) -> float:
 	_prepare()
 	var at := Vector2(x, z)
 	var shore := _get_shore(at)
-	if shore >= _SLOPE_END:
+	var past_shore := (shore - 1.0) * radius
+	if shore_width.y > 0.0 and past_shore >= 0.0:
+		return -seabed_depth * smoothstep(0.0, shore_width.y, past_shore)
+	if shore_width.y <= 0.0 and shore >= _SLOPE_END:
 		return -seabed_depth
 	var height := land_height
 	if _hills:
@@ -148,12 +164,37 @@ func get_height(x: float, z: float) -> float:
 			# The noise bends the shore, so it isn't a circle.
 			var part := distance / lake.z + _ridges.get_noise_2d(x, z) * 0.6
 			height = lerpf(-lake_depth, height, smoothstep(0.55, 1.5, part))
+	if shore_width.y > 0.0:
+		return height * smoothstep(0.0, shore_width.x, -past_shore)
 	return lerpf(height, -seabed_depth, smoothstep(_SLOPE_START, _SLOPE_END, shore))
 
 ## Part of the trees that grow here: 1 in a forest, meadow_trees in a meadow.
 func get_tree_share(x: float, z: float) -> float:
 	_prepare()
 	return lerpf(meadow_trees, 1.0, smoothstep(-0.1, 0.12, _forest.get_noise_2d(x, z) + forest_amount))
+
+## The outermost places in evenly spread directions around the middle where the water
+## is no deeper than depth (0 is the shore). Shoals narrower than min_width don't
+## count. Directions without any are left out.
+func get_shore_points(directions: int, depth: float = 0.0, min_width: float = 0.0) -> PackedVector2Array:
+	var points := PackedVector2Array()
+	var step := radius * _SHORE_STEP
+	for i: int in directions:
+		var direction := Vector2.from_angle(TAU * i / directions)
+		var distance := radius * _SHORE_SEARCH
+		var edge := 0.0
+		while distance > 0.0:
+			var is_shallow := get_height(direction.x * distance, direction.y * distance) > -depth
+			if !is_shallow:
+				edge = 0.0
+			elif edge == 0.0:
+				edge = distance
+			if edge > 0.0 and edge - distance >= min_width:
+				break
+			distance -= step
+		if edge > 0.0:
+			points.append(direction * edge)
+	return points
 
 ## Middle (x and y) and radius (z) of every mountain, the highest first.
 func get_mountains() -> Array[Vector3]:

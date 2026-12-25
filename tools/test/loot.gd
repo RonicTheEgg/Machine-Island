@@ -81,6 +81,15 @@ func sp() -> void:
 	ok("an opened barrel drops %d crystals" % out, out >= 1 and out <= 3)
 	ok("it opens only once", !registry().open(barrels[0], 1, spawner()) and lying("Crystal") == out)
 	clear(); await w(0.5)
+	# A rare chest.
+	var chests := registry().field.get_chest_ids(); var rare: LootData = load(LOOT + "rare_chest.tres")
+	var crystals := rolls(rare, 2000); var potions := rolls(rare, 2000, "Large Health Potion")
+	ok("a rare chest has 8 to 15 crystals and 1 or 2 large potions %s %s" % [crystals, potions], crystals == [1.0, 8, 15] and potions == [1.0, 1, 2])
+	registry().open(chests[0], 1, spawner()); await w(0.3)
+	var stacks := sync().get_items().filter(func(i): return InteractionComponent.find_in(i).item_data == crystal).size()
+	ok("%d crystals and %d potions come out, in %d stacks" % [lying("Crystal"), lying("Large Health Potion"), stacks], lying("Crystal") >= 8 and lying("Crystal") <= 15 and lying("Large Health Potion") in [1, 2] and stacks == ceili(lying("Crystal") / 4.0))
+	ok("a chest opens only once", !registry().open(chests[0], 1, spawner()))
+	clear(); await w(0.5)
 	# Zombies.
 	var with := 0; var too_many := 0; var meat := 0; var n := 80
 	for i in n:
@@ -136,6 +145,13 @@ func host() -> void:
 	var out := lying("Crystal")
 	ok("a client opens a barrel: %d crystals" % out, out >= 1 and out <= 3)
 	var theirs = await ask(c, "lying"); ok("the client sees the same (%s)" % [theirs], theirs == out)
+	# On an isolated island: the server has nothing built around it, the client swims there.
+	var chest: int = registry().field.get_chest_ids()[0]; clear(); await w(0.5)
+	await ask(c, "go", [registry().field.get_container_transform(chest).origin + Vector3(2, 1, 0)]); await w(3.0)
+	await ask(c, "open", [chest]); await w(2.5)
+	out = lying("Crystal"); theirs = await ask(c, "lying")
+	ok("a client opens a rare chest: %d crystals, it sees %s" % [out, theirs], out >= 8 and out <= 15 and theirs == out)
+	theirs = await ask(c, "chest", [chest]); ok("the client sees it open", theirs == true)
 	say("late joiner window")
 	while multiplayer.get_peers().size() < 2: await w(0.2)
 	await w(8.0)
@@ -165,6 +181,7 @@ func ask(id: int, what: String, args := []):
 		"open": LootComponent.find_in(me())._request(args[0])
 		"go": me().global_position = args[0]
 		"lying": reply_value = lying("Crystal")
+		"chest": reply_value = registry().field.get_lootable(args[0]).is_open
 		"has": reply_value = has(me(), "Crystal")
 		"pickup": InventorySyncComponent.find_in(me()).request(&"pickup", [first("Crystal").get_path()])
 	_reply.rpc_id(1, reply_value)

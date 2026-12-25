@@ -25,6 +25,8 @@ var is_blocking : bool = false
 var is_staggered : bool = false
 ## Set by BuildComponent on the local player while it chooses where to build.
 var is_placing : bool = false
+## Set on every peer by GodModeComponent: flies, can't be hurt and isn't noticed.
+var is_god : bool = false
 ## Set by whoever spawns the player (EntitySpawner in multiplayer, LevelManager
 ## in singleplayer) before it enters the tree.
 var level_manager : LevelManager = null

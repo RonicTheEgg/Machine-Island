@@ -47,7 +47,8 @@ func _process(delta : float) -> void:
 	else:
 		run_val = lerpf(run_val, 0, weight)
 		walk_val = lerpf(walk_val, 0, weight)
-		jump_val = lerpf(jump_val, 1, weight)
+		# A flying god stands in the air.
+		jump_val = lerpf(jump_val, 0.0 if parent.get(&"is_god") else 1.0, weight)
 	_update_tree()
 
 static func find_in(node: Node) -> AnimationComponent:

@@ -113,7 +113,7 @@ func _can_see(player: Player) -> bool:
 	return hit.is_empty() or hit.collider == player
 
 func _is_valid(player: Player) -> bool:
-	return is_instance_valid(player) and player.is_inside_tree() and !player.is_dead and !player.is_knocked
+	return is_instance_valid(player) and player.is_inside_tree() and !player.is_dead and !player.is_knocked and !player.is_god
 
 func _hear(source: Player, at: Vector3, radius: float) -> void:
 	if parent.is_dead or !_is_valid(source):

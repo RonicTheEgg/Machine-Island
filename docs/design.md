@@ -1,6 +1,6 @@
 # Machine Island design
 
-Version 0.41.0-dev (versioning rules in `architecture.md`).
+Version 0.43.0-dev (versioning rules in `architecture.md`).
 
 Co-op multiplayer survival game made with Godot 4.8. The core loop is not finalized; this file records what is decided and what is open.
 
@@ -60,7 +60,7 @@ Co-op multiplayer survival game made with Godot 4.8. The core loop is not finali
 
 ## Statues and the bunker (planned, todo 138)
 - 4 map pieces, bought from the Adventurer with crystals, each lead to one statue.
-- The statues are spread over the main island and the isolated islands.
+- 1 statue stands on the main island and 3 on isolated islands. They are already there as decoration.
 - A statue has a prompt to challenge a Cyborg swarm. Beating it gives that statue's key part.
 - If everyone dies or is knocked, progress is kept: killed Cyborgs stay dead.
 - The 4 key parts together make the key to the bunker.
@@ -122,7 +122,7 @@ Co-op multiplayer survival game made with Godot 4.8. The core loop is not finali
 - Swimmers can pick up and loot, but not swing or hold their item.
 - Falling into deep water never hurts.
 - A knocked player floats and keeps bleeding, but doesn't drown. Others can tow them at normal swim speed; reviving needs solid ground under the helper.
-- A current pushes swimmers back towards the island. It starts 560 m from the middle, past the farthest shore, and is stronger than anyone can swim at 620 m. Lakes have no current.
+- A current pushes swimmers back towards the island. It starts 710 m from the middle, past the isolated islands, and is stronger than anyone can swim at 750 m. Lakes have no current.
 
 ## Knocked state
 - Multiplayer only. At 0 health a player is knocked instead of dying. In singleplayer the player just dies.
@@ -253,9 +253,13 @@ Co-op multiplayer survival game made with Godot 4.8. The core loop is not finali
 - Someone who leaves while knocked or dying keeps the items, also with keep inventory off.
 - Until then a player who leaves loses everything they carry.
 
-## Isolated islands (planned, todo 112)
-- Small islands away from the main one, with chests that hold rare loot, blueprints among it. Some have statues.
-- Players swim there. They are close, within about 80 m of shore, so the stamina lasts.
+## Isolated islands
+- 3 to 6 small islands around the main one, 50 to 120 m across. The number, sizes and places are random per seed.
+- Players swim there. The swim is about 20 to 60 m, so the stamina lasts.
+- Small ones have one rare chest, large ones two. Hold 3 seconds to open. It has 8 to 15 crystals and 1 or 2 large healing potions, later also gun blueprints (todo 113). It opens once, and the loot is for anyone.
+- They have trees, rocks, wild plants, and some of the boxes and barrels.
+- Each has a few graves, and zombies come at night like on the main island.
+- The three largest have a statue.
 - The current only pushes back swimmers who leave the map.
 
 ## Upgrades
@@ -287,10 +291,11 @@ Co-op multiplayer survival game made with Godot 4.8. The core loop is not finali
 - `/` opens an empty chat, Enter sends, Escape closes. The player can't move or act while typing. Lines fade after 8 seconds and come back while the chat is open.
 - What a player says also pops up in a speech bubble above its head and fades. A new message, and later an emote, replaces the old one. You never see your own.
 - The chat says who joined, left, was knocked down, died, was kicked or was banned.
-- Commands begin with `/` in the chat, so `/` twice. The host and the players it promotes with `/op` can use them; everyone has `/help` and `/list`. Only the host can promote, and operators can't throw out each other or the host.
+- Commands begin with `/` in the chat, so `/` twice. The host and the players it promotes with `/op` can use them, except `/god`, which is the host's; everyone has `/help` and `/list`. Only the host can promote, and operators can't throw out each other or the host.
 - `/kick`, `/ban`, `/unban`, `/op`, `/deop`, `/time`, `/day`, `/friendlyfire`, `/keepinventory`, `/give`, `/heal`, `/tp`, `/kill`, `/god`, `/fling`, `/spawn zombie`, `/killall zombies`. They work in singleplayer too, except the first five.
+- `/god [player]` turns god mode on or off: flying (jump up, crouch down, sprint faster) without passing through things, no damage or drowning, no hunger or stamina drain, and zombies don't notice. Turning it off high up doesn't hurt.
 - Bans and operators last until the room closes. A ban follows the game install, not the name.
-- A flung player takes normal fall damage when it lands, unless it has `/god`.
+- A flung player takes normal fall damage when it lands, unless god mode is on, which can't be flung.
 
 ## Weather and blood moon (planned, todo 146 and 147)
 - Rain: zombies hear less, visibility is lower, and open fires burn out faster.

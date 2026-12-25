@@ -197,25 +197,33 @@ func _generate() -> void:
 
 func _place_kind(kind: int, data: ForageData) -> void:
 	var centers: Array[Vector2] = []
+	var islands := terrain.get_isolated_islands()
 	var next := 0
 	var patch := 0
 	while next < mini(data.count, IDS_PER_KIND):
 		var rng := RandomNumberGenerator.new()
 		rng.seed = hash(Vector4i(patch, kind, forage_seed, 4))
+		# The first patches grow on the isolated islands.
+		var island := islands[patch % islands.size()] if patch < islands.size() * data.patches_per_island else Vector3.ZERO
 		patch += 1
 		var size := maxi(rng.randi_range(data.patch_size.x, data.patch_size.y), 1)
 		size = mini(size, data.count - next)
-		var center := _find_patch_center(rng, centers, data)
+		var center := _find_patch_center(rng, centers, data, island)
+		if !center.is_finite():
+			center = _find_patch_center(rng, centers, data, Vector3.ZERO)
 		if center.is_finite():
 			centers.append(center)
 			for i: int in size:
 				_place_plant(kind * IDS_PER_KIND + next + i, center, data, rng)
 		next += size
 
-func _find_patch_center(rng: RandomNumberGenerator, centers: Array[Vector2], data: ForageData) -> Vector2:
+# On one island (middle and reach), or anywhere if its reach is 0.
+func _find_patch_center(rng: RandomNumberGenerator, centers: Array[Vector2], data: ForageData, island: Vector3) -> Vector2:
 	var half := Terrain.MAP_SIZE / 2.0
 	for attempt: int in PATCH_ATTEMPTS:
 		var at := Vector2(rng.randf_range(-half, half), rng.randf_range(-half, half))
+		if island.z > 0.0:
+			at = Vector2(island.x, island.y) + Vector2.from_angle(rng.randf() * TAU) * sqrt(rng.randf()) * island.z
 		if _is_ground_ok(at, data.habitat) and _is_far_from(at, centers, data.patch_spacing):
 			return at
 	return Vector2.INF
@@ -239,9 +247,9 @@ func _is_ground_ok(at: Vector2, habitat: ForageData.Habitat) -> bool:
 		return terrain.get_normal(at.x, at.y).y >= min_flatness
 	if height < terrain.get_land_floor() or height > terrain.tree_max_height:
 		return false
-	if habitat == ForageData.Habitat.FOREST and terrain.shape.get_tree_share(at.x, at.y) < FOREST_SHARE:
+	if habitat == ForageData.Habitat.FOREST and terrain.get_tree_share(at.x, at.y) < FOREST_SHARE:
 		return false
-	if habitat == ForageData.Habitat.MEADOW and terrain.shape.get_tree_share(at.x, at.y) > MEADOW_SHARE:
+	if habitat == ForageData.Habitat.MEADOW and terrain.get_tree_share(at.x, at.y) > MEADOW_SHARE:
 		return false
 	return terrain.get_normal(at.x, at.y).y >= min_flatness
 

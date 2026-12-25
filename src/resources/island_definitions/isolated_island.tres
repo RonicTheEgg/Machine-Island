@@ -1,0 +1,20 @@
+[gd_resource type="Resource" script_class="IslandShape" format=3 uid="uid://ccm3j2ch0t5y"]
+
+[ext_resource type="Script" uid="uid://brob24t50fx1n" path="res://common/scripts/island_shape.gd" id="1_shape"]
+
+[sub_resource type="FastNoiseLite" id="FastNoiseLite_hills"]
+frequency = 0.02
+
+[resource]
+script = ExtResource("1_shape")
+radius = 45.0
+shore_width = Vector2(16, 50)
+coast_irregularity = 0.35
+coast_scale = 70.0
+hill_noise = SubResource("FastNoiseLite_hills")
+land_height = 4.5
+hill_height = 3.0
+mountain_count = 0
+lake_count = 0
+forest_scale = 60.0
+forest_amount = 0.12

@@ -22,7 +22,7 @@ func _ready() -> void:
 
 # In the physics step, because the velocity changes there.
 func _physics_process(_delta: float) -> void:
-	var falling := !parent.is_on_floor() and !parent.is_swimming
+	var falling := !parent.is_on_floor() and !parent.is_swimming and !parent.is_god
 	var speed := -parent.velocity.y if falling else 0.0
 	_loop.set_level(clampf(inverse_lerp(start_speed, full_speed, speed), 0.0, 1.0))
 

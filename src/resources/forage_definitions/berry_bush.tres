@@ -11,6 +11,7 @@ script = ExtResource("1_forage")
 plant_name = "Berries"
 scenes = Array[PackedScene]([ExtResource("2_berryb")])
 count = 260
+patches_per_island = 3
 patch_spacing = 16.0
 scale_range = Vector2(0.85, 1.2)
 radius = 1.2

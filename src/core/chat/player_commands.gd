@@ -21,7 +21,7 @@ func _ready() -> void:
 	commands.add(ChatCommand.new("heal", "[player|all]", "Full health and hunger, and back on their feet", _heal))
 	commands.add(ChatCommand.new("tp", "[player|all] <to player>", "Moves you or someone else to a player", _teleport))
 	commands.add(ChatCommand.new("kill", "[player|all]", "Kills at once, without a knock", _kill))
-	commands.add(ChatCommand.new("god", "[player]", "Turns damage off or on again", _god))
+	commands.add(ChatCommand.new("god", "[player]", "Flying and no harm, on or off", _god, ChatCommand.Access.HOST))
 	commands.add(ChatCommand.new("fling", "<player|all>", "Flings a player high into the air", _fling))
 
 func _give(arguments: CommandArguments) -> String:
@@ -97,7 +97,9 @@ func _kill(arguments: CommandArguments) -> String:
 		var knock := KnockComponent.find_in(body)
 		if health == null or death == null or body.is_dead:
 			return ""
-		health.is_invulnerable = false
+		var god := GodModeComponent.find_in(body)
+		if god:
+			god.set_enabled(false)
 		# At 0 health there is nothing left to take, only the bleed.
 		if knock and knock.is_down():
 			knock.bleed_out()
@@ -107,18 +109,18 @@ func _kill(arguments: CommandArguments) -> String:
 
 func _god(arguments: CommandArguments) -> String:
 	return _for_each(arguments.take_players(), func(_info: PlayerInfo, body: Player) -> String:
-		var health := HealthComponent.find_in(body)
-		if health == null:
+		var god := GodModeComponent.find_in(body)
+		if god == null or body.is_dead:
 			return ""
-		health.is_invulnerable = !health.is_invulnerable
-		return "can't be hurt" if health.is_invulnerable else "can be hurt again")
+		god.set_enabled(!body.is_god)
+		return "god mode on: jump goes up, crouch down" if body.is_god else "god mode off")
 
 func _fling(arguments: CommandArguments) -> String:
 	if arguments.is_empty():
 		return ""
 	return _for_each(arguments.take_players(), func(_info: PlayerInfo, body: Player) -> String:
 		var mover := ForcedMoveComponent.find_in(body)
-		if mover == null or body.is_dead:
+		if mover == null or body.is_dead or body.is_god:
 			return ""
 		mover.fling(Vector3.UP * FLING_SPEED)
 		return "flung")

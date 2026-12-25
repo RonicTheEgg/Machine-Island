@@ -1,0 +1,8 @@
+[gd_resource type="Resource" script_class="IsolatedIslands" format=3 uid="uid://cptgdoyar8iv"]
+
+[ext_resource type="Script" uid="uid://bjbymqdeihgc" path="res://common/scripts/isolated_islands.gd" id="1_isles"]
+[ext_resource type="Resource" uid="uid://ccm3j2ch0t5y" path="res://src/resources/island_definitions/isolated_island.tres" id="2_shape"]
+
+[resource]
+script = ExtResource("1_isles")
+template = ExtResource("2_shape")

@@ -39,7 +39,8 @@ func _ready() -> void:
 
 func _physics_process(_delta: float) -> void:
 	# A carried body hangs on its carrier (CarriedFollowComponent).
-	if knock.carrier != null:
+	# A flying god goes through the water too.
+	if knock.carrier != null or (parent.is_god and !parent.is_dead):
 		parent.is_swimming = false
 		return
 	var goal := _get_goal_depth()

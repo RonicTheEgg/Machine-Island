@@ -41,6 +41,9 @@ const ROCK_RADIUS: float = 0.4
 		rebuild()
 @export_range(40.0, 500.0, 10.0, "suffix:m") var view_distance: float = 160.0
 
+## Everything that asks is_clear() stays clear of these too. Optional.
+@export var statue_field: StatueFieldComponent
+
 @export_group("Clusters")
 @export var rocks_per_cluster: Vector2i = Vector2i(2, 4):
 	set(value):
@@ -54,6 +57,12 @@ const ROCK_RADIUS: float = 0.4
 @export_range(0.0, 50.0, 1.0, "suffix:m") var cluster_spacing: float = 12.0:
 	set(value):
 		cluster_spacing = value
+		rebuild()
+
+## Clusters on every isolated island. They are part of the count.
+@export_range(0, 20) var clusters_per_island: int = 1:
+	set(value):
+		clusters_per_island = value
 		rebuild()
 
 @export_group("Placement")
@@ -143,7 +152,7 @@ func get_rock_node(id: Vector3i) -> Node3D:
 	var cell := _get_cell(_transforms[id].origin)
 	return terrain.get_node_or_null("%s/chunk_%d_%d/%s" % [CHUNK_ROOT, cell.x, cell.y, _get_rock_name(id)]) as Node3D
 
-## True if a circle (relative to the terrain) touches no rock or tree trunk. For
+## True if a circle (relative to the terrain) touches no rock, tree trunk or statue. For
 ## other things that are placed on the island.
 func is_clear(at: Vector2, radius: float) -> bool:
 	_generate()
@@ -155,7 +164,7 @@ func is_clear(at: Vector2, radius: float) -> bool:
 				var distance := radius + rock.basis.get_scale().x * ROCK_RADIUS
 				if at.distance_to(Vector2(rock.origin.x, rock.origin.z)) < distance:
 					return false
-	return _is_clear_of_trees(at, radius)
+	return _is_clear_of_others(at, radius)
 
 ## Keeps a rock from being built again. Returns the rock if there is one; the
 ## caller has to free it.
@@ -210,23 +219,31 @@ func _generate() -> void:
 	if !terrain or !terrain.shape or rock_scenes.is_empty():
 		return
 	var centers: Array[Vector2] = []
+	var islands := terrain.get_isolated_islands()
 	# Every cluster places at least one rock, unless the island is full.
 	for cluster: int in rock_count:
 		if _transforms.size() >= rock_count:
 			break
 		var rng := RandomNumberGenerator.new()
 		rng.seed = hash(Vector2i(cluster, rock_seed))
-		var center := _find_cluster_center(rng, centers)
+		# The first clusters go to the isolated islands.
+		var island := islands[cluster % islands.size()] if cluster < islands.size() * clusters_per_island else Vector3.ZERO
+		var center := _find_cluster_center(rng, centers, island)
+		if !center.is_finite():
+			center = _find_cluster_center(rng, centers, Vector3.ZERO)
 		if center.is_finite():
 			centers.append(center)
 			_place_cluster(cluster, center, rng)
 	_tree_spots.clear()
 
-func _find_cluster_center(rng: RandomNumberGenerator, centers: Array[Vector2]) -> Vector2:
-	var zone := _pick_zone(rng.randf())
+# On one island (middle and reach), or anywhere if its reach is 0.
+func _find_cluster_center(rng: RandomNumberGenerator, centers: Array[Vector2], island: Vector3) -> Vector2:
+	var zone := Zone.FOREST if island.z > 0.0 else _pick_zone(rng.randf())
 	var half := Terrain.MAP_SIZE / 2.0
 	for attempt: int in CLUSTER_ATTEMPTS:
 		var at := Vector2(rng.randf_range(-half, half), rng.randf_range(-half, half))
+		if island.z > 0.0:
+			at = Vector2(island.x, island.y) + Vector2.from_angle(rng.randf() * TAU) * sqrt(rng.randf()) * island.z
 		if _is_in_zone(at, zone) and _is_far_from(at, centers, cluster_spacing):
 			return at
 	return Vector2.INF
@@ -278,7 +295,10 @@ func _is_free(at: Vector2, radius: float) -> bool:
 		var clear_at := terrain.to_local(keep_clear.global_position)
 		if at.distance_to(Vector2(clear_at.x, clear_at.z)) < keep_clear_radius + radius:
 			return false
-	return _is_clear_of_trees(at, radius)
+	return _is_clear_of_others(at, radius)
+
+func _is_clear_of_others(at: Vector2, radius: float) -> bool:
+	return _is_clear_of_trees(at, radius) and (!statue_field or statue_field.is_clear(at, radius))
 
 func _is_clear_of_trees(at: Vector2, radius: float) -> bool:
 	var distance := radius + tree_clearance
