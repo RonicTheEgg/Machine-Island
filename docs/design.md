@@ -16,7 +16,7 @@ Co-op multiplayer survival game made with Godot 4.8. The core loop is not finali
 - The seed is not shown during a game for now.
 - The world is built when the host presses Play. Whoever joined before waits in the menu.
 - Story-driven (see Story), with progression and an ending. A playthrough takes a long time, so worlds will be saved and loaded (planned, see World persistence).
-- Art: Kenney asset packs. Player animations are Kenney plus Mixamo. No other custom assets.
+- Art: Kenney asset packs plus models the user adds. Player animations are Kenney plus Mixamo.
 - Guns are confirmed, see Guns.
 - Inventory: 9 hotbar slots (keys 1-9) and 27 main slots.
 - While the inventory is open, a line under it shows what a right click (take half, take, place one or drop one) and Q (drop one, hold for more) do at the mouse.

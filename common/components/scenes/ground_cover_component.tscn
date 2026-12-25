@@ -1,6 +1,0 @@
-[gd_scene format=3 uid="uid://c6kst4bgxkgm"]
-
-[ext_resource type="Script" uid="uid://b1espb6ahiof" path="res://common/components/scripts/ground_cover_component.gd" id="1_ground"]
-
-[node name="GroundCoverComponent" type="Node"]
-script = ExtResource("1_ground")
