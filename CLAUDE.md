@@ -42,28 +42,40 @@ Co-op multiplayer survival game. Godot 4.8, GDScript. Read docs/architecture.md,
 
 ## Workflow
 
-Two Claudes work on this folder. The project chat (claude.ai) designs and writes the code. Claude Code on my PC tests, fixes and does git. `docs/handoff.md` (ignored by git) carries the work from one to the other.
+Claude Code does everything: design questions, code, tests, docs and git. The claude.ai project chat is for planning and workflow questions; it writes game code only if I ask.
 
-### Project chat
+### Commands
 
-- "Work on next feature" means the first open item in docs/todo.md, from the top. Name it and ask your questions about it, then build it without proposing a plan.
-- Before writing, check that the last work is committed and that I'm on an up to date main. If not, tell me.
-- Write the code to my folder. Don't install Godot, run tests or render screenshots.
-- Finish the docs too: a short summary in docs/architecture.md, what was decided in docs/design.md, delete the item from docs/todo.md (numbers are never reused), add newly noticed fixes there, and set the new version in the version lines.
-- Replace docs/handoff.md with: the todo number and name, the branch name, the files changed, what it should do, the test suites that cover it (tools/README.md), new test checks still to write, what I check in game, the version and the commit message.
-- Then give me the steps to do in Claude Code, ready to paste.
+- "Batch 136, 66, 98" (todo numbers) or "Next feature" (first open item in docs/todo.md): regular mode, the default.
+- "Turbo batch ..." or "Turbo next feature": turbo mode, for that batch only. Never use turbo unless I say the word.
 
-### Claude Code
+### Every batch
 
-- "Run the handoff": read docs/handoff.md. If I'm on main, create its branch (the uncommitted changes move with it). Write the listed test checks, run only the listed suites, and fix what this change broke. A failure that also happens without the change goes in docs/todo.md, not fixed. Then tell me briefly what passed, what you fixed and what to check in game. Don't ask the design questions again.
-- "Ship it": check that project.godot has the handoff's version (I set it), show me the git diff summary, commit with the handoff's message, push and give me the pull request link. Never commit to main.
-- "Merged": check out main and pull.
-- If a fix changes how something works, update docs/ to match.
-- A bug or small patch that I bring to you directly: do it here, on a patch/ branch, with the same docs and version rules.
+1. Check that the last work is committed and pushed and that main is up to date. If not, tell me and stop.
+2. Read the code involved, then ask me all the design questions for every item at once. Don't write code until I answer.
+3. Build each item on its own feature/, patch/ or asset/ branch off main. If one item needs another, branch from it and ship them in that order. Don't edit docs/ or the version yet.
+4. Merge the branches into a local test/batch branch (never pushed), run only the affected suites (tools/README.md), one at a time, and fix what the batch broke. A failure that also happens without the batch goes in docs/todo.md, not fixed.
+5. Leave test/batch checked out and give me one playtest checklist for two game windows. Say what wasn't tested.
+6. Make my changes on the item's own branch, rebuild test/batch and retest.
 
-### Both
+### Regular mode
 
-- Make one system at a time.
+One session builds the items one after another. No subagents unless I ask.
+
+### Turbo mode
+
+- Build independent items in parallel with `builder` agents, at most 3 at once. Items that touch the same files run one after another. A single feature is built by one builder.
+- Have a `reviewer` agent check every branch before testing, and send real problems back to be fixed.
+
+### Shipping
+
+- "Ship it": one item at a time. Bring its branch up to date with main, update docs/ (short summary in architecture.md, decisions in design.md, delete the item from todo.md, add newly noticed fixes; numbers are never reused), set the new version, show me the diff summary, commit, push and give me the pull request link. Wait for "Merged".
+- "Merged": check out main, pull, then ship the next item. After the last one, delete test/batch.
+- A bug or small patch I bring directly: patch/ branch, same docs and version rules.
+
+### Always
+
+- Make one system per item and per branch.
 - Never generate or synthesize sound effects. Ask me for missing ones.
 - Never leave a debug start_time in map.tscn or a typed world_seed in game_rules.tres. Tell me to reload changed .tscn/.tres in Godot without saving over them.
 - Say what wasn't tested.
