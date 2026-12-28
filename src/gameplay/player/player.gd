@@ -35,6 +35,9 @@ var level_manager : LevelManager = null
 ## Set by whoever spawns the player, like level_manager. Components use it to
 ## spawn and remove world items.
 var entity_spawner : EntitySpawner = null
+## Set on every peer by EntitySpawner before it enters the tree: which spot around
+## the level spawn is this player's. The server picks it; always 0 in singleplayer.
+var spawn_spot : int = 0
 
 func _enter_tree() -> void:
 	if !NetworkHandler.using_multiplayer:

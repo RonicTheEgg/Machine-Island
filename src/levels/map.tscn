@@ -124,9 +124,10 @@ volumetric_fog_enabled = true
 volumetric_fog_density = 0.005
 volumetric_fog_sky_affect = 0.05
 
-[node name="Map" type="Node3D" unique_id=242571937 node_paths=PackedStringArray("player_spawn_marker")]
+[node name="Map" type="Node3D" unique_id=242571937 node_paths=PackedStringArray("player_spawn_marker", "terrain")]
 script = ExtResource("1_ki0ri")
 player_spawn_marker = NodePath("PlayerSpawn")
+terrain = NodePath("Terrain")
 
 [node name="PlayerSpawn" type="Marker3D" parent="." unique_id=1899850868]
 transform = Transform3D(0.9998208, 0.0016360809, 0.018858887, -0.0024881712, 0.99897265, 0.045248214, -0.018765483, -0.04528703, 0.9987978, -3, 5.5, 36)

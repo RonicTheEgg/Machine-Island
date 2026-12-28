@@ -9,6 +9,15 @@ signal level_loaded
 const MAP : String = "uid://da006typw56tx"
 const PLAYER_SCENE_UID : String = "uid://caowp2dboeup2"
 const TEST_LEVEL_01 : String = "uid://cct58u775whft"
+## Spots for players around the spawn marker in multiplayer: rings of SPOTS_PER_RING.
+const SPAWN_SPOTS : int = 16
+const SPOTS_PER_RING : int = 8
+## Distance between the rings, and of the first one to the marker, in metres.
+const RING_DISTANCE : float = 1.5
+## Someone this close to a spot stands on it, in metres. Less than the 1.15 m
+## between two neighbours.
+const SPOT_TAKEN_DISTANCE : float = 1.0
+const PLAYER_HEIGHT : float = 3.1
 
 ## Given to the singleplayer player so it can spawn and remove world items.
 @export var entity_spawner : EntitySpawner
@@ -46,6 +55,8 @@ func has_level() -> bool:
 func get_level() -> BaseLevel:
 	return _current_level if has_level() else null
 
+## Every peer, for the players it may move. In multiplayer each player has its own
+## spot (Player.spawn_spot) and takes the next free one while someone stands there.
 func place_player_at_level_spawn(player_instance : Player) -> void:
 	if player_instance == null:
 		push_error("Cannot place player cuz its null")
@@ -54,17 +65,41 @@ func place_player_at_level_spawn(player_instance : Player) -> void:
 		push_error("Cannot place player cuz no level")
 		return
 
-	var base_spawn : Vector3 = _current_level.get_default_player_spawn()
-	var offset := Vector3.ZERO
-
+	var spawn : Vector3 = _current_level.get_default_player_spawn()
 	if NetworkHandler.using_multiplayer:
-		# Spread players in a small circle around the spawn marker based on peer ID
-		var angle := float(player_instance.name.to_int() % 8) * (TAU / 8.0)
-		offset = Vector3(cos(angle) * 1.5, 0.1, sin(angle) * 1.5)
+		spawn = get_spawn_position(_find_free_spot(player_instance))
 
 	player_instance.velocity = Vector3.ZERO
-	player_instance.global_position = base_spawn + offset
+	player_instance.global_position = spawn
 	player_instance.reset_physics_interpolation()
+
+## Where a spawn spot is. Needs a loaded level.
+func get_spawn_position(spot : int) -> Vector3:
+	var ring := spot / SPOTS_PER_RING + 1
+	var angle := (spot % SPOTS_PER_RING) * (TAU / SPOTS_PER_RING)
+	var at := _current_level.get_default_player_spawn() + Vector3(cos(angle), 0.0, sin(angle)) * ring * RING_DISTANCE
+	# Only the ground of the first ring is sure to be flat.
+	if ring > 1:
+		at.y = _current_level.get_ground_height(at) + 0.1
+	return at + Vector3.UP * 0.1
+
+# The player's own spot if all are taken.
+func _find_free_spot(player_instance : Player) -> int:
+	for i : int in SPAWN_SPOTS:
+		var spot := (player_instance.spawn_spot + i) % SPAWN_SPOTS
+		if !_is_spot_taken(get_spawn_position(spot), player_instance):
+			return spot
+	return player_instance.spawn_spot
+
+func _is_spot_taken(at : Vector3, by_other_than : Player) -> bool:
+	for node : Node in entity_root.get_children():
+		var other := node as Player
+		if other == null or other == by_other_than or other.is_dead or other.is_queued_for_deletion():
+			continue
+		var away := other.global_position - at
+		if Vector2(away.x, away.z).length() < SPOT_TAKEN_DISTANCE and absf(away.y) < PLAYER_HEIGHT:
+			return true
+	return false
 
 func _init_player() -> void:
 	var player_scene : PackedScene = ResourceLoader.load(PLAYER_SCENE_UID) as PackedScene
