@@ -4,6 +4,7 @@
 extends Node
 var role := OS.get_environment("T_ROLE")
 var out_dir := OS.get_environment("T_OUT") if OS.get_environment("T_OUT") != "" else "."
+var late_done := false
 func _ready() -> void:
 	if role == "": return
 	await get_tree().create_timer(1.0).timeout
@@ -131,7 +132,12 @@ func host() -> void:
 	var want: Vector3 = me.global_transform * CarriedFollowComponent.find_in(them).offset
 	ok("carried body follows the carrier (%.2f m off)" % them.global_position.distance_to(want), them.global_position.distance_to(want) < 0.05)
 	report.rpc_id(c, "carried"); await w(0.5)
-	say("late joiner window"); await w(7.0)
+	# Keeps carrying until the late joiner has looked: building its level can take a while.
+	say("late joiner window")
+	for i in 60:
+		if late_done: break
+		await w(0.5)
+	ok("the late joiner has looked", late_done)
 	await press("carry"); await w(0.5)
 	var front := me.global_position + me.global_basis.z * 1.6
 	ok("put down in front (%.2f m off), collision back" % Vector2(them.global_position.x - front.x, them.global_position.z - front.z).length(), k.carrier == null and !me.is_carrying and them.collision_layer != 0 and Vector2(them.global_position.x - front.x, them.global_position.z - front.z).length() < 0.5)
@@ -167,12 +173,18 @@ func host() -> void:
 func client() -> void:
 	var e := ENetMultiplayerPeer.new(); e.create_client("127.0.0.1", 7799); multiplayer.multiplayer_peer = e
 	if role == "late":
-		await w(4.0)
-		var host := P(1); var other: Player = null
-		for p in root().get_children(): if p is Player and p != host and p.name != str(multiplayer.get_unique_id()): other = p
-		ok("late joiner sees the carry", other and K(other).state == KnockComponent.State.DOWN and K(other).carrier == host and host.is_carrying)
-		ok("late joiner sees carried pose (%s)" % anim(other), anim(other) == "being_carried/carried")
+		var host: Player = null; var other: Player = null; var sees := false
+		for i in 40:
+			await w(0.5)
+			host = P(1)
+			for p in root().get_children(): if p is Player and p != host and p.name != str(multiplayer.get_unique_id()): other = p
+			sees = host != null and other != null and K(other).state == KnockComponent.State.DOWN and K(other).carrier == host and host.is_carrying
+			if sees and P(multiplayer.get_unique_id()) != null and anim(other) == "being_carried/carried": break
+		ok("late joiner sees the carry", sees)
+		ok("late joiner sees carried pose (%s)" % (anim(other) if other else "nobody"), other != null and anim(other) == "being_carried/carried")
+		late_looked.rpc_id(1); await w(0.5)
 		get_tree().quit()
+@rpc("any_peer", "call_remote", "reliable") func late_looked(): late_done = true
 @rpc("any_peer") func place(pos, yaw): var p := P(multiplayer.get_unique_id()); p.velocity = Vector3.ZERO; p.global_position = pos; p.rotation.y = yaw
 @rpc("any_peer") func crawl(t):
 	Input.action_press("move_backward"); await w(t); Input.action_release("move_backward")
