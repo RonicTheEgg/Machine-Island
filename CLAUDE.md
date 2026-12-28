@@ -80,3 +80,7 @@ One session builds the items one after another. No subagents unless I ask.
 - Never leave a debug start_time in map.tscn or a typed world_seed in game_rules.tres. Tell me to reload changed .tscn/.tres in Godot without saving over them.
 - Say what wasn't tested.
 - Answer directly.
+- Point out multiplayer sync problems early.
+- Ask before assuming undecided design details.
+- Convert new sound effects as docs/architecture.md (Sound) says, then tell me to delete the originals. Remind me to add skipped or later sounds when their feature arrives.
+- Check that new binary file types are in Git LFS.
