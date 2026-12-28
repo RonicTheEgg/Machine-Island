@@ -647,9 +647,10 @@ visual = NodePath("../../Root")
 [node name="SensesComponent" parent="Components" unique_id=1398987989 node_paths=PackedStringArray("parent") instance=ExtResource("c1_sense")]
 parent = NodePath("../..")
 
-[node name="WalkerComponent" parent="Components" unique_id=735223082 node_paths=PackedStringArray("parent", "swim") instance=ExtResource("c3_walke")]
+[node name="WalkerComponent" parent="Components" unique_id=735223082 node_paths=PackedStringArray("parent", "swim", "undergrowth") instance=ExtResource("c3_walke")]
 parent = NodePath("../..")
 swim = NodePath("../ZombieSwimComponent")
+undergrowth = NodePath("../UndergrowthComponent")
 
 [node name="UndergrowthComponent" parent="Components" unique_id=307554528 node_paths=PackedStringArray("parent") instance=ExtResource("c13_undr")]
 parent = NodePath("../..")
