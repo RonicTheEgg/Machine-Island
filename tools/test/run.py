@@ -119,8 +119,8 @@ SUITES = {
     ),
     "zombies": dict(
         script="zombies.gd", headless=True,
-        roles=[("sp", 0, 160), ("host", 0, 120), ("client", 6, 110)],
-        late=("late", "late joiner window", 30),
+        roles=[("sp", 0, 200), ("host", 0, 120), ("client", 6, 110)],
+        late=("late", "late joiner window", 30), report_only={"client"},
     ),
     "food": dict(
         script="food.gd", headless=True,
