@@ -1,6 +1,6 @@
 # Machine Island design
 
-Version 0.44.3-dev (versioning rules in `architecture.md`).
+Version 0.44.4-dev (versioning rules in `architecture.md`).
 
 Co-op multiplayer survival game made with Godot 4.8. The core loop is not finalized; this file records what is decided and what is open.
 
@@ -79,7 +79,7 @@ Co-op multiplayer survival game made with Godot 4.8. The core loop is not finali
 - How many are out at once: 3 per player on the first night, 1 more per player each night after, up to 8 per player and 32 in all. Killed ones are replaced during the night.
 - Each one is different: health 90 to 140 (bigger ones have more), damage 14 to 20 per hit, and one of two looks.
 - A hit makes them flinch, but it doesn't slow them down or stop an attack.
-- They shamble around slowly, notice players they see within 30 m in front of them, right next to them, or hear: swinging, getting hurt and sprinting make noise. They shriek, then run at 6.5 m/s, so sprinting (8 m/s) gets away and walking (5 m/s) doesn't.
+- They shamble around slowly, notice players they see within 30 m in front of them, right next to them, or hear: swinging, getting hurt and sprinting make noise. They shriek, then run at 6.5 m/s, so sprinting (8 m/s) gets away and walking (5 m/s) doesn't. One that notices someone while it climbs out of the ground finishes climbing first, then shrieks and runs.
 - Their attacks can be blocked and parried like any hit; a parry staggers them.
 - They pick up tools lying on the ground (not guns) and hit with the tool's damage if that is higher. They drop it when they die or burrow.
 - They ignore knocked players. They chase through deep water by swimming, a bit slower than a player swims (2.5 m/s against 3, and a sprint is 5). Their attacks there are slower and do half the damage. The current pushes them back like it does players. They only go into deep water after someone; one that loses its target swims back to shore. After 30 seconds in deep water a zombie drowns, and the time runs out twice as fast on land.

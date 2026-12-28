@@ -65,6 +65,8 @@ func sp() -> void:
 	# One behind the player's back, facing away, 14 m off.
 	var at := ground(p.global_position - p.global_basis.z * 14.0)
 	var z := spawner().spawn_zombie(at + Vector3.UP * 0.1, 12345); var b := B(z)
+	# Turned before its first look, because it looks around while it climbs out.
+	z.rotation.y = atan2(-(p.global_position - z.global_position).x, -(p.global_position - z.global_position).z)
 	var v := BodyVariationComponent.find_in(z)
 	ok("comes out of the ground", b.state == ZombieBrainComponent.State.EMERGING and z.get_node("AnimationPlayer").current_animation == "burrow_up/burrow_up")
 	ok("health %d, damage %d, scale %.2f, %d meat" % [H(z).max_health, v.damage, v.body_scale, v.drop_count], H(z).health == H(z).max_health and H(z).max_health >= 90 and H(z).max_health <= 140 and v.damage >= 14 and v.damage <= 20 and v.drop_count in [1, 2])
@@ -74,7 +76,6 @@ func sp() -> void:
 	# Stands still, so it doesn't turn towards the player by chance.
 	b._pause_left = 1000.0
 	await until(func(): return b.state != ZombieBrainComponent.State.EMERGING, 8.0)
-	z.rotation.y = atan2(-(p.global_position - z.global_position).x, -(p.global_position - z.global_position).z)
 	await w(1.0)
 	ok("doesn't notice a quiet player behind it (%s)" % ZombieBrainComponent.State.keys()[b.state], b.state == ZombieBrainComponent.State.WANDER)
 	SensesComponent.make_noise(p, p.global_position, 30.0)
@@ -98,11 +99,22 @@ func sp() -> void:
 	await until(func(): return !attack.is_busy() and b.state in [ZombieBrainComponent.State.CHASE, ZombieBrainComponent.State.WANDER], 6.0)
 	H(z).apply_damage(5)
 	ok("a hit makes the zombie flinch (%s)" % z.get_node("AnimationPlayer").current_animation, str(z.get_node("AnimationPlayer").current_animation).begins_with("hit_reaction"))
+	var meat_before := items_near(z.global_position, "Zombie Meat", INF)
 	H(z).apply_damage(1000); await w(0.3)
 	ok("dies: no collision, death clip", b.state == ZombieBrainComponent.State.DEAD and z.is_dead and z.collision_layer == 0 and str(z.get_node("AnimationPlayer").current_animation).begins_with("death"))
 	await w(1.5)
-	ok("drops %d meat" % v.drop_count, items_near(z.global_position, "Zombie Meat") == v.drop_count)
+	ok("drops %d meat" % v.drop_count, items_near(z.global_position, "Zombie Meat", INF) - meat_before == v.drop_count)
 	H(p).restore()
+	# One that notices the player while it climbs out: climbs on, shrieks, then runs.
+	var early := spawner().spawn_zombie(at + Vector3.UP * 0.1, 4321); var early_states := []
+	B(early).state_changed.connect(func(s, _e): early_states.append(s))
+	await w(0.3); SensesComponent.make_noise(p, p.global_position, 20.0)
+	ok("notices the player while it climbs out, and climbs on", SensesComponent.find_in(early).target == p and B(early).state == ZombieBrainComponent.State.EMERGING)
+	await until(func():
+		if B(early).state == ZombieBrainComponent.State.EMERGING: SensesComponent.make_noise(p, p.global_position, 20.0)
+		return early_states.size() >= 2, 14.0)
+	ok("then shrieks before it runs %s" % [early_states.map(func(s): return ZombieBrainComponent.State.keys()[s])], early_states.slice(0, 2) == [ZombieBrainComponent.State.ALERT, ZombieBrainComponent.State.CHASE])
+	early.queue_free(); await w(0.1); H(p).restore()
 	# A tool on the ground, far from the player.
 	var spot := ground(p.global_position + p.global_basis.z * 45.0)
 	var z2 := spawner().spawn_zombie(spot + Vector3.UP * 0.1, 777); var b2 := B(z2)
@@ -136,9 +148,13 @@ func sp() -> void:
 	ok("both are gone", !is_instance_valid(z3) and !is_instance_valid(z4))
 	# The spawner itself at night.
 	clock().set_time((clock().day_length + clock().night_length) * 2 + clock().day_length + 1.0)
-	zs.set_process(true); await w(14.0)
+	# Measured where they come out: they may run at the player right after.
+	var distances := []
+	var measure := func(n): if n is Zombie: distances.append(flat(n.global_position - p.global_position))
+	root().child_entered_tree.connect(measure)
+	zs.set_process(true); await w(14.0); root().child_entered_tree.disconnect(measure)
 	var out := zombies().filter(func(n): return !n.is_dead)
-	var spaced := out.all(func(n): return flat(n.global_position - p.global_position) > 9.0)
+	var spaced := !distances.is_empty() and distances.all(func(d): return d > 9.9)
 	ok("night 3 brings zombies out, 10 m or more away (%d)" % out.size(), out.size() >= 1 and out.size() <= zs.get_wanted_count(1, 3) and spaced)
 	zs.set_process(false)
 	for n in zombies(): n.queue_free()
@@ -163,10 +179,20 @@ func sp() -> void:
 				seen["swam"] = true; seen["fastest"] = maxf(seen["fastest"], flat(sz.velocity))
 			return flat(sz.global_position - p.global_position) < 4.0, 40.0)
 		ok("swims after the player, no faster than %.1f m/s (%.1f)" % [sdata.swim_speed, seen["fastest"]], seen["swam"] and seen["fastest"] <= sdata.swim_speed + 0.8 and flat(sz.global_position - p.global_position) < 4.0)
-		var hp := H(p).health
-		await until(func(): return H(p).health < hp, 8.0)
-		ok("its attack in the water does less (%d, a land hit is at least %d)" % [hp - H(p).health, roundi(sdata.damage_range.x * 0.4)], H(p).health < hp and hp - H(p).health <= roundi(sdata.damage_range.y * 0.6 * sdata.swim_damage_factor) + 1)
-		sz.queue_free(); H(p).restore()
+		# Both in deep water. In the shallows it stands, and hits as hard as on land.
+		var hit := {"factor": 0.0, "lost": 0, "swims": false}
+		EnemyAttackComponent.find_in(sz).move_started.connect(func(m, _s): hit["factor"] = m.damage_factor)
+		var on_hurt := func(amount, _kind):
+			if hit["lost"] == 0: hit["lost"] = amount; hit["swims"] = sz.is_swimming
+		await until(func(): return !EnemyAttackComponent.find_in(sz).is_busy(), 5.0)
+		p.global_position = Vector3(deep.x, water.get_surface() - 2.1, deep.z); H(p).restore()
+		sz.global_position = p.global_position - Vector3(6, 0, 0); await w(0.3)
+		SensesComponent.make_noise(p, p.global_position, 80.0); H(p).damaged.connect(on_hurt)
+		await until(func(): return hit["lost"] > 0, 15.0)
+		H(p).damaged.disconnect(on_hurt)
+		var land := BodyVariationComponent.find_in(sz).damage * float(hit["factor"])
+		ok("its attack in the water does part of the damage (%d, on land %d)" % [hit["lost"], roundi(land)], hit["swims"] and hit["lost"] == maxi(roundi(land * sdata.swim_damage_factor), 1))
+		sz.queue_free(); H(p).restore(); p.global_position = ground(edge) + Vector3.UP * 0.5; await w(0.5)
 		var dz := spawner().spawn_zombie(ground(deep) + Vector3.UP * 0.1, 52); var old_time := sdata.drown_time; sdata.drown_time = 3.0
 		await until(func(): return B(dz).state != ZombieBrainComponent.State.EMERGING, 8.0)
 		SensesComponent.find_in(dz).forget()
@@ -194,6 +220,7 @@ func host() -> void:
 	await w(6.0)
 	var me := P(1)
 	var z := spawner().spawn_zombie(ground(me.global_position + Vector3(0, 0, 40)) + Vector3.UP * 0.1, 2024)
+	var z_name := str(z.name); var corpse_time := B(z).corpse_time
 	B(z).burrow_delay = 600.0
 	await w(1.0)
 	var theirs = await ask(c, "zombie", [str(z.name)])
@@ -231,8 +258,8 @@ func host() -> void:
 	H(z).apply_damage(1000); await w(0.5)
 	theirs = await ask(c, "zombie", [str(z.name)])
 	ok("client sees it die", theirs[2] == ZombieBrainComponent.State.DEAD)
-	await w(B(z).corpse_time + 1.0)
-	theirs = await ask(c, "zombie", [str(z.name)])
+	await w(corpse_time + 1.0)
+	theirs = await ask(c, "zombie", [z_name])
 	ok("and go", theirs is Array and theirs.is_empty())
 	await w(0.5); get_tree().quit()
 func client() -> void:
