@@ -83,6 +83,12 @@ loop_mode = 1
 centering = 4
 height = 0.85
 
+[sub_resource type="Resource" id="Resource_paddling"]
+script = ExtResource("1_usvqi")
+source_file = "paddling.fbx"
+name = &"paddling"
+loop_mode = 1
+
 [sub_resource type="Resource" id="Resource_float"]
 script = ExtResource("1_usvqi")
 source_file = "float.fbx"
@@ -292,4 +298,4 @@ bone_map = Dictionary[StringName, StringName]({
 &"Spine": &"Spine",
 &"UpperChest": &"Spine2"
 })
-clips = Array[ExtResource("1_usvqi")]([SubResource("Resource_063ms"), SubResource("Resource_byxwh"), SubResource("Resource_w8ojb"), SubResource("Resource_h3o3e"), SubResource("Resource_fjx0p"), SubResource("Resource_m5tqb"), SubResource("Resource_xlifk"), SubResource("Resource_8fppp"), SubResource("Resource_tfv1w"), SubResource("Resource_ap0u4"), SubResource("Resource_st7rf"), SubResource("Resource_swim1"), SubResource("Resource_float"), SubResource("Resource_parry"), SubResource("Resource_tool_block"), SubResource("Resource_unarmed_block"), SubResource("Resource_z_idle_1"), SubResource("Resource_z_idle_2"), SubResource("Resource_z_idle_3"), SubResource("Resource_z_walk_1"), SubResource("Resource_z_walk_2"), SubResource("Resource_z_run_1"), SubResource("Resource_z_run_2"), SubResource("Resource_z_attack_1"), SubResource("Resource_z_attack_2"), SubResource("Resource_z_attack_3"), SubResource("Resource_z_attack_4"), SubResource("Resource_z_death_1"), SubResource("Resource_z_death_2"), SubResource("Resource_z_scream"), SubResource("Resource_z_burrow_up"), SubResource("Resource_hit_big_head"), SubResource("Resource_hit_head"), SubResource("Resource_hit_head_medium"), SubResource("Resource_hit_body_1"), SubResource("Resource_hit_body_2"), SubResource("Resource_hit_rib"), SubResource("Resource_hit_stomach"), SubResource("Resource_z_hit_reaction_1"), SubResource("Resource_z_hit_reaction_2")])
+clips = Array[ExtResource("1_usvqi")]([SubResource("Resource_063ms"), SubResource("Resource_byxwh"), SubResource("Resource_w8ojb"), SubResource("Resource_h3o3e"), SubResource("Resource_fjx0p"), SubResource("Resource_m5tqb"), SubResource("Resource_xlifk"), SubResource("Resource_8fppp"), SubResource("Resource_tfv1w"), SubResource("Resource_ap0u4"), SubResource("Resource_st7rf"), SubResource("Resource_swim1"), SubResource("Resource_float"), SubResource("Resource_paddling"), SubResource("Resource_parry"), SubResource("Resource_tool_block"), SubResource("Resource_unarmed_block"), SubResource("Resource_z_idle_1"), SubResource("Resource_z_idle_2"), SubResource("Resource_z_idle_3"), SubResource("Resource_z_walk_1"), SubResource("Resource_z_walk_2"), SubResource("Resource_z_run_1"), SubResource("Resource_z_run_2"), SubResource("Resource_z_attack_1"), SubResource("Resource_z_attack_2"), SubResource("Resource_z_attack_3"), SubResource("Resource_z_attack_4"), SubResource("Resource_z_death_1"), SubResource("Resource_z_death_2"), SubResource("Resource_z_scream"), SubResource("Resource_z_burrow_up"), SubResource("Resource_hit_big_head"), SubResource("Resource_hit_head"), SubResource("Resource_hit_head_medium"), SubResource("Resource_hit_body_1"), SubResource("Resource_hit_body_2"), SubResource("Resource_hit_rib"), SubResource("Resource_hit_stomach"), SubResource("Resource_z_hit_reaction_1"), SubResource("Resource_z_hit_reaction_2")])

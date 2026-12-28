@@ -19,6 +19,7 @@ signal item_picked_up(item: ItemData)
 @export var build: BuildComponent
 @export var campfire: CampfireUseComponent
 @export var eat: EatComponent
+@export var ride: RideComponent
 ## Distance to an item the server accepts, from the player's feet, in metres.
 @export var server_reach: float = 8.0
 
@@ -52,8 +53,8 @@ func _ready() -> void:
 		push_error("No revive or carry component found in interaction controller")
 	if !melee:
 		push_error("No melee component found in interaction controller")
-	if !build or !campfire or !eat:
-		push_error("No build, campfire use or eat component found in interaction controller")
+	if !build or !campfire or !eat or !ride:
+		push_error("No build, campfire use, eat or ride component found in interaction controller")
 	if !parent.entity_spawner:
 		push_error("No entity spawner on the player for interaction controller")
 
@@ -77,6 +78,18 @@ func _process(_delta: float) -> void:
 		current_object = null
 		interaction_component = null
 		reticle.change_reticle("default", "", eat.progress, eat.get_prompt())
+		return
+
+	# On a raft the interact key leaves it. The hands can only fight and eat.
+	if ride and parent.is_riding:
+		current_object = null
+		interaction_component = null
+		if Input.is_action_just_pressed("interact"):
+			ride.request_leave()
+		elif ride.is_new():
+			reticle.change_reticle("grab", "Leave the raft")
+		else:
+			_show_hands()
 		return
 
 	# Hands full: only the carry key does something.
@@ -128,6 +141,12 @@ func _process(_delta: float) -> void:
 		reticle.change_reticle("blocked" if campfire.is_hint else "grab", campfire.prompt, campfire.progress)
 		return
 
+	if ride and ride.get_target():
+		reticle.change_reticle("blocked" if ride.get_target().is_full() else "grab", ride.get_prompt())
+		if Input.is_action_just_pressed("interact"):
+			ride.request_board()
+		return
+
 	if loot and loot.target:
 		if loot.target.is_open:
 			reticle.change_reticle("blocked", "Empty")
@@ -149,6 +168,13 @@ func _process(_delta: float) -> void:
 		reticle.change_reticle(reticle_name, harvest.get_verb(harvest_target))
 		return
 
+	_show_hands()
+
+static func find_in(node: Node) -> InteractionController:
+	return ComponentFinder.find(node, InteractionController) as InteractionController
+
+# What the block key does with the item in hand.
+func _show_hands() -> void:
 	# With food in hand the block key eats.
 	if eat and eat.get_food():
 		if eat.can_eat():
@@ -159,19 +185,19 @@ func _process(_delta: float) -> void:
 	if melee and parent.can_use_tools() and melee.is_facing_fighter():
 		reticle.change_reticle("default", "", 0.0, "Hold to block, tap to parry")
 
-static func find_in(node: Node) -> InteractionController:
-	return ComponentFinder.find(node, InteractionController) as InteractionController
-
 # The ghost's prompts, or why there is none. False if there is nothing to say.
 func _show_build() -> bool:
 	if !build.message.is_empty():
 		reticle.change_reticle("blocked", build.message)
 	elif !build.is_choosing():
 		return false
-	elif build.problem.is_empty():
-		reticle.change_reticle("chop", "Place %s" % build.get_build_name(), 0.0, "Cancel")
 	else:
-		reticle.change_reticle("blocked", build.problem, 0.0, "Cancel")
+		var is_ok := build.problem.is_empty()
+		var text := "Place %s" % build.get_build_name() if is_ok else build.problem
+		var next := build.get_next_name()
+		if !next.is_empty():
+			text += " (B: %s)" % next
+		reticle.change_reticle("chop" if is_ok else "blocked", text, 0.0, "Cancel")
 	return true
 
 func _get_item_prompt(component : InteractionComponent) -> String:

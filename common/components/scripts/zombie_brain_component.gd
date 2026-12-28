@@ -117,9 +117,7 @@ func _chase() -> void:
 	if target == null:
 		_set_state(State.WANDER)
 		return
-	var to := target.global_position - parent.global_position
-	var distance := Vector2(to.x, to.z).length()
-	if distance <= parent.data.attack_reach and absf(to.y) < 2.5:
+	if attack.is_in_reach(target):
 		walker.stop(target.global_position)
 		if attack.can_attack():
 			_set_state(State.ATTACK)

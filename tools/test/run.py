@@ -19,6 +19,7 @@ prints PASS / FAIL lines.
     python tools/test/run.py forage
     python tools/test/run.py seed
     python tools/test/run.py chat
+    python tools/test/run.py raft
     python tools/test/run.py shots          # knocked screenshots, needs a renderer
     python tools/test/run.py preview --anims fall/lying,crawling/crawl
     python tools/test/run.py sync           # only refresh the scratch copy
@@ -129,6 +130,16 @@ SUITES = {
         script="food.gd", headless=False,
         roles=[("shot", 0, 400)],
         late=None, report_only={"shot"},
+    ),
+    "raft": dict(
+        script="raft.gd", headless=True, extra=["relay_sim.gd"],
+        roles=[("sp", 0, 200), ("host", 0, 170), ("client", 6, 160)],
+        late=("late", "late joiner window", 40), report_only={"client"},
+    ),
+    "raft-shots": dict(
+        script="raft.gd", headless=False, extra=["relay_sim.gd"],
+        roles=[("shost", 0, 280), ("client", 8, 270)],
+        late=None, report_only={"shost", "client"},
     ),
     "settings": dict(
         script="settings.gd", headless=True,

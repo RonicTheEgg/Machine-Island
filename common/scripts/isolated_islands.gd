@@ -20,7 +20,7 @@ const _WADE_DEPTH: float = 2.0
 # off from the main island by more water.
 const _MIN_WIDTH: float = 90.0
 # Least part of the shortest swim to the narrow ones, so nobody can walk over.
-const _MIN_SWIM: float = 0.6
+const _MIN_SWIM: float = 0.85
 # Deep water around the circle of an island, in metres.
 const _MARGIN: float = 5.0
 
@@ -48,8 +48,9 @@ const _MARGIN: float = 5.0
 		radius = value
 		emit_changed()
 ## Shortest and longest swim from the main island, between the places where the feet
-## touch the ground. A full stamina bar lasts about 90 m of calm swimming.
-@export var gap: Vector2 = Vector2(35.0, 60.0):
+## touch the ground. A full stamina bar lasts about 90 m of calm swimming and about
+## 115 m of sprinting, so the far ones are barely reachable without sprinting.
+@export var gap: Vector2 = Vector2(80.0, 95.0):
 	set(value):
 		gap = value
 		emit_changed()

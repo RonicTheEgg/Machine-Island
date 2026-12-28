@@ -32,7 +32,7 @@ func _process(delta : float) -> void:
 	# Clamped so a long frame cannot overshoot the target blend.
 	var weight : float = minf(blend_speed * delta, 1.0)
 	# SwimPoseComponent uses the run and walk amounts for swimming.
-	if parent.is_on_floor() or parent.is_swimming:
+	if parent.is_on_floor() or parent.is_swimming or parent.is_riding:
 		if movement_component.direction:
 			if movement_component.sprinting:
 				run_val = lerpf(run_val, 1, weight)

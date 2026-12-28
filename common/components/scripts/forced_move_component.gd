@@ -5,6 +5,8 @@ class_name ForcedMoveComponent extends Node
 @export var parent: Player
 ## Optional. A carried player is let go first.
 @export var knock: KnockComponent
+## Optional. A rider leaves the raft first.
+@export var ride: RideComponent
 ## How far a swimmer is lifted before a fling, because the water would hold it.
 @export_range(0.0, 10.0, 0.1, "suffix:m") var water_lift: float = 3.0
 
@@ -29,6 +31,8 @@ func _send(at: Vector3, velocity: Vector3) -> void:
 		return
 	if knock and knock.carrier != null:
 		knock.set_carrier(null)
+	if ride:
+		ride.force_off()
 	if parent.is_local:
 		_move(at, velocity)
 	else:

@@ -39,7 +39,7 @@ func _process(delta: float) -> void:
 	var speed := moved.length() / _watched if _last_position.is_finite() else 0.0
 	_last_position = parent.global_position
 	_watched = 0.0
-	if speed > sprint_speed and _can_be_heard() and !parent.is_swimming:
+	if speed > sprint_speed and _can_be_heard() and !parent.is_swimming and !parent.is_riding:
 		SensesComponent.make_noise(parent, parent.global_position, sprint_radius)
 
 static func find_in(node: Node) -> NoiseMakerComponent:

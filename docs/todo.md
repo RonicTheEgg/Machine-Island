@@ -1,11 +1,10 @@
 # Machine Island todo
 
-Version 0.43.1-dev (versioning rules in `architecture.md`). Each finished patch or feature bumps it.
+Version 0.44.0-dev (versioning rules in `architecture.md`). Each finished patch or feature bumps it.
 
-Work top to bottom, one item per branch. Finished items are deleted (how they work is in `architecture.md`, what was decided in `design.md`). Numbers are never reused; the next free one is 184.
+Work top to bottom, one item per branch. Finished items are deleted (how they work is in `architecture.md`, what was decided in `design.md`). Numbers are never reused; the next free one is 189.
 
 ## 1. World foundation
-167. [ ] feature: raft and paddles (up to 4 players, one paddle each, more paddles go faster; check the relay budget for a moving synced raft)
 67. [ ] feature: rework the UI with the new pack in `assets/models/ui/interface` (menus, inventory, hotbar, pause menu; build on `src/ui/ui_theme.tres`; before any new screen)
 69. [ ] feature: controller and console support (gamepad input map, menus without a mouse, prompt icons and hotbar key numbers that follow the device using the Xbox, PlayStation and generic icons in `assets/models/ui/icons`; console builds also need a developer account and a Godot console port)
 70. [ ] feature: local couch co-op (split screen, up to 4, offline only, keyboard plus controllers; needs 69. `Player.is_local`, the HUD, the mouse and tree streaming all assume one local player and one camera per peer)
@@ -20,11 +19,11 @@ Work top to bottom, one item per branch. Finished items are deleted (how they wo
 40. [ ] feature: fishing with a bucket (minigame not designed)
 
 ## 3. Crafting and base
-35. [ ] feature: processing stations: construction bench (general crafting and buildings), grinder (refining), anvil (make tools); basic recipes known from the start, the rest need blueprints
+35. [ ] feature: processing stations: construction bench (general crafting and buildings), grinder (refining), anvil (make tools); basic recipes known from the start, the rest need blueprints; the bench also makes the paddle (`paddle.tres`), which only `/give` can make now
 173. [ ] feature: brewing with mushrooms (healing potions, buff potions, poisons or throwables; stronger `StatusEffectData` than the raw `mushroom_*.tres`, the type is rolled when brewed; needs 35)
 165. [ ] feature: knife (`Knife.fbx`; a weapon before guns, made at a station)
 166. [ ] feature: wooden torch and flashlight (torch lit at a campfire and runs out; `Flashlight.fbx` with batteries from loot, the Adventurer and crafting; needed for the bunker)
-37. [ ] feature: building system with the hammer (fence perimeter, wood frames, plank walls, walls, beds, tents, chests, canvas roof (`structure-canvas`); grow it out of `BuildComponent`, which places the campfire with B now, and tell players about the key; pieces snap to a grid and zombies can damage them at night)
+37. [ ] feature: building system with the hammer (fence perimeter, wood frames, plank walls, walls, beds, tents, chests, canvas roof (`structure-canvas`); grow it out of `BuildComponent`, which places the campfire and the raft with B now, move both into it, and tell players about the key; pieces snap to a grid and zombies can damage them at night)
 118. [ ] patch: zombies have no pathfinding: they walk straight at their goal and step aside when stuck, so rocks, steep slopes and later buildings can hold them (a navigation mesh of the island)
 38. [ ] feature: bedroll respawn point (sleeping sets the spawn point and skips the night when most players sleep; respawn at the default spawn if the bedroll breaks)
 36. [ ] feature: upgrade and repair tools and weapons at the anvil
@@ -72,7 +71,7 @@ Work top to bottom, one item per branch. Finished items are deleted (how they wo
 ## 7. Bugs
 136. [ ] patch: script error when a player leaves the game during a zombie's attack: `EnemyAttackComponent._hit()` passes the freed player to `_can_reach()`, whose typed argument refuses it (check `is_instance_valid(_target)` first)
 159. [ ] patch: the `items` test suite failed two checks once in four runs (stack count after dropping 64, a pile 0.44 m off); find out if the game or the test is wrong. The two late joiner checks of `knock` mostly pass since 0.38.0 (players now appear after their level is built), but failed once in three runs in 0.39.0: the late joiner checks after a fixed 4 s, which is too early when it builds slowly
-131. [ ] patch: update the `zombies` test suite to the tuned zombies: it expects a player 14 m behind not being noticed, the water attack check fails now and then, and the host script uses a freed zombie; "drops 1 meat" fails now and then too. In 0.41.0 "hears a swing and shrieks" failed as well (not compared against the older code)
+131. [ ] patch: update the `zombies` test suite to the tuned zombies: it expects a player 14 m behind not being noticed, the water attack check fails now and then, and the host script uses a freed zombie; "drops 1 meat" fails now and then too. In 0.41.0 "hears a swing and shrieks" failed as well (not compared against the older code). In 0.44.0, also without the raft change: "hears a swing and shrieks" and the water attack check failed, and the client role reports no checks
 182. [ ] patch: the `forage` test "bushes slow zombies too" fails (0.41.0 too): find out if bushes really slow zombies or if the test is wrong
 183. [ ] patch: the `death` test sometimes fails "alive client can't respawn" or "client respawned" (also without god mode): find out if the game or the test is wrong
 137. [ ] patch: `tools/README.md` lists the `perf` suite, but `tools/test/run.py` has no entry for it (`perf.gd` is there; the part of the runner that times every `_process` is missing)
@@ -113,9 +112,14 @@ Work top to bottom, one item per branch. Finished items are deleted (how they wo
 179. [ ] patch: tune the plants by playing: counts, patches, slowing and food values (`src/resources/forage_definitions/`), the raw mushroom effects (`effect_definitions/`), the grips of the new items, and check whether plants popping in at 140 m (`view_distance`) is noticeable
 180. [ ] patch: sounds of their own for picking plants, walking through bushes and starting an effect, if wanted (needs the files; picking uses `tree_leaves` and `footstep_grass` now)
 181. [ ] patch: tune the isolated islands by playing: number, size and swim (`isolated_islands.tres`), hills and forest (`isolated_island.tres`), what a rare chest holds (`rare_chest.tres`) and whether the grass hides it, the size and color of the statue (`statue.tscn`)
+184. [ ] patch: paddling makes no sound (needs a paddle sound file from the user; the raft uses the wood sounds when it is hit), and riders paddling with bare hands have no animation
+185. [ ] patch: tune the raft by playing: its cost, size, height on the water and spots (`raft.tres`, `raft.tscn`), speeds and drag (`RaftMovementComponent`), the strength of bare hands (`RideComponent.hand_strength`), its health, the grip of the paddle (`held_position` in `paddle.tres`) and how far zombies reach over the edge (`EnemyAttackComponent.raft_reach`)
+186. [ ] patch: a few isolated islands are much closer than `gap` says (17, 31 and 54 m on three of 449 islands over 100 seeds; a smaller `radius.y` doesn't help): `IsolatedIslands` measures from the outermost shore point in 240 directions, which seems to miss shallows of the main island
+187. [ ] patch: from other peers the paddler sits about 0.4 m above the floor of the raft, and in first person looking down shows the stump where the own head is hidden (with 185)
+188. [ ] patch: git tracks Godot's temporary library copies (`addons/nodetunnel/bin/~nodetunnel.dll` and the git plugin's `~libgit_plugin...dll`), so they show as deleted or changed when the editor closes or runs: untrack and ignore `~*.dll`
 170. [ ] patch: tune the chat and names by playing: size and heights of the name tag and popup (`overhead_component.tscn`), how long lines and popups stay (`ChatLine`, `HeadPopupComponent`), the fling (`FLING_SPEED` in `player_commands.gd`), and test names, chat, kick and ban over the real relay
 108. [ ] patch: tune day and night by eye (colours and energies on `SkyLightComponent` in `map.tscn`, the glow on `night_glow_component.tscn`; built without seeing it in the engine), and check how the moving sun's shadows look
-73. [ ] patch: test tree chopping, rock mining, opening boxes and barrels, health, stamina, friendly fire, dying and respawning, swimming, drowning and towing, blocking and parrying (is the 0.4 s window fair with relay lag?), zombies (10 Hz sync for up to 40, attacks and parries with lag), the time of day for clients and late joiners, the knocked state, reviving, carrying, dropped item sync, the inventory (moving stacks fast, holding Q, refused actions), sounds, the stack label, picking plants and mushroom effects, eating and campfires (placing, stand, fuel, cooking, late joiners) over the real NodeTunnel relay (so far only tested with direct ENet host and client processes)
+73. [ ] patch: test tree chopping, rock mining, opening boxes and barrels, health, stamina, friendly fire, dying and respawning, swimming, drowning and towing, blocking and parrying (is the 0.4 s window fair with relay lag?), zombies (10 Hz sync for up to 40, attacks and parries with lag), the time of day for clients and late joiners, the knocked state, reviving, carrying, dropped item sync, the inventory (moving stacks fast, holding Q, refused actions), sounds, the stack label, picking plants and mushroom effects, eating and campfires (placing, stand, fuel, cooking, late joiners), the raft (steering lag, four riders, late joiners) over the real NodeTunnel relay (so far only tested with direct ENet host and client processes)
 106. [ ] patch: test dropping, merging and joining late over the real relay (so far only against a simulation of its limits), and what happens when the host itself gets dropped by the relay
 75. [ ] patch: remove the `TestResources` node from `map.tscn` once the resources can be gathered (the stone and scrap metal are already gone, meat comes from animals with 157, fish with 40; planks with 35)
 

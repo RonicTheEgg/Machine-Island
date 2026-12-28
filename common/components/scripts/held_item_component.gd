@@ -108,6 +108,8 @@ const EAT_BITES: int = 4
 var _visual: Node3D = null
 var _held_item: ItemData = null
 var _is_shown: bool = true
+# PaddlePoseComponent places the item.
+var _is_posed: bool = false
 var _swing_tween: Tween = null
 var _view_rest: Transform3D = Transform3D.IDENTITY
 # Off while the player spawns, so the starting items make no sound.
@@ -144,6 +146,24 @@ static func find_in(node: Node) -> HeldItemComponent:
 ## The item in this player's hand, or null for empty hands. Works on every peer.
 func get_held_item() -> ItemData:
 	return _held_item
+
+## Every peer. The model in the hand, or null.
+func get_visual() -> Node3D:
+	return _visual
+
+## Every peer. The scale of the held model, or 1 with empty hands.
+func get_grip_scale() -> float:
+	if !_held_item:
+		return 1.0
+	return _held_item.held_scale * (_held_item.view_scale if parent.is_local else 1.0)
+
+## Every peer. While posed, PaddlePoseComponent places the item and the arm plays
+## the animation, also in first person. Afterwards it is back in the grip.
+func set_posed(is_posed: bool) -> void:
+	_is_posed = is_posed
+	if !is_posed and _visual and _held_item:
+		_place_in_grip()
+	update_hand()
 
 ## Local player only: swings the first-person item. A punch lets go of the view,
 ## so the arm plays the same punch animation as with empty hands. Remote players
@@ -200,7 +220,7 @@ func stop_eat() -> void:
 ## Every peer. Brings the local player's hand into view while it holds an item.
 ## Call it after the player died or respawned, because a body's arm hangs free.
 func update_hand() -> void:
-	hand_ik.active = parent.is_local and _visual != null and parent.can_use_tools()
+	hand_ik.active = parent.is_local and !_is_posed and _visual != null and parent.can_use_tools()
 
 # Moves the hand to its rest pose plus an offset in metres and a turn, both along
 # the camera's axes (right, up, backwards).
@@ -245,9 +265,12 @@ func _update_visual() -> void:
 	_visual = data.held_scene.instantiate() as Node3D
 	_visual.visible = _is_shown
 	hand_anchor.add_child(_visual)
-	# Scale around the fist, so the grip stays where it is.
-	var view_scale := data.view_scale if parent.is_local else 1.0
-	_visual.position = FIST + (data.held_position - FIST) * view_scale
-	_visual.rotation_degrees = data.held_rotation
-	_visual.scale = Vector3.ONE * data.held_scale * view_scale
+	_place_in_grip()
 	update_hand()
+
+# Scale around the fist, so the grip stays where it is.
+func _place_in_grip() -> void:
+	var view_scale := _held_item.view_scale if parent.is_local else 1.0
+	_visual.position = FIST + (_held_item.held_position - FIST) * view_scale
+	_visual.rotation_degrees = _held_item.held_rotation
+	_visual.scale = Vector3.ONE * get_grip_scale()

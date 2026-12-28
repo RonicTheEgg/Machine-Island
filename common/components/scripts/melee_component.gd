@@ -84,7 +84,11 @@ func _hit(body: CollisionObject3D) -> void:
 		return
 	if body is Player and !rules.friendly_fire:
 		return
-	if parent.global_position.distance_to(body.global_position) > reach + reach_slack:
+	var limit := reach + reach_slack
+	# The middle of a raft is far from its edge.
+	if body is Structure:
+		limit += (body as Structure).data.hull.length()
+	if parent.global_position.distance_to(body.global_position) > limit:
 		return
 	var health := HealthComponent.find_in(body)
 	if !health:
