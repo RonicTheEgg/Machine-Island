@@ -1,6 +1,6 @@
 # Machine Island todo
 
-Version 0.44.1-dev (versioning rules in `architecture.md`). Each finished patch or feature bumps it.
+Version 0.44.2-dev (versioning rules in `architecture.md`). Each finished patch or feature bumps it.
 
 Work top to bottom, one item per branch. Finished items are deleted (how they work is in `architecture.md`, what was decided in `design.md`). Numbers are never reused; the next free one is 190.
 
@@ -80,7 +80,6 @@ Work top to bottom, one item per branch. Finished items are deleted (how they wo
 85. [ ] patch: items lying on a rock or tree that gets harvested may hang in the air (only a removed item wakes the items around it, `SettleComponent.wake()`)
 64. [ ] patch: ignore the pause key while the main menu is open (closing the pause menu there captures the mouse)
 63. [ ] patch: show the room id in the pause menu while hosting (after Play the host can't see or copy it anymore)
-66. [ ] patch: use `screen_relative` instead of `relative` for mouse look in `camera_component.gd` (`relative` is scaled by the window stretch, so sensitivity changes with the window size)
 46. [ ] patch: pause menu "Leave game" button that calls `MainGame.return_to_menu()` and closes the room (Quit closes the whole game; the host leaving should also be handled cleanly for clients)
 50. [ ] patch: level changes in multiplayer: tell clients to load the new level, clear dropped items and structures in `EntityRoot` and spawn players only when they have it (`WorldStarter` starts one level per game)
 49. [ ] patch: sync the cloud time offset so all players see the same clouds (they drift from each peer's own `TIME` now; `DayNightComponent.get_time()` is the same on every peer and could replace it)
