@@ -42,6 +42,15 @@ func same(a: Dictionary, b: Dictionary) -> String:
 		if a[k][1] != b[k][1]: return "%s holds %d here, %d there" % [k, a[k][1], b[k][1]]
 		if a[k][2].distance_to(b[k][2]) > 0.05: return "%s is %.2f m off" % [k, a[k][2].distance_to(b[k][2])]
 	return ""
+# Waits until everything lies still here and the peer has the same: a pile may take a while.
+func difference(id: int, limit := 10.0) -> String:
+	var diff := ""; var end := Time.get_ticks_msec() + limit * 1000.0
+	while true:
+		diff = same(world(), await ask(id, "world"))
+		if diff == "" and !sync().get_items().all(func(i): return i.freeze): diff = "still moving"
+		if diff == "" or Time.get_ticks_msec() > end: return diff
+		await w(0.5)
+	return diff
 func drop(item: String, at: Vector3, n := 1, q := 1) -> void:
 	for i in n: sync().spawn_item(DIR + item + ".tscn", at + Vector3(0.25 * (i % 3), 0.5 + 0.5 * i, 0.25 * (i % 2)), Vector3.ZERO, q)
 func sp() -> void:
@@ -54,7 +63,10 @@ func sp() -> void:
 	drop("scrap_metal", o + Vector3(-6, 1, 0), 2); drop("planks", o + Vector3(-6, 2.5, 0), 2); drop("starter_axe", o + Vector3(-6, 4, 0), 4); await w(4.0)
 	ok("different kinds stay separate %s %s" % [stacks("Scrap Metal"), stacks("Starter Axe")], stacks("Scrap Metal") == [1, 1] and stacks("Starter Axe") == [1, 1, 1, 1])
 	drop("stone", o + Vector3(6, 1, 0), 3, 30); await w(4.0)
-	ok("stacks stop at 64, nothing lost %s" % [stacks("Stone")], total("Stone") == 93 and stacks("Stone").max() <= 64 and stacks("Stone").size() == 2)
+	ok("stacks stop at 64, the full one counts as one of three %s" % [stacks("Stone")], stacks("Stone") == [29, 64])
+	for q in [64, 64, 5]: drop("scrap_metal", o + Vector3(6, 1, -8), 1, q)
+	await w(4.0)
+	ok("one stack next to two full ones stays %s" % [stacks("Scrap Metal")], stacks("Scrap Metal") == [1, 1, 5, 64, 64])
 	var inv := InventoryComponent.find_in(p); inv.add_item(load(DATA + "stone.tres"), 64)
 	var slot := inv.slots.find_custom(func(s): return !s.is_empty() and s.item_data.item_name == "Stone")
 	for i in 64: InventoryActionsComponent.find_in(p).drop(slot); await w(0.05)
@@ -96,7 +108,7 @@ func host() -> void:
 	say("2 x 64 dropped in 3 s: " + sim.line(c, 4.2))
 	ok("far below the relay's limit, nothing dropped", sim.stat(c).peak < 6000 and sim.stat(c).dropped == 0 and !sim.stat(c).dead)
 	await w(5.0)
-	var diff := same(world(), await ask(c, "world"))
+	var diff := await difference(c)
 	ok("nothing lost, merged on both peers %s %s" % [stacks("Stone"), diff], total("Stone") == 128 and stacks("Stone").size() <= 8 and diff == "")
 	# Hunger sends the client a packet every 9 s, which is not what this measures.
 	for p in [me, them]: HungerComponent.find_in(p).set_process(false)
@@ -112,20 +124,20 @@ func host() -> void:
 	# The relay loses a batch.
 	sim.lose = 1; drop("scrap_metal", o + Vector3(8, 2, 3)); await w(0.5)
 	var lost: bool = !(await ask(c, "world")).has(str(sync().get_items().back().name))
-	await w(6.0); diff = same(world(), await ask(c, "world"))
+	await w(6.0); diff = await difference(c)
 	ok("a lost batch is noticed and fixed: %s %s" % [lost, diff], lost and diff == "")
 	# Removing under a pile lets the rest fall, the same on both.
 	drop("starter_axe", o + Vector3(8, 1, -4), 5); await w(4.0)
 	for i in sync().get_items(): if comp(i).item_data.item_name == "Starter Axe": sync().remove_item(i); break
-	await w(4.0); diff = same(world(), await ask(c, "world")); ok("pile falls the same: %s" % diff, diff == "")
+	await w(4.0); diff = await difference(c); ok("pile falls the same: %s" % diff, diff == "")
 	# A level item is gone before the late joiner comes.
 	for i in sync().get_items(): if !root().is_ancestor_of(i): sync().remove_item(i); break
 	say("late joiner window")
 	while multiplayer.get_peers().size() < 2: await w(0.2)
 	var l: int = Array(multiplayer.get_peers()).filter(func(id): return id != c)[0]
 	await w(4.0); drop("stone", o + Vector3(-8, 1, 0), 2); await w(8.0)
-	diff = same(world(), await ask(l, "world")); ok("late joiner has the same items: %s" % diff, diff == "")
-	diff = same(world(), await ask(c, "world")); ok("and so has the other client: %s" % diff, diff == "")
+	diff = await difference(l); ok("late joiner has the same items: %s" % diff, diff == "")
+	diff = await difference(c); ok("and so has the other client: %s" % diff, diff == "")
 	await ask(l, "bye")
 	# The relay ends the client's session. It has to notice, also without a word from the relay.
 	await ask(c, "watch"); sim.stat(c).dead = true; say("session cut"); await w(14.0); get_tree().quit()

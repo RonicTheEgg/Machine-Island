@@ -1,6 +1,6 @@
 # Machine Island architecture
 
-Godot 4.8 (Forward+, D3D12), GDScript. Version 0.44.4-dev. Last updated: 2026-12-28.
+Godot 4.8 (Forward+, D3D12), GDScript. Version 0.44.5-dev. Last updated: 2026-12-28.
 
 When this file disagrees with the code, the code wins. Add a short section here after each finished system. Known issues live in `todo.md`, design decisions in `design.md`.
 
@@ -430,7 +430,7 @@ One `ItemData` in `src/resources/item_definitions/` and one world scene with the
 - When an item settles, the server sends where; the client's copy glides there. An item a client woke that settles without news goes back to its last known place.
 - Ids: dropped items count up from 1 (`Item_N`), level items start at 2^30 in tree order.
 - `push_item()` (server): wakes an item and sends it as a SPAWN with its new speed, so every peer simulates the push and the server's REST corrects it. A client forgets the item's old resting place then.
-- `ItemMerger` (server): every 0.25 s it looks for `min_stacks` (3) stacks of one kind with room left within `radius` (2 m) and calls `ItemSync.merge_items()`. Emptied items glide into the target and count as gone at once; `StackLabelComponent.hold()` changes the number when they arrive.
+- `ItemMerger` (server): every 0.25 s it looks for `min_stacks` (3) stacks of one kind within `radius` (2 m), at least two of them with room left, and calls `ItemSync.merge_items()` for those. Full stacks only count towards the three. Emptied items glide into the target and count as gone at once; `StackLabelComponent.hold()` changes the number when they arrive.
 - Two players dropping 64 stones each in 3 s: 1.5 KiB in the worst 250 ms window, of 16 KiB allowed. It was 16 KiB with drops before.
 
 ### World item physics

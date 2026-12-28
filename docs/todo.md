@@ -1,8 +1,8 @@
 # Machine Island todo
 
-Version 0.44.4-dev (versioning rules in `architecture.md`). Each finished patch or feature bumps it.
+Version 0.44.5-dev (versioning rules in `architecture.md`). Each finished patch or feature bumps it.
 
-Work top to bottom, one item per branch. Finished items are deleted (how they work is in `architecture.md`, what was decided in `design.md`). Numbers are never reused; the next free one is 190.
+Work top to bottom, one item per branch. Finished items are deleted (how they work is in `architecture.md`, what was decided in `design.md`). Numbers are never reused; the next free one is 191.
 
 ## 1. World foundation
 67. [ ] feature: rework the UI with the new pack in `assets/models/ui/interface` (menus, inventory, hotbar, pause menu; build on `src/ui/ui_theme.tres`; before any new screen)
@@ -69,10 +69,10 @@ Work top to bottom, one item per branch. Finished items are deleted (how they wo
 153. [ ] feature: emotes (the 30 emote bubbles in `assets/models/ui/emotes`: faces, hearts, question, sleep and so on; they show above the head in `HeadPopupComponent` and replace the last popup or emote; how to pick one and for how long is not designed yet)
 
 ## 7. Bugs
-159. [ ] patch: the `items` test suite failed two checks once in four runs (stack count after dropping 64, a pile 0.44 m off); find out if the game or the test is wrong. The two late joiner checks of `knock` mostly pass since 0.38.0 (players now appear after their level is built), but failed once in three runs in 0.39.0: the late joiner checks after a fixed 4 s, which is too early when it builds slowly
 182. [ ] patch: the `forage` test "bushes slow zombies too" fails (0.41.0 too): find out if bushes really slow zombies or if the test is wrong
 183. [ ] patch: the `death` test sometimes fails "alive client can't respawn" or "client respawned" (also without god mode): find out if the game or the test is wrong
 189. [ ] patch: the `settings` test "never wrote the real settings file" fails on any computer where the game has saved its settings, because it only checks that the file is missing: compare its content before and after instead
+190. [ ] patch: the `inventory` test "a lost answer is noticed" failed once in seven runs (0.44.5): probably the simulated loss (`relay_sim.gd`, `lose`) hits another reliable packet than the answer
 137. [ ] patch: `tools/README.md` lists the `perf` suite, but `tools/test/run.py` has no entry for it (`perf.gd` is there; the part of the runner that times every `_process` is missing)
 86. [ ] patch: late joiners don't see a revive that is already running (the reviver stands until the revive ends); `ReviveComponent` has no `request_state()` yet
 88. [ ] patch: a carried player has no collision, so it passes through trees and walls in its carrier's arms (it is put down in front of the carrier, never inside a wall)

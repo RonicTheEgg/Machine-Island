@@ -58,8 +58,8 @@ ERROR = re.compile(r"^(ERROR|SCRIPT ERROR|USER ERROR)")
 SUITES = {
     "knock": dict(
         script="knock.gd", headless=True,
-        roles=[("sp", 0, 40), ("host", 0, 150), ("client", 6, 145)],
-        late=("late", "late joiner window", 25),
+        roles=[("sp", 0, 40), ("host", 0, 180), ("client", 6, 175)],
+        late=("late", "late joiner window", 40),
     ),
     "death": dict(
         script="death.gd", headless=True,
@@ -89,8 +89,8 @@ SUITES = {
     ),
     "items": dict(
         script="items.gd", headless=True, extra=["relay_sim.gd"],
-        roles=[("sp", 0, 60), ("host", 0, 110), ("client", 6, 100)],
-        late=("late", "late joiner window", 30),
+        roles=[("sp", 0, 70), ("host", 0, 160), ("client", 6, 150)],
+        late=("late", "late joiner window", 50),
     ),
     "inventory": dict(
         script="inventory.gd", headless=True, extra=["relay_sim.gd"],
