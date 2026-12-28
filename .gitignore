@@ -4,3 +4,6 @@
 
 # Passed from the project chat to Claude Code
 docs/handoff.md
+
+# Turbo mode builder worktrees
+.claude/worktrees/
