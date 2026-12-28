@@ -1,6 +1,6 @@
 # Machine Island design
 
-Version 0.44.6-dev (versioning rules in `architecture.md`).
+Version 0.44.7-dev (versioning rules in `architecture.md`).
 
 Co-op multiplayer survival game made with Godot 4.8. The core loop is not finalized; this file records what is decided and what is open.
 
@@ -140,6 +140,7 @@ Co-op multiplayer survival game made with Godot 4.8. The core loop is not finali
 - The body falls down and the camera pulls out into a drone shot that circles it. After 3 seconds a menu with a Respawn button fades in on top. The same in singleplayer and multiplayer.
 - All items scatter around the body by default, for anyone to pick up. The host can switch on keep inventory before pressing Play.
 - Respawning gives full health.
+- In multiplayer everyone has their own spot around the spawn point (16 spots). If someone stands on it, the next free one is used.
 - Sleeping on a bedroll sets the spawn point.
 - If the bedroll breaks, respawn at the default spawn point.
 
