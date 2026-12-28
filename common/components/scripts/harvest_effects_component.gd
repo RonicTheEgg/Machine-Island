@@ -21,8 +21,10 @@ class_name HarvestEffectsComponent extends Node
 @export_group("Sounds")
 ## Hit with the right tool.
 @export var hit_sound: SoundData
-## Hit with bare hands or any other tool.
+## Hit with bare hands, or with a wrong tool if wrong_tool_sound is empty.
 @export var weak_hit_sound: SoundData
+## Hit with a tool that is not the right one.
+@export var wrong_tool_sound: SoundData
 ## Played with every hit too, strong or weak (leaves rustling).
 @export var extra_hit_sound: SoundData
 ## The final hit: when it bursts, or when it starts to fall.
@@ -44,11 +46,11 @@ func _ready() -> void:
 static func find_in(node: Node) -> HarvestEffectsComponent:
 	return ComponentFinder.find(node, HarvestEffectsComponent) as HarvestEffectsComponent
 
-## point is where the hit landed, in world space. strong means the right tool.
-func play_hit(point: Vector3, strong: bool) -> void:
-	OneShotSound.play_at(hit_sound if strong else weak_hit_sound, parent.get_parent(), point)
+## point is where the hit landed, in world space.
+func play_hit(point: Vector3, kind: HarvestData.HitKind) -> void:
+	OneShotSound.play_at(_get_hit_sound(kind), parent.get_parent(), point)
 	OneShotSound.play_at(extra_hit_sound, parent.get_parent(), point)
-	if !strong and !react_to_weak_hits:
+	if kind != HarvestData.HitKind.BEST_TOOL and !react_to_weak_hits:
 		return
 	var outwards := point - parent.global_position
 	outwards.y = 0.0
@@ -91,6 +93,13 @@ func play_fall(direction: Vector3, duration: float) -> void:
 	_tween.tween_interval(0.6)
 	_tween.tween_property(parent, "scale", Vector3.ONE * 0.01, 0.3).set_ease(Tween.EASE_IN)
 	_tween.tween_callback(parent.queue_free)
+
+func _get_hit_sound(kind: HarvestData.HitKind) -> SoundData:
+	if kind == HarvestData.HitKind.BEST_TOOL:
+		return hit_sound
+	if kind == HarvestData.HitKind.WRONG_TOOL and wrong_tool_sound:
+		return wrong_tool_sound
+	return weak_hit_sound
 
 func _shake(progress: float, axis: Vector3) -> void:
 	var angle := sin(progress * TAU * 2.0) * (1.0 - progress) * deg_to_rad(shake_degrees)

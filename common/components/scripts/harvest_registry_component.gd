@@ -39,11 +39,11 @@ func get_distance(id: Vector3i, from: Vector3) -> float:
 	var base := _get_base(id)
 	return Vector2(base.x - from.x, base.z - from.z).length()
 
-## Every peer, only effects. strong means it was hit with the right tool.
-func show_hit(id: Vector3i, point: Vector3, strong: bool) -> void:
+## Every peer, only effects.
+func show_hit(id: Vector3i, point: Vector3, kind: HarvestData.HitKind) -> void:
 	var effects := HarvestEffectsComponent.find_in(_get_node_for(id))
 	if effects:
-		effects.play_hit(point, strong)
+		effects.play_hit(point, kind)
 
 ## Server and singleplayer. Returns true if the hit counted. hitter_id already
 ## showed the hit itself.
@@ -66,12 +66,12 @@ func apply_hit(id: Vector3i, tool: ToolData, hitter_id: int, from: Vector3, poin
 			return true
 		_share_damage(id)
 	if NetworkHandler.using_multiplayer:
-		var strong := data.is_best_tool(tool)
+		var kind := data.get_hit_kind(tool)
 		for peer_id: int in NetworkHandler.world_peers:
 			if peer_id != hitter_id:
-				_show_hit.rpc_id(peer_id, id, point, strong)
+				_show_hit.rpc_id(peer_id, id, point, kind)
 		if hitter_id != multiplayer.get_unique_id():
-			show_hit(id, point, strong)
+			show_hit(id, point, kind)
 	return damage > 0
 
 ## Client. Asks the server which trees and rocks are already gone.
@@ -192,8 +192,8 @@ func _unpack_id(packed: int) -> Vector3i:
 
 # Clients. Lost packets only skip a shake.
 @rpc("authority", "call_remote", "unreliable")
-func _show_hit(id: Vector3i, point: Vector3, strong: bool) -> void:
-	show_hit(id, point, strong)
+func _show_hit(id: Vector3i, point: Vector3, kind: HarvestData.HitKind) -> void:
+	show_hit(id, point, kind)
 
 # Clients. total is all the damage so far, so late or lost packets do no harm.
 @rpc("authority", "call_remote", "unreliable")
