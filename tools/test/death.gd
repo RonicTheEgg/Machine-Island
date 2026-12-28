@@ -65,19 +65,36 @@ func host() -> void:
 	var c: int = multiplayer.get_peers()[0]
 	await w(5.0)
 	var them := P(c)
+	var lm: LevelManager = them.level_manager
+	ok("a spot each (%d, %d)" % [P(1).spawn_spot, them.spawn_spot], P(1).spawn_spot == 0 and them.spawn_spot == 1 and P(1).global_position.distance_to(them.global_position) > 1.0)
+	var closest := INF; var steepest := 0.0
+	for i in 16:
+		var a := lm.get_spawn_position(i)
+		steepest = maxf(steepest, absf(a.y - lm.get_level().get_ground_height(a)))
+		for j in i: closest = minf(closest, a.distance_to(lm.get_spawn_position(j)))
+	ok("16 spots apart (%.2f m), near the ground (%.2f m)" % [closest, steepest], closest > 1.1 and steepest < 1.0)
 	fill(them, 34); await w(0.5)
 	cheat.rpc_id(c); await w(0.5); ok("alive client can't respawn", flat(them) < 2.0)
 	H(them).apply_damage(1000); KnockComponent.find_in(them)._bleed_out()
 	ok("server dead", them.is_dead and them.collision_layer == 0)
 	var pk: ENetPacketPeer = multiplayer.multiplayer_peer.get_peer(c); var con: ENetConnection = multiplayer.multiplayer_peer.host
 	con.pop_statistic(ENetConnection.HOST_TOTAL_SENT_DATA); con.pop_statistic(ENetConnection.HOST_TOTAL_SENT_PACKETS)
-	var log := []
+	var log := []; var late_spot := -1
 	for i in 24:
+		for q in root().get_children(): if q is Player and q != them and q != P(1): late_spot = q.spawn_spot
 		await w(0.25); log.append(snappedf(con.pop_statistic(ENetConnection.HOST_TOTAL_SENT_DATA) / 1024.0, 0.1))
 	say("KiB per 250 ms: %s" % [log]); say("packets in 6 s: %d" % con.pop_statistic(ENetConnection.HOST_TOTAL_SENT_PACKETS))
 	ok("server has 36 items (%d)" % items(), items() == 36)
 	crep.rpc_id(c); await w(6.0)
+	for q in root().get_children(): if q is Player and q != them and q != P(1): late_spot = q.spawn_spot
+	ok("the late joiner has the next spot (%d)" % late_spot, late_spot == 2)
+	while root().get_children().filter(func(n): return n is Player).size() > 2: await w(0.2)
+	# It died at the spawn: without this it lands on its own pile. The host stands on its spot.
+	for i in root().get_children(): if i is RigidBody3D: get_tree().current_scene.get_node("Systems/ItemSync").remove_item(i)
+	P(1).global_position = lm.get_spawn_position(1); await w(0.5)
 	cresp.rpc_id(c); await w(1.0)
+	var off := them.global_position - lm.get_spawn_position(1); off.y = 0.0
+	ok("on the next spot, the host stands on its own (%.2f m)" % off.length(), absf(off.length() - 1.15) < 0.15)
 	ok("client respawned", !them.is_dead and H(them).health == 100 and flat(them) < 1.7 and them.collision_layer == 1 and them.get_node("AnimationTree").active)
 	crep.rpc_id(c); await w(0.5)
 	H(P(1)).apply_damage(1000); KnockComponent.find_in(P(1))._bleed_out(); await w(1.0); crep.rpc_id(c); ok("host dead", P(1).is_dead)

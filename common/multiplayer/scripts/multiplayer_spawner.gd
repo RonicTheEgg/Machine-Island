@@ -32,7 +32,7 @@ func _on_peer_disconnected(id: int) -> void:
 func spawn_player(id : int) -> void:
 	if !multiplayer.is_server() or has_player(id):
 		return
-	var player := spawn({"type": "player", "id": id}) as Player
+	var player := spawn({"type": "player", "id": id, "spot": _pick_spawn_spot()}) as Player
 	if player:
 		level_manager.place_player_at_level_spawn.call_deferred(player)
 
@@ -89,6 +89,18 @@ func scatter_item(item: ItemData, amount: int, at: Vector3) -> void:
 		var outwards := Vector3.FORWARD.rotated(Vector3.UP, randf() * TAU)
 		spawn_dropped_item(item.world_scene_path, at + outwards * 0.5 + Vector3.UP, outwards * 1.5 + Vector3.UP * 2.5, 1)
 
+# Server. The lowest spot no player has. A player who leaves frees theirs.
+func _pick_spawn_spot() -> int:
+	var taken : Array[int] = []
+	for node : Node in get_entity_root().get_children():
+		var player := node as Player
+		if player and !player.is_queued_for_deletion():
+			taken.append(player.spawn_spot)
+	for spot : int in LevelManager.SPAWN_SPOTS:
+		if !taken.has(spot):
+			return spot
+	return taken.size() % LevelManager.SPAWN_SPOTS
+
 func _spawn_entity(data: Dictionary) -> Node:
 	match data.get("type", ""):
 		"player":
@@ -96,6 +108,7 @@ func _spawn_entity(data: Dictionary) -> Node:
 			player.name = str(data["id"])
 			player.level_manager = level_manager
 			player.entity_spawner = self
+			player.spawn_spot = data["spot"]
 			return player
 		"zombie":
 			var zombie := zombie_scene.instantiate() as Zombie
