@@ -7,6 +7,7 @@ class_name KnockCameraComponent extends Node
 ## The first-person camera, used again after standing up.
 @export var camera: Camera3D
 @export var orbit: Camera3D
+## Degrees per pixel the mouse moves on the screen, whatever the window size.
 @export var sensitivity: float = 0.1
 ## Distance from the body, in metres.
 @export var distance: float = 4.5
@@ -43,9 +44,10 @@ func _input(event: InputEvent) -> void:
 	if !is_processing() or _paused or parent.is_inventory_open or parent.is_typing:
 		return
 	if event is InputEventMouseMotion:
-		var motion := event as InputEventMouseMotion
-		yaw -= deg_to_rad(motion.relative.x * sensitivity)
-		_pitch = clampf(_pitch - deg_to_rad(motion.relative.y * sensitivity), deg_to_rad(min_pitch), deg_to_rad(max_pitch))
+		# Not relative: that is scaled by the window stretch.
+		var motion := (event as InputEventMouseMotion).screen_relative
+		yaw -= deg_to_rad(motion.x * sensitivity)
+		_pitch = clampf(_pitch - deg_to_rad(motion.y * sensitivity), deg_to_rad(min_pitch), deg_to_rad(max_pitch))
 
 func _process(delta: float) -> void:
 	_time += delta
