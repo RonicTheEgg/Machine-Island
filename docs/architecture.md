@@ -1,6 +1,6 @@
 # Machine Island architecture
 
-Godot 4.8 (Forward+, D3D12), GDScript. Version 0.44.2-dev. Last updated: 2026-12-28.
+Godot 4.8 (Forward+, D3D12), GDScript. Version 0.44.3-dev. Last updated: 2026-12-28.
 
 When this file disagrees with the code, the code wins. Add a short section here after each finished system. Known issues live in `todo.md`, design decisions in `design.md`.
 
@@ -606,7 +606,7 @@ Budget: one unreliable packet of about 40 bytes (72 with the relay's overhead) 1
 - `FloatComponent` (world items): `splash` when an item falls into the water faster than 2 m/s, on every peer by itself.
 - Landing sounds: `item_land_wood` (logs, planks), `item_land_stone`, `item_land_metal` (axe, scrap metal) and `item_land_soft` (fish, meat).
 - `ImpactSoundComponent` (world items): hits above 1.5 m/s, at most 4 per second, on every peer by itself.
-- `HarvestEffectsComponent` plays the hit sounds and the fall of trees, and the hit and break sounds of rocks (`rock_mine`, `rock_dull` for the wrong tool, `rock_break`), with the effects it already shows. Trees: `tree_chop` with the axe, `tree_punch` (the punch hits) otherwise, `tree_leaves` with every hit (`extra_hit_sound`), and one `tree_fall` sound for the whole fall instead of a cut and a landing sound. `fall_sound` starts `fall_time - fall_impact_time` after the cut (0.68 s), so its crash at 0.82 s lines up with the landing.
+- `HarvestEffectsComponent` plays the hit sounds and the fall of trees, and the hit and break sounds of rocks (`rock_mine`, `rock_dull` for the wrong tool, `rock_break`), with the effects it already shows. Trees: `tree_chop` with the axe, `tree_dull` with any other tool, `tree_punch` (the punch hits) with bare hands or an item that is no tool (`HarvestData.get_hit_kind()`, sent with every shown hit), `tree_leaves` with every hit (`extra_hit_sound`), and one `tree_fall` sound for the whole fall instead of a cut and a landing sound. `fall_sound` starts `fall_time - fall_impact_time` after the cut (0.68 s), so its crash at 0.82 s lines up with the landing.
 - `LootableComponent` plays `box_open`, `barrel_open` or `chest_open` (rare chests) when a container opens, on every peer that has it built, then `loot_pop` once per item that comes out. The server rolls the items first and sends their count with the open.
 - Zombies: `zombie_groan` now and then, `zombie_alert` when one spots a player and `zombie_death` (`ZombieVoiceComponent`), the player's grass footsteps (`StepSoundComponent`), and `swing_punch` and `punch_hit` for bare-handed hits (`EnemyData`), or the held tool's sounds.
 - Pitch: every one-shot plays through an `AudioStreamRandomizer` with `random_pitch` (a factor up and down): 1.02 to 1.04 for voices, 1.03 to 1.05 for UI sounds, 1.04 to 1.12 for world sounds (the higher, the more often it repeats in a row). Loops have none.

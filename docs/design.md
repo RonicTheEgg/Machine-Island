@@ -1,6 +1,6 @@
 # Machine Island design
 
-Version 0.44.2-dev (versioning rules in `architecture.md`).
+Version 0.44.3-dev (versioning rules in `architecture.md`).
 
 Co-op multiplayer survival game made with Godot 4.8. The core loop is not finalized; this file records what is decided and what is open.
 
@@ -144,7 +144,7 @@ Co-op multiplayer survival game made with Godot 4.8. The core loop is not finali
 - If the bedroll breaks, respawn at the default spawn point.
 
 ## Gathering
-- Chop trees with an axe for wood. Small trees take 4 starter axe hits, large ones 7. Punching works too, at three times the hits.
+- Chop trees with an axe for wood. Small trees take 4 starter axe hits, large ones 7. Punching works too, at three times the hits. A wrong tool takes as many hits as punching and makes a dull wood knock, so it sounds different from both.
 - A chopped tree falls away from the player and leaves a solid stump. 2 to 4 logs (by tree size) appear on the ground, for anyone to pick up.
 - Trees do not grow back during a session.
 - Mine stone deposits with a pickaxe. Nothing else damages them. 5 to 8 starter pickaxe hits and 2 to 4 stone, by size.

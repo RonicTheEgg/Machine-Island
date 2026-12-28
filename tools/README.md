@@ -23,6 +23,7 @@ python tools/test/run.py food           # hunger, starving, eating, potions, pla
 python tools/test/run.py raft           # choosing and placing the raft, boarding, paddling, shores, current, breaking, zombies, two riders, lost keys, late joiner, traffic
 python tools/test/run.py raft-shots     # the paddling pose from another peer and in first person
 python tools/test/run.py loot           # container and zombie drops, rare chests, crystals, opened and picked up by a client, death, late joiner
+python tools/test/run.py harvest        # the sounds of punches, wrong and right tools on trees and rocks, here and on a client
 python tools/test/run.py forage         # wild plants: where they grow, picking, regrowing, seeds, bushes, mushroom effects, luck, health bar trail, client, late joiner
 python tools/test/run.py seed           # typed and random seeds, spawn point, mountains and lakes on 60 islands, isolated islands, statues, collision, far trees, solid chunks around far players, nothing before Play, the same island on every peer, late joiner
 python tools/test/run.py chat           # names, player list, name tags, typing, popups, commands, permissions, kick and ban
@@ -60,7 +61,7 @@ The real project is never modified.
 
 ## Adding a check
 
-Edit `tools/test/knock.gd`, `death.gd`, `stamina.gd`, `swim.gd`, `block.gd`, `inventory.gd`, `daynight.gd`, `food.gd`, `loot.gd`, `forage.gd`, `seed.gd`, `chat.gd`, `settings.gd`, `perf.gd`, `raft.gd` or `zombies.gd`. `ok(name, condition)` prints PASS or FAIL, `w(seconds)` waits, `hold(action, pressed)` and `press(action)` send input (always through `parse_input_event`). The host drives the other peers through `@rpc("any_peer")` helpers at the bottom of the file. A new suite is a new `.gd` file plus an entry in `SUITES` in `run.py`.
+Edit `tools/test/knock.gd`, `death.gd`, `stamina.gd`, `swim.gd`, `block.gd`, `inventory.gd`, `daynight.gd`, `food.gd`, `loot.gd`, `harvest.gd`, `forage.gd`, `seed.gd`, `chat.gd`, `settings.gd`, `perf.gd`, `raft.gd` or `zombies.gd`. `ok(name, condition)` prints PASS or FAIL, `w(seconds)` waits, `hold(action, pressed)` and `press(action)` send input (always through `parse_input_event`). The host drives the other peers through `@rpc("any_peer")` helpers at the bottom of the file. A new suite is a new `.gd` file plus an entry in `SUITES` in `run.py`.
 
 The test scripts are quick scratch code and are not held to the game's typed-GDScript and component rules.
 
@@ -78,4 +79,4 @@ Worked in Dec 2026, when the shell can't reach the computer:
 
 - The real NodeTunnel relay: latency and packet loss (todo 73, 106). Only direct ENet is tested; `items` and `inventory` add the relay's bandwidth limits (`relay_sim.gd`).
 - How anything feels in hand: camera, animation timing, sound. Rendered runs reach about 1 fps in software.
-- The runner was written on Linux. On Windows, headless suites work (`zombies`, `settings`); the others and the rendered runs have not been tried there.
+- The runner was written on Linux. On Windows, headless suites work (`zombies`, `settings`, `harvest`); the others and the rendered runs have not been tried there.
