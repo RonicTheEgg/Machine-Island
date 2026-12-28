@@ -71,11 +71,11 @@ Worked in Dec 2026, when the shell can't reach the computer:
 - Godot: `https://github.com/godotengine/godot/releases/download/4.8-stable/Godot_v4.8-stable_linux.x86_64.zip`.
 - Clone the public GitHub repo with `GIT_LFS_SKIP_SMUDGE=1`, then copy in files that are newer in the folder. LFS files can't be downloaded there: copy the `.glb` and `.fbx` files that scenes and resources refer to (about 80, the ones in `assets/**/*.tscn` too, such as `crystal.fbx`) from the folder, delete the other `.glb`, `.fbx` and `.gltf` pointers with their `.import` files, copy the `.ogg` files from the folder too (never make stand-in sounds), and replace the other pointer files with a tiny `.png`. None of these stand-ins go back to the folder. Screenshots then show shapes, not textures.
 - Headless Godot keeps no `MultiMesh` transforms, so the check that a cut tree disappears from the far trees is in `seed-shots`.
-- Run a suite on the unchanged code first: some checks fail now and then (todo 131, 136, 159). `knock` and `items` need open, flat ground around the `PlayerSpawn` in `map.tscn` (seed 0), so move the marker to such a spot when the island changes.
+- Run a suite on the unchanged code first: some checks fail now and then (todo 131, 159). `knock` and `items` need open, flat ground around the `PlayerSpawn` in `map.tscn` (seed 0), so move the marker to such a spot when the island changes.
 - One suite at a time, they share port 7799. Each takes 1 to 4 minutes, so split them over several commands.
 
 ## Not covered
 
 - The real NodeTunnel relay: latency and packet loss (todo 73, 106). Only direct ENet is tested; `items` and `inventory` add the relay's bandwidth limits (`relay_sim.gd`).
 - How anything feels in hand: camera, animation timing, sound. Rendered runs reach about 1 fps in software.
-- The runner was written and tested on Linux. It has not been run on Windows yet.
+- The runner was written on Linux. On Windows, headless suites work (`zombies`, `settings`); the others and the rendered runs have not been tried there.
