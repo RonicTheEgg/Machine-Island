@@ -9,6 +9,7 @@
 [ext_resource type="Resource" uid="uid://q4sh0bibkmuo" path="res://src/resources/sounds/tree_punch.tres" id="7_punch"]
 [ext_resource type="Resource" uid="uid://b332wjy0drfq" path="res://src/resources/sounds/tree_leaves.tres" id="8_leaves"]
 [ext_resource type="Resource" uid="uid://osg7ca0ye6fh" path="res://src/resources/sounds/tree_fall.tres" id="9_fall"]
+[ext_resource type="Resource" uid="uid://b1jsermn5rqq" path="res://src/resources/sounds/tree_dull.tres" id="10_dull"]
 
 [sub_resource type="Shader" id="Shader_2nykd"]
 code = "// NOTE: Shader automatically converted from Godot Engine 4.7.2.stable's StandardMaterial3D.
@@ -157,6 +158,7 @@ collision = NodePath("../StaticBody3D/CollisionShape3D")
 chips_scene = ExtResource("5_chips")
 hit_sound = ExtResource("6_chop")
 weak_hit_sound = ExtResource("7_punch")
+wrong_tool_sound = ExtResource("10_dull")
 extra_hit_sound = ExtResource("8_leaves")
 fall_sound = ExtResource("9_fall")
 fall_impact_time = 0.82

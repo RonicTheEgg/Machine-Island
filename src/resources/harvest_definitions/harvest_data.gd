@@ -2,6 +2,14 @@ class_name HarvestData extends Resource
 ## How an object is harvested with tools: which tool works best, how many hits
 ## it takes and what it drops. Hits and drops grow with the object's size.
 
+## What an object is hit with, for the effects.
+enum HitKind {
+	## Bare hands, or an item that is no tool.
+	PUNCH,
+	WRONG_TOOL,
+	BEST_TOOL,
+}
+
 @export var best_tool: ToolData.ToolType = ToolData.ToolType.AXE
 ## Shown next to the reticle when the best tool is in hand.
 @export var verb: String = "Chop"
@@ -34,3 +42,8 @@ func get_drop_count(size: float) -> int:
 
 func is_best_tool(tool: ToolData) -> bool:
 	return tool != null and tool.tool_type == best_tool
+
+func get_hit_kind(tool: ToolData) -> HitKind:
+	if is_best_tool(tool):
+		return HitKind.BEST_TOOL
+	return HitKind.PUNCH if tool == null or tool.tool_type == ToolData.ToolType.HAND else HitKind.WRONG_TOOL

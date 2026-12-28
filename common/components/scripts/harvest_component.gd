@@ -89,7 +89,7 @@ func _on_swing_started(tool: ToolData) -> void:
 	if !target or !registry:
 		return
 	var point := raycast.get_collision_point()
-	registry.show_hit(target.id, point, registry.get_data(target.id).is_best_tool(tool))
+	registry.show_hit(target.id, point, registry.get_data(target.id).get_hit_kind(tool))
 	if NetworkHandler.using_multiplayer and !multiplayer.is_server():
 		_request_hit.rpc_id(1, target.id, point)
 	else:
