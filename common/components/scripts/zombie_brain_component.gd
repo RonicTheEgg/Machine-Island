@@ -94,7 +94,12 @@ func _physics_process(delta: float) -> void:
 		State.EMERGING, State.ALERT, State.STAGGER:
 			walker.stop(senses.target.global_position if senses.target else Vector3.INF)
 			_state_left -= delta
-			if _state_left <= 0.0:
+			if _state_left > 0.0:
+				return
+			# Someone it noticed while climbing out gets the shriek too.
+			if state == State.EMERGING and senses.target:
+				_go_after_target()
+			else:
 				_set_state(State.CHASE if senses.target else State.WANDER)
 		State.ATTACK:
 			walker.stop(senses.target.global_position if senses.target else Vector3.INF)
@@ -200,8 +205,11 @@ func _on_target_changed(target: Player) -> void:
 			attack.cancel()
 			_set_state(State.WANDER)
 		return
-	if state != State.WANDER:
-		return
+	if state == State.WANDER:
+		_go_after_target()
+
+# Shrieks before the chase, unless it did a short while ago.
+func _go_after_target() -> void:
 	_wanted_tool = null
 	if _now() - _last_alert > _ALERT_COOLDOWN:
 		_last_alert = _now()
