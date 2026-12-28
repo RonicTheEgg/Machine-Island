@@ -14,9 +14,9 @@ Work top to bottom, one item per branch. Finished items are deleted (how they wo
 ## 2. Food and animals
 119. [ ] patch: only sync zombies near each player (`MultiplayerSynchronizer` visibility filters), and measure the zombie traffic over the real relay; matters more on the big island, where players are often far apart
 157. [ ] feature: animals and hunting (bull, cow, deer, stag, fox, wolf, donkey, horse, white horse, husky from the user's pack; some fight back; horses eat apples and wheat, donkeys wheat, huskies meat and now and then other animals; slow respawn; all drop raw meat; check the relay budget before syncing them)
-172. [ ] feature: farming (till soil, plant seeds, water crops, rain waters them; the seed items and the crop models in `assets/models/world/foliage` are ready; synced and saved)
+172. [ ] feature: farming (till soil, plant seeds, water crops with the bucket, rain waters them, growth time differs per crop, crops die without water and animals eat them; the seed items and the crop models in `assets/models/world/foliage` are ready; synced and saved)
 161. [ ] patch: zombies drop nothing (remove the meat and crystal drops from `zombie.tres`, rename zombie meat to raw meat, update the `zombies` and `food` tests; with 157, or meat has no source until then)
-40. [ ] feature: fishing with a bucket (minigame not designed)
+40. [ ] feature: fishing with a bucket (timed click: scoop when a fish shadow is in the right spot; the same bucket waters crops)
 
 ## 3. Crafting and base
 35. [ ] feature: processing stations: construction bench (general crafting and buildings), grinder (refining), anvil (make tools); basic recipes known from the start, the rest need blueprints; the bench also makes the paddle (`paddle.tres`), which only `/give` can make now
@@ -32,18 +32,18 @@ Work top to bottom, one item per branch. Finished items are deleted (how they wo
 127. [ ] feature: fish stand for the campfire (`campfire-fishing-stand`, with 37 or 40; needs cooked fish items, and there is no cooked fish model or icon yet)
 
 ## 4. Story and progression
-41. [ ] feature: Adventurer trader (takes crystals (`crystal.tres`) through an action registered with `InventorySyncComponent`; sells the 4 map pieces and gives hints; has lost his memory and hints that he knows he is an NPC)
+41. [ ] feature: Adventurer trader (takes crystals (`crystal.tres`) through an action registered with `InventorySyncComponent`; sells the 4 map pieces, batteries, ammo, seeds, blueprints, food and potions, and gives hints; has lost his memory and hints that he knows he is an NPC)
 168. [ ] feature: journal screen and HUD tracker for map pieces, key parts and the next goal (with 138)
 178. [ ] feature: item that identifies mushrooms, traded by the Adventurer (turns a ??? Mushroom into one of a known type, one item per effect; with 41 or 173)
 42. [ ] feature: Cyborg enemy (the Criminal's machine, tougher than zombies, comes in swarms at the statues)
-138. [ ] feature: statues and key parts (4 map pieces lead to 4 statues on the main and isolated islands; a prompt starts a Cyborg swarm, killed ones stay dead after a loss; the 4 key parts open the bunker; the statues are placed, `StatueFieldComponent`; needs 41 and 42)
+138. [ ] feature: statues and key parts (4 map pieces lead to 4 statues on the main and isolated islands; a prompt starts a Cyborg swarm, the swarm scales with players, killed ones stay dead after a loss and the fight can be retried the next day; the 4 key parts open the bunker; the statues are placed, `StatueFieldComponent`; needs 41 and 42)
 113. [ ] feature: gun blueprints (each weapon has its own, all rare; super rare in barrels, a bit more common in the rare chests, `bonus_drops` in `rare_chest.tres`)
 114. [ ] feature: guns (pistol, revolver, shotgun and flare gun from `assets/models/world/props`, model variants are tiers; the flare gun signals friends, lights an area, scares or burns zombies and is used in the rescue ending; ammo crafted and looted; fabricated at the anvil from their blueprint, never found as loot; needs 35 and 113; zombies must not pick guns up: `WeaponHolderComponent.can_hold()` takes every item with `ToolData` except bare hands, so give guns none or exclude them there)
 140. [ ] feature: the Criminal's sealed underground bunker, opened with the key (before 43)
-43. [ ] feature: the Criminal boss fight in his underground bunker (Cyborg waves, then him) and the ending (artifact, radio call with `Radio.fbx`, flare, vote to stay or go home)
+43. [ ] feature: the Criminal boss fight in his underground bunker (Cyborg waves, then him) and the ending (artifact, radio call with `Radio.fbx`, flare, vote to stay or go home; the host decides a tie, those who stay play freely and can radio to leave any time)
 
 ## 5. Saving, menus and game start
-135. [ ] feature: multiplayer world persistence: save and load the world (several named worlds; saves at sunrise, on a timer, on quit and by button; clients get a copy when they leave and can host it; the game has an ending, but a playthrough takes long), and a rejoin system that recognizes players (`Settings.player.install_id` survives a restart, and `PlayerRoster` already sends it to the host) and gives back their items, position, health, hunger, and the knocked or dead state. Whoever leaves while knocked or dying keeps the items. `InventoryComponent.get_stacks()` and `set_stacks()` read and write an inventory; it is lost when the player leaves now
+135. [ ] feature: multiplayer world persistence: save and load the world (several named worlds; saves at sunrise, every 5 minutes, on quit and by button; clients get a copy when they leave and can host it; the game has an ending, but a playthrough takes long), and a rejoin system that recognizes players (`Settings.player.install_id` survives a restart, and `PlayerRoster` already sends it to the host) and gives back their items, position, health, hunger, and the knocked or dead state. Whoever leaves while knocked or dying keeps the items. `InventoryComponent.get_stacks()` and `set_stacks()` read and write an inventory; it is lost when the player leaves now
 141. [ ] feature: main menu (Play, Settings, Credits, Quit, over a live island flyover; world list with Create New World, join by room code and a public server list; needs 135; check NodeTunnel can list public rooms)
 143. [ ] feature: campfire lobby (night scene, players left, buttons right, skin picker; host sets seed (the field is in the main menu now), max players up to 16, difficulty, friendly fire and keep inventory; with 95)
 95. [ ] patch: pick the voice with the skin (male or female `VoiceData` on `VoiceComponent`, synced; needs the skin choice)
@@ -57,7 +57,7 @@ Work top to bottom, one item per branch. Finished items are deleted (how they wo
 115. [ ] patch: the block prompt also shows on teammates while friendly fire is off, because only the host knows the rule; sync `friendly_fire` to clients and hide it then (with 59)
 
 ## 6. More features (not needed to finish a run)
-160. [ ] feature: taming and riding (feed donkeys, horses and huskies; ride donkeys and horses; husky follows or stays, attacks your target, warns of zombies, carries a small bag; tamed animals are knocked and revived; with 157)
+160. [ ] feature: taming and riding (feed donkeys, horses and huskies; ride donkeys and horses; husky follows or stays, attacks your target, warns of zombies, carries a small bag; tamed animals are knocked and revived; anyone can ride or command one; the bag takes any item; with 157)
 162. [ ] feature: fox theft (a fast fox now and then steals any item from a player chest; drops it if hit or killed; burrows and takes it once no player sees it; model `assets/models/world/animals/Fox.gltf`; needs the chests of 37 and 157)
 174. [ ] feature: more cooking (recipes from crops and other food; needs 172; not designed yet)
 156. [ ] feature: traps and base defenses (bear trap, open and closed models in `assets/models/world/props`; with 37)
@@ -132,9 +132,6 @@ Work top to bottom, one item per branch. Finished items are deleted (how they wo
 
 ## Open design questions
 - Core loop is not finalized.
-- Currency: prices, and what else the Adventurer sells.
-- World saving (135): how often the timed autosave runs.
-- Ending vote: ties, and what is left to do for those who stay.
-- Cyborg swarms: size, and how a statue fight restarts.
-- Fishing minigame: not designed yet.
+- Currency: prices.
+- Cyborg swarms: the size per player and the cap.
 - Potion effects beyond healing.

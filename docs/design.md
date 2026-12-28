@@ -61,7 +61,7 @@ Co-op multiplayer survival game made with Godot 4.8. The core loop is not finali
 ## Statues and the bunker (planned, todo 138)
 - 4 map pieces, bought from the Adventurer with crystals, each lead to one statue.
 - 1 statue stands on the main island and 3 on isolated islands. They are already there as decoration.
-- A statue has a prompt to challenge a Cyborg swarm. Beating it gives that statue's key part.
+- A statue has a prompt to challenge a Cyborg swarm. Beating it gives that statue's key part. The swarm grows with the number of players, with a cap for the relay. After a loss it can be challenged again the next day.
 - If everyone dies or is knocked, progress is kept: killed Cyborgs stay dead.
 - The 4 key parts together make the key to the bunker.
 
@@ -159,7 +159,7 @@ Co-op multiplayer survival game made with Godot 4.8. The core loop is not finali
 - Healing potions are rarer: a barrel has a small one in 25% and a large one in 10% of the cases, a box a small one in 8%.
 - About 80 boxes and 30 barrels per island (half as dense as on the old, smaller island, so exploring matters), in small camps and washed up on the beach. They stay open and empty, and do not refill during a session.
 - Fish come in two sizes, raw fish and large raw fish.
-- Catch fish in water with a bucket (minigame idea, not designed).
+- Catch fish in water with a bucket (a timed click: scoop when a fish shadow is in the right spot).
 
 ## Wild plants
 - Press E to pick. It goes into the inventory at once, and what doesn't fit falls to the ground.
@@ -257,7 +257,7 @@ Co-op multiplayer survival game made with Godot 4.8. The core loop is not finali
 ## World persistence (planned, todo 135)
 - Worlds are saved and loaded, because the game has an ending but takes long to play through.
 - Several named worlds.
-- The host's world saves at each sunrise, every few minutes, on quit and with a save button.
+- The host's world saves at each sunrise, every 5 minutes, on quit and with a save button.
 - Clients get a copy of the world when they leave, and can host it themselves.
 - Players are recognized when they rejoin and get back their items, position, health, hunger, and the knocked or dead state.
 - Someone who leaves while knocked or dying keeps the items, also with keep inventory off.
@@ -281,7 +281,8 @@ Co-op multiplayer survival game made with Godot 4.8. The core loop is not finali
 - A crystal is a normal item: it takes an inventory slot (stacks to 64), can be dropped and given to others, and is picked up with interact.
 - They come from barrels and boxes. When a player dies they follow the keep inventory rule like everything else.
 - They glow softly, so they are easy to find in the grass at night.
-- What else the Adventurer trades is open.
+- The Adventurer also sells batteries and ammo, seeds, blueprints, food and potions, and the mushroom identifiers.
+- The stay or leave vote: the host decides a tie. Players who stay play freely and can radio to leave at any time.
 
 ## Menus and lobby (planned, todo 141 to 145)
 - Main menu: Play, Settings, Credits, Quit, over a slow live flyover of the island.
@@ -317,6 +318,9 @@ Co-op multiplayer survival game made with Godot 4.8. The core loop is not finali
 
 ## Farming and brewing (planned, todo 172 and 173)
 - Farming: till soil, plant seeds and water the crops. Rain waters them.
+- Without rain, crops are watered with the bucket, filled at a lake. It is the fishing bucket.
+- Growth time differs per crop.
+- Crops die without water, and animals eat them.
 - Brewing uses mushrooms (see Mushrooms and effects) and makes healing potions, buff potions, and poisons or throwables.
 - More cooking comes later (todo 174).
 
@@ -341,6 +345,9 @@ Co-op multiplayer survival game made with Godot 4.8. The core loop is not finali
 - Emotes.
 - Backpacks, armor, traps and base defenses.
 
+## Zombies in water (planned, todo 126)
+- Zombies make a splash and ripple when they enter the water.
+
 ## Animals (planned, todo 157)
 - Meat comes from animals. All of them drop the same raw meat. Zombies drop nothing.
 - From the user's animal asset pack: bull, cow, deer, stag, fox, wolf, donkey, horse, white horse and husky.
@@ -350,22 +357,22 @@ Co-op multiplayer survival game made with Godot 4.8. The core loop is not finali
 - Horses eat apples and wheat, donkeys eat wheat. Huskies only eat meat; now and then they hunt other animals, and killing zombies feeds them too.
 - Tamed animals don't die: they are knocked and can be revived.
 - Killed animals slowly respawn, so meat never runs out.
+- Bigger animals drop more meat (for example fox 1, deer 3, cow or bull 5).
+- In multiplayer anyone can ride or command a tamed animal.
+- The husky bag takes any item and has a few slots.
 - Foxes are fast and now and then steal any item from a player's chest. A fox drops it if hit or killed. Once no player can see it, it burrows into the ground and the item is gone.
 - Zombies don't go after animals, but attack back when a tamed husky attacks them.
 
 ## Open questions
-- Animals: how much meat each drops, what goes in the husky bag, and who can ride or command a tamed animal in multiplayer.
+- Animals: the meat amount for each, and how many slots the husky bag has.
 - Core loop and progression structure.
-- Currency: prices, and what else the Adventurer sells.
-- How often the timed autosave runs.
-- The vote to stay or leave: ties, and what is left to do for those who stay.
-- Cyborg swarms: size, and how a statue fight restarts.
+- Currency: prices.
+- Cyborg swarms: the size per player and the cap.
 - Guns: recipes, damage and how much stronger each tier is.
 - Torch burn time, flashlight battery life, and what a paddle costs.
-- Fishing minigame design.
-- Zombies swim after players, so the water is no longer a way out. Should they get a splash sound and a ripple when they enter the water?
+- Fishing: the timing and how often fish shadows appear.
 - Brewing: the recipes, the buffs, and what the poisons and throwables do.
-- Farming: how crops are watered without rain, growth times, and whether animals or zombies ruin crops.
+- Farming: the growth time of each crop.
 - Cooking: the recipes.
 - The 16 player maximum is not measured over the relay, which caps traffic to each peer at 64 KiB/s; the host receives every client's sync. See `architecture.md`, NodeTunnel transport and relay limits.
 - Blood moon: how much stronger zombies get, and how rare the random ones are.
