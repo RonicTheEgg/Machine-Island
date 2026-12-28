@@ -1,6 +1,6 @@
 class_name BuildComponent extends Node
-## Places structures: the build key shows a ghost on the ground ahead, attack
-## places it and the block key cancels.
+## Places structures: the build key shows a ghost on the ground or the water ahead
+## and goes on to the next build, attack places it and the block key cancels.
 ## Owning peer: the ghost and the checks for the prompt.
 ## Server: checks the spot again, takes the materials and spawns the structure.
 
@@ -8,17 +8,20 @@ const _GHOST_OK: Color = Color(0.35, 0.8, 1.0, 0.6)
 const _GHOST_BAD: Color = Color(1.0, 0.3, 0.25, 0.6)
 ## How long a message stays after the ghost couldn't be shown, in seconds.
 const _MESSAGE_TIME: float = 2.5
+## Extra distance the server accepts for a build on the water, for lag.
+const _WATER_SLACK: float = 3.0
 
 @export var parent: Player
 @export var inventory: InventoryComponent
 @export var inventory_sync: InventorySyncComponent
 @export var camera: Camera3D
-## What can be built. The ghost shows the first one until there is a choice. The
-## server is told the number in this list.
+## What can be built. The build key goes through them in this order. The server is
+## told the number in this list.
 @export var builds: Array[BuildData] = []
 ## How far from the camera the ghost can stand.
 @export_range(1.0, 20.0, 0.1, "suffix:m") var reach: float = 6.0
-## Distance the server accepts, from the player's feet.
+## Distance the server accepts, from the player's feet. On the water it is
+## BuildData.water_reach plus some for lag.
 @export_range(1.0, 30.0, 0.1, "suffix:m") var server_reach: float = 9.0
 @export var place_sound: SoundData
 ## Your own, when it can't go there.
@@ -29,7 +32,8 @@ var problem: String = ""
 ## Owning peer. Shown for a moment after the build key did nothing.
 var message: String = ""
 
-# Owning peer.
+# Owning peer. The number in builds of the ghost or the message.
+var _index: int = 0
 var _ghost: Node3D = null
 var _ghost_material: StandardMaterial3D = null
 var _spot: Vector3 = Vector3.INF
@@ -52,15 +56,17 @@ func _process(delta: float) -> void:
 		message = ""
 	if !parent.is_placing:
 		if Input.is_action_just_pressed("build") and _can_build():
-			_start()
+			_open()
 		return
 	if _ghost == null:
 		# The click that ended it must not swing or block too.
 		if !Input.is_action_pressed("attack") and !Input.is_action_pressed("block"):
 			parent.is_placing = false
 		return
-	if !_can_build() or Input.is_action_just_pressed("build") or Input.is_action_just_pressed("block"):
+	if !_can_build() or Input.is_action_just_pressed("block"):
 		_stop()
+	elif Input.is_action_just_pressed("build"):
+		_open_next()
 	elif Input.is_action_just_pressed("attack"):
 		_try_place()
 
@@ -68,12 +74,12 @@ func _process(delta: float) -> void:
 func _physics_process(_delta: float) -> void:
 	if _ghost == null:
 		return
-	_spot = _find_spot()
+	_spot = _find_water_spot(_get_build()) if _get_build().floats else _find_spot()
 	_ghost.visible = _spot.is_finite()
 	problem = "Too far away"
 	if !_spot.is_finite():
 		return
-	problem = _get_problem(_get_build(), _spot)
+	problem = _get_problem(_get_build(), _spot, parent.rotation.y)
 	_ghost.global_position = _spot
 	_ghost.rotation.y = parent.rotation.y
 	_ghost_material.albedo_color = _GHOST_OK if problem.is_empty() else _GHOST_BAD
@@ -93,15 +99,40 @@ func is_choosing() -> bool:
 func get_build_name() -> String:
 	return _get_build().build_name
 
+## Owning peer. For the prompt: what the build key shows next, or empty.
+func get_next_name() -> String:
+	var next := _index + 1
+	return builds[next].build_name if next < builds.size() and inventory.has_items(builds[next].costs) else ""
+
 func _get_build() -> BuildData:
-	return builds[0]
+	return builds[_index]
 
 func _can_build() -> bool:
 	if parent.is_inventory_open or Input.mouse_mode != Input.MOUSE_MODE_CAPTURED:
 		return false
-	return parent.can_use_tools() and !parent.is_blocking and !parent.is_staggered
+	return parent.can_use_tools() and !parent.is_riding and !parent.is_blocking and !parent.is_staggered
 
-func _start() -> void:
+# Shows the first build there are materials for. Without any it says what one needs,
+# and the next one when the key is pressed again while the message shows.
+func _open() -> void:
+	if !message.is_empty():
+		_show(wrapi(_index + 1, 0, builds.size()))
+		return
+	for i: int in builds.size():
+		if inventory.has_items(builds[i].costs):
+			_show(i)
+			return
+	_show(0)
+
+# After the last one the ghost goes away.
+func _open_next() -> void:
+	_stop()
+	if _index + 1 < builds.size():
+		_show(_index + 1)
+
+# The ghost, or what it needs.
+func _show(index: int) -> void:
+	_index = index
 	var build := _get_build()
 	if !inventory.has_items(build.costs):
 		message = "%s needs %s" % [build.build_name, build.get_cost_text()]
@@ -146,7 +177,7 @@ func _predict_place(index: int, _at: Vector3, _yaw: float) -> bool:
 
 # Server and singleplayer.
 func _perform_place(index: int, at: Vector3, yaw: float) -> bool:
-	if index < 0 or index >= builds.size() or !at.is_finite() or !is_finite(yaw) or !parent.can_use_tools():
+	if index < 0 or index >= builds.size() or !at.is_finite() or !is_finite(yaw) or !parent.can_use_tools() or parent.is_riding:
 		return false
 	if !inventory.has_items(builds[index].costs) or !_place(builds[index], at, yaw):
 		return false
@@ -164,6 +195,21 @@ func _find_spot() -> Vector3:
 		hit = _cast(to, to + Vector3.DOWN * reach)
 	return hit.position if !hit.is_empty() else Vector3.INF
 
+# Straight ahead on the water, as far as the player looks. It keeps room for the hull.
+func _find_water_spot(build: BuildData) -> Vector3:
+	var water := WaterComponent.find_for(self)
+	if water == null:
+		return Vector3.INF
+	var look := -camera.global_basis.z
+	var distance := build.water_reach.y
+	if look.y < -0.01:
+		var to_surface := (water.get_surface() - camera.global_position.y) / look.y
+		distance = maxf(to_surface, 0.0) * Vector2(look.x, look.z).length()
+	distance = clampf(distance, build.water_reach.x, build.water_reach.y)
+	var spot := parent.global_position + parent.global_basis.z * distance
+	spot.y = water.get_surface() + build.float_height
+	return spot
+
 func _cast(from: Vector3, to: Vector3) -> Dictionary:
 	var exclude: Array[RID] = [parent.get_rid()]
 	var query := PhysicsRayQueryParameters3D.create(from, to, 1, exclude)
@@ -171,7 +217,9 @@ func _cast(from: Vector3, to: Vector3) -> Dictionary:
 
 # Owning peer and server. Empty if the build can stand there. The server has no
 # trees and rocks far from its own player, so it relies on the owner for those.
-func _get_problem(build: BuildData, at: Vector3) -> String:
+func _get_problem(build: BuildData, at: Vector3, yaw: float = 0.0) -> String:
+	if build.floats:
+		return _get_water_problem(build, at, yaw)
 	var space := parent.get_world_3d().direct_space_state
 	var ground := _cast(at + Vector3.UP * 0.5, at + Vector3.DOWN * 0.5)
 	if ground.is_empty() or !((ground.collider as Node).get_parent() is Terrain):
@@ -195,11 +243,31 @@ func _get_problem(build: BuildData, at: Vector3) -> String:
 			return "Something is in the way"
 	return ""
 
+func _get_water_problem(build: BuildData, at: Vector3, yaw: float) -> String:
+	var water := WaterComponent.find_for(self)
+	if water == null or absf(at.y - water.get_surface() - build.float_height) > 0.3:
+		return "Needs open water"
+	for point: Vector3 in build.get_hull_points(at, yaw):
+		if water.get_water_depth(point) < build.min_depth:
+			return "Needs deeper water"
+	var shape := BoxShape3D.new()
+	shape.size = Vector3(build.hull.x * 2.0, 1.0, build.hull.y * 2.0)
+	var query := PhysicsShapeQueryParameters3D.new()
+	query.shape = shape
+	# From the surface up.
+	query.transform = Transform3D(Basis(Vector3.UP, yaw), Vector3(at.x, water.get_surface() + 0.5, at.z))
+	query.collision_mask = 1 | 4
+	for result: Dictionary in parent.get_world_3d().direct_space_state.intersect_shape(query, 32):
+		if !(result.collider is RigidBody3D) and !((result.collider as Node).get_parent() is Terrain):
+			return "Something is in the way"
+	return ""
+
 # Server and singleplayer.
 func _place(build: BuildData, at: Vector3, yaw: float) -> bool:
-	if !parent.entity_spawner or parent.global_position.distance_to(at) > server_reach:
+	var limit := build.water_reach.y + _WATER_SLACK if build.floats else server_reach
+	if !parent.entity_spawner or parent.global_position.distance_to(at) > limit:
 		return false
-	if !_get_problem(build, at).is_empty() or parent.entity_spawner.spawn_structure(build, at, yaw) == null:
+	if !_get_problem(build, at, yaw).is_empty() or parent.entity_spawner.spawn_structure(build, at, yaw) == null:
 		return false
 	_show_placed(build, at)
 	if NetworkHandler.using_multiplayer:

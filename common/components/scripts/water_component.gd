@@ -37,6 +37,15 @@ func get_depth(position: Vector3) -> float:
 		return -INF
 	return terrain.global_position.y + terrain.sea_level - position.y
 
+## Global height of the surface.
+func get_surface() -> float:
+	return terrain.global_position.y + terrain.sea_level if terrain else -INF
+
+## Metres of water between the surface and the ground at a position. Negative on
+## land. Works anywhere on the map, also where the ground isn't solid here.
+func get_water_depth(position: Vector3) -> float:
+	return get_surface() - terrain.get_ground_height(position) if terrain else -INF
+
 ## The middle of the island, where the current leads.
 func get_center() -> Vector3:
 	return terrain.global_position if terrain else Vector3.ZERO

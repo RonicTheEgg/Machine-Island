@@ -36,7 +36,7 @@ var air : bool = false
 var speed : float
 var direction : Vector3
 
-# Set after flying, so the drop when god mode ends doesn't count as a fall.
+# Set after flying and riding, so the drop at the end doesn't count as a fall.
 var _soft_landing : bool = false
 
 func _physics_process(delta : float) -> void:
@@ -47,6 +47,13 @@ func _physics_process(delta : float) -> void:
 		return
 	# CrawlComponent moves a knocked player.
 	if parent.is_knocked and !parent.is_dead:
+		return
+	# RideComponent holds a rider in place, and the keys paddle.
+	if parent.is_riding:
+		direction = Vector3.ZERO
+		sprinting = false
+		parent.velocity = Vector3.ZERO
+		_soft_landing = true
 		return
 	if parent.is_god and !parent.is_dead:
 		_fly()

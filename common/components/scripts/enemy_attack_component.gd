@@ -8,6 +8,9 @@ signal move_started(move: MeleeMove, speed_scale: float)
 ## Server. The target parried a hit, so the enemy should be shaken.
 signal parried
 
+# Highest difference between the feet of both, in metres.
+const _MAX_HEIGHT: float = 2.5
+
 @export var parent: Zombie
 @export var variation: BodyVariationComponent
 @export var weapon: WeaponHolderComponent
@@ -15,6 +18,8 @@ signal parried
 @export var animation_player: AnimationPlayer
 ## Extra distance for a hit to land, for a target that steps back during the move.
 @export_range(0.0, 5.0, 0.1, "suffix:m") var reach_slack: float = 0.8
+## Extra distance and height it reaches for someone on a raft, over the edge.
+@export_range(0.0, 5.0, 0.1, "suffix:m") var raft_reach: float = 1.0
 ## Where the hit sound plays, above the target's feet.
 @export var hit_height: float = 1.4
 ## The swing sound comes this long before a hit.
@@ -57,6 +62,15 @@ func is_busy() -> bool:
 ## Server. True if a new move can start now.
 func can_attack() -> bool:
 	return _move == null and _rest_left <= 0.0 and !parent.data.moves.is_empty()
+
+## Server. True if target is close enough to start a move, wherever it faces. slack
+## is extra distance.
+func is_in_reach(target: Player, slack: float = 0.0) -> bool:
+	var extra := raft_reach if target.is_riding else 0.0
+	var to := target.global_position - parent.global_position
+	if absf(to.y) > _MAX_HEIGHT + extra:
+		return false
+	return Vector2(to.x, to.z).length() <= parent.data.attack_reach + extra + slack
 
 ## Server. Starts a move against target.
 func start(target: Player) -> void:
@@ -135,12 +149,10 @@ func _hit() -> void:
 func _can_reach(target: Player) -> bool:
 	if !is_instance_valid(target) or target.is_dead or target.is_knocked:
 		return false
+	if !is_in_reach(target, reach_slack):
+		return false
 	var to := target.global_position - parent.global_position
-	if absf(to.y) > 2.5:
-		return false
 	to.y = 0.0
-	if to.length() > parent.data.attack_reach + reach_slack:
-		return false
 	var forward := parent.global_basis.z
 	forward.y = 0.0
 	return to.is_zero_approx() or forward.angle_to(to) < deg_to_rad(75.0)

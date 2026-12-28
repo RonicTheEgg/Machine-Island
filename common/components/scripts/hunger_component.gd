@@ -90,7 +90,7 @@ func _watch_speed(delta: float) -> void:
 		return
 	var moved := parent.global_position - _last_position
 	moved.y = 0.0
-	_is_sprinting = _last_position.is_finite() and moved.length() / _watched > sprint_speed
+	_is_sprinting = !parent.is_riding and _last_position.is_finite() and moved.length() / _watched > sprint_speed
 	_last_position = parent.global_position
 	_watched = 0.0
 

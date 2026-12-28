@@ -1,0 +1,6 @@
+[gd_scene format=3 uid="uid://wg27m0q4p000"]
+
+[ext_resource type="Script" uid="uid://xhfjt1d8skee" path="res://common/components/scripts/raft_movement_component.gd" id="1_scrpt"]
+
+[node name="RaftMovementComponent" type="Node"]
+script = ExtResource("1_scrpt")

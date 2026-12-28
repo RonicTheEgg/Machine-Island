@@ -1,0 +1,6 @@
+[gd_scene format=3 uid="uid://bmqpwu5unxahn"]
+
+[ext_resource type="Script" uid="uid://ein4ui3csejfo" path="res://common/components/scripts/paddle_pose_component.gd" id="1_scrpt"]
+
+[node name="PaddlePoseComponent" type="Node"]
+script = ExtResource("1_scrpt")

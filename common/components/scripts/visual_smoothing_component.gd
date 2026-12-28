@@ -50,6 +50,12 @@ func snap() -> void:
 	if _active:
 		visual.global_transform = _target_transform()
 
+## Every peer. The same for the position only: the turning stays smooth. For a
+## player whose place is known exactly, but who looks around (a rider).
+func snap_position() -> void:
+	if _active:
+		visual.global_position = _target_transform().origin
+
 static func find_in(node: Node) -> VisualSmoothingComponent:
 	return ComponentFinder.find(node, VisualSmoothingComponent) as VisualSmoothingComponent
 

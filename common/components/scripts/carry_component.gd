@@ -55,7 +55,7 @@ static func find_in(node: Node) -> CarryComponent:
 
 ## Local player. The knocked player looked at that can be picked up, or null.
 func get_target() -> KnockComponent:
-	if !parent.is_local or parent.is_dead or parent.is_knocked:
+	if !parent.is_local or parent.is_dead or parent.is_knocked or parent.is_riding:
 		return null
 	var collider := raycast.get_collider()
 	var player := KnockHitboxComponent.get_player(collider)

@@ -1,6 +1,6 @@
 # Machine Island design
 
-Version 0.43.1-dev (versioning rules in `architecture.md`).
+Version 0.44.0-dev (versioning rules in `architecture.md`).
 
 Co-op multiplayer survival game made with Godot 4.8. The core loop is not finalized; this file records what is decided and what is open.
 
@@ -211,7 +211,7 @@ Co-op multiplayer survival game made with Godot 4.8. The core loop is not finali
 - Drinking works like eating (hold right click, 1.5 seconds), only below full health. Potions give no hunger and only work on yourself, never on a knocked teammate. They stack to 16 (small) and 8 (large).
 
 ## Campfire
-- B shows where it would go, left click places it, right click cancels. It costs 4 stone and 2 logs, until the building system takes over.
+- B shows where it would go (B again: the next thing to build), left click places it, right click cancels. It costs 4 stone and 2 logs, until the building system takes over.
 - It needs open, fairly flat ground away from the water.
 - It burns for 2 minutes. Every log adds 2 minutes, up to 10. A fire that went out can be lit again with a log.
 - Holding E with logs in hand builds a stand over it (3 logs). Food hangs on the stand, up to 6 pieces, and cooks in 30 seconds while the fire burns. It never burns.
@@ -237,8 +237,18 @@ Co-op multiplayer survival game made with Godot 4.8. The core loop is not finali
 - A wooden torch is lit at a campfire and runs out.
 - A flashlight runs on batteries. Batteries come from loot, the Adventurer and crafting.
 
-## Raft (planned, todo 167)
-- Up to 4 players board one raft. One paddle per player, and more paddles make it faster.
+## Raft
+- B places it on the water, at least 0.6 m deep. B goes from the campfire to the raft, then closes. It costs 8 logs and 8 bamboo. This is temporary: the building system (todo 37) takes it over.
+- Up to 4 players, each on a fixed spot. E boards and leaves. Riders look around, but don't walk on it.
+- Everyone steers: W and S push, A and D turn. All keys add up, and opposite ones cancel out.
+- One paddle per player, in the hand. More paddles make it faster: 3.1 m/s with one, 6.2 with four. Bare hands paddle too, slowly.
+- Paddles will be made at the construction bench (todo 35). Until then they only come from `/give`.
+- Paddling costs no stamina, and stamina comes back on board.
+- A rider with a paddle in the hand sits and paddles with both hands (`paddling.fbx`, from the user).
+- On board players can swing, block, eat and drink. They can't pick up, loot, build, revive or carry.
+- Knocked and dead riders fall off next to the raft. A knocked player can't be taken along.
+- Swimming zombies hit whoever is on board, not the raft. Tools and fists break it (120 health, half the materials drop), but nobody hits the raft they are on.
+- It stops at the shore and at rocks, and the current far out pushes it back. An empty raft stays where it is.
 
 ## Objectives and the boss fight (planned, todo 168 and 43)
 - A journal screen and a small HUD tracker show map pieces, key parts and the next goal.
@@ -255,7 +265,7 @@ Co-op multiplayer survival game made with Godot 4.8. The core loop is not finali
 
 ## Isolated islands
 - 3 to 6 small islands around the main one, 50 to 120 m across. The number, sizes and places are random per seed.
-- Players swim there. The swim is about 20 to 60 m, so the stamina lasts.
+- Players swim there, barely: the swim is about 80 to 95 m, nearly a whole stamina bar. A raft is the safe way. They are visible from the main island, and the distance fog must not cover them.
 - Small ones have one rare chest, large ones two. Hold 3 seconds to open. It has 8 to 15 crystals and 1 or 2 large healing potions, later also gun blueprints (todo 113). It opens once, and the loot is for anyone.
 - They have trees, rocks, wild plants, and some of the boxes and barrels.
 - Each has a few graves, and zombies come at night like on the main island.
@@ -351,7 +361,7 @@ Co-op multiplayer survival game made with Godot 4.8. The core loop is not finali
 - The vote to stay or leave: ties, and what is left to do for those who stay.
 - Cyborg swarms: size, and how a statue fight restarts.
 - Guns: recipes, damage and how much stronger each tier is.
-- Torch burn time, flashlight battery life, and how a raft and paddles are made.
+- Torch burn time, flashlight battery life, and what a paddle costs.
 - Fishing minigame design.
 - Zombies swim after players, so the water is no longer a way out. Should they get a splash sound and a ripple when they enter the water?
 - Brewing: the recipes, the buffs, and what the poisons and throwables do.

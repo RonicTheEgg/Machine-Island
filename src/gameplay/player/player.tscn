@@ -6,6 +6,7 @@
 [ext_resource type="PackedScene" uid="uid://d7frxubxw4pp" path="res://common/components/scenes/eat_component.tscn" id="43_eat"]
 [ext_resource type="PackedScene" uid="uid://drdl7nckmcwh" path="res://common/components/scenes/build_component.tscn" id="44_build"]
 [ext_resource type="PackedScene" uid="uid://f0r61nxoaq7r" path="res://common/components/scenes/campfire_use_component.tscn" id="45_cfire"]
+[ext_resource type="PackedScene" uid="uid://cdnuaj8o5wp5" path="res://common/components/scenes/ride_component.tscn" id="60_ride"]
 [ext_resource type="PackedScene" uid="uid://cfgvqcdr3t55e" path="res://common/components/scenes/heal_over_time_component.tscn" id="46_healt"]
 [ext_resource type="Script" uid="uid://b25cukuniokvv" path="res://src/gameplay/player/player.gd" id="1_kh5p4"]
 [ext_resource type="PackedScene" uid="uid://csldclcstpbx0" path="res://common/components/scenes/skin_component.tscn" id="2_64h4j"]
@@ -60,6 +61,8 @@
 [ext_resource type="AnimationLibrary" uid="uid://ctcesly7v0qc4" path="res://assets/animations/entities/player/carry_walk.fbx" id="a_carry_walk"]
 [ext_resource type="AnimationLibrary" uid="uid://bdpysnwfp5coi" path="res://assets/animations/entities/player/crawling.fbx" id="a_crawling"]
 [ext_resource type="AnimationLibrary" uid="uid://bdxxh1g2txfl8" path="res://assets/animations/entities/player/fall.fbx" id="a_fall"]
+[ext_resource type="AnimationLibrary" uid="uid://dqvcnncpdnf7i" path="res://assets/animations/entities/player/paddling.fbx" id="a_paddling"]
+[ext_resource type="PackedScene" uid="uid://7j0onciu6kajr" path="res://common/components/scenes/paddle_pose_component.tscn" id="61_paddl"]
 [ext_resource type="AnimationLibrary" uid="uid://bs68qq0gdho3l" path="res://assets/animations/entities/player/float.fbx" id="a_float"]
 [ext_resource type="AnimationLibrary" uid="uid://caf0mktwapqlp" path="res://src/resources/animation_definitions/player_limp.tres" id="a_limp"]
 [ext_resource type="AnimationLibrary" uid="uid://cbne5ufpfmfil" path="res://assets/animations/entities/player/parry.fbx" id="a_parry"]
@@ -298,6 +301,9 @@ properties/5/replication_mode = 2
 properties/6/path = NodePath("CameraRoot:rotation")
 properties/6/spawn = true
 properties/6/replication_mode = 1
+properties/7/path = NodePath("Components/PaddlePoseComponent:is_paddling")
+properties/7/spawn = true
+properties/7/replication_mode = 2
 
 [sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_atk01"]
 animation = &"attack/Attack"
@@ -319,6 +325,13 @@ animation = &"idle/Idle"
 
 [sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_nor3r"]
 animation = &"jump/Jump"
+
+[sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_paddle"]
+animation = &"paddling/paddling"
+
+[sub_resource type="AnimationNodeTimeScale" id="AnimationNodeTimeScale_paddle"]
+
+[sub_resource type="AnimationNodeBlend2" id="AnimationNodeBlend2_paddle"]
 
 [sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_parry"]
 animation = &"parry/parry"
@@ -498,6 +511,12 @@ nodes/SwimMove/node = SubResource("AnimationNodeBlend2_swimmove")
 nodes/SwimMove/position = Vector2(200, 840)
 nodes/Swim/node = SubResource("AnimationNodeBlend2_swim")
 nodes/Swim/position = Vector2(460, 480)
+"nodes/Anim Paddle/node" = SubResource("AnimationNodeAnimation_paddle")
+"nodes/Anim Paddle/position" = Vector2(200, 1080)
+nodes/PaddleSpeed/node = SubResource("AnimationNodeTimeScale_paddle")
+nodes/PaddleSpeed/position = Vector2(440, 1080)
+nodes/Paddle/node = SubResource("AnimationNodeBlend2_paddle")
+nodes/Paddle/position = Vector2(560, 600)
 "nodes/Anim UnarmedBlock/node" = SubResource("AnimationNodeAnimation_ublock")
 "nodes/Anim UnarmedBlock/position" = Vector2(960, 280)
 "nodes/Anim ToolBlock/node" = SubResource("AnimationNodeAnimation_tblock")
@@ -530,7 +549,7 @@ nodes/HitPick/node = SubResource("AnimationNodeTransition_hitpick")
 nodes/HitPick/position = Vector2(1460, 120)
 nodes/Hit/node = SubResource("AnimationNodeOneShot_hit")
 nodes/Hit/position = Vector2(1460, -53.333332)
-node_connections = [&"output", 0, &"Hit", &"Hit", 0, &"Parry", &"Hit", 1, &"HitPick", &"HitPick", 0, &"Anim hit_big_head", &"HitPick", 1, &"Anim hit_head", &"HitPick", 2, &"Anim hit_head_medium", &"HitPick", 3, &"Anim hit_body_1", &"HitPick", 4, &"Anim hit_body_2", &"HitPick", 5, &"Anim hit_rib", &"HitPick", 6, &"Anim hit_stomach", &"Run", 0, &"Anim Idle", &"Run", 1, &"Anim Run", &"Walk", 0, &"Run", &"Walk", 1, &"Anim Walk", &"Jump", 0, &"Walk", &"Jump", 1, &"Anim Jump", &"AttackSpeed", 0, &"Anim Attack", &"Attack", 0, &"Swim", &"Attack", 1, &"AttackSpeed", &"PunchSpeed", 0, &"Anim Punch", &"Punch", 0, &"Attack", &"Punch", 1, &"PunchSpeed", &"CarryRun", 0, &"Anim CarryIdle", &"CarryRun", 1, &"Anim CarryRun", &"CarryWalk", 0, &"CarryRun", &"CarryWalk", 1, &"Anim CarryWalk", &"Carry", 0, &"Jump", &"Carry", 1, &"CarryWalk", &"SwimSpeed", 0, &"Anim Swim", &"SwimMove", 0, &"Anim Float", &"SwimMove", 1, &"SwimSpeed", &"Swim", 0, &"Carry", &"Swim", 1, &"SwimMove", &"BlockTool", 0, &"Anim UnarmedBlock", &"BlockTool", 1, &"Anim ToolBlock", &"Block", 0, &"Punch", &"Block", 1, &"BlockTool", &"ParrySpeed", 0, &"Anim Parry", &"Parry", 0, &"Block", &"Parry", 1, &"ParrySpeed"]
+node_connections = [&"output", 0, &"Hit", &"Hit", 0, &"Parry", &"Hit", 1, &"HitPick", &"HitPick", 0, &"Anim hit_big_head", &"HitPick", 1, &"Anim hit_head", &"HitPick", 2, &"Anim hit_head_medium", &"HitPick", 3, &"Anim hit_body_1", &"HitPick", 4, &"Anim hit_body_2", &"HitPick", 5, &"Anim hit_rib", &"HitPick", 6, &"Anim hit_stomach", &"Run", 0, &"Anim Idle", &"Run", 1, &"Anim Run", &"Walk", 0, &"Run", &"Walk", 1, &"Anim Walk", &"Jump", 0, &"Walk", &"Jump", 1, &"Anim Jump", &"AttackSpeed", 0, &"Anim Attack", &"Attack", 0, &"Paddle", &"Paddle", 0, &"Swim", &"Paddle", 1, &"PaddleSpeed", &"PaddleSpeed", 0, &"Anim Paddle", &"Attack", 1, &"AttackSpeed", &"PunchSpeed", 0, &"Anim Punch", &"Punch", 0, &"Attack", &"Punch", 1, &"PunchSpeed", &"CarryRun", 0, &"Anim CarryIdle", &"CarryRun", 1, &"Anim CarryRun", &"CarryWalk", 0, &"CarryRun", &"CarryWalk", 1, &"Anim CarryWalk", &"Carry", 0, &"Jump", &"Carry", 1, &"CarryWalk", &"SwimSpeed", 0, &"Anim Swim", &"SwimMove", 0, &"Anim Float", &"SwimMove", 1, &"SwimSpeed", &"Swim", 0, &"Carry", &"Swim", 1, &"SwimMove", &"BlockTool", 0, &"Anim UnarmedBlock", &"BlockTool", 1, &"Anim ToolBlock", &"Block", 0, &"Punch", &"Block", 1, &"BlockTool", &"ParrySpeed", 0, &"Anim Parry", &"Parry", 0, &"Block", &"Parry", 1, &"ParrySpeed"]
 
 [node name="Player" type="CharacterBody3D" unique_id=1457034368]
 collision_mask = 5
@@ -1072,7 +1091,7 @@ inventory_sync = NodePath("../InventorySyncComponent")
 raycast = NodePath("../../CameraRoot/Camera3D/InteractionRaycast")
 effects = NodePath("../StatusEffectComponent")
 
-[node name="InteractionController" parent="Components" unique_id=1009747124 node_paths=PackedStringArray("parent", "interaction_raycast", "reticle", "inventory", "inventory_sync", "harvest", "loot", "forage", "revive", "carry", "melee", "build", "campfire", "eat") instance=ExtResource("3_nor3r")]
+[node name="InteractionController" parent="Components" unique_id=1009747124 node_paths=PackedStringArray("parent", "interaction_raycast", "reticle", "inventory", "inventory_sync", "harvest", "loot", "forage", "revive", "carry", "melee", "build", "campfire", "eat", "ride") instance=ExtResource("3_nor3r")]
 parent = NodePath("../..")
 interaction_raycast = NodePath("../../CameraRoot/Camera3D/InteractionRaycast")
 reticle = NodePath("../../GUI/Reticle")
@@ -1087,6 +1106,7 @@ melee = NodePath("../MeleeComponent")
 build = NodePath("../BuildComponent")
 campfire = NodePath("../CampfireUseComponent")
 eat = NodePath("../EatComponent")
+ride = NodePath("../RideComponent")
 
 [node name="NoiseMakerComponent" parent="Components" node_paths=PackedStringArray("parent", "tool_component", "health") instance=ExtResource("40_noise")]
 parent = NodePath("../..")
@@ -1132,6 +1152,12 @@ parent = NodePath("../..")
 inventory = NodePath("../InventoryComponent")
 inventory_sync = NodePath("../InventorySyncComponent")
 held_item = NodePath("../HeldItemComponent")
+raycast = NodePath("../../CameraRoot/Camera3D/InteractionRaycast")
+
+[node name="RideComponent" parent="Components" node_paths=PackedStringArray("parent", "inventory", "smoothing", "raycast") instance=ExtResource("60_ride")]
+parent = NodePath("../..")
+inventory = NodePath("../InventoryComponent")
+smoothing = NodePath("../VisualSmoothingComponent")
 raycast = NodePath("../../CameraRoot/Camera3D/InteractionRaycast")
 
 [node name="ItemPusherComponent" parent="Components" node_paths=PackedStringArray("parent") instance=ExtResource("41_push")]
@@ -1189,6 +1215,14 @@ knock = NodePath("../KnockComponent")
 parent = NodePath("../..")
 animation_tree = NodePath("../../AnimationTree")
 visual = NodePath("../../Root")
+
+[node name="PaddlePoseComponent" parent="Components" unique_id=1391379361 node_paths=PackedStringArray("parent", "ride", "held_item", "animation_tree", "skeleton", "camera_root") instance=ExtResource("61_paddl")]
+parent = NodePath("../..")
+ride = NodePath("../RideComponent")
+held_item = NodePath("../HeldItemComponent")
+animation_tree = NodePath("../../AnimationTree")
+skeleton = NodePath("../../Root/Skeleton3D")
+camera_root = NodePath("../../CameraRoot")
 
 [node name="DrownComponent" parent="Components" unique_id=1728394056 node_paths=PackedStringArray("parent", "stamina", "health", "death") instance=ExtResource("36_drown")]
 parent = NodePath("../..")
@@ -1359,9 +1393,10 @@ left_anchor = NodePath("../../CameraRoot/Camera3D/ItemSway/GuardLeft")
 right_ik = NodePath("../../Root/Skeleton3D/GuardRightIK")
 left_ik = NodePath("../../Root/Skeleton3D/GuardLeftIK")
 
-[node name="ForcedMoveComponent" parent="Components" node_paths=PackedStringArray("parent", "knock") instance=ExtResource("50_fmove")]
+[node name="ForcedMoveComponent" parent="Components" node_paths=PackedStringArray("parent", "knock", "ride") instance=ExtResource("50_fmove")]
 parent = NodePath("../..")
 knock = NodePath("../KnockComponent")
+ride = NodePath("../RideComponent")
 
 [node name="GodModeComponent" parent="Components" node_paths=PackedStringArray("parent", "health", "knock", "stamina") instance=ExtResource("56_god")]
 parent = NodePath("../..")
@@ -1396,6 +1431,7 @@ libraries/hit_stomach = ExtResource("a_hit_stomach")
 libraries/idle = ExtResource("8_wdigr")
 libraries/jump = ExtResource("9_ymqj1")
 libraries/limp = ExtResource("a_limp")
+libraries/paddling = ExtResource("a_paddling")
 libraries/parry = ExtResource("a_parry")
 libraries/punch = ExtResource("11_trpe4")
 libraries/revive = ExtResource("a_revive")
@@ -1457,6 +1493,8 @@ parameters/Carry/blend_amount = 0.0
 parameters/SwimSpeed/scale = 1.0
 parameters/SwimMove/blend_amount = 0.0
 parameters/Swim/blend_amount = 0.0
+parameters/PaddleSpeed/scale = 0.0
+parameters/Paddle/blend_amount = 0.0
 parameters/BlockTool/blend_amount = 0.0
 parameters/Block/blend_amount = 0.0
 parameters/ParrySpeed/scale = 1.0

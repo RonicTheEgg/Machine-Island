@@ -1,0 +1,8 @@
+[gd_scene format=3 uid="uid://cdnuaj8o5wp5"]
+
+[ext_resource type="Script" uid="uid://be71fbw3ujux" path="res://common/components/scripts/ride_component.gd" id="1_scrpt"]
+[ext_resource type="Resource" uid="uid://oqt3ldoak8hc" path="res://src/resources/item_definitions/paddle.tres" id="2_paddl"]
+
+[node name="RideComponent" type="Node"]
+script = ExtResource("1_scrpt")
+paddle = ExtResource("2_paddl")

@@ -52,8 +52,8 @@ func _process(delta: float) -> void:
 		return
 	var moved := visual.global_position - _last_position
 	_last_position = visual.global_position
-	# Being carried and swimming make no steps.
-	if parent.is_swimming or knock.carrier != null or parent.is_dead:
+	# Being carried, swimming and riding make no steps.
+	if parent.is_swimming or parent.is_riding or knock.carrier != null or parent.is_dead:
 		_air_time = 0.0
 		_jump_checked = true
 		return
