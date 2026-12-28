@@ -25,6 +25,14 @@ func items() -> int:
 	var n := 0
 	for c in root().get_children(): if c is RigidBody3D: n += 1
 	return n
+func places() -> Dictionary:
+	var at := {}
+	for i in root().get_children(): if i is RigidBody3D: at[i] = i.global_position
+	return at
+func furthest_move(before: Dictionary) -> float:
+	var far := 0.0
+	for i in before: if is_instance_valid(i): far = maxf(far, i.global_position.distance_to(before[i]))
+	return far
 func filled(p) -> int: return InventoryComponent.find_in(p).slots.filter(func(s): return !s.is_empty()).size()
 func fill(p, n) -> void:
 	var inv := InventoryComponent.find_in(p); var st: ItemData = load("res://src/resources/item_definitions/stone.tres")
@@ -50,7 +58,8 @@ func sp() -> void:
 	for c in root().get_children(): if c is RigidBody3D: far = maxf(far, c.global_position.distance_to(p.global_position))
 	say("furthest item %.1f m" % far)
 	ok("durability kept", root().get_children().any(func(c): return c is RigidBody3D and InteractionComponent.find_in(c).durability == 50))
-	hud("DeathScreen").respawn_button.pressed.emit(); await w(1.5)
+	var lay := places(); hud("DeathScreen").respawn_button.pressed.emit(); await w(1.5)
+	ok("the items stay where they fell (%.1f m)" % furthest_move(lay), furthest_move(lay) < 5.0)
 	ok("respawned", !p.is_dead and H(p).health == 100 and flat(p) < 0.5 and !hud("DeathScreen").visible and hud("HealthBar").visible and hud("Inventory").hotbar_panel.visible and p.collision_layer == 1)
 	ok("first person again", get_viewport().get_camera_3d().name == "Camera3D" and p.get_node("AnimationTree").active)
 	load("res://src/resources/game_rules.tres").keep_inventory = true
@@ -91,10 +100,10 @@ func host() -> void:
 	for i in 50: if late_spot[0] < 0: await w(0.2)
 	ok("the late joiner has the next spot (%d)" % late_spot[0], late_spot[0] == 2)
 	while root().get_children().filter(func(n): return n is Player).size() > 2: await w(0.2)
-	# Without this it can drag its items along to the spawn. The host stands on its spot.
-	for i in root().get_children(): if i is RigidBody3D: get_tree().current_scene.get_node("Systems/ItemSync").remove_item(i)
+	# The host stands on its spot.
 	P(1).global_position = lm.get_spawn_position(1); await w(0.5)
-	cresp.rpc_id(c); await w(1.0)
+	var lay := places(); cresp.rpc_id(c); await w(1.0)
+	ok("the client's items stay where they fell (%.1f m)" % furthest_move(lay), furthest_move(lay) < 5.0)
 	var off := them.global_position - lm.get_spawn_position(1); off.y = 0.0
 	ok("on the next spot, the host stands on its own (%.2f m)" % off.length(), absf(off.length() - 1.15) < 0.15)
 	ok("client respawned", !them.is_dead and H(them).health == 100 and flat(them) < 1.7 and them.collision_layer == 1 and them.get_node("AnimationTree").active)
