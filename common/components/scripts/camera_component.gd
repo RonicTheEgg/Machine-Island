@@ -3,6 +3,7 @@ class_name CameraComponent extends Node
 ## runs for the local player only. Both rotations are synced by the player's
 ## MultiplayerSynchronizer, so other peers know where the player looks.
 
+## Degrees per pixel the mouse moves on the screen, whatever the window size.
 @export var sensitivity : float = 0.1
 @export var parent : Player
 
@@ -25,8 +26,10 @@ func _input(event: InputEvent) -> void:
 	if !parent or !parent.is_local or parent.is_inventory_open or parent.is_typing or parent.is_dead or parent.is_knocked or _paused:
 		return
 	if event is InputEventMouseMotion:
-		parent.rotate_y(deg_to_rad(-event.relative.x * sensitivity))
-		camera_root.rotate_x(deg_to_rad(event.relative.y * sensitivity))
+		# Not relative: that is scaled by the window stretch.
+		var motion := (event as InputEventMouseMotion).screen_relative
+		parent.rotate_y(deg_to_rad(-motion.x * sensitivity))
+		camera_root.rotate_x(deg_to_rad(motion.y * sensitivity))
 		camera_root.rotation.x = clamp(camera_root.rotation.x, deg_to_rad(-90), deg_to_rad(90))
 
 static func find_in(node: Node) -> CameraComponent:

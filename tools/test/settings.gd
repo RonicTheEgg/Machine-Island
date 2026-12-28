@@ -44,6 +44,14 @@ func sp() -> void:
 	ok("Ultra adds ambient occlusion and more grass", e.ssao_enabled and is_equal_approx(terrain().grass_density, 2.25) and sky().get_shader_parameter("march_steps") == 64)
 	set_preset(GraphicsSettings.Preset.HIGH); await w(0.5)
 	ok("back to High", e.ssil_enabled and !e.ssao_enabled and is_equal_approx(terrain().grass_density, 1.5) and sky().get_shader_parameter("march_steps") == 48)
+	# The mouse turns the view by screen pixels, not by the stretched ones of the window.
+	var p: Player = main().get_node("World/EntityRoot").get_children().filter(func(n): return n is Player)[0]
+	var cam := CameraComponent.find_in(p); var knock_cam := KnockCameraComponent.find_in(p)
+	var motion := InputEventMouseMotion.new(); motion.relative = Vector2(300, 0); motion.screen_relative = Vector2(100, 0)
+	var turn := p.rotation.y; cam._input(motion); turn = angle_difference(turn, p.rotation.y)
+	ok("mouse look ignores the window stretch (%.1f degrees)" % rad_to_deg(turn), is_equal_approx(rad_to_deg(turn), -100.0 * cam.sensitivity))
+	var yaw := knock_cam.yaw; knock_cam.set_process(true); knock_cam._input(motion); knock_cam.set_process(false)
+	ok("so does the knocked camera (%.1f degrees)" % rad_to_deg(knock_cam.yaw - yaw), is_equal_approx(rad_to_deg(knock_cam.yaw - yaw), -100.0 * knock_cam.sensitivity))
 	ok("never wrote the real settings file", !FileAccess.file_exists(Settings.PATH))
 	get_tree().quit()
 func snap(n: String) -> void:
