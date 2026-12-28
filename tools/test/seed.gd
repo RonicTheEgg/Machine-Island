@@ -60,7 +60,7 @@ func isles() -> Array:
 			if t.get_height(i.x + d.x * (i.z + 1), i.y + d.y * (i.z + 1)) > t.sea_level: out += 1
 		# The closest dry land of the main island.
 		var best := 999.0
-		for x in range(-160, 161, 4): for z in range(-160, 161, 4):
+		for x in range(-240, 241, 6): for z in range(-240, 241, 6):
 			var at := Vector2(i.x + x, i.y + z); var away := at.distance_to(Vector2(i.x, i.y)) - i.z
 			if away > 1.0 and away < best and t.get_height(at.x, at.y) > t.sea_level and !all.any(func(o): return at.distance_to(Vector2(o.x, o.y)) <= o.z): best = away
 		near = minf(near, best); far = maxf(far, best)
@@ -113,7 +113,7 @@ func sp() -> void:
 	ok("rocks, containers and graves on each, fewest %s" % [fewest], fewest[0] >= 480 and fewest[1] >= 105 and fewest[2] >= 40)
 	ok("two mountains and at least two lakes on each, land up to %.0f m out (the current starts at %.0f)" % [widest, WaterComponent.find_for(self).current_start], features and widest < WaterComponent.find_for(self).current_start)
 	ok("3 to 6 isolated islands, each with a chest and graves, 4 statues %s" % [isles_ok], isles_ok.is_empty() and amounts.size() == 4)
-	ok("the main island is %.0f to %.0f m away from their circles" % ways, ways[0] > 5.0 and ways[1] < 100.0)
+	ok("the main island is %.0f to %.0f m away from their circles" % ways, ways[0] > 40.0 and ways[1] < 220.0)
 	await far_trees()
 	var statues := StatueFieldComponent.find_in(terrain())
 	var isle := terrain().get_isolated_islands()[0]; var sea := WaterComponent.find_for(self); var off := Vector3(isle.x, 0, isle.y) * (1.0 + (isle.z + 10.0) / Vector2(isle.x, isle.y).length())
