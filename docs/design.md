@@ -1,6 +1,6 @@
 # Machine Island design
 
-Version 0.44.4-dev (versioning rules in `architecture.md`).
+Version 0.44.5-dev (versioning rules in `architecture.md`).
 
 Co-op multiplayer survival game made with Godot 4.8. The core loop is not finalized; this file records what is decided and what is open.
 
@@ -27,7 +27,7 @@ Co-op multiplayer survival game made with Godot 4.8. The core loop is not finali
 - Items dropped in the sea float.
 - Players and zombies push dropped items out of their way when they walk into them.
 - A dropped stack shows its item count above it. Single items show nothing.
-- Three or more stacks of the same item that lie close together (2 m) slide into one, up to the normal stack size. Two stay separate. Tools never merge.
+- Three or more stacks of the same item that lie close together (2 m) slide into one, up to the normal stack size. Full stacks count as one of the three, so 64, 26 and 3 become 64 and 29. Two stay separate. Tools never merge.
 - Tools have durability and eventually break. The starter axe is weak on purpose (50 hits). Only hits wear a tool, not swings at air.
 - Holding left click keeps swinging. Empty hands and non-tool items punch. Players can swing while sprinting or jumping.
 - First person should feel lively: the camera and held item bob, sway and react to landing, sprinting and swinging. Camera motion must be possible to turn off.
