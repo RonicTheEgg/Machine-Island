@@ -1,6 +1,6 @@
 # Machine Island architecture
 
-Godot 4.8 (Forward+, D3D12), GDScript. Version 0.44.7-dev. Last updated: 2026-12-28.
+Godot 4.8 (Forward+, D3D12), GDScript. Version 0.44.8-dev. Last updated: 2026-12-28.
 
 When this file disagrees with the code, the code wins. Add a short section here after each finished system. Known issues live in `todo.md`, design decisions in `design.md`.
 
@@ -337,6 +337,7 @@ Every peer works out who swims from the synced position, so there is no new sync
 - `DeathCameraComponent` (owning peer): its own camera pulls out of the current view (the eyes, or the knocked camera) and circles the body; a ray keeps it out of trees and rocks.
 - `DeathDropComponent` (server): takes everything out at once, the cursor's stack too, then spawns one stack every 0.1 s. A full inventory of 36 stacks stays far below the relay's 16 KiB per 250 ms.
 - `DeathScreen` (`src/ui/`): the menu, 3 s after dying. The button calls `RespawnComponent.request_respawn()`, the server checks that the player is dead, and the owner moves itself to the level spawn.
+- A solid body that teleports sweeps the items and players it touches along at a huge speed (items flew up to 1.6 km). So `DeathPoseComponent` makes the body solid again only 2 physics steps after it moved; other peers wait up to 1 s for its new position. Keep to this in anything else that teleports a player.
 - `MovementComponent` stops moving a dead body once it is on the ground. Otherwise the items that drop inside it carry it away.
 
 ### Knocked state, revive and carry
