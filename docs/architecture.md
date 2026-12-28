@@ -1,6 +1,6 @@
 # Machine Island architecture
 
-Godot 4.8 (Forward+, D3D12), GDScript. Version 0.44.5-dev. Last updated: 2026-12-28.
+Godot 4.8 (Forward+, D3D12), GDScript. Version 0.44.6-dev. Last updated: 2026-12-28.
 
 When this file disagrees with the code, the code wins. Add a short section here after each finished system. Known issues live in `todo.md`, design decisions in `design.md`.
 
@@ -516,7 +516,7 @@ Built like the loot containers: placed from the world seed on every peer, stream
 - `ForageRegistryComponent` (under `Terrain`): when each picked plant is ripe again, on the `DayNightComponent` clock. The server decides and sends one reliable `_show_picked(id, ripe_at)`; growing back needs no message, because every peer has the clock. Moving the clock (`/time`, sleeping later) moves the plants along. Late joiners call `request_state()`.
 - `ForageableComponent` (under the plant's `PickBody`) swaps the ripe and picked model. Without a picked model the plant is gone. `PickBody` is on physics layer 4 (Interactable) only, so nothing collides with it and swings go through.
 - `ForageComponent` (Player). Owning peer: looks for a plant along the `InteractionRaycast`, up to what that ray hits. `InteractionController` shows the prompt and calls `pick()`. Server: checks hands, distance and ripeness, puts the item (and maybe a seed) into the inventory and drops what doesn't fit.
-- `UndergrowthComponent` (player and zombie) tells `MovementComponent` and `WalkerComponent` how much a bush slows, on the peer that moves the body. It is only a lookup, no areas.
+- `UndergrowthComponent` (player and zombie) tells `MovementComponent` and `WalkerComponent` how much a bush slows, on the peer that moves the body. It is only a lookup, no areas. Both need it set as their `undergrowth` in the scene.
 - Seeds and the bamboo shoot use the first growth stage of the plant as their model. The icons (128 px) are renders of the models.
 - Plant models: scenes in `assets/models/world/foliage/` that inherit the `.fbx` and give it the `plant_*_material.tres`. They all use `plant_sway.gdshader`: one flat color and the same wind as the trees. `plant_leaves_material.tres` has the leaf color of the trees (berry bush and apple tree). How much a plant bends is set on its mesh (`sway_strength`, `plant_height`, instance uniforms); bamboo, wheat and apple trees sway, bushes stand still. Items use the plain `.fbx`.
 - Cost: one small RPC per peer for each picked plant.
