@@ -1,6 +1,6 @@
 # Machine Island architecture
 
-Godot 4.8 (Forward+, D3D12), GDScript. Version 0.44.1-dev. Last updated: 2026-12-28.
+Godot 4.8 (Forward+, D3D12), GDScript. Version 0.44.2-dev. Last updated: 2026-12-28.
 
 When this file disagrees with the code, the code wins. Add a short section here after each finished system. Known issues live in `todo.md`, design decisions in `design.md`.
 
@@ -248,7 +248,7 @@ Player (CharacterBody3D, in EntityRoot)
 
 - The camera is first-person.
 - `Player` sets `is_local` and authority, holds the injected `level_manager` and `entity_spawner`, tracks `is_inventory_open` from `Events.inventory_toggled`, and places itself at the level spawn. The local player emits `Events.local_player_ready(self)` (deferred, so HUD scenes later in the tree are ready); the HUD binds to it from there.
-- `CameraComponent`: mouse-look rotates the whole `Player` on yaw and `CameraRoot` on pitch. Ignores the mouse while the inventory is open, while paused (`Events.pause_toggled`), dead or knocked.
+- `CameraComponent`: mouse-look rotates the whole `Player` on yaw and `CameraRoot` on pitch. It and `KnockCameraComponent` read `screen_relative`, because `relative` is scaled by the window stretch. Ignores the mouse while the inventory is open, while paused (`Events.pause_toggled`), dead or knocked.
 - `MovementComponent` (`_physics_process`, controlling peer only): gravity, jump, walk and sprint from input, then `move_and_slide()`. Emits `landed(speed)` when it touches the ground. Position is synced by the `MultiplayerSynchronizer`.
 - Player `MultiplayerSynchronizer`: `replication_interval` and `delta_interval` 0.05 (20 Hz). Position, rotation, `CameraRoot:rotation` (look pitch) and the three blend amounts are Always; `held_item_path` is On Change.
 - `ViewMotionComponent` (`_process`, local player only, visual, not synced): moves `Camera3D` and `ItemSway` around their rest pose. `CameraComponent` still owns the look direction (`CameraRoot` and the body's yaw), and `HeldItemComponent` moves `ViewAnchor` for swings, so the three never write to the same node.
