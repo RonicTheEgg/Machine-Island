@@ -1,6 +1,6 @@
 # Machine Island architecture
 
-Godot 4.8 (Forward+, D3D12), GDScript. Version 0.44.5-dev. Last updated: 2026-12-28.
+Godot 4.8 (Forward+, D3D12), GDScript. Version 0.44.7-dev. Last updated: 2026-12-28.
 
 When this file disagrees with the code, the code wins. Add a short section here after each finished system. Known issues live in `todo.md`, design decisions in `design.md`.
 
@@ -119,6 +119,7 @@ One seed decides the terrain, coast, trees, grass, rocks, containers, graves, wi
 - `NetworkHandler.world_peers` (server): the clients that have built the level. **Nodes of the level send to these with `rpc_id()`, never with `.rpc()`**, because a peer that is still building doesn't have the node. What such a peer missed it asks for with `request_state()`.
 - `WorldSeedComponent` (in the level): `LevelManager` calls `apply(seed)` before the level enters the tree, so everything is built once. A new generator needs its seed set there. Seed 0 is the island the editor shows.
 - `SpawnPointComponent` (in the level, every peer): moves `PlayerSpawn` to flat land near the middle (up to 40 m from it on 60 tested islands), 5 m clear of trees. Rocks, loot and graves then keep clear of the marker, so it may use the terrain and trees but not them. `followers` moves the test items along (todo 75).
+- Spawn spots (multiplayer): 16 around the marker, 8 at 1.5 m and 8 at 3 m, the outer ones put on the ground. The server gives each player the lowest free one (`EntitySpawner`, `Player.spawn_spot`, sent once with the spawn). `LevelManager.place_player_at_level_spawn()` takes the next free spot while someone stands on it. The owner places itself, so two players who respawn in the same moment can still choose the same free spot if theirs is taken.
 - A world has about 60 to 110 graves, 110 containers, 3 to 12 rare chests and 500 rocks, depending on how much flat ground there is.
 
 ### NetworkHandler
@@ -516,7 +517,7 @@ Built like the loot containers: placed from the world seed on every peer, stream
 - `ForageRegistryComponent` (under `Terrain`): when each picked plant is ripe again, on the `DayNightComponent` clock. The server decides and sends one reliable `_show_picked(id, ripe_at)`; growing back needs no message, because every peer has the clock. Moving the clock (`/time`, sleeping later) moves the plants along. Late joiners call `request_state()`.
 - `ForageableComponent` (under the plant's `PickBody`) swaps the ripe and picked model. Without a picked model the plant is gone. `PickBody` is on physics layer 4 (Interactable) only, so nothing collides with it and swings go through.
 - `ForageComponent` (Player). Owning peer: looks for a plant along the `InteractionRaycast`, up to what that ray hits. `InteractionController` shows the prompt and calls `pick()`. Server: checks hands, distance and ripeness, puts the item (and maybe a seed) into the inventory and drops what doesn't fit.
-- `UndergrowthComponent` (player and zombie) tells `MovementComponent` and `WalkerComponent` how much a bush slows, on the peer that moves the body. It is only a lookup, no areas.
+- `UndergrowthComponent` (player and zombie) tells `MovementComponent` and `WalkerComponent` how much a bush slows, on the peer that moves the body. It is only a lookup, no areas. Both need it set as their `undergrowth` in the scene.
 - Seeds and the bamboo shoot use the first growth stage of the plant as their model. The icons (128 px) are renders of the models.
 - Plant models: scenes in `assets/models/world/foliage/` that inherit the `.fbx` and give it the `plant_*_material.tres`. They all use `plant_sway.gdshader`: one flat color and the same wind as the trees. `plant_leaves_material.tres` has the leaf color of the trees (berry bush and apple tree). How much a plant bends is set on its mesh (`sway_strength`, `plant_height`, instance uniforms); bamboo, wheat and apple trees sway, bushes stand still. Items use the plain `.fbx`.
 - Cost: one small RPC per peer for each picked plant.
