@@ -75,21 +75,23 @@ func host() -> void:
 	ok("16 spots apart (%.2f m), near the ground (%.2f m)" % [closest, steepest], closest > 1.1 and steepest < 1.0)
 	fill(them, 34); await w(0.5)
 	cheat.rpc_id(c); await w(0.5); ok("alive client can't respawn", flat(them) < 2.0)
+	# Away from the spawn, so neither its body nor its items are in the way there later.
+	cgo.rpc_id(c, P(1).global_position + Vector3(6, 1, 6)); await w(1.5)
 	H(them).apply_damage(1000); KnockComponent.find_in(them)._bleed_out()
 	ok("server dead", them.is_dead and them.collision_layer == 0)
 	var pk: ENetPacketPeer = multiplayer.multiplayer_peer.get_peer(c); var con: ENetConnection = multiplayer.multiplayer_peer.host
 	con.pop_statistic(ENetConnection.HOST_TOTAL_SENT_DATA); con.pop_statistic(ENetConnection.HOST_TOTAL_SENT_PACKETS)
-	var log := []; var late_spot := -1
+	var log := []; var late_spot := [-1]
+	root().child_entered_tree.connect(func(n): if n is Player: late_spot[0] = n.spawn_spot)
 	for i in 24:
-		for q in root().get_children(): if q is Player and q != them and q != P(1): late_spot = q.spawn_spot
 		await w(0.25); log.append(snappedf(con.pop_statistic(ENetConnection.HOST_TOTAL_SENT_DATA) / 1024.0, 0.1))
 	say("KiB per 250 ms: %s" % [log]); say("packets in 6 s: %d" % con.pop_statistic(ENetConnection.HOST_TOTAL_SENT_PACKETS))
 	ok("server has 36 items (%d)" % items(), items() == 36)
 	crep.rpc_id(c); await w(6.0)
-	for q in root().get_children(): if q is Player and q != them and q != P(1): late_spot = q.spawn_spot
-	ok("the late joiner has the next spot (%d)" % late_spot, late_spot == 2)
+	for i in 50: if late_spot[0] < 0: await w(0.2)
+	ok("the late joiner has the next spot (%d)" % late_spot[0], late_spot[0] == 2)
 	while root().get_children().filter(func(n): return n is Player).size() > 2: await w(0.2)
-	# It died at the spawn: without this it lands on its own pile. The host stands on its spot.
+	# Without this it can drag its items along to the spawn. The host stands on its spot.
 	for i in root().get_children(): if i is RigidBody3D: get_tree().current_scene.get_node("Systems/ItemSync").remove_item(i)
 	P(1).global_position = lm.get_spawn_position(1); await w(0.5)
 	cresp.rpc_id(c); await w(1.0)
@@ -109,6 +111,7 @@ func client() -> void:
 		for p in root().get_children(): if p is Player: say("%s dead %s health %d" % [p.name, p.is_dead, H(p).health])
 		get_tree().quit()
 @rpc("any_peer") func cheat(): RespawnComponent.find_in(me())._request_respawn.rpc_id(1); RespawnComponent.find_in(P(1))._request_respawn.rpc_id(1)
+@rpc("any_peer") func cgo(at: Vector3): me().global_position = at
 @rpc("any_peer") func cresp(): hud("DeathScreen").respawn_button.pressed.emit()
 @rpc("any_peer") func crep(): say("me dead %s health %d stacks %d items %d menu %s; host dead %s" % [me().is_dead, H(me()).health, filled(me()), items(), hud("DeathScreen").visible, P(1).is_dead])
 func snap(n) -> void:
