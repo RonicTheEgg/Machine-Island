@@ -119,9 +119,11 @@ func _end() -> void:
 
 # Server. Lands if the target is still in front of it and in reach.
 func _hit() -> void:
-	var target := _target
-	if !_can_reach(target):
+	# The target may have left the game since the move started. A freed player can't
+	# be passed on as a Player.
+	if !is_instance_valid(_target) or !_can_reach(_target):
 		return
+	var target := _target
 	var tool := weapon.get_tool()
 	var damage := maxi(variation.damage, tool.damage if tool else 0)
 	var factor := _move.damage_factor * (parent.data.swim_damage_factor if parent.is_swimming else 1.0)
@@ -147,7 +149,7 @@ func _hit() -> void:
 		parried.emit()
 
 func _can_reach(target: Player) -> bool:
-	if !is_instance_valid(target) or target.is_dead or target.is_knocked:
+	if target.is_dead or target.is_knocked:
 		return false
 	if !is_in_reach(target, reach_slack):
 		return false

@@ -217,6 +217,17 @@ func host() -> void:
 		if other == c: continue
 		var late = await ask(other, "zombie", [str(z.name)])
 		ok("late joiner: same zombie, state, axe and health %s" % [late], late is Array and late[0] == H(z).max_health and late[2] == B(z).state and late[4] == "Starter Axe" and late[5] == H(z).health)
+	# The late joiner leaves during an attack on it. An error in the hit shows as an error line.
+	for other in multiplayer.get_peers():
+		if other == c: continue
+		var attack := EnemyAttackComponent.find_in(z); var leaver := P(other)
+		await until(func(): return attack.can_attack(), 5.0)
+		attack.start(leaver)
+		multiplayer.multiplayer_peer.disconnect_peer(other)
+		await until(func(): return P(other) == null, 2.0)
+		var hits_left := attack._hits_left.size()
+		await until(func(): return !attack.is_busy(), 6.0)
+		ok("a player leaves during an attack (%d hits left): it ends" % hits_left, !is_instance_valid(leaver) and hits_left > 0 and !attack.is_busy())
 	H(z).apply_damage(1000); await w(0.5)
 	theirs = await ask(c, "zombie", [str(z.name)])
 	ok("client sees it die", theirs[2] == ZombieBrainComponent.State.DEAD)
